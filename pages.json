@@ -1,6 +1,14 @@
 {
   "pages": [
     {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
       "path": "pages/home/index",
       "style": {
         "navigationBarTitleText": "首页",
@@ -56,262 +64,262 @@
         "navigationBarTextStyle": "white"
       }
     },
-	{
-	  "path": "pages/timetable/publish",
-	  "style": {
-	    "navigationBarTitleText": "创建课表",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/score/index",
-	  "style": {
-	    "navigationBarTitleText": "查询成绩",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/lost/index",
-	  "style": {
-	    "navigationBarTitleText": "失物招领",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/lost/publish",
-	  "style": {
-	    "navigationBarTitleText": "发布失物",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/errand/index",
-	  "style": {
-	    "navigationBarTitleText": "跑腿代办",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/errand/publish",
-	  "style": {
-	    "navigationBarTitleText": "创建代办",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/errand/detail",
-	  "style": {
-	    "navigationBarTitleText": "代办详情",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/secondhand/index",
-	  "style": {
-	    "navigationBarTitleText": "二手交易",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/secondhand/detail",
-	  "style": {
-	    "navigationBarTitleText": "二手详情",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/secondhand/publish",
-	  "style": {
-	    "navigationBarTitleText": "二手创建",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/card/index",
-	  "style": {
-	    "navigationBarTitleText": "校园卡",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/card/recharge",
-	  "style": {
-	    "navigationBarTitleText": "校园卡充值",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/card/record",
-	  "style": {
-	    "navigationBarTitleText": "交易记录",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/feedback/index",
-	  "style": {
-	    "navigationBarTitleText": "意见反馈",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/feedback/detail",
-	  "style": {
-	    "navigationBarTitleText": "反馈详情",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/feedback/publish",
-	  "style": {
-	    "navigationBarTitleText": "提交反馈",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/examPlan/index",
-	  "style": {
-	    "navigationBarTitleText": "考试安排",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/examPlan/detail",
-	  "style": {
-	    "navigationBarTitleText": "考试详情",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/educateNotice/index",
-	  "style": {
-	    "navigationBarTitleText": "教务公告",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/educateNotice/noticeDetail",
-	  "style": {
-	    "navigationBarTitleText": "公告详情",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/educateNotice/courseDetail",
-	  "style": {
-	    "navigationBarTitleText": "选课",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/educateNotice/evaluate",
-	  "style": {
-	    "navigationBarTitleText": "评教",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/otherFunction/queryScore",
-	  "style": {
-	    "navigationBarTitleText": "成绩一键查",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/otherFunction/courseHelp",
-	  "style": {
-	    "navigationBarTitleText": "选课助手",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/life/lostDetail",
-	  "style": {
-	    "navigationBarTitleText": "物品详情",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/life/runDetail",
-	  "style": {
-	    "navigationBarTitleText": "跑腿详情",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/life/goodsDetail",
-	  "style": {
-	    "navigationBarTitleText": "二手详情",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/life/publish",
-	  "style": {
-	    "navigationBarTitleText": "发布物品",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/life/runConfirm",
-	  "style": {
-	    "navigationBarTitleText": "确认",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/life/goosdConfirm",
-	  "style": {
-	    "navigationBarTitleText": "确认",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/mine/identify",
-	  "style": {
-	    "navigationBarTitleText": "实名认证",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	},
-	{
-	  "path": "pages/mine/queryIdentify",
-	  "style": {
-	    "navigationBarTitleText": "查看实名",
-	    "navigationBarBackgroundColor": "#1296db",
-	    "navigationBarTextStyle": "white"
-	  }
-	}
+    {
+      "path": "pages/timetable/publish",
+      "style": {
+        "navigationBarTitleText": "创建课表",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/score/index",
+      "style": {
+        "navigationBarTitleText": "查询成绩",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/lost/index",
+      "style": {
+        "navigationBarTitleText": "失物招领",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/lost/publish",
+      "style": {
+        "navigationBarTitleText": "发布失物",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/errand/index",
+      "style": {
+        "navigationBarTitleText": "跑腿代办",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/errand/publish",
+      "style": {
+        "navigationBarTitleText": "创建代办",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/errand/detail",
+      "style": {
+        "navigationBarTitleText": "代办详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/secondhand/index",
+      "style": {
+        "navigationBarTitleText": "二手交易",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/secondhand/detail",
+      "style": {
+        "navigationBarTitleText": "二手详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/secondhand/publish",
+      "style": {
+        "navigationBarTitleText": "二手创建",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/card/index",
+      "style": {
+        "navigationBarTitleText": "校园卡",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/card/recharge",
+      "style": {
+        "navigationBarTitleText": "校园卡充值",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/card/record",
+      "style": {
+        "navigationBarTitleText": "交易记录",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/feedback/index",
+      "style": {
+        "navigationBarTitleText": "意见反馈",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/feedback/detail",
+      "style": {
+        "navigationBarTitleText": "反馈详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/feedback/publish",
+      "style": {
+        "navigationBarTitleText": "提交反馈",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/examPlan/index",
+      "style": {
+        "navigationBarTitleText": "考试安排",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/examPlan/detail",
+      "style": {
+        "navigationBarTitleText": "考试详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/educateNotice/index",
+      "style": {
+        "navigationBarTitleText": "教务公告",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/educateNotice/noticeDetail",
+      "style": {
+        "navigationBarTitleText": "公告详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/educateNotice/courseDetail",
+      "style": {
+        "navigationBarTitleText": "选课",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/educateNotice/evaluate",
+      "style": {
+        "navigationBarTitleText": "评教",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/otherFunction/queryScore",
+      "style": {
+        "navigationBarTitleText": "成绩一键查",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/otherFunction/courseHelp",
+      "style": {
+        "navigationBarTitleText": "选课助手",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/life/lostDetail",
+      "style": {
+        "navigationBarTitleText": "物品详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/life/runDetail",
+      "style": {
+        "navigationBarTitleText": "跑腿详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/life/goodsDetail",
+      "style": {
+        "navigationBarTitleText": "二手详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/life/publish",
+      "style": {
+        "navigationBarTitleText": "发布物品",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/life/runConfirm",
+      "style": {
+        "navigationBarTitleText": "确认",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/life/goosdConfirm",
+      "style": {
+        "navigationBarTitleText": "确认",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/mine/identify",
+      "style": {
+        "navigationBarTitleText": "实名认证",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/mine/queryIdentify",
+      "style": {
+        "navigationBarTitleText": "查看实名",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    }
   ],
   "window": {
     "backgroundTextStyle": "light",

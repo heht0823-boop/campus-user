@@ -1,4 +1,5 @@
-import { defineStore, ref } from 'pinia'
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
 import { getCardInfo, getCardRecords, rechargeCard, reportCardLoss, getCardMonthStatistics } from '@/apis/card'
 
 /**
