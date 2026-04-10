@@ -5,12 +5,11 @@
 </template>
 
 <script>
-import { useAuthStore } from "@/store/index";
 export default {
   async onLaunch() {
     console.log("App 启动");
-    const AuthStore = useAuthStore();
-    if (!AuthStore.token) {
+    const token = uni.getStorageSync("token");
+    if (!token) {
       uni.navigateTo({
         url: "/pages/login/index",
       });

@@ -1,5 +1,6 @@
 <template>
-  <view class="header">
+  <view class="page-container">
+    <view class="header">
       <view class="header-title">校园一站式服务</view>
       <view class="header-icon" @click="goToMessage">
         <image
@@ -111,6 +112,7 @@
           </view>
           <view class="news-right">
             <image :src="item.img" class="news-img" mode="aspectFill" />
+          </view>
         </view>
       </view>
     </view>
@@ -118,7 +120,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 const bannerList = ref([
   {
     id: 1,
@@ -224,20 +226,16 @@ const newsList = ref([
     img: "",
   },
 ]);
-
-onMounted(() => {
-  console.log("页面加载");
-});
 const onFunctionTap = (e) => {
   const path = e.currentTarget.dataset.path;
   if (path) {
     uni.navigateTo({ url: path });
-  }else{
-	 uni.showToast({
-	      title: '暂无更多功能',
-	      icon: 'none',
-	      duration: 1500,
-		})
+  } else {
+    uni.showToast({
+      title: "暂无更多功能",
+      icon: "none",
+      duration: 1500,
+    });
   }
 };
 
@@ -247,11 +245,11 @@ const onNewsTap = (e) => {
 };
 
 const goToMoreNews = () => {
-	uni.showToast({
-		title:'暂无更多内容',
-		icon:'none',
-		duration:1500
-	})
+  uni.showToast({
+    title: "暂无更多内容",
+    icon: "none",
+    duration: 1500,
+  });
 };
 
 const goTosearch = () => {
@@ -268,6 +266,12 @@ const goToMessage = () => {
 </script>
 
 <style scoped>
+/* 可选：为根容器添加基本样式 */
+.page-container {
+  min-height: 100vh;
+  background-color: #f8f8f8;
+}
+
 .header {
   display: flex;
   align-items: center;

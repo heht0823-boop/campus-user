@@ -9,7 +9,7 @@
     <!-- 登录按钮区域 -->
     <view class="login-btn-area">
       <button class="wechat-login-btn" @click="wechatLogin">
-        <image src="/static/icons/wechat.png" class="btn-icon" />
+        <image src="/static/icons/微信.png" class="btn-icon" />
         <text class="btn-text">微信登录</text>
       </button>
     </view>
@@ -24,10 +24,9 @@
   </view>
 </template>
 
-<script>
+<script setup>
 import { useAuthStore } from "@/store/index";
-
-wechatLogin = async () => {
+const wechatLogin = async () => {
   const AuthStore = useAuthStore();
   // 模拟微信登录获取code
   // 在实际开发中，这里应该调用uni.login获取code
@@ -45,7 +44,7 @@ wechatLogin = async () => {
     });
   }
 };
-showAgreement = () => {
+const showAgreement = () => {
   // 显示用户协议
   uni.showModal({
     title: "用户协议",
@@ -53,7 +52,7 @@ showAgreement = () => {
     showCancel: false,
   });
 };
-showPrivacy = () => {
+const showPrivacy = () => {
   // 显示隐私政策
   uni.showModal({
     title: "隐私政策",
