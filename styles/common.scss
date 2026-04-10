@@ -1,0 +1,213 @@
+@import './variables.scss';
+
+/* ==============================
+  四川大学锦江学院小程序
+  全局公共样式 · 100%统一规范
+============================== */
+
+/* 页面容器 */
+.page-container {
+  min-height: 100vh;
+  background: $bg-gray;
+  padding-bottom: 120rpx;
+}
+
+/* 文字规范 */
+.text-title {
+  font-size: $font-title;
+  font-weight: bold;
+  color: $text-title;
+}
+.text-content {
+  font-size: $font-content;
+  color: $text-title;
+}
+.text-desc {
+  font-size: $font-desc;
+  color: $text-desc;
+}
+.text-tip {
+  font-size: $font-tip;
+  color: $text-tip;
+}
+.text-main {
+  color: $main-color;
+}
+
+/* 颜色工具类 */
+.main {
+  color: $main-color;
+}
+.bg-main {
+  background-color: $main-color;
+}
+.bg-light {
+  background-color: $bg-light;
+}
+.bg-gray {
+  background-color: $bg-gray;
+}
+.bg-white {
+  background-color: $bg-white;
+}
+
+/* 间距工具类 */
+.mt-20 { margin-top: $spacing-20; }
+.mt-30 { margin-top: $spacing-30; }
+.mb-20 { margin-bottom: $spacing-20; }
+.mb-30 { margin-bottom: $spacing-30; }
+.ml-10 {margin-left:$spacing-10; }
+.ml-20 {margin-left:$spacing-20;}
+.mr-10 { margin-right: 10rpx; }
+.mr-20 { margin-right: 20rpx; }
+.mr-30 { margin-right: 30rpx; }
+.mt-10 { margin-top: 10rpx; }
+.p-20 { padding: $spacing-20; }
+.p-30 { padding: $spacing-30; }
+.pb-120 { padding-bottom: 120rpx; }
+
+
+
+/* 卡片 */
+.card {
+  background: $bg-white;
+  border-radius: 20rpx;
+  padding: $spacing-30;
+  margin: $spacing-20;
+}
+.card-line {
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+/* 按钮 */
+.btn {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: $main-color;
+  color: $text-white;
+  border-radius: 44rpx;
+  text-align: center;
+  font-size: $font-content;
+}
+.btn-small {
+  height: 68rpx;
+  line-height: 68rpx;
+  border-radius: 34rpx;
+  font-size: $font-desc;
+  padding: 0 $spacing-30;
+}
+
+/* 输入框 */
+.input {
+  background: $bg-white;
+  border: 1rpx solid #e5e5e5;
+  border-radius: 30rpx;
+  font-size: $font-content;
+  line-height: 32rpx;
+  min-height: 92rpx;
+  padding: 20rpx;
+}
+
+/* 顶部标签导航 */
+.top-tabs {
+  display: flex;
+  background: $bg-white;
+  padding: 0 $spacing-30;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.top-tab {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  font-size: $font-content;
+  color: $text-desc;
+  position: relative;
+}
+.top-tab.active {
+  color: $main-color;
+  font-weight: bold;
+}
+.top-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 6rpx;
+  background: $main-color;
+  border-radius: 3rpx;
+}
+
+/* 列表项 */
+.list-item {
+  background: $bg-white;
+  padding: $spacing-30;
+  border-bottom: 1rpx solid $bg-gray;
+}
+
+/* 空数据 */
+.empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 100rpx 0;
+  color: $text-tip;
+}
+.empty-text {
+  font-size: $font-desc;
+  margin-top: $spacing-20;
+}
+
+/* 分割线（高频缺）*/
+.divider {
+  height: 1rpx;
+  background: #f0f0f0;
+  margin: $spacing-20 0;
+}
+
+/* 弹性布局快捷类（省去每次写flex）*/
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-1 { flex: 1; }
+
+/* 圆角全屏卡片（弹窗/提示块常用）*/
+.card-round-full {
+  border-radius: 50rpx 50rpx 0 0;
+  background: $bg-white;
+  padding: $spacing-30;
+}
+
+/* 小字标标签（课程标签、状态tag）*/
+.tag {
+  font-size: $font-tip;
+  padding: 6rpx 12rpx;
+  border-radius: 10rpx;
+  background: $bg-light;
+  color: $main-color;
+}
+
+/* 全局图标样式 */
+.icon-arrow {
+  width: 32rpx;
+  height: 32rpx;
+}
+.icon-add {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+/* 头像 */
+.user-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+}
+.small-avatar{
+	width: 60rpx;
+	height: 60rpx;
+	border-radius: 50%;
+}

@@ -1,0 +1,48 @@
+import request from "@/utils/request";
+
+/**
+ * 获取校园卡信息
+ * @returns {Promise} - 返回校园卡信息，包含卡号、余额、状态等
+ */
+export function getCardInfo() {
+  return request.get("/card/info");
+}
+
+/**
+ * 交易记录
+ * @param {object} params - 查询参数
+ * @param {number} [params.page] - 页码
+ * @param {number} [params.limit] - 每页数量
+ * @returns {Promise} - 返回充值、消费记录
+ */
+export function getCardRecords(params) {
+  return request.get("/card/records", params);
+}
+
+/**
+ * 校园卡充值
+ * @param {object} data - 充值信息
+ * @param {number} data.amount - 充值金额(>0)
+ * @returns {Promise} - 返回充值结果
+ */
+export function rechargeCard(data) {
+  return request.post("/card/recharge", data);
+}
+
+/**
+ * 挂失
+ * @returns {Promise} - 返回挂失结果，卡片状态变为lost
+ */
+export function reportCardLoss() {
+  return request.post("/card/loss-report");
+}
+
+/**
+ * 月度消费统计
+ * @param {object} params - 查询参数
+ * @param {string} [params.month] - 月份(YYYY-MM)
+ * @returns {Promise} - 返回当月食堂、超市等分类消费总额
+ */
+export function getCardMonthStatistics(params) {
+  return request.get("/card/statistics/month", params);
+}
