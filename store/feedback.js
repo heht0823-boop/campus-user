@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getFeedbackList, getFeedbackDetail, createFeedback, updateFeedbackStatus } from '@/apis/feedback'
+import { getFeedbackList, getFeedbackDetail, createFeedback, rateFeedback } from '@/apis/feedback'
 
 /**
  * 意见反馈相关状态管理
@@ -75,22 +75,21 @@ export const useFeedbackStore = defineStore('feedback', () => {
   }
 
   /**
-   * 更新反馈状态
-   * @param {object} data - 状态更新信息
-   * @returns {Promise} - 返回更新结果
+   * 评价处理结果
+   * @param {string} feedbackId - 反馈ID
+   * @param {object} data - 评价数据
+   * @returns {Promise} - 返回评价结果
    */
-  const updateStatus = async (data) => {
+  const rate = async (feedbackId, data) => {
     isLoading.value = true
     error.value = null
     try {
-      const res = await updateFeedbackStatus(data)
-      // 更新成功后刷新详情
-      await fetchFeedbackDetail(data.id)
-      // 刷新列表
-      await fetchFeedbackList({ page: 1, limit: 10 })
+      const res = await rateFeedback(feedbackId, data)
+      // 评价成功后刷新详情
+      await fetchFeedbackDetail(feedbackId)
       return res
     } catch (err) {
-      error.value = err.message || '更新反馈状态失败'
+      error.value = err.message || '评价处理结果失败'
       throw err
     } finally {
       isLoading.value = false
@@ -105,6 +104,6 @@ export const useFeedbackStore = defineStore('feedback', () => {
     fetchFeedbackList,
     fetchFeedbackDetail,
     create,
-    updateStatus
+    rate
   }
 })
