@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getSecondhandList, getSecondhandDetail, createSecondhand, updateSecondhandStatus } from '@/apis/secondhand'
+import { getSecondhandList, getSecondhandDetail, createSecondhand, updateSecondhandStatus, collectSecondhand, likeSecondhand } from '@/apis/secondhand'
 
 /**
  * 二手交易相关状态管理
@@ -76,21 +76,63 @@ export const useSecondhandStore = defineStore('secondhand', () => {
 
   /**
    * 更新二手交易状态
-   * @param {object} data - 状态更新信息
+   * @param {string} secondhandId - 二手交易ID
    * @returns {Promise} - 返回更新结果
    */
-  const updateStatus = async (data) => {
+  const updateStatus = async (secondhandId) => {
     isLoading.value = true
     error.value = null
     try {
-      const res = await updateSecondhandStatus(data)
+      const res = await updateSecondhandStatus(secondhandId)
       // 更新成功后刷新详情
-      await fetchSecondhandDetail(data.id)
+      await fetchSecondhandDetail(secondhandId)
       // 刷新列表
       await fetchSecondhandList({ page: 1, limit: 10 })
       return res
     } catch (err) {
       error.value = err.message || '更新二手交易状态失败'
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
+   * 收藏/取消收藏
+   * @param {string} secondhandId - 二手交易ID
+   * @returns {Promise} - 返回收藏状态
+   */
+  const collect = async (secondhandId) => {
+    isLoading.value = true
+    error.value = null
+    try {
+      const res = await collectSecondhand(secondhandId)
+      // 收藏成功后刷新详情
+      await fetchSecondhandDetail(secondhandId)
+      return res
+    } catch (err) {
+      error.value = err.message || '收藏操作失败'
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  /**
+   * 点赞/取消点赞
+   * @param {string} secondhandId - 二手交易ID
+   * @returns {Promise} - 返回点赞状态和最新点赞数
+   */
+  const like = async (secondhandId) => {
+    isLoading.value = true
+    error.value = null
+    try {
+      const res = await likeSecondhand(secondhandId)
+      // 点赞成功后刷新详情
+      await fetchSecondhandDetail(secondhandId)
+      return res
+    } catch (err) {
+      error.value = err.message || '点赞操作失败'
       throw err
     } finally {
       isLoading.value = false
@@ -105,6 +147,8 @@ export const useSecondhandStore = defineStore('secondhand', () => {
     fetchSecondhandList,
     fetchSecondhandDetail,
     create,
-    updateStatus
+    updateStatus,
+    collect,
+    like
   }
 })

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getScoreList, getScoreDetail } from '@/apis/score'
+import { getScoreList, getScoreSummary } from '@/apis/score'
 
 /**
  * 成绩相关状态管理
@@ -9,7 +9,7 @@ import { getScoreList, getScoreDetail } from '@/apis/score'
 export const useScoreStore = defineStore('score', () => {
   // 状态
   const scoreList = ref([])
-  const scoreDetail = ref(null)
+  const scoreSummary = ref(null)
   const isLoading = ref(false)
   const error = ref(null)
 
@@ -34,19 +34,18 @@ export const useScoreStore = defineStore('score', () => {
   }
 
   /**
-   * 获取成绩详情
-   * @param {string} scoreId - 成绩ID
-   * @returns {Promise} - 返回成绩详情
+   * 获取成绩汇总
+   * @returns {Promise} - 返回绩点(GPA)、平均分、排名等汇总数据
    */
-  const fetchScoreDetail = async (scoreId) => {
+  const fetchScoreSummary = async () => {
     isLoading.value = true
     error.value = null
     try {
-      const res = await getScoreDetail(scoreId)
-      scoreDetail.value = res
+      const res = await getScoreSummary()
+      scoreSummary.value = res
       return res
     } catch (err) {
-      error.value = err.message || '获取成绩详情失败'
+      error.value = err.message || '获取成绩汇总失败'
       throw err
     } finally {
       isLoading.value = false
@@ -55,10 +54,10 @@ export const useScoreStore = defineStore('score', () => {
 
   return {
     scoreList,
-    scoreDetail,
+    scoreSummary,
     isLoading,
     error,
     fetchScoreList,
-    fetchScoreDetail
+    fetchScoreSummary
   }
 })

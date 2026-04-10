@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { searchAll } from '@/apis/search'
+import { globalSearch } from '@/apis/search'
 
 /**
  * 搜索相关状态管理
@@ -21,7 +21,7 @@ export const useSearchStore = defineStore('search', () => {
     isLoading.value = true
     error.value = null
     try {
-      const res = await searchAll(params)
+      const res = await globalSearch(params)
       searchResults.value = res.list
       return res
     } catch (err) {

@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getExamPlanList, getExamPlanDetail } from '@/apis/exam'
+import { getExamList, getExamDetail } from '@/apis/exam'
 
 /**
- * 考试安排相关状态管理
+ * 考试相关状态管理
  * 使用Pinia组合式API写法
  */
 export const useExamStore = defineStore('exam', () => {
@@ -14,19 +14,19 @@ export const useExamStore = defineStore('exam', () => {
   const error = ref(null)
 
   /**
-   * 获取考试安排列表
+   * 获取考试列表
    * @param {object} params - 查询参数
-   * @returns {Promise} - 返回考试安排列表
+   * @returns {Promise} - 返回考试列表
    */
   const fetchExamList = async (params) => {
     isLoading.value = true
     error.value = null
     try {
-      const res = await getExamPlanList(params)
+      const res = await getExamList(params)
       examList.value = res.list
       return res
     } catch (err) {
-      error.value = err.message || '获取考试安排列表失败'
+      error.value = err.message || '获取考试列表失败'
       throw err
     } finally {
       isLoading.value = false
@@ -34,19 +34,19 @@ export const useExamStore = defineStore('exam', () => {
   }
 
   /**
-   * 获取考试安排详情
+   * 获取考试详情
    * @param {string} examId - 考试ID
-   * @returns {Promise} - 返回考试安排详情
+   * @returns {Promise} - 返回考试详情
    */
   const fetchExamDetail = async (examId) => {
     isLoading.value = true
     error.value = null
     try {
-      const res = await getExamPlanDetail(examId)
+      const res = await getExamDetail(examId)
       examDetail.value = res
       return res
     } catch (err) {
-      error.value = err.message || '获取考试安排详情失败'
+      error.value = err.message || '获取考试详情失败'
       throw err
     } finally {
       isLoading.value = false
