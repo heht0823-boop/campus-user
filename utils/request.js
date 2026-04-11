@@ -1,5 +1,5 @@
 // 基础配置
-const baseURL = "http://localhost:3000/api";
+const baseURL = "http://192.168.56.1:3000/api";
 const timeout = 5000;
 
 // 防重复请求集合
