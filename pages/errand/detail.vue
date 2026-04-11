@@ -58,7 +58,7 @@
       <text class="text-title">发布人信息</text>
       <view class="divider mt-20"></view>
       <view class="flex mt-30">
-        <image src="/static/avatar/default.png" class="user-avatar"></image>
+        <image src="/static/icons/avatar.png" class="user-avatar"></image>
         <view class="ml-30 flex-1">
           <text class="text-content">{{ orderInfo.nickName }}</text>
           <view class="text-desc mt-10">校园实名认证用户</view>
@@ -114,7 +114,7 @@ onLoad((options) => {
 
 // 计算属性获取订单详情数据
 const orderInfo = computed(() => {
-  const data = errandStore.errandDetail?.data;
+  const data = errandStore.errandDetail;
   if (!data) {
     return {
       id: "",

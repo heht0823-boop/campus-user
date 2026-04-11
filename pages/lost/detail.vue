@@ -77,82 +77,82 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-import { useLostFoundStore } from '@/store/lostFound'
+import { ref, onMounted, computed } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
+import { useLostFoundStore } from "@/store/lostFound";
 
-const lostFoundStore = useLostFoundStore()
+const lostFoundStore = useLostFoundStore();
 
 // 页面加载时获取参数
 onLoad((options) => {
-  const { id } = options
+  const { id } = options;
   if (id) {
-    fetchDetail(id)
+    fetchDetail(id);
   }
-})
+});
 
 // 计算属性获取详情数据
 const detail = computed(() => {
-  const data = lostFoundStore.lostFoundDetail?.data
+  const data = lostFoundStore.lostFoundDetail;
   if (!data) {
     return {
-      id: '',
-      title: '加载中...',
-      time: '',
-      place: '',
-      type: '',
-      desc: '',
-      status: '',
+      id: "",
+      title: "加载中...",
+      time: "",
+      place: "",
+      type: "",
+      desc: "",
+      status: "",
       images: [],
-      contactName: '',
-      contactPhone: '',
-      comments: []
-    }
+      contactName: "",
+      contactPhone: "",
+      comments: [],
+    };
   }
   return {
-    id: data.id || '',
-    title: data.title || '加载中...',
-    time: data.time || '',
-    place: data.location || '',
-    type: data.type || '',
-    desc: data.desc || '',
-    status: data.status || '',
+    id: data.id || "",
+    title: data.title || "加载中...",
+    time: data.time || "",
+    place: data.location || "",
+    type: data.type || "",
+    desc: data.desc || "",
+    status: data.status || "",
     images: data.images || [],
-    contactName: data.nickname || '',
-    contactPhone: data.contact || '',
-    comments: data.comments || []
-  }
-})
+    contactName: data.nickname || "",
+    contactPhone: data.contact || "",
+    comments: data.comments || [],
+  };
+});
 
 // 获取失物招领详情
 const fetchDetail = async (id) => {
   try {
-    await lostFoundStore.fetchLostFoundDetail(id)
+    await lostFoundStore.fetchLostFoundDetail(id);
   } catch (error) {
-    console.error('获取失物招领详情失败:', error)
+    console.error("获取失物招领详情失败:", error);
     uni.showToast({
-      title: '获取失物招领详情失败',
-      icon: 'none'
-    })
+      title: "获取失物招领详情失败",
+      icon: "none",
+    });
   }
-}
+};
 
 // 预览图片
 const previewImage = (index) => {
   uni.previewImage({
     current: detail.value.images[index],
-    urls: detail.value.images
-  })
-}
+    urls: detail.value.images,
+  });
+};
 
 // 联系发布者
 const contactOwner = () => {
   uni.showModal({
-    title: '联系发布者',
-    content: `联系人：${detail.value.contactName || '匿名用户'}\n联系方式：${detail.value.contactPhone || '请通过平台联系'}`,
-    showCancel: false
-  })
-}
+    title: "联系发布者",
+    content: `联系人：${detail.value.contactName || "匿名用户"}\n联系方式：${detail.value.contactPhone || "请通过平台联系"}`,
+    showCancel: false,
+  });
+};
 </script>
 
 <style scoped>

@@ -50,7 +50,7 @@ onLoad((options) => {
 
 // 计算属性获取详情数据
 const detail = computed(() => {
-  const data = eduStore.noticeDetail?.data;
+  const data = eduStore.noticeDetail;
   if (!data) {
     return {
       id: "",

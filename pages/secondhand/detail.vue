@@ -61,7 +61,7 @@ onLoad((options) => {
 
 // 计算属性获取商品详情数据
 const info = computed(() => {
-  const data = secondhandStore.secondhandDetail?.data;
+  const data = secondhandStore.secondhandDetail;
   if (!data) {
     return {
       id: "",
