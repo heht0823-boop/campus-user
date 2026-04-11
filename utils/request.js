@@ -13,16 +13,17 @@ const pendingRequests = new Set();
 function request(options) {
   return new Promise((resolve, reject) => {
     // 构建请求配置
+    const { url, ...restOptions } = options;
     const config = {
-      url: baseURL + options.url,
-      method: options.method || "GET",
+      url: baseURL + url,
+      method: restOptions.method || "GET",
       timeout,
-      data: options.data || {},
+      data: restOptions.data || {},
       header: {
         "Content-Type": "application/json",
-        ...options.header,
+        ...restOptions.header,
       },
-      ...options,
+      ...restOptions,
     };
 
     // 1. 自动携带 Token

@@ -34,27 +34,29 @@ import { ref } from "vue";
 const isLogging = ref(false);
 
 const wechatLogin = async () => {
-  if (isLogging.value) return;
+    if (isLogging.value) return;
 
-  isLogging.value = true;
+    isLogging.value = true;
 
-  const AuthStore = useAuthStore();
-  const code = "123456";
+    const AuthStore = useAuthStore();
+    const code = "123456";
 
-  try {
-    await AuthStore.login(code);
-    console.log("正在登录...");
+    try {
+      console.log("开始登录，code:", code);
+      const res = await AuthStore.login(code);
+      console.log("登录成功，结果:", res);
 
-    uni.switchTab({ url: "/pages/home/index" });
-  } catch (error) {
-    uni.showToast({
-      title: error.message || "登录失败",
-      icon: "none",
-    });
-  } finally {
-    isLogging.value = false;
-  }
-};
+      uni.switchTab({ url: "/pages/home/index" });
+    } catch (error) {
+      console.log("登录失败，错误:", error);
+      uni.showToast({
+        title: error.message || "登录失败",
+        icon: "none",
+      });
+    } finally {
+      isLogging.value = false;
+    }
+  };
 const showAgreement = () => {
   // 显示用户协议
   uni.showModal({
