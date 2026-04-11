@@ -55,7 +55,7 @@
       <text class="text-title">联系人信息</text>
       <view class="divider mt-20"></view>
       <view class="flex mt-20">
-        <image src="/static/avatar/default.png" class="user-avatar"></image>
+        <image src="/static/icons/avatar.png" class="user-avatar"></image>
         <view class="ml-30 flex-1">
           <text class="text-content">{{
             detail.contactName || "匿名用户"
@@ -162,7 +162,9 @@ const contactOwner = () => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@import "@/styles/common.scss";
+
 .page-container {
   padding: 20rpx;
   padding-bottom: 120rpx;
@@ -170,77 +172,9 @@ const contactOwner = () => {
 
 .card {
   background: #fff;
-  border-radius: 12rpx;
+  border-radius: 20rpx;
   padding: 30rpx;
-}
-
-.mt-20 {
-  margin-top: 20rpx;
-}
-
-.mt-10 {
-  margin-top: 10rpx;
-}
-
-.mb-20 {
-  margin-bottom: 20rpx;
-}
-
-.ml-30 {
-  margin-left: 30rpx;
-}
-
-.p-30 {
-  padding: 30rpx;
-}
-
-.flex {
-  display: flex;
-}
-
-.flex-between {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.flex-1 {
-  flex: 1;
-}
-
-.text-title {
-  font-size: 32rpx;
-  color: #333;
-  font-weight: bold;
-}
-
-.text-content {
-  font-size: 28rpx;
-  color: #333;
-}
-
-.text-desc {
-  font-size: 28rpx;
-  color: #666;
-}
-
-.text-tip {
-  font-size: 24rpx;
-  color: #999;
-}
-
-.divider {
-  height: 1rpx;
-  background: #f0f0f0;
-  margin: 20rpx 0;
-}
-
-.tag {
-  padding: 8rpx 20rpx;
-  background: #e8f4f8;
-  color: #2a9d8f;
-  border-radius: 8rpx;
-  font-size: 24rpx;
+  margin: 20rpx;
 }
 
 .image-list {
@@ -261,12 +195,11 @@ const contactOwner = () => {
   border-radius: 50%;
 }
 
-.btn {
-  background: #2a9d8f;
-  color: #fff;
-  text-align: center;
-  padding: 24rpx 0;
-  border-radius: 12rpx;
-  font-size: 32rpx;
+.tag {
+  padding: 8rpx 20rpx;
+  background: #e8f4f8;
+  color: #2a9d8f;
+  border-radius: 8rpx;
+  font-size: 24rpx;
 }
 </style>

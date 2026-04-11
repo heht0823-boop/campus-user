@@ -37,40 +37,43 @@
 
     <!-- 课程列表 -->
     <view class="course-list">
-      <template v-for="item in courseList" :key="item.id">
-        <!-- 课程项 -->
-        <view class="course-item">
-          <view
-            class="time-col"
-            :style="{ borderLeft: `6rpx solid ${item.color}` }"
-          >
-            <text class="section">{{ item.section }}</text>
-            <text class="time">{{ item.time }}</text>
-          </view>
-          <view class="info-col">
-            <text class="course-name">{{ item.name }}</text>
-            <view class="course-detail">
-              <view class="detail-item">
-                <text>{{ item.teacher }}</text>
-              </view>
-              <view class="detail-item">
-                <text>{{ item.classroom }}</text>
+      <template v-if="timetableList.length > 0">
+        <template v-for="item in timetableList" :key="item.id">
+          <!-- 课程项 -->
+          <view class="course-item">
+            <view
+              class="time-col"
+              :style="{ borderLeft: `6rpx solid ${item.color || '#0066cc'}` }"
+            >
+              <text class="section">{{ item.section }}</text>
+              <text class="time">{{ item.start_time }}</text>
+            </view>
+            <view class="info-col">
+              <text class="course-name">{{ item.course_name }}</text>
+              <view class="course-detail">
+                <view class="detail-item">
+                  <text>{{ item.teacher_name }}</text>
+                </view>
+                <view class="detail-item">
+                  <text>{{ item.classroom }}</text>
+                </view>
               </view>
             </view>
           </view>
-        </view>
 
-        <!-- 在 3-4 节后面 插入午休 -->
-        <view v-if="item.section === '3-4' && showRest" class="rest-box">
-          <image
-            class="rest-icon"
-            src="/static/icons/functionIcon/休息图标.png"
-            mode="aspectFit"
-          />
-          <view class="rest-text">午间休息</view>
-          <view class="rest-time">12:00-14:00</view>
-        </view>
+          <!-- 在 3-4 节后面 插入午休 -->
+          <view v-if="item.section === '3-4' && showRest" class="rest-box">
+            <image
+              class="rest-icon"
+              src="/static/icons/functionIcon/休息图标.png"
+              mode="aspectFit"
+            />
+            <view class="rest-text">午间休息</view>
+            <view class="rest-time">12:00-14:00</view>
+          </view>
+        </template>
       </template>
+      <empty v-else content="今日没有课程安排" />
     </view>
 
     <!-- 底部按钮 -->
@@ -82,76 +85,83 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
+import { useTimetableStore } from "@/store/timetable";
+import empty from "@/components/empty.vue";
+
+const timetableStore = useTimetableStore();
 
 // 当前周次
-const currentWeek = ref(12);
+const currentWeek = ref(1);
 
 // 星期切换
 const dayList = ref([
-  { week: "MON", date: "14", day: 1, active: true },
-  { week: "TUE", date: "15", day: 2, active: false },
-  { week: "WED", date: "16", day: 3, active: false },
-  { week: "THU", date: "17", day: 4, active: false },
-  { week: "FRI", date: "18", day: 5, active: false },
+  { week: "MON", date: "", day: 1, active: true },
+  { week: "TUE", date: "", day: 2, active: false },
+  { week: "WED", date: "", day: 3, active: false },
+  { week: "THU", date: "", day: 4, active: false },
+  { week: "FRI", date: "", day: 5, active: false },
 ]);
 
-// 课程列表
-const courseList = ref([
-  {
-    id: 1,
-    section: "1-2",
-    time: "08:30",
-    name: "高级程序设计(Python)",
-    teacher: "张教授",
-    classroom: "信息楼A302",
-    color: "#0066cc",
-  },
-  {
-    id: 2,
-    section: "3-4",
-    time: "10:10",
-    name: "数字媒体艺术概论",
-    teacher: "李老师",
-    classroom: "艺术馆201",
-    color: "#0099ff",
-  },
-  {
-    id: 3,
-    section: "5-6",
-    time: "14:00",
-    name: "大学英语（四）",
-    teacher: "外教",
-    classroom: "教学楼101",
-    color: "#ff9900",
-  },
-]);
+// 计算属性获取课程列表
+const timetableList = computed(() => {
+  return timetableStore.timetableList || [];
+});
 
 // 是否显示午休
 const showRest = ref(false);
 
 // 检查是否显示午休
 const checkRestTime = () => {
-  const has34 = courseList.value.some((c) => c.section === "3-4");
-  const has56 = courseList.value.some((c) => c.section === "5-6");
+  const has34 = timetableList.value.some((c) => c.section === "3-4");
+  const has56 = timetableList.value.some((c) => c.section === "5-6");
   showRest.value = has34 && has56;
 };
 
-onMounted(() => {
-  checkRestTime();
-});
-
-// 上一周 / 下一周
-const prevWeek = () => {
-  if (currentWeek.value > 1) {
-    currentWeek.value--;
-    checkRestTime();
+// 获取周日期
+const fetchWeekDates = async () => {
+  try {
+    await timetableStore.fetchWeekDates({ week: currentWeek.value });
+    // 更新日期栏
+    if (timetableStore.weekDates.length > 0) {
+      dayList.value = dayList.value.map((item, index) => ({
+        ...item,
+        date: timetableStore.weekDates[index]?.split('-')[2] || ''
+      }));
+    }
+  } catch (error) {
+    console.error('获取周日期失败:', error);
   }
 };
 
-const nextWeek = () => {
+// 获取课表数据
+const fetchTimetableData = async () => {
+  try {
+    await timetableStore.fetchTimetableList({ week: currentWeek.value });
+    checkRestTime();
+  } catch (error) {
+    console.error('获取课表失败:', error);
+  }
+};
+
+onMounted(async () => {
+  await fetchWeekDates();
+  await fetchTimetableData();
+});
+
+// 上一周 / 下一周
+const prevWeek = async () => {
+  if (currentWeek.value > 1) {
+    currentWeek.value--;
+    await fetchWeekDates();
+    await fetchTimetableData();
+  }
+};
+
+const nextWeek = async () => {
   currentWeek.value++;
-  checkRestTime();
+  await fetchWeekDates();
+  await fetchTimetableData();
 };
 
 // 切换星期
@@ -160,17 +170,18 @@ const changeDay = (day) => {
     ...item,
     active: item.day === day,
   }));
-  checkRestTime();
+  // 这里可以根据需要添加按天筛选课程的逻辑
 };
 
 // 刷新 / 导入课表
-const refresh = () => {
+const refresh = async () => {
+  await fetchTimetableData();
   uni.showToast({ title: "刷新成功", icon: "success" });
 };
 
 const importCourse = () => {
   uni.navigateTo({
-  	url:'/pages/timetable/publish'
+   url:'/pages/timetable/publish'
   })
 };
 </script>
