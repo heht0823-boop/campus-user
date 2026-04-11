@@ -56,7 +56,7 @@
       <view class="divider mt-20"></view>
       <view class="flex mt-20">
         <image src="/static/icons/avatar.png" class="user-avatar"></image>
-        <view class="ml-30 flex-1">
+        <view class="ml-20 flex-1">
           <text class="text-content">{{
             detail.contactName || "匿名用户"
           }}</text>

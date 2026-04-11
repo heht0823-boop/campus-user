@@ -1,4 +1,4 @@
-@import './variables.scss';
+@import "./variables.scss";
 
 /* ==============================
   四川大学锦江学院小程序
@@ -52,21 +52,45 @@
 }
 
 /* 间距工具类 */
-.mt-20 { margin-top: $spacing-20; }
-.mt-30 { margin-top: $spacing-30; }
-.mb-20 { margin-bottom: $spacing-20; }
-.mb-30 { margin-bottom: $spacing-30; }
-.ml-10 {margin-left:$spacing-10; }
-.ml-20 {margin-left:$spacing-20;}
-.mr-10 { margin-right: 10rpx; }
-.mr-20 { margin-right: 20rpx; }
-.mr-30 { margin-right: 30rpx; }
-.mt-10 { margin-top: 10rpx; }
-.p-20 { padding: $spacing-20; }
-.p-30 { padding: $spacing-30; }
-.pb-120 { padding-bottom: 120rpx; }
-
-
+.mt-20 {
+  margin-top: $spacing-20;
+}
+.mt-30 {
+  margin-top: $spacing-30;
+}
+.mb-20 {
+  margin-bottom: $spacing-20;
+}
+.mb-30 {
+  margin-bottom: $spacing-30;
+}
+.ml-10 {
+  margin-left: $spacing-10;
+}
+.ml-20 {
+  margin-left: $spacing-20;
+}
+.mr-10 {
+  margin-right: 10rpx;
+}
+.mr-20 {
+  margin-right: 20rpx;
+}
+.mr-30 {
+  margin-right: 30rpx;
+}
+.mt-10 {
+  margin-top: 10rpx;
+}
+.p-20 {
+  padding: $spacing-20;
+}
+.p-30 {
+  padding: $spacing-30;
+}
+.pb-120 {
+  padding-bottom: 120rpx;
+}
 
 /* 卡片 */
 .card {
@@ -169,10 +193,22 @@
 }
 
 /* 弹性布局快捷类（省去每次写flex）*/
-.flex { display: flex; }
-.flex-center { display: flex; align-items: center; justify-content: center; }
-.flex-between { display: flex; align-items: center; justify-content: space-between; }
-.flex-1 { flex: 1; }
+.flex {
+  display: flex;
+}
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flex-1 {
+  flex: 1;
+}
 
 /* 圆角全屏卡片（弹窗/提示块常用）*/
 .card-round-full {
@@ -206,8 +242,8 @@
   height: 100rpx;
   border-radius: 50%;
 }
-.small-avatar{
-	width: 60rpx;
-	height: 60rpx;
-	border-radius: 50%;
+.small-avatar {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
 }
