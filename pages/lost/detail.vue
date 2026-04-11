@@ -85,14 +85,6 @@ import { useHomeStore } from "@/store/home";
 const lostFoundStore = useLostFoundStore();
 const homeStore = useHomeStore();
 
-// 页面加载时获取参数
-onLoad((options) => {
-  const { id } = options;
-  if (id) {
-    fetchDetail(id);
-  }
-});
-
 // 页面参数
 const pageId = ref("");
 
