@@ -1,12 +1,14 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import {
-  getTimetableList,
   getTodayTimetable,
   getWeekDates,
   importTimetable,
   updateTimetable,
   deleteTimetable,
+  getSemesterList,
+  getWeekTimetable,
+  getDayTimetable,
 } from "@/apis/timetable";
 
 /**
@@ -18,23 +20,68 @@ export const useTimetableStore = defineStore("timetable", () => {
   const timetableList = ref([]);
   const todayTimetable = ref([]);
   const weekDates = ref([]);
+  const semesters = ref([]);
+  const currentSemester = ref("");
   const isLoading = ref(false);
   const error = ref(null);
 
   /**
-   * 获取某周课表
-   * @param {object} params - 查询参数
-   * @returns {Promise} - 返回课表数据
+   * 获取学期列表
+   * @returns {Promise} - 返回学期列表
    */
-  const fetchTimetableList = async (params) => {
+  const fetchSemesterList = async () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const res = await getTimetableList(params);
-      timetableList.value = res?.list || [];
+      const res = await getSemesterList();
+      semesters.value = res?.semesters || [];
+      // 设置默认学期为第一个
+      if (semesters.value.length > 0 && !currentSemester.value) {
+        currentSemester.value = semesters.value[0].id;
+      }
       return res;
     } catch (err) {
-      error.value = err.message || "获取课表列表失败";
+      error.value = err.message || "获取学期列表失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 获取指定周的课表
+   * @param {object} params - 查询参数
+   * @returns {Promise} - 返回周课表数据
+   */
+  const fetchWeekTimetable = async (params) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getWeekTimetable(params);
+      timetableList.value = res?.courses || [];
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取周课表失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 获取指定天的课表
+   * @param {object} params - 查询参数
+   * @returns {Promise} - 返回天课表数据
+   */
+  const fetchDayTimetable = async (params) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getDayTimetable(params);
+      timetableList.value = res?.courses || [];
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取天课表失败";
       throw err;
     } finally {
       isLoading.value = false;
@@ -91,7 +138,10 @@ export const useTimetableStore = defineStore("timetable", () => {
     try {
       const res = await importTimetable(data);
       // 导入成功后刷新课表
-      await fetchTimetableList({ week: 1 });
+      await fetchWeekTimetable({
+        semester: currentSemester.value || "2025-2026-1",
+        week: 1,
+      });
       return res;
     } catch (err) {
       error.value = err.message || "导入课程失败";
@@ -113,7 +163,10 @@ export const useTimetableStore = defineStore("timetable", () => {
     try {
       const res = await updateTimetable(id, data);
       // 编辑成功后刷新课表
-      await fetchTimetableList({ week: 1 });
+      await fetchWeekTimetable({
+        semester: currentSemester.value || "2025-2026-1",
+        week: 1,
+      });
       return res;
     } catch (err) {
       error.value = err.message || "编辑课程失败";
@@ -134,7 +187,10 @@ export const useTimetableStore = defineStore("timetable", () => {
     try {
       const res = await deleteTimetable(id);
       // 删除成功后刷新课表
-      await fetchTimetableList({ week: 1 });
+      await fetchWeekTimetable({
+        semester: currentSemester.value || "2025-2026-1",
+        week: 1,
+      });
       return res;
     } catch (err) {
       error.value = err.message || "删除课程失败";
@@ -148,11 +204,15 @@ export const useTimetableStore = defineStore("timetable", () => {
     timetableList,
     todayTimetable,
     weekDates,
+    semesters,
+    currentSemester,
     isLoading,
     error,
-    fetchTimetableList,
     fetchTodayTimetable,
     fetchWeekDates,
+    fetchSemesterList,
+    fetchWeekTimetable,
+    fetchDayTimetable,
     importCourses,
     editCourse,
     removeCourse,

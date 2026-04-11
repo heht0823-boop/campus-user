@@ -6,9 +6,7 @@
         <image class="icon-arrow" src="/static/icons/arrow-left.png" />
       </view>
       <view class="nav-title">手动导入课表</view>
-      <view class="nav-right">
-        <image class="icon-arrow" src="/static/icons/arrow-down.png" />
-      </view>
+      <view class="nav-right"></view>
     </view>
 
     <!-- 基础信息 -->
@@ -97,18 +95,27 @@
         <view class="label text-content">上课地点</view>
         <input
           class="input mt-20"
-          v-model="formData.location"
+          v-model="formData.classroom"
           placeholder="如：10-501"
         />
       </view>
 
       <view class="form-item mt-30">
         <view class="label text-content">学期</view>
-        <input
-          class="input mt-20"
-          v-model="formData.semester"
-          placeholder="如：2025-2026-1"
-        />
+        <picker
+          mode="selector"
+          :range="semesterOptions"
+          :value="semesterIndex"
+          @change="onSemesterChange"
+          class="input select-box mt-20"
+        >
+          <view class="select-inner">
+            <text class="select-text">{{
+              formData.semester || "选择学期"
+            }}</text>
+            <image class="icon-arrow" src="/static/icons/arrow-down.png" />
+          </view>
+        </picker>
       </view>
     </view>
 
@@ -147,7 +154,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useTimetableStore } from "@/store/timetable";
 
 const timetableStore = useTimetableStore();
@@ -156,10 +163,10 @@ const timetableStore = useTimetableStore();
 const formData = ref({
   courseName: "",
   teacherName: "",
-  location: "",
+  classroom: "",
   startTime: "08:00",
   endTime: "09:35",
-  semester: "2025-2026-1",
+  semester: "",
 });
 
 // 星期选择
@@ -183,6 +190,17 @@ const weekList = ref([
 const selectedWeeks = ref([
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
 ]);
+
+// 学期相关
+const semesters = computed(() => {
+  return timetableStore.semesters || [];
+});
+
+const semesterOptions = computed(() => {
+  return semesters.value.map((item) => item.name);
+});
+
+const semesterIndex = ref(0);
 
 // 切换周次
 const toggleWeek = (week) => {
@@ -237,9 +255,31 @@ const onSectionChange = (e) => {
   }
 };
 
+// 选择学期
+const onSemesterChange = (e) => {
+  const index = e.detail.value;
+  semesterIndex.value = index;
+  if (semesters.value[index]) {
+    formData.value.semester = semesters.value[index].id;
+  }
+};
+
 // 返回
 const goBack = () => {
   uni.navigateBack();
+};
+
+// 获取学期列表
+const fetchSemesterList = async () => {
+  try {
+    await timetableStore.fetchSemesterList();
+    // 设置默认学期
+    if (semesters.value.length > 0 && !formData.value.semester) {
+      formData.value.semester = semesters.value[0].id;
+    }
+  } catch (error) {
+    console.error("获取学期列表失败:", error);
+  }
 };
 
 // 提交
@@ -253,8 +293,12 @@ const handleSubmit = async () => {
     uni.showToast({ title: "请输入老师姓名", icon: "none" });
     return;
   }
-  if (!formData.value.location) {
+  if (!formData.value.classroom) {
     uni.showToast({ title: "请输入上课地点", icon: "none" });
+    return;
+  }
+  if (!formData.value.semester) {
+    uni.showToast({ title: "请选择学期", icon: "none" });
     return;
   }
   if (selectedWeeks.value.length === 0) {
@@ -264,15 +308,20 @@ const handleSubmit = async () => {
 
   // 准备提交数据
   const data = {
-    courseName: formData.value.courseName,
-    teacherName: formData.value.teacherName,
-    location: formData.value.location,
-    week: selectedWeekIndex.value + 1, // 转换为1-7的数字
-    section: selectedSectionText.value,
-    selectedWeeks: selectedWeeks.value,
-    semester: formData.value.semester,
-    startTime: formData.value.startTime,
-    endTime: formData.value.endTime,
+    courses: [
+      {
+        courseName: formData.value.courseName,
+        teacherName: formData.value.teacherName,
+        classroom: formData.value.classroom,
+        dayOfWeek: selectedWeekIndex.value + 1, // 转换为1-7的数字
+        section: selectedSectionText.value,
+        startTime: formData.value.startTime,
+        endTime: formData.value.endTime,
+        weeks: selectedWeeks.value,
+        color: "#4CAF50", // 默认颜色
+        semester: formData.value.semester,
+      },
+    ],
   };
 
   try {
@@ -287,6 +336,10 @@ const handleSubmit = async () => {
     uni.showToast({ title: "提交失败", icon: "none" });
   }
 };
+
+onMounted(async () => {
+  await fetchSemesterList();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -355,9 +408,13 @@ const handleSubmit = async () => {
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  height: 100%;
 }
 picker.input {
   display: block;
+  min-height: 92rpx;
+  padding: 20rpx;
+  box-sizing: border-box;
 }
 
 .select-text {

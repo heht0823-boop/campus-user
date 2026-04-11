@@ -1,10 +1,24 @@
 <template>
   <view class="page">
+    <!-- 学期选择 -->
+    <view class="semester-bar">
+      <picker
+        mode="selector"
+        :range="semesterOptions"
+        :value="semesterIndex"
+        @change="onSemesterChange"
+      >
+        <view class="semester-select">
+          <text class="semester-text">{{ currentSemester || "选择学期" }}</text>
+          <image class="arrow" src="/static/icons/arrow-down.png" />
+        </view>
+      </picker>
+    </view>
+
     <!-- 周数标题 -->
     <view class="week-bar">
       <view class="week-title">
         <text class="title">第{{ currentWeek }}周</text>
-        <image class="arrow" src="/static/icons/arrow-down.png" />
       </view>
       <view class="week-nav">
         <image
@@ -46,13 +60,13 @@
               :style="{ borderLeft: `6rpx solid ${item.color || '#0066cc'}` }"
             >
               <text class="section">{{ item.section }}</text>
-              <text class="time">{{ item.start_time }}</text>
+              <text class="time">{{ item.startTime }}</text>
             </view>
             <view class="info-col">
-              <text class="course-name">{{ item.course_name }}</text>
+              <text class="course-name">{{ item.courseName }}</text>
               <view class="course-detail">
                 <view class="detail-item">
-                  <text>{{ item.teacher_name }}</text>
+                  <text>{{ item.teacherName }}</text>
                 </view>
                 <view class="detail-item">
                   <text>{{ item.classroom }}</text>
@@ -96,16 +110,38 @@ const currentWeek = ref(1);
 
 // 星期切换
 const dayList = ref([
-  { week: "MON", date: "", day: 1, active: true },
-  { week: "TUE", date: "", day: 2, active: false },
-  { week: "WED", date: "", day: 3, active: false },
-  { week: "THU", date: "", day: 4, active: false },
-  { week: "FRI", date: "", day: 5, active: false },
+  { week: "周一", date: "", day: 1, active: true },
+  { week: "周二", date: "", day: 2, active: false },
+  { week: "周三", date: "", day: 3, active: false },
+  { week: "周四", date: "", day: 4, active: false },
+  { week: "周五", date: "", day: 5, active: false },
 ]);
 
 // 计算属性获取课程列表
 const timetableList = computed(() => {
   return timetableStore.timetableList || [];
+});
+
+// 计算属性获取学期列表
+const semesters = computed(() => {
+  return timetableStore.semesters || [];
+});
+
+// 学期选项
+const semesterOptions = computed(() => {
+  return semesters.value.map((item) => item.name);
+});
+
+// 学期索引
+const semesterIndex = ref(0);
+
+// 计算属性获取当前学期
+const currentSemester = computed({
+  get: () => timetableStore.currentSemester,
+  set: (value) => {
+    timetableStore.currentSemester = value;
+    fetchTimetableData();
+  },
 });
 
 // 是否显示午休
@@ -122,15 +158,15 @@ const checkRestTime = () => {
 const fetchWeekDates = async () => {
   try {
     await timetableStore.fetchWeekDates({
+      semester: currentSemester.value || "2025-2026春",
       week: currentWeek.value,
-      semester: "2025-2026-1",
     });
     // 更新日期栏
     const dates = timetableStore.weekDates || [];
     if (dates.length > 0) {
       dayList.value = dayList.value.map((item, index) => ({
         ...item,
-        date: dates[index]?.split("-")[2] || "",
+        date: dates[index]?.date.slice(6, 10) || "",
       }));
     }
   } catch (error) {
@@ -141,9 +177,9 @@ const fetchWeekDates = async () => {
 // 获取课表数据
 const fetchTimetableData = async () => {
   try {
-    await timetableStore.fetchTimetableList({
+    await timetableStore.fetchWeekTimetable({
+      semester: currentSemester.value || "2025-2026-1",
       week: currentWeek.value,
-      semester: "2025-2026-1",
     });
     checkRestTime();
   } catch (error) {
@@ -151,7 +187,33 @@ const fetchTimetableData = async () => {
   }
 };
 
+// 获取学期列表
+const fetchSemesterList = async () => {
+  try {
+    await timetableStore.fetchSemesterList();
+    // 更新学期索引
+    const index = semesters.value.findIndex(
+      (item) => item.id === currentSemester.value,
+    );
+    if (index !== -1) {
+      semesterIndex.value = index;
+    }
+  } catch (error) {
+    console.error("获取学期列表失败:", error);
+  }
+};
+
+// 学期切换
+const onSemesterChange = (e) => {
+  const index = e.detail.value;
+  semesterIndex.value = index;
+  if (semesters.value[index]) {
+    currentSemester.value = semesters.value[index].id;
+  }
+};
+
 onMounted(async () => {
+  await fetchSemesterList();
   await fetchWeekDates();
   await fetchTimetableData();
 });
@@ -197,6 +259,21 @@ const importCourse = () => {
 .page {
   background: #f8f9fa;
   min-height: 100vh;
+}
+
+.semester-bar {
+  background: #fff;
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #eee;
+}
+.semester-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.semester-text {
+  font-size: 30rpx;
+  color: #333;
 }
 
 .week-bar {
