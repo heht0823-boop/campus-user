@@ -43,6 +43,7 @@ const wechatLogin = async () => {
 
   try {
     await AuthStore.login(code);
+    console.log("登录成功token:", AuthStore.token);
     uni.switchTab({ url: "/pages/home/index" });
   } catch (error) {
     uni.showToast({

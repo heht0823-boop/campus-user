@@ -60,7 +60,7 @@ function request(options) {
 
         // 后端统一成功：code === 200
         if (res.code === 200) {
-          resolve(res);
+          resolve(res.data);
         } else {
           // 业务异常
           uni.showToast({
@@ -181,7 +181,7 @@ export default {
             try {
               const response = JSON.parse(res.data);
               if (response.code === 200) {
-                resolve(response);
+                resolve(response.data);
               } else {
                 uni.showToast({
                   title: response.msg || "上传失败",
@@ -229,7 +229,7 @@ export default {
                 try {
                   const response = JSON.parse(res.data);
                   if (response.code === 200) {
-                    uploadResolve(response);
+                    uploadResolve(response.data);
                   } else {
                     uploadReject(response);
                   }
@@ -249,7 +249,7 @@ export default {
             uni.hideLoading();
             // 汇总所有上传结果
             const urls = results.map((result) => result.url);
-            resolve({ code: 200, urls });
+            resolve({ urls });
           })
           .catch((error) => {
             uni.hideLoading();

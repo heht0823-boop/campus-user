@@ -270,12 +270,8 @@ const onSearch = async () => {
     const SearchStore = useSearchStore();
     const res = await SearchStore.search({ keyword: key });
 
-    if (res.code === 200 && res.data) {
-      console.log("搜索结果:", res.data);
-      resultData.value = res.data;
-    } else {
-      resultData.value = {};
-    }
+    console.log("搜索结果:", res);
+    resultData.value = res;
   } catch (error) {
     console.error("搜索失败:", error);
     uni.showToast({

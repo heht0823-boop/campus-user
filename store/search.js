@@ -22,7 +22,8 @@ export const useSearchStore = defineStore('search', () => {
     error.value = null
     try {
       const res = await globalSearch(params)
-      searchResults.value = res.list
+      // 因为拦截器已经处理了 res.data，所以直接使用 res
+      searchResults.value = res
       return res
     } catch (err) {
       error.value = err.message || '搜索失败'
