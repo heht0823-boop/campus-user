@@ -141,7 +141,7 @@ const switchTab = async (index) => {
 // 获取成绩数据
 const fetchScoreData = async (semester) => {
   try {
-    const res = await scoreStore.fetchScoreList({ semester });
+    const res = await scoreStore.fetchScoreList();
     scoreData.value = res || {
       semesterList: ["全部学期"],
       activeSemester: "",

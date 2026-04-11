@@ -1,14 +1,5 @@
 <template>
   <view class="page-container">
-    <!-- 顶部导航栏 -->
-    <view class="nav-bar">
-      <view class="nav-left" @click="goBack">
-        <image class="icon-arrow" src="/static/icons/arrow-left.png" />
-      </view>
-      <view class="nav-title">手动导入课表</view>
-      <view class="nav-right"></view>
-    </view>
-
     <!-- 基础信息 -->
     <view class="card">
       <view class="section-title">基础信息</view>
@@ -111,7 +102,7 @@
         >
           <view class="select-inner">
             <text class="select-text">{{
-              formData.semester || "选择学期"
+              timetableStore.currentSemester || "选择学期"
             }}</text>
             <image class="icon-arrow" src="/static/icons/arrow-down.png" />
           </view>
@@ -263,12 +254,6 @@ const onSemesterChange = (e) => {
     formData.value.semester = semesters.value[index].id;
   }
 };
-
-// 返回
-const goBack = () => {
-  uni.navigateBack();
-};
-
 // 获取学期列表
 const fetchSemesterList = async () => {
   try {
@@ -345,20 +330,6 @@ onMounted(async () => {
 <style lang="scss" scoped>
 @import "@/styles/variables.scss";
 @import "@/styles/common.scss";
-
-.nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 30rpx;
-  background: $bg-white;
-
-  .nav-title {
-    font-size: $font-title;
-    font-weight: bold;
-    color: $main-color;
-  }
-}
 
 .section-title {
   font-size: $font-content;

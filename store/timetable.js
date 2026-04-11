@@ -24,7 +24,6 @@ export const useTimetableStore = defineStore("timetable", () => {
   const currentSemester = ref("");
   const isLoading = ref(false);
   const error = ref(null);
-
   /**
    * 获取学期列表
    * @returns {Promise} - 返回学期列表
@@ -37,7 +36,7 @@ export const useTimetableStore = defineStore("timetable", () => {
       semesters.value = res?.semesters || [];
       // 设置默认学期为第一个
       if (semesters.value.length > 0 && !currentSemester.value) {
-        currentSemester.value = semesters.value[0].id;
+        currentSemester.value = semesters.value[0].name;
       }
       return res;
     } catch (err) {
