@@ -24,17 +24,15 @@
       <view class="card" v-for="(item, index) in gradeList" :key="index">
         <view class="flex-between">
           <view class="flex-1">
-            <text class="text-title">{{ item.course_name }}</text>
+            <text class="text-title">{{ item.courseName }}</text>
             <view class="text-desc mt-20">
-              {{ item.course_type }} · {{ item.credit }} 学分
+              {{ item.courseType }} · {{ item.credit }} 学分
             </view>
           </view>
           <view class="text-right">
-            <text
-              class="text-title"
-              style="font-size: 48rpx; color: $main-color"
-              >{{ item.score }}</text
-            >
+            <text class="text-title" style="font-size: 48rpx; color: #3b82f6">{{
+              item.score
+            }}</text>
             <view class="text-desc" style="font-size: 24rpx">SCORE</view>
           </view>
         </view>
@@ -68,11 +66,9 @@
         ></image>
         <view>
           <view class="text-desc">TOTAL GPA</view>
-          <view
-            class="text-title"
-            style="font-size: 48rpx; color: $main-color"
-            >{{ totalGpa }}</view
-          >
+          <view class="text-title" style="font-size: 48rpx; color: #3b82f6">{{
+            totalGpa
+          }}</view>
         </view>
       </view>
       <view class="text-right">
@@ -89,40 +85,54 @@
 import empty from "@/components/empty.vue";
 import { ref, onMounted, computed } from "vue";
 import { useScoreStore } from "@/store/score";
+import { useTimetableStore } from "@/store/timetable";
 
 const scoreStore = useScoreStore();
+const timetableStore = useTimetableStore();
+
+// 响应数据
+const scoreData = ref({
+  semesterList: ["全部学期"],
+  activeSemester: "",
+  count: 0,
+  list: [],
+  totalGpa: 0,
+  totalCredits: 0,
+  requiredCredits: 0,
+});
 
 // 学期标签数据
-const tabs = ref(["全部学期", "2023-2024 秋", "2022-2023 春"]);
+const tabs = computed(() => {
+  return scoreData.value.semesterList || ["全部学期"];
+});
 const activeTab = ref(0);
 
 // 计算属性获取成绩列表
 const gradeList = computed(() => {
-  return scoreStore.scoreList || [];
+  return scoreData.value.list || [];
 });
 
 // 计算属性获取统计数据
 const totalGpa = computed(() => {
-  return scoreStore.scoreSummary?.gpa || 0;
+  return scoreData.value.totalGpa || 0;
 });
 
 const totalCredits = computed(() => {
-  return scoreStore.scoreSummary?.totalCredits || 0;
+  return scoreData.value.totalCredits || 0;
 });
 
 const requiredCredits = computed(() => {
-  return scoreStore.scoreSummary?.requiredCredits || 0;
+  return scoreData.value.requiredCredits || 0;
 });
 
 // 切换学期标签
 const switchTab = async (index) => {
   activeTab.value = index;
   // 根据 index 获取对应学期的成绩数据
+  const semesterList = scoreData.value.semesterList || [];
   let semester = "";
-  if (index === 1) {
-    semester = "2023-2024秋";
-  } else if (index === 2) {
-    semester = "2022-2023春";
+  if (index > 0 && semesterList[index]) {
+    semester = semesterList[index];
   }
 
   await fetchScoreData(semester);
@@ -131,14 +141,27 @@ const switchTab = async (index) => {
 // 获取成绩数据
 const fetchScoreData = async (semester) => {
   try {
-    await scoreStore.fetchScoreList({ semester });
-    await scoreStore.fetchScoreSummary();
+    const res = await scoreStore.fetchScoreList({ semester });
+    scoreData.value = res || {
+      semesterList: ["全部学期"],
+      activeSemester: "",
+      count: 0,
+      list: [],
+      totalGpa: 0,
+      totalCredits: 0,
+      requiredCredits: 0,
+    };
   } catch (error) {
     console.error("获取成绩数据失败:", error);
   }
 };
 
 onMounted(async () => {
+  // 获取学期列表
+  if (timetableStore.semesters.length === 0) {
+    await timetableStore.fetchSemesterList();
+  }
+  // 获取成绩数据
   await fetchScoreData();
 });
 </script>
