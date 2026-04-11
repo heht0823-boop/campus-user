@@ -7,7 +7,9 @@
 
     <!-- 商品信息 -->
     <view class="card">
-      <text class="text-main" style="font-size:44rpx; font-weight:bold;">¥{{ info.price }}</text>
+      <text class="text-main" style="font-size: 44rpx; font-weight: bold"
+        >¥{{ info.price }}</text
+      >
       <text class="text-title mt-20">{{ info.name }}</text>
       <view class="text-desc mt-20">{{ info.time }} · {{ info.status }}</view>
     </view>
@@ -37,39 +39,82 @@
       <view class="btn" v-if="info.status === '可出售'" @click="contact">
         立即联系
       </view>
-      <view class="btn" v-else style="background:#999;">
-        已售出
-      </view>
+      <view class="btn" v-else style="background: #999"> 已售出 </view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
+import { useSecondhandStore } from "@/store/secondhand";
 
-const info = ref({
-  id: '',
-  name: '加载中...',
-  cover: '/static/goods/default.png',
-  price: 0,
-  status: '可出售',
-  time: '',
-  desc: '加载中...',
-  nickname: '匿名用户'
-})
+const secondhandStore = useSecondhandStore();
+
+// 页面加载时获取参数
+onLoad((options) => {
+  const { id } = options;
+  if (id) {
+    fetchDetail(id);
+  }
+});
+
+// 计算属性获取商品详情数据
+const info = computed(() => {
+  const data = secondhandStore.secondhandDetail?.data;
+  if (!data) {
+    return {
+      id: "",
+      name: "加载中...",
+      cover: "/static/goods/default.png",
+      price: 0,
+      status: "可出售",
+      time: "",
+      desc: "加载中...",
+      nickname: "匿名用户",
+      contactInfo: "",
+      images: [],
+    };
+  }
+  return {
+    id: data.id || "",
+    name: data.name || "加载中...",
+    cover: data.cover || "/static/goods/default.png",
+    price: data.price || 0,
+    status: data.status || "可出售",
+    time: data.time || "",
+    desc: data.desc || "",
+    nickname: data.nickname || "匿名用户",
+    contactInfo: data.contactInfo || "",
+    images: data.images || [],
+  };
+});
+
+// 获取二手商品详情
+const fetchDetail = async (id) => {
+  try {
+    await secondhandStore.fetchSecondhandDetail(id);
+  } catch (error) {
+    console.error("获取二手商品详情失败:", error);
+    uni.showToast({
+      title: "获取商品详情失败",
+      icon: "none",
+    });
+  }
+};
 
 const contact = () => {
   uni.showModal({
-    title: '联系卖家',
-    content: '卖家QQ：12345678',
-    showCancel: false
-  })
-}
+    title: "联系卖家",
+    content: info.value.contactInfo || "卖家联系方式：请通过平台联系",
+    showCancel: false,
+  });
+};
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/common.scss';
-@import '@/styles/variables.scss';
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
 
 .detail-banner {
   width: 100%;
