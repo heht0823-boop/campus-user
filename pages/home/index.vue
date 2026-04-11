@@ -67,7 +67,7 @@
       </view>
     </view>
 
-    <view class="news-list">
+    <view class="news-list" v-if="newsList.length > 0">
       <view
         class="news-item card"
         v-for="item in newsList"
@@ -116,12 +116,16 @@
         </view>
       </view>
     </view>
+    <view class="news-list" v-else>
+      <empty content="暂无动态消息" />
+    </view>
   </view>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useHomeStore } from "@/store/home";
+import empty from "@/components/empty.vue";
 
 const homeStore = useHomeStore();
 
@@ -214,45 +218,6 @@ const notice = computed(() => {
 // 计算属性获取新闻列表数据
 const newsList = computed(() => {
   const data = homeStore.newsList;
-  if (!data || data.length === 0) {
-    // 兜底默认数据
-    return [
-      {
-        id: 1,
-        tag: "寻物",
-        tagBg: "#ffeeee",
-        tagColor: "#e74c3c",
-        time: "2分钟前",
-        title: "在二教302教室遗失蓝色水杯一个,看到的小伙伴请联系我",
-        view: 128,
-        comment: 3,
-        img: "",
-      },
-      {
-        id: 2,
-        tag: "校园活动",
-        tagBg: "#e8f4f8",
-        tagColor: "#1296db",
-        time: "1小时前",
-        title: "“锦江之音”校园歌手大赛总决赛入场券今日开抢",
-        info: "地点：大礼堂 | 时间：本周五 19:00",
-        view: 1,
-        comment: 0,
-        img: "",
-      },
-      {
-        id: 3,
-        tag: "校园咨询",
-        tagBg: "#f0f0f0",
-        tagColor: "#666",
-        time: "3小时前",
-        title: "校内各单位办公电话联系方式汇总(2024版)",
-        view: "1.2k",
-        comment: 3,
-        img: "",
-      },
-    ];
-  }
   return data;
 });
 

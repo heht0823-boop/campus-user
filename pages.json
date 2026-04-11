@@ -89,6 +89,14 @@
       }
     },
     {
+      "path": "pages/lost/detail",
+      "style": {
+        "navigationBarTitleText": "失物详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
       "path": "pages/errand/index",
       "style": {
         "navigationBarTitleText": "跑腿代办",
@@ -248,30 +256,7 @@
         "navigationBarTextStyle": "white"
       }
     },
-    {
-      "path": "pages/life/lostDetail",
-      "style": {
-        "navigationBarTitleText": "物品详情",
-        "navigationBarBackgroundColor": "#1296db",
-        "navigationBarTextStyle": "white"
-      }
-    },
-    {
-      "path": "pages/life/runDetail",
-      "style": {
-        "navigationBarTitleText": "跑腿详情",
-        "navigationBarBackgroundColor": "#1296db",
-        "navigationBarTextStyle": "white"
-      }
-    },
-    {
-      "path": "pages/life/goodsDetail",
-      "style": {
-        "navigationBarTitleText": "二手详情",
-        "navigationBarBackgroundColor": "#1296db",
-        "navigationBarTextStyle": "white"
-      }
-    },
+
     {
       "path": "pages/life/publish",
       "style": {
@@ -289,7 +274,7 @@
       }
     },
     {
-      "path": "pages/life/goosdConfirm",
+      "path": "pages/life/goodsConfirm",
       "style": {
         "navigationBarTitleText": "确认",
         "navigationBarBackgroundColor": "#1296db",

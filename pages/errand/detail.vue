@@ -101,19 +101,26 @@
 import { ref, computed } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import { useErrandStore } from "@/store/errand";
+import { useHomeStore } from "@/store/home";
 
 const errandStore = useErrandStore();
+const homeStore = useHomeStore();
+
+// 页面参数
+const pageId = ref("");
 
 // 页面加载时获取参数
 onLoad((options) => {
   const { id } = options;
   if (id) {
+    pageId.value = id;
     fetchDetail(id);
   }
 });
 
 // 计算属性获取订单详情数据
 const orderInfo = computed(() => {
+  // 从 errand store 中获取数据
   const data = errandStore.errandDetail;
   if (!data) {
     return {

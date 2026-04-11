@@ -48,19 +48,26 @@
 import { ref, computed } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import { useSecondhandStore } from "@/store/secondhand";
+import { useHomeStore } from "@/store/home";
 
 const secondhandStore = useSecondhandStore();
+const homeStore = useHomeStore();
+
+// 页面参数
+const pageId = ref("");
 
 // 页面加载时获取参数
 onLoad((options) => {
   const { id } = options;
   if (id) {
+    pageId.value = id;
     fetchDetail(id);
   }
 });
 
 // 计算属性获取商品详情数据
 const info = computed(() => {
+  // 从 secondhand store 中获取数据
   const data = secondhandStore.secondhandDetail;
   if (!data) {
     return {

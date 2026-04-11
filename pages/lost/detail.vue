@@ -80,8 +80,10 @@
 import { ref, onMounted, computed } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import { useLostFoundStore } from "@/store/lostFound";
+import { useHomeStore } from "@/store/home";
 
 const lostFoundStore = useLostFoundStore();
+const homeStore = useHomeStore();
 
 // 页面加载时获取参数
 onLoad((options) => {
@@ -91,8 +93,21 @@ onLoad((options) => {
   }
 });
 
+// 页面参数
+const pageId = ref("");
+
+// 页面加载时获取参数
+onLoad((options) => {
+  const { id } = options;
+  if (id) {
+    pageId.value = id;
+    fetchDetail(id);
+  }
+});
+
 // 计算属性获取详情数据
 const detail = computed(() => {
+  // 从 lostFound store 中获取数据
   const data = lostFoundStore.lostFoundDetail;
   if (!data) {
     return {
