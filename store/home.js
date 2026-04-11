@@ -23,7 +23,13 @@ export const useHomeStore = defineStore("home", () => {
     error.value = null;
     try {
       const res = await getHomeBanner();
-      banners.value = res.list;
+      // 轮播图：将 image_url 映射为 imgUrl
+      banners.value = (res || []).map((item) => ({
+        id: item.id,
+        title: item.title,
+        imgUrl: item.image_url,
+        linkUrl: item.link_url,
+      }));
       return res;
     } catch (err) {
       error.value = err.message || "获取首页轮播图失败";
@@ -62,7 +68,20 @@ export const useHomeStore = defineStore("home", () => {
     error.value = null;
     try {
       const res = await getHomeNewsFeed(params);
-      newsList.value = res.list;
+      // 新闻列表：确保字段映射正确
+      newsList.value = (res || []).map((item) => ({
+        id: item.id,
+        tag: item.tag,
+        tagBg: item.tagBg,
+        tagColor: item.tagColor,
+        time: item.time,
+        title: item.title,
+        info: item.info,
+        view: item.view,
+        comment: item.comment,
+        img: item.img,
+        targetType: item.targetType,
+      }));
       return res;
     } catch (err) {
       error.value = err.message || "获取首页新闻列表失败";
@@ -87,10 +106,31 @@ export const useHomeStore = defineStore("home", () => {
         getHomeNewsFeed({ page: 1, limit: 5 }),
       ]);
 
-      // 更新状态
-      banners.value = bannersRes.list;
+      // 更新状态，确保字段映射正确
+      // 轮播图：将 image_url 映射为 imgUrl
+      banners.value = (bannersRes || []).map((item) => ({
+        id: item.id,
+        title: item.title,
+        imgUrl: item.image_url,
+        linkUrl: item.link_url,
+      }));
+
       noticeBar.value = noticeBarRes;
-      newsList.value = newsRes.list;
+
+      // 新闻列表：确保字段映射正确
+      newsList.value = (newsRes || []).map((item) => ({
+        id: item.id,
+        tag: item.tag,
+        tagBg: item.tagBg,
+        tagColor: item.tagColor,
+        time: item.time,
+        title: item.title,
+        info: item.info,
+        view: item.view,
+        comment: item.comment,
+        img: item.img,
+        targetType: item.targetType,
+      }));
 
       return {
         banners: bannersRes,

@@ -120,17 +120,12 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-const bannerList = ref([
-  {
-    id: 1,
-    title: "艺术学院春季运动会开幕式精彩瞬间",
-    imgUrl: "/static/images/banner.png",
-  },
-]);
+import { ref, computed, onMounted } from "vue";
+import { useHomeStore } from "@/store/home";
 
-const notice = ref("关于2024年春季学期选课工作的通知 | 锦江讲");
+const homeStore = useHomeStore();
 
+// 功能列表（固定数据）
 const functionList = ref([
   {
     id: 1,
@@ -190,42 +185,87 @@ const functionList = ref([
   },
 ]);
 
-const newsList = ref([
-  {
-    id: 1,
-    tag: "寻物",
-    tagBg: "#ffeeee",
-    tagColor: "#e74c3c",
-    time: "2分钟前",
-    title: "在二教302教室遗失蓝色水杯一个,看到的小伙伴请联系我",
-    view: 128,
-    comment: 3,
-    img: "",
-  },
-  {
-    id: 2,
-    tag: "校园活动",
-    tagBg: "#e8f4f8",
-    tagColor: "#1296db",
-    time: "1小时前",
-    title: "“锦江之音”校园歌手大赛总决赛入场券今日开抢",
-    info: "地点：大礼堂 | 时间：本周五 19:00",
-    view: 1,
-    comment: 0,
-    img: "",
-  },
-  {
-    id: 3,
-    tag: "校园咨询",
-    tagBg: "#f0f0f0",
-    tagColor: "#666",
-    time: "3小时前",
-    title: "校内各单位办公电话联系方式汇总(2024版)",
-    view: "1.2k",
-    comment: 3,
-    img: "",
-  },
-]);
+// 计算属性获取轮播图数据
+const bannerList = computed(() => {
+  const data = homeStore.banners;
+  if (!data || data.length === 0) {
+    // 兜底默认数据
+    return [
+      {
+        id: 1,
+        title: "艺术学院春季运动会开幕式精彩瞬间",
+        imgUrl: "/static/images/banner.png",
+      },
+    ];
+  }
+  return data;
+});
+
+// 计算属性获取通知栏数据
+const notice = computed(() => {
+  const data = homeStore.noticeBar;
+  if (!data || !data.text) {
+    // 兜底默认数据
+    return "欢迎使用校园一站式服务平台，祝您生活愉快！";
+  }
+  return data.text;
+});
+
+// 计算属性获取新闻列表数据
+const newsList = computed(() => {
+  const data = homeStore.newsList;
+  if (!data || data.length === 0) {
+    // 兜底默认数据
+    return [
+      {
+        id: 1,
+        tag: "寻物",
+        tagBg: "#ffeeee",
+        tagColor: "#e74c3c",
+        time: "2分钟前",
+        title: "在二教302教室遗失蓝色水杯一个,看到的小伙伴请联系我",
+        view: 128,
+        comment: 3,
+        img: "",
+      },
+      {
+        id: 2,
+        tag: "校园活动",
+        tagBg: "#e8f4f8",
+        tagColor: "#1296db",
+        time: "1小时前",
+        title: "“锦江之音”校园歌手大赛总决赛入场券今日开抢",
+        info: "地点：大礼堂 | 时间：本周五 19:00",
+        view: 1,
+        comment: 0,
+        img: "",
+      },
+      {
+        id: 3,
+        tag: "校园咨询",
+        tagBg: "#f0f0f0",
+        tagColor: "#666",
+        time: "3小时前",
+        title: "校内各单位办公电话联系方式汇总(2024版)",
+        view: "1.2k",
+        comment: 3,
+        img: "",
+      },
+    ];
+  }
+  return data;
+});
+
+// 页面加载时获取数据
+onMounted(async () => {
+  try {
+    await homeStore.fetchHomeData();
+  } catch (error) {
+    console.error("获取首页数据失败:", error);
+    // 错误处理：使用兜底数据，页面不会白屏
+  }
+});
+
 const onFunctionTap = (e) => {
   const path = e.currentTarget.dataset.path;
   if (path) {
@@ -241,7 +281,26 @@ const onFunctionTap = (e) => {
 
 const onNewsTap = (e) => {
   const id = e.currentTarget.dataset.id;
-  uni.navigateTo({ url: `/pages/life/detail/detail?id=${id}` });
+  const item = newsList.value.find((item) => item.id === id);
+  if (item) {
+    switch (item.targetType) {
+      case "lost_found":
+        uni.navigateTo({ url: `/pages/lost/detail?id=${id}` });
+        break;
+      case "errand":
+        uni.navigateTo({ url: `/pages/errand/detail?id=${id}` });
+        break;
+      case "secondhand":
+        uni.navigateTo({ url: `/pages/secondhand/detail?id=${id}` });
+        break;
+      default:
+        uni.showToast({
+          title: "暂无详情页面",
+          icon: "none",
+          duration: 1500,
+        });
+    }
+  }
 };
 
 const goToMoreNews = () => {
