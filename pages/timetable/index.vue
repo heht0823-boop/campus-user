@@ -121,26 +121,33 @@ const checkRestTime = () => {
 // 获取周日期
 const fetchWeekDates = async () => {
   try {
-    await timetableStore.fetchWeekDates({ week: currentWeek.value });
+    await timetableStore.fetchWeekDates({
+      week: currentWeek.value,
+      semester: "2025-2026-1",
+    });
     // 更新日期栏
-    if (timetableStore.weekDates.length > 0) {
+    const dates = timetableStore.weekDates || [];
+    if (dates.length > 0) {
       dayList.value = dayList.value.map((item, index) => ({
         ...item,
-        date: timetableStore.weekDates[index]?.split('-')[2] || ''
+        date: dates[index]?.split("-")[2] || "",
       }));
     }
   } catch (error) {
-    console.error('获取周日期失败:', error);
+    console.error("获取周日期失败:", error);
   }
 };
 
 // 获取课表数据
 const fetchTimetableData = async () => {
   try {
-    await timetableStore.fetchTimetableList({ week: currentWeek.value });
+    await timetableStore.fetchTimetableList({
+      week: currentWeek.value,
+      semester: "2025-2026-1",
+    });
     checkRestTime();
   } catch (error) {
-    console.error('获取课表失败:', error);
+    console.error("获取课表失败:", error);
   }
 };
 
@@ -181,13 +188,12 @@ const refresh = async () => {
 
 const importCourse = () => {
   uni.navigateTo({
-   url:'/pages/timetable/publish'
-  })
+    url: "/pages/timetable/publish",
+  });
 };
 </script>
 
 <style scoped>
-	
 .page {
   background: #f8f9fa;
   min-height: 100vh;
