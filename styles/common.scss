@@ -6,13 +6,21 @@
 ============================== */
 
 /* 基础样式重置 */
-* {
+view,
+text,
+image,
+input,
+button,
+navigator,
+swiper,
+swiper-item,
+scroll-view {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
+page {
   font-family: $font-family;
   font-size: $font-content;
   color: $text-title;
@@ -503,7 +511,7 @@ body {
   line-height: 88rpx;
   background: $main-color;
   color: $text-white;
-  border-radius: 44rpx;
+  border-radius: 50rpx;
   text-align: center;
   font-size: $font-content;
   transition: all 0.3s ease;
@@ -522,7 +530,7 @@ body {
 .btn-small {
   height: 68rpx;
   line-height: 68rpx;
-  border-radius: 34rpx;
+  border-radius: 40rpx;
   font-size: $font-desc;
   padding: 0 $spacing-30;
 }
@@ -530,7 +538,7 @@ body {
 .btn-large {
   height: 100rpx;
   line-height: 100rpx;
-  border-radius: 50rpx;
+  border-radius: 60rpx;
   font-size: $font-title;
 }
 
@@ -739,16 +747,16 @@ body {
   .page-container {
     padding-bottom: 100rpx;
   }
-  
+
   .card {
     margin: $spacing-10;
     padding: $spacing-20;
   }
-  
+
   .top-tabs {
     padding: 0 $spacing-20;
   }
-  
+
   .top-tab {
     height: 70rpx;
     line-height: 70rpx;
@@ -760,22 +768,22 @@ body {
   .page-container {
     padding-bottom: 90rpx;
   }
-  
+
   .card {
     margin: $spacing-10;
     padding: $spacing-15;
   }
-  
+
   .top-tabs {
     padding: 0 $spacing-15;
   }
-  
+
   .top-tab {
     height: 60rpx;
     line-height: 60rpx;
     font-size: $font-tip;
   }
-  
+
   .btn {
     height: 78rpx;
     line-height: 78rpx;

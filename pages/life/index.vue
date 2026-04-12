@@ -43,214 +43,19 @@
       </view>
 
       <view v-else>
-        <!-- 全部展示 -->
-        <view v-if="activeTab === 0">
-          <view
-            class="card m-20 p-30 rounded-lg shadow-sm"
-            v-for="(item, index) in combineList"
-            :key="`all-${index}`"
-            @click="goDetail"
-            :data-id="item.data.id"
-          >
-            <view class="flex-between items-center">
-              <view class="flex items-center">
-                <text class="text-main text-desc">{{
-                  getItemType(item.data)
-                }}</text>
-                <text class="text-title ml-20">{{
-                  item.data.title || item.data.name
-                }}</text>
-              </view>
-              <text v-if="item.data.price" class="text-main font-weight-bold"
-                >¥{{ item.data.price }}</text
-              >
-            </view>
-
-            <text class="text-content mt-20">{{
-              item.data.desc_content || item.data.content
-            }}</text>
-
-            <view class="flex items-center mt-30">
-              <image
-                class="small-avatar"
-                :src="
-                  item.data.User?.avatar ||
-                  item.data.user_info?.avatar ||
-                  '/static/icons/avatar.png'
-                "
-              ></image>
-              <view class="ml-20">
-                <text class="text-desc">{{
-                  item.data.User?.nickname ||
-                  item.data.user_info?.nickname ||
-                  "未知用户"
-                }}</text>
-                <text class="text-tip ml-20">{{
-                  item.data.time || "刚刚"
-                }}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <!-- 失物招领 -->
-        <view v-else-if="activeTab === 1">
-          <view
-            class="card m-20 p-30 rounded-lg shadow-sm"
-            v-for="(item, index) in combineList.filter(
-              (i) => i.source_type === 'lost_found',
-            )"
-            :key="`lost-${index}`"
-            @click="goDetail"
-            :data-id="item.data.id"
-          >
-            <view class="flex-between items-center">
-              <view class="flex items-center">
-                <text class="text-main text-desc">{{
-                  getItemType(item.data)
-                }}</text>
-                <text class="text-title ml-20">{{
-                  item.data.title || item.data.name
-                }}</text>
-              </view>
-              <text v-if="item.data.price" class="text-main font-weight-bold"
-                >¥{{ item.data.price }}</text
-              >
-              >
-            </view>
-
-            <text class="text-content mt-20">{{
-              item.data.desc_content || item.data.content
-            }}</text>
-
-            <view class="flex items-center mt-30">
-              <image
-                class="small-avatar"
-                :src="
-                  item.data.User?.avatar ||
-                  item.data.user_info?.avatar ||
-                  '/static/icons/avatar.png'
-                "
-              ></image>
-              <view class="ml-20">
-                <text class="text-desc">{{
-                  item.data.User?.nickname ||
-                  item.data.user_info?.nickname ||
-                  "未知用户"
-                }}</text>
-                <text class="text-tip ml-20">{{
-                  item.data.time || "刚刚"
-                }}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <!-- 校园跑腿 -->
-        <view v-else-if="activeTab === 2">
-          <view
-            class="card m-20 p-30 rounded-lg shadow-sm"
-            v-for="(item, index) in combineList.filter(
-              (i) => i.source_type === 'errand',
-            )"
-            :key="`errand-${index}`"
-            @click="goDetail"
-            :data-id="item.data.id"
-          >
-            <view class="flex-between items-center">
-              <view class="flex items-center">
-                <text class="text-main text-desc">{{
-                  getItemType(item.data)
-                }}</text>
-                <text class="text-title ml-20">{{
-                  item.data.title || item.data.name
-                }}</text>
-              </view>
-              <text v-if="item.data.price" class="text-main font-weight-bold"
-                >¥{{ item.data.price }}</text
-              >
-              >
-            </view>
-
-            <text class="text-content mt-20">{{
-              item.data.desc_content || item.data.content
-            }}</text>
-
-            <view class="flex items-center mt-30">
-              <image
-                class="small-avatar"
-                :src="
-                  item.data.User?.avatar ||
-                  item.data.user_info?.avatar ||
-                  '/static/icons/avatar.png'
-                "
-              ></image>
-              <view class="ml-20">
-                <text class="text-desc">{{
-                  item.data.User?.nickname ||
-                  item.data.user_info?.nickname ||
-                  "未知用户"
-                }}</text>
-                <text class="text-tip ml-20">{{
-                  item.data.time || "刚刚"
-                }}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <!-- 二手交易 -->
-        <view v-else-if="activeTab === 3">
-          <view
-            class="card m-20 p-30 rounded-lg shadow-sm"
-            v-for="(item, index) in combineList.filter(
-              (i) => i.source_type === 'secondhand',
-            )"
-            :key="`secondhand-${index}`"
-            @click="goDetail"
-            :data-id="item.data.id"
-          >
-            <view class="flex-between items-center">
-              <view class="flex items-center">
-                <text class="text-main text-desc">{{
-                  getItemType(item.data)
-                }}</text>
-                <text class="text-title ml-20">{{
-                  item.data.title || item.data.name
-                }}</text>
-              </view>
-              <text v-if="item.data.price" class="text-main font-weight-bold"
-                >¥{{ item.data.price }}</text
-              >
-              >
-            </view>
-
-            <text class="text-content mt-20">{{
-              item.data.desc_content || item.data.content
-            }}</text>
-
-            <view class="flex items-center mt-30">
-              <image
-                class="small-avatar"
-                :src="
-                  item.data.User?.avatar ||
-                  item.data.user_info?.avatar ||
-                  '/static/icons/avatar.png'
-                "
-              ></image>
-              <view class="ml-20">
-                <text class="text-desc">{{
-                  item.data.User?.nickname ||
-                  item.data.user_info?.nickname ||
-                  "未知用户"
-                }}</text>
-                <text class="text-tip ml-20">{{
-                  item.data.time || "刚刚"
-                }}</text>
-              </view>
-            </view>
-          </view>
-        </view>
+        <!-- 统一渲染所有数据，通过条件判断显示 -->
+        <card
+          v-for="(item, index) in combineList"
+          :key="item.id || index"
+          :item="item"
+          @click="goDetail"
+          v-show="
+            activeTab === 0 ||
+            (activeTab === 1 && item.source_type === 'lost_found') ||
+            (activeTab === 2 && item.source_type === 'errand') ||
+            (activeTab === 3 && item.source_type === 'secondhand')
+          "
+        />
       </view>
     </view>
 
@@ -263,6 +68,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
 import empty from "@/components/empty.vue";
+import card from "@/components/card.vue";
 import { useHomeStore } from "@/store/home";
 
 const homeStore = useHomeStore();

@@ -58,6 +58,7 @@ export const useHomeStore = defineStore("home", () => {
         if (res.lostfound && Array.isArray(res.lostfound)) {
           combinedList = combinedList.concat(
             res.lostfound.map((item) => ({
+              id: `lost_${item.id}`,
               source_type: "lost_found",
               data: item,
             })),
@@ -68,6 +69,7 @@ export const useHomeStore = defineStore("home", () => {
         if (res.secondhand && Array.isArray(res.secondhand)) {
           combinedList = combinedList.concat(
             res.secondhand.map((item) => ({
+              id: `secondhand_${item.id}`,
               source_type: "secondhand",
               data: item,
             })),
@@ -78,6 +80,7 @@ export const useHomeStore = defineStore("home", () => {
         if (res.errands && Array.isArray(res.errands)) {
           combinedList = combinedList.concat(
             res.errands.map((item) => ({
+              id: `errand_${item.id}`,
               source_type: "errand",
               data: item,
             })),
