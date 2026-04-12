@@ -67,28 +67,51 @@
       </view>
     </view>
 
-    <view class="news-list" v-if="newsList.length > 0">
+    <view class="news-list" v-if="combineList.length > 0">
       <view
         class="news-item card"
-        v-for="item in newsList"
-        :key="item.id"
+        v-for="item in combineList"
+        :key="item.id || item.data.id"
         @click="onNewsTap"
-        :data-id="item.id"
+        :data-id="item.data.id"
+        :data-source-type="item.source_type"
       >
         <view class="news-header">
           <view
             class="news-tag"
-            :style="{ background: item.tagBg, color: item.tagColor }"
-            >{{ item.tag }}</view
+            :style="{
+              background:
+                item.source_type === 'lost_found'
+                  ? '#1296db'
+                  : item.source_type === 'errand'
+                    ? '#4caf50'
+                    : item.source_type === 'secondhand'
+                      ? '#ff9800'
+                      : '#9c27b0',
+              color: '#ffffff',
+            }"
+            >{{
+              item.source_type === "lost_found"
+                ? "失物招领"
+                : item.source_type === "errand"
+                  ? "跑腿代办"
+                  : item.source_type === "secondhand"
+                    ? "二手交易"
+                    : "其他"
+            }}</view
           >
-          <view class="news-time text-tip">{{ item.time }}</view>
+          <view class="news-time text-tip">{{ item.data.time || "刚刚" }}</view>
         </view>
         <view class="news-content">
           <view class="news-left">
-            <view class="news-title text-content">{{ item.title }}</view>
-            <view class="news-info text-tip mt-20" v-if="item.info">{{
-              item.info
+            <view class="news-title text-content">{{
+              item.data.title || item.data.name
             }}</view>
+            <view
+              class="news-info text-tip mt-20"
+              v-if="item.data.desc_content || item.data.content"
+              >{{ item.data.desc_content || item.data.content }}</view
+            >
             <view class="news-stat mt-20">
               <view class="view-comment-box">
                 <image
@@ -96,7 +119,7 @@
                   src="/static/icons/eye.png"
                   mode="aspectFit"
                 />
-                <text class="text-tip">{{ item.view }}</text>
+                <text class="text-tip">{{ item.data.view_count || 0 }}</text>
               </view>
               <view class="view-comment-box">
                 <image
@@ -104,14 +127,30 @@
                   src="/static/icons/comment.png"
                   mode="aspectFit"
                 />
-                <text class="text-tip" v-if="item.comment !== undefined">
-                  {{ item.comment }}</text
-                >
+                <text class="text-tip">{{ item.data.comment_count || 0 }}</text>
+              </view>
+              <view class="view-comment-box">
+                <image
+                  class="icon-arrow"
+                  src="/static/icons/like.png"
+                  mode="aspectFit"
+                />
+                <text class="text-tip">{{ item.data.like_count || 0 }}</text>
               </view>
             </view>
           </view>
-          <view class="news-right">
-            <image :src="item.img" class="news-img" mode="aspectFill" />
+          <view
+            class="news-right"
+            v-if="item.data.images && item.data.images.length > 0"
+          >
+            <image
+              :src="item.data.images[0]"
+              class="news-img"
+              mode="aspectFill"
+            />
+          </view>
+          <view class="news-right" v-else-if="item.data.cover">
+            <image :src="item.data.cover" class="news-img" mode="aspectFill" />
           </view>
         </view>
       </view>
@@ -215,16 +254,19 @@ const notice = computed(() => {
   return data.text;
 });
 
-// 计算属性获取新闻列表数据
-const newsList = computed(() => {
-  const data = homeStore.newsList;
+// 计算属性获取综合流数据
+const combineList = computed(() => {
+  const data = homeStore.combineList;
   return data;
 });
 
 // 页面加载时获取数据
 onMounted(async () => {
   try {
-    await homeStore.fetchHomeData();
+    await Promise.all([
+      homeStore.fetchHomeData(),
+      homeStore.fetchCombineList({ page: 1, size: 10, type: "all" }),
+    ]);
   } catch (error) {
     console.error("获取首页数据失败:", error);
     // 错误处理：使用兜底数据，页面不会白屏
@@ -246,33 +288,29 @@ const onFunctionTap = (e) => {
 
 const onNewsTap = (e) => {
   const id = e.currentTarget.dataset.id;
-  const item = newsList.value.find((item) => item.id === id);
-  if (item) {
-    switch (item.targetType) {
-      case "lost_found":
-        uni.navigateTo({ url: `/pages/lost/detail?id=${id}` });
-        break;
-      case "errand":
-        uni.navigateTo({ url: `/pages/errand/detail?id=${id}` });
-        break;
-      case "secondhand":
-        uni.navigateTo({ url: `/pages/secondhand/detail?id=${id}` });
-        break;
-      default:
-        uni.showToast({
-          title: "暂无详情页面",
-          icon: "none",
-          duration: 1500,
-        });
-    }
+  const sourceType = e.currentTarget.dataset.sourceType;
+  switch (sourceType) {
+    case "lost_found":
+      uni.navigateTo({ url: `/pages/lost/detail?id=${id}` });
+      break;
+    case "errand":
+      uni.navigateTo({ url: `/pages/errand/detail?id=${id}` });
+      break;
+    case "secondhand":
+      uni.navigateTo({ url: `/pages/secondhand/detail?id=${id}` });
+      break;
+    default:
+      uni.showToast({
+        title: "暂无详情页面",
+        icon: "none",
+        duration: 1500,
+      });
   }
 };
 
 const goToMoreNews = () => {
-  uni.showToast({
-    title: "暂无更多内容",
-    icon: "none",
-    duration: 1500,
+  uni.navigateTo({
+    url: "/pages/life/index",
   });
 };
 
