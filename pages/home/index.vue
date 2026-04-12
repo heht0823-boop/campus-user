@@ -247,11 +247,11 @@ const bannerList = computed(() => {
 // 计算属性获取通知栏数据
 const notice = computed(() => {
   const data = homeStore.noticeBar;
-  if (!data || !data.text) {
+  if (!data || !data.content) {
     // 兜底默认数据
     return "欢迎使用校园一站式服务平台，祝您生活愉快！";
   }
-  return data.text;
+  return data.content;
 });
 
 // 计算属性获取综合流数据
@@ -263,10 +263,7 @@ const combineList = computed(() => {
 // 页面加载时获取数据
 onMounted(async () => {
   try {
-    await Promise.all([
-      homeStore.fetchHomeData(),
-      homeStore.fetchCombineList({ page: 1, size: 10, type: "all" }),
-    ]);
+    await homeStore.fetchHomeData();
   } catch (error) {
     console.error("获取首页数据失败:", error);
     // 错误处理：使用兜底数据，页面不会白屏
