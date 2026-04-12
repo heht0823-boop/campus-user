@@ -3,11 +3,15 @@ import { ref } from "vue";
 import {
   getErrandList,
   getErrandDetail,
-  createErrand,
+  publishErrand,
+  updateErrand,
   acceptErrand,
-  completeErrand,
+  finishErrand,
   cancelErrand,
+  getMyPublishErrand,
+  getMyRunErrand,
 } from "@/apis/errand";
+import { addComment, getCommentList, deleteComment } from "@/apis/common";
 
 /**
  * 跑腿代办相关状态管理
@@ -19,6 +23,9 @@ export const useErrandStore = defineStore("errand", () => {
   const errandDetail = ref(null);
   const isLoading = ref(false);
   const error = ref(null);
+  const total = ref(0);
+  const currentPage = ref(1);
+  const pageSize = ref(10);
 
   /**
    * 获取跑腿列表
@@ -30,7 +37,9 @@ export const useErrandStore = defineStore("errand", () => {
     error.value = null;
     try {
       const res = await getErrandList(params);
-      errandList.value = res.list;
+      errandList.value = res.list || [];
+      total.value = res.total || 0;
+      currentPage.value = params.page || 1;
       return res;
     } catch (err) {
       error.value = err.message || "获取跑腿列表失败";
@@ -61,20 +70,42 @@ export const useErrandStore = defineStore("errand", () => {
   };
 
   /**
-   * 创建跑腿
-   * @param {object} data - 跑腿信息
-   * @returns {Promise} - 返回创建结果
+   * 发布跑腿订单
+   * @param {object} data - 跑腿订单信息
+   * @returns {Promise} - 返回发布结果
    */
-  const create = async (data) => {
+  const publish = async (data) => {
     isLoading.value = true;
     error.value = null;
     try {
-      const res = await createErrand(data);
-      // 创建成功后刷新列表
-      await fetchErrandList({ page: 1, limit: 10 });
+      const res = await publishErrand(data);
+      // 发布成功后刷新列表
+      await fetchErrandList({ page: 1, size: 10 });
       return res;
     } catch (err) {
-      error.value = err.message || "创建跑腿失败";
+      error.value = err.message || "发布跑腿订单失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 编辑跑腿订单
+   * @param {object} data - 跑腿订单信息
+   * @returns {Promise} - 返回编辑结果
+   */
+  const update = async (data) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await updateErrand(data);
+      // 编辑成功后刷新详情和列表
+      await fetchErrandDetail(data.id);
+      await fetchErrandList({ page: 1, size: 10 });
+      return res;
+    } catch (err) {
+      error.value = err.message || "编辑跑腿订单失败";
       throw err;
     } finally {
       isLoading.value = false;
@@ -90,11 +121,10 @@ export const useErrandStore = defineStore("errand", () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const res = await acceptErrand(errandId);
-      // 接单成功后刷新详情
+      const res = await acceptErrand({ id: errandId });
+      // 接单成功后刷新详情和列表
       await fetchErrandDetail(errandId);
-      // 刷新列表
-      await fetchErrandList({ page: 1, limit: 10 });
+      await fetchErrandList({ page: 1, size: 10 });
       return res;
     } catch (err) {
       error.value = err.message || "接单失败";
@@ -109,15 +139,14 @@ export const useErrandStore = defineStore("errand", () => {
    * @param {string} errandId - 跑腿ID
    * @returns {Promise} - 返回确认结果
    */
-  const complete = async (errandId) => {
+  const finish = async (errandId) => {
     isLoading.value = true;
     error.value = null;
     try {
-      const res = await completeErrand(errandId);
-      // 完成成功后刷新详情
+      const res = await finishErrand({ id: errandId });
+      // 完成成功后刷新详情和列表
       await fetchErrandDetail(errandId);
-      // 刷新列表
-      await fetchErrandList({ page: 1, limit: 10 });
+      await fetchErrandList({ page: 1, size: 10 });
       return res;
     } catch (err) {
       error.value = err.message || "确认完成失败";
@@ -130,21 +159,147 @@ export const useErrandStore = defineStore("errand", () => {
   /**
    * 取消订单
    * @param {string} errandId - 跑腿ID
-   * @param {object} data - 取消原因
+   * @param {string} cancelReason - 取消原因
    * @returns {Promise} - 返回取消结果
    */
-  const cancel = async (errandId, data) => {
+  const cancel = async (errandId, cancelReason) => {
     isLoading.value = true;
     error.value = null;
     try {
-      const res = await cancelErrand(errandId, data);
-      // 取消成功后刷新详情
+      const res = await cancelErrand({
+        id: errandId,
+        cancel_reason: cancelReason,
+      });
+      // 取消成功后刷新详情和列表
       await fetchErrandDetail(errandId);
-      // 刷新列表
-      await fetchErrandList({ page: 1, limit: 10 });
+      await fetchErrandList({ page: 1, size: 10 });
       return res;
     } catch (err) {
       error.value = err.message || "取消订单失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 发表评论
+   * @param {string} errandId - 跑腿订单ID
+   * @param {object} data - 评论数据
+   * @returns {Promise} - 返回评论结果
+   */
+  const comment = async (errandId, data) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await addComment({
+        target_id: errandId,
+        target_type: 2, // 2 跑腿
+        content: data.content,
+        parent_id: data.parentId,
+        root_id: data.rootId,
+      });
+      // 评论成功后刷新详情
+      await fetchErrandDetail(errandId);
+      return res;
+    } catch (err) {
+      error.value = err.message || "发表评论失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 获取评论列表
+   * @param {string} errandId - 跑腿订单ID
+   * @param {object} params - 查询参数
+   * @returns {Promise} - 返回评论列表
+   */
+  const getComments = async (errandId, params) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getCommentList({
+        target_id: errandId,
+        target_type: 2, // 2 跑腿
+        page: params.page || 1,
+        size: params.size || 10,
+      });
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取评论列表失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 删除评论
+   * @param {string} commentId - 评论ID
+   * @returns {Promise} - 返回删除结果
+   */
+  const removeComment = async (commentId) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await deleteComment({ id: commentId });
+      return res;
+    } catch (err) {
+      error.value = err.message || "删除评论失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 获取我发布的列表
+   * @param {object} params - 查询参数
+   * @returns {Promise} - 返回我发布的列表
+   */
+  const getMyPublish = async (params) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getMyPublishErrand({
+        page: params.page || 1,
+        size: params.size || 10,
+        status: params.status,
+      });
+      errandList.value = res.list || [];
+      total.value = res.total || 0;
+      currentPage.value = params.page || 1;
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取我发布的列表失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 获取我承接的列表
+   * @param {object} params - 查询参数
+   * @returns {Promise} - 返回我承接的列表
+   */
+  const getMyRun = async (params) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getMyRunErrand({
+        page: params.page || 1,
+        size: params.size || 10,
+        status: params.status,
+      });
+      errandList.value = res.list || [];
+      total.value = res.total || 0;
+      currentPage.value = params.page || 1;
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取我承接的列表失败";
       throw err;
     } finally {
       isLoading.value = false;
@@ -156,11 +311,20 @@ export const useErrandStore = defineStore("errand", () => {
     errandDetail,
     isLoading,
     error,
+    total,
+    currentPage,
+    pageSize,
     fetchErrandList,
     fetchErrandDetail,
-    create,
+    publish,
+    update,
     accept,
-    complete,
+    finish,
     cancel,
+    comment,
+    getComments,
+    removeComment,
+    getMyPublish,
+    getMyRun,
   };
 });

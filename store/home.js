@@ -1,6 +1,12 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { getHomeBanner, getHomeNoticeBar, getHomeNewsFeed } from "@/apis/home";
+import {
+  getHomeBanner,
+  getHomeNoticeBar,
+  getHomeNewsFeed,
+  getCombineList,
+  getMyAll,
+} from "@/apis/home";
 
 /**
  * 首页相关状态管理
@@ -11,6 +17,11 @@ export const useHomeStore = defineStore("home", () => {
   const banners = ref([]);
   const noticeBar = ref(null);
   const newsList = ref([]);
+  const combineList = ref([]);
+  const myAllData = ref(null);
+  const total = ref(0);
+  const currentPage = ref(1);
+  const pageSize = ref(10);
   const isLoading = ref(false);
   const error = ref(null);
 
@@ -92,6 +103,47 @@ export const useHomeStore = defineStore("home", () => {
   };
 
   /**
+   * 获取综合流列表
+   * @param {object} params - 查询参数
+   * @returns {Promise} - 返回综合流列表
+   */
+  const fetchCombineList = async (params) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getCombineList(params);
+      combineList.value = res.list || [];
+      total.value = res.total || 0;
+      currentPage.value = params.page || 1;
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取综合流列表失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 获取我的全部数据
+   * @returns {Promise} - 返回我的全部数据
+   */
+  const fetchMyAll = async () => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getMyAll();
+      myAllData.value = res;
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取我的全部数据失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
    * 获取首页所有数据
    * @returns {Promise} - 返回首页所有数据
    */
@@ -149,11 +201,18 @@ export const useHomeStore = defineStore("home", () => {
     banners,
     noticeBar,
     newsList,
+    combineList,
+    myAllData,
+    total,
+    currentPage,
+    pageSize,
     isLoading,
     error,
     fetchBanners,
     fetchNoticeBar,
     fetchNewsList,
+    fetchCombineList,
+    fetchMyAll,
     fetchHomeData,
   };
 });
