@@ -212,8 +212,18 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.grid-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+}
+
 .grid-item {
-  width: 48%;
+  width: 45%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 30rpx;
 }
 
 .icon-box {

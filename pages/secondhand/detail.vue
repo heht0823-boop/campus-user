@@ -51,44 +51,6 @@
         </view>
       </view>
 
-      <!-- 统计信息 -->
-      <view class="card mt-20">
-        <view class="flex justify-around">
-          <view class="stat-item">
-            <image src="/static/icons/eye.png" class="stat-icon"></image>
-            <text class="stat-text">{{ info.view_count || 0 }}</text>
-          </view>
-          <view class="stat-item" @click="handleLike">
-            <image
-              :src="
-                info.isLiked
-                  ? '/static/icons/like.png'
-                  : '/static/icons/like.png'
-              "
-              :class="{ liked: info.isLiked }"
-              class="stat-icon"
-            ></image>
-            <text class="stat-text">{{ info.like_count || 0 }}</text>
-          </view>
-          <view class="stat-item" @click="handleCollect">
-            <image
-              :src="
-                info.isCollected
-                  ? '/static/icons/collect.png'
-                  : '/static/icons/collect.png'
-              "
-              :class="{ collected: info.isCollected }"
-              class="stat-icon"
-            ></image>
-            <text class="stat-text">{{ info.collect_count || 0 }}</text>
-          </view>
-          <view class="stat-item">
-            <image src="/static/icons/comment.png" class="stat-icon"></image>
-            <text class="stat-text">{{ info.comment_count || 0 }}</text>
-          </view>
-        </view>
-      </view>
-
       <!-- 底部按钮 -->
       <view class="p-30">
         <view class="btn" v-if="info.status === 'on_sale'" @click="contact">
@@ -136,12 +98,6 @@ const info = computed(() => {
       User: {},
       contact_info: "",
       images: [],
-      view_count: 0,
-      like_count: 0,
-      collect_count: 0,
-      comment_count: 0,
-      isLiked: false,
-      isCollected: false,
     };
   }
   return {
@@ -156,12 +112,6 @@ const info = computed(() => {
     User: data.User || data.user_info || {},
     contact_info: data.contact_info || "",
     images: data.images || [],
-    view_count: data.view_count || 0,
-    like_count: data.like_count || 0,
-    collect_count: data.collect_count || 0,
-    comment_count: data.comment_count || 0,
-    isLiked: data.isLiked || false,
-    isCollected: data.isCollected || false,
   };
 });
 
@@ -173,36 +123,6 @@ const fetchDetail = async (id) => {
     console.error("获取二手商品详情失败:", error);
     uni.showToast({
       title: "获取商品详情失败",
-      icon: "none",
-    });
-  }
-};
-
-// 点赞/取消点赞
-const handleLike = async () => {
-  try {
-    await secondhandStore.toggleLike(info.value.id);
-    // 刷新详情
-    await fetchDetail(info.value.id);
-  } catch (error) {
-    console.error("点赞操作失败:", error);
-    uni.showToast({
-      title: "点赞操作失败",
-      icon: "none",
-    });
-  }
-};
-
-// 收藏/取消收藏
-const handleCollect = async () => {
-  try {
-    await secondhandStore.collect(info.value.id);
-    // 刷新详情
-    await fetchDetail(info.value.id);
-  } catch (error) {
-    console.error("收藏操作失败:", error);
-    uni.showToast({
-      title: "收藏操作失败",
       icon: "none",
     });
   }
@@ -233,31 +153,14 @@ const contact = () => {
   margin-top: 10rpx;
 }
 
-.stat-item {
+.btn {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  padding: 20rpx 0;
-}
-
-.stat-icon {
-  width: 40rpx;
-  height: 40rpx;
-  margin-bottom: 10rpx;
-}
-
-.stat-text {
-  font-size: 24rpx;
-  color: #666;
-}
-
-.stat-icon.liked {
-  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg)
-    brightness(90%) contrast(100%);
-}
-
-.stat-icon.collected {
-  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg)
-    brightness(90%) contrast(100%);
+  height: 88rpx;
+  padding: 0;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  font-weight: bold;
 }
 </style>

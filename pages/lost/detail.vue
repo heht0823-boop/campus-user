@@ -94,105 +94,6 @@
         </view>
       </view>
 
-      <!-- 统计信息 -->
-      <view class="card mt-20">
-        <view class="flex justify-around">
-          <view class="stat-item" @click="handleLike">
-            <image
-              :src="
-                detail.isLiked
-                  ? '/static/icons/like.png'
-                  : '/static/icons/like.png'
-              "
-              :class="{ liked: detail.isLiked }"
-              class="stat-icon"
-            ></image>
-            <text class="stat-text">{{ detail.like_count || 0 }}</text>
-          </view>
-          <view class="stat-item" @click="handleCollect">
-            <image
-              :src="
-                detail.isCollected
-                  ? '/static/icons/collect.png'
-                  : '/static/icons/collect.png'
-              "
-              :class="{ collected: detail.isCollected }"
-              class="stat-icon"
-            ></image>
-            <text class="stat-text">{{ detail.collect_count || 0 }}</text>
-          </view>
-          <view class="stat-item">
-            <image src="/static/icons/comment.png" class="stat-icon"></image>
-            <text class="stat-text">{{ detail.comment_count || 0 }}</text>
-          </view>
-          <view class="stat-item">
-            <image src="/static/icons/eye.png" class="stat-icon"></image>
-            <text class="stat-text">{{ detail.view_count || 0 }}</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 评论列表 -->
-      <view class="card mt-20" v-if="detail.comments?.length > 0">
-        <text class="text-title">评论</text>
-        <view class="divider mt-20"></view>
-        <view class="comment-list mt-20">
-          <view
-            v-for="comment in detail.comments"
-            :key="comment.id"
-            class="comment-item"
-          >
-            <view class="flex">
-              <image
-                :src="comment.avatar || '/static/icons/avatar.png'"
-                class="comment-avatar"
-              ></image>
-              <view class="ml-20 flex-1">
-                <text class="comment-nickname">{{
-                  comment.nickname || "匿名用户"
-                }}</text>
-                <text class="comment-content mt-10">{{ comment.content }}</text>
-                <view class="flex-between mt-10">
-                  <text class="comment-time">{{ comment.time }}</text>
-                  <view class="flex align-center">
-                    <view class="comment-like" @click="likeComment(comment.id)">
-                      <image
-                        :src="
-                          comment.isLiked
-                            ? '/static/icons/like.png'
-                            : '/static/icons/like.png'
-                        "
-                        class="like-icon"
-                      ></image>
-                      <text class="like-text">{{
-                        comment.like_count || 0
-                      }}</text>
-                    </view>
-                    <view
-                      class="comment-reply ml-30"
-                      @click="replyComment(comment.id, comment.nickname)"
-                    >
-                      <text class="reply-text">回复</text>
-                    </view>
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 评论输入框 -->
-      <view class="comment-input-container">
-        <input
-          v-model="commentContent"
-          type="text"
-          placeholder="写下你的评论..."
-          class="comment-input"
-        />
-        <button class="comment-btn" @click="submitComment">发送</button>
-      </view>
-
       <!-- 底部操作按钮 -->
       <view class="p-30">
         <view class="btn" @click="contactOwner">联系发布者</view>
@@ -210,8 +111,6 @@ const lostFoundStore = useLostFoundStore();
 
 // 页面参数
 const pageId = ref("");
-const commentContent = ref("");
-const replyTo = ref(null);
 
 // 页面加载时获取参数
 onLoad((options) => {
@@ -242,13 +141,6 @@ const detail = computed(() => {
       contact: "",
       contact_type: "",
       reward_price: 0,
-      like_count: 0,
-      collect_count: 0,
-      comment_count: 0,
-      view_count: 0,
-      isLiked: false,
-      isCollected: false,
-      comments: [],
     };
   }
   return {
@@ -266,13 +158,6 @@ const detail = computed(() => {
     contact: data.contact || "",
     contact_type: data.contact_type || "",
     reward_price: data.reward_price || 0,
-    like_count: data.like_count || 0,
-    collect_count: data.collect_count || 0,
-    comment_count: data.comment_count || 0,
-    view_count: data.view_count || 0,
-    isLiked: data.isLiked || false,
-    isCollected: data.isCollected || false,
-    comments: data.comments || [],
   };
 });
 
@@ -304,92 +189,6 @@ const contactOwner = () => {
     content: `联系人：${detail.value.User?.nickname || "匿名用户"}\n联系方式：${detail.value.contact || "请通过平台联系"}`,
     showCancel: false,
   });
-};
-
-// 点赞/取消点赞
-const handleLike = async () => {
-  try {
-    await lostFoundStore.toggleLike(detail.value.id);
-    // 刷新详情
-    await fetchDetail(detail.value.id);
-  } catch (error) {
-    console.error("点赞操作失败:", error);
-    uni.showToast({
-      title: "点赞操作失败",
-      icon: "none",
-    });
-  }
-};
-
-// 收藏/取消收藏
-const handleCollect = async () => {
-  try {
-    await lostFoundStore.collect(detail.value.id);
-    // 刷新详情
-    await fetchDetail(detail.value.id);
-  } catch (error) {
-    console.error("收藏操作失败:", error);
-    uni.showToast({
-      title: "收藏操作失败",
-      icon: "none",
-    });
-  }
-};
-
-// 点赞评论
-const likeComment = async (commentId) => {
-  try {
-    await lostFoundStore.toggleLike(commentId, 4); // 4 评论
-    // 刷新详情
-    await fetchDetail(detail.value.id);
-  } catch (error) {
-    console.error("评论点赞失败:", error);
-    uni.showToast({
-      title: "评论点赞失败",
-      icon: "none",
-    });
-  }
-};
-
-// 回复评论
-const replyComment = (commentId, nickname) => {
-  replyTo.value = {
-    id: commentId,
-    nickname: nickname,
-  };
-  commentContent.value = `@${nickname} `;
-  // 聚焦输入框
-  uni.createSelectorQuery().select(".comment-input").focus();
-};
-
-// 提交评论
-const submitComment = async () => {
-  if (!commentContent.value.trim()) {
-    uni.showToast({
-      title: "请输入评论内容",
-      icon: "none",
-    });
-    return;
-  }
-
-  try {
-    await lostFoundStore.comment(detail.value.id, {
-      content: commentContent.value.trim(),
-      parentId: replyTo.value?.id,
-      rootId: replyTo.value?.id,
-    });
-    // 清空输入框和回复状态
-    commentContent.value = "";
-    replyTo.value = null;
-    // 刷新详情
-    await fetchDetail(detail.value.id);
-  } catch (error) {
-    console.error("发表评论失败:", error);
-    uni.showToast({
-      title: "发表评论失败",
-      icon: "none",
-    });
-  }
 };
 </script>
 
@@ -565,10 +364,14 @@ const submitComment = async () => {
   background: #1296db;
   color: #fff;
   text-align: center;
-  padding: 20rpx;
-  border-radius: 20rpx;
+  padding: 24rpx;
+  border-radius: 50rpx;
   font-size: 32rpx;
   font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 88rpx;
 }
 
 .flex {
