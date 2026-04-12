@@ -20,83 +20,6 @@ export const useHomeStore = defineStore("home", () => {
   const error = ref(null);
 
   /**
-   * 获取首页轮播图
-   * @returns {Promise} - 返回轮播图数据
-   */
-  const fetchBanners = async () => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getHomeBanner();
-      // 轮播图：将 image_url 映射为 imgUrl
-      banners.value = (res || []).map((item) => ({
-        id: item.id,
-        title: item.title,
-        imgUrl: item.image_url,
-        linkUrl: item.link_url,
-      }));
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取首页轮播图失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 获取首页通知栏
-   * @returns {Promise} - 返回通知栏数据
-   */
-  const fetchNoticeBar = async () => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getHomeNoticeBar();
-      noticeBar.value = res;
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取首页通知栏失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 获取首页新闻列表
-   * @param {object} params - 查询参数
-   * @returns {Promise} - 返回新闻列表
-   */
-  const fetchNewsList = async (params) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getHomeNewsFeed(params);
-      // 新闻列表：确保字段映射正确
-      newsList.value = (res || []).map((item) => ({
-        id: item.id,
-        tag: item.tag,
-        tagBg: item.tagBg,
-        tagColor: item.tagColor,
-        time: item.time,
-        title: item.title,
-        info: item.info,
-        view: item.view,
-        comment: item.comment,
-        img: item.img,
-        targetType: item.targetType,
-      }));
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取首页新闻列表失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
    * 获取综合流列表
    * @param {object} params - 查询参数
    * @returns {Promise} - 返回综合流列表
@@ -217,9 +140,6 @@ export const useHomeStore = defineStore("home", () => {
     pageSize,
     isLoading,
     error,
-    fetchBanners,
-    fetchNoticeBar,
-    fetchNewsList,
     fetchCombineList,
     fetchMyAll,
     fetchHomeData,

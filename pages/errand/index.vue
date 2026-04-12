@@ -13,55 +13,60 @@
       </view>
     </view>
 
+    <!-- 加载状态 -->
+    <view v-if="errandStore.isLoading" class="loading-container">
+      <text>加载中...</text>
+    </view>
+
     <!-- 全部订单 -->
-    <view v-if="activeTab === 0">
-      <view class="card" v-for="item in errandList" :key="item.id">
+    <view v-else-if="activeTab === 0">
+      <view class="card" v-for="item in errandStore.errandList" :key="item.id" @click="goToErrandDetail(item.id)">
         <view class="flex-between">
           <view class="flex-1">
             <text class="text-title">{{ item.title }}</text>
-            <view class="text-desc mt-20">{{ item.time }}</view>
+            <view class="text-desc mt-20">{{ item.time || item.create_time }}</view>
             <view class="text-desc mt-20">地址：{{ item.address }}</view>
           </view>
           <view>
-            <text class="tag">{{ item.status }}</text>
+            <text class="tag">{{ item.status === 'pending' ? '待接单' : item.status === 'accepted' ? '进行中' : '已完成' }}</text>
           </view>
         </view>
         
         <view class="divider"></view>
         
-        <view class="flex-between mt-20" @click="goToErrandDetail">
+        <view class="flex-between mt-20">
           <text class="text-main">酬金：¥{{ item.price }}</text>
           <image class="icon-arrow" src="/static/icons/arrow-right.png" mode="aspectFit"></image>
         </view>
       </view>
 
       <!-- 空数据组件 -->
-      <empty v-if="errandList.length === 0" content="暂无跑腿订单" />
+      <empty v-if="errandStore.errandList.length === 0" content="暂无跑腿订单" />
     </view>
 
     <!-- 我的发布 -->
-    <view v-if="activeTab === 1">
-      <view class="card" v-for="item in myList" :key="item.id">
+    <view v-else-if="activeTab === 1">
+      <view class="card" v-for="item in errandStore.errandList" :key="item.id" @click="goToErrandDetail(item.id)">
         <view class="flex-between">
           <view class="flex-1">
             <text class="text-title">{{ item.title }}</text>
-            <view class="text-desc mt-20">{{ item.time }}</view>
+            <view class="text-desc mt-20">{{ item.time || item.create_time }}</view>
             <view class="text-desc mt-20">地址：{{ item.address }}</view>
           </view>
           <view>
-            <text class="tag">{{ item.status }}</text>
+            <text class="tag">{{ item.status === 'pending' ? '待接单' : item.status === 'accepted' ? '进行中' : '已完成' }}</text>
           </view>
         </view>
         
         <view class="divider"></view>
         
-        <view class="flex-between mt-20" @click="goToErrandDetail">
+        <view class="flex-between mt-20">
           <text class="text-main">酬金：¥{{ item.price }}</text>
           <image class="icon-arrow" src="/static/icons/arrow-right.png" mode="aspectFit"></image>
         </view>
       </view>
 
-      <empty v-if="myList.length === 0" content="暂无发布订单" />
+      <empty v-if="errandStore.errandList.length === 0" content="暂无发布订单" />
     </view>
 
     <!-- 发布按钮（全局 btn 样式） -->
@@ -75,9 +80,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import empty from '@/components/empty.vue'
+import { useErrandStore } from '@/store/errand'
 
+const errandStore = useErrandStore()
 // 顶部标签
 const tabs = ref(['全部订单', '我的发布'])
 const activeTab = ref(0)
@@ -87,38 +94,32 @@ const switchTab = (index) => {
   activeTab.value = index
 }
 
-// ======================
-// 模拟数据（后期直接替换接口）
-// ======================
-const errandList = ref([
-  {
-    id: 1,
-    title: '代取快递',
-    time: '2026-04-05 15:30',
-    address: '学校北门快递站',
-    price: 5.00,
-    status: '待接单'
-  },
-  {
-    id: 2,
-    title: '代买奶茶',
-    time: '2026-04-05 14:10',
-    address: '食堂一楼蜜雪冰城',
-    price: 3.00,
-    status: '进行中'
-  }
-])
+// 监听标签变化，重新获取数据
+watch(activeTab, async (newTab) => {
+  await fetchData()
+})
 
-const myList = ref([
-  {
-    id: 3,
-    title: '代还图书馆书籍',
-    time: '2026-04-04 16:20',
-    address: '图书馆二楼服务台',
-    price: 4.00,
-    status: '已完成'
+// 获取数据
+const fetchData = async () => {
+  try {
+    if (activeTab.value === 0) {
+      await errandStore.fetchErrandList({ page: 1, size: 10 })
+    } else {
+      await errandStore.getMyPublish({ page: 1, size: 10 })
+    }
+  } catch (error) {
+    console.error('获取跑腿订单数据失败:', error)
+    uni.showToast({
+      title: '获取数据失败',
+      icon: 'none'
+    })
   }
-])
+}
+
+// 页面加载时获取数据
+onMounted(() => {
+  fetchData()
+})
 
 // 跳转发布页
 const goToPublish = () => {
@@ -126,11 +127,12 @@ const goToPublish = () => {
     url: '/pages/errand/publish'
   })
 }
+
 //跳转到详情页
-const goToErrandDetail=()=>{
-	uni.navigateTo({
-		url:'/pages/errand/detail'
-	})
+const goToErrandDetail = (id) => {
+  uni.navigateTo({
+    url: `/pages/errand/detail?id=${id}`
+  })
 }
 </script>
 

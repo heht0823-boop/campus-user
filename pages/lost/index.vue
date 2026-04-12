@@ -29,15 +29,21 @@
         <view class="flex-between">
           <view class="flex-1">
             <text class="text-title">{{ item.title }}</text>
-            <view class="text-desc mt-20">{{ item.time }}</view>
+            <view class="text-desc mt-20">{{
+              item.time || item.create_time
+            }}</view>
             <view class="text-desc mt-20">地点：{{ item.place }}</view>
           </view>
           <view>
-            <text class="tag">{{ item.statusText }}</text>
+            <text class="tag">{{
+              item.status === 0 ? "待认领" : "已认领"
+            }}</text>
           </view>
         </view>
         <view class="divider"></view>
-        <view class="text-content mt-20"> 描述：{{ item.desc }} </view>
+        <view class="text-content mt-20">
+          描述：{{ item.desc_content || item.desc }}
+        </view>
         <!-- 图片展示 -->
         <view
           class="image-list mt-20"
@@ -75,15 +81,21 @@
         <view class="flex-between">
           <view class="flex-1">
             <text class="text-title">{{ item.title }}</text>
-            <view class="text-desc mt-20">{{ item.time }}</view>
+            <view class="text-desc mt-20">{{
+              item.time || item.create_time
+            }}</view>
             <view class="text-desc mt-20">地点：{{ item.place }}</view>
           </view>
           <view>
-            <text class="tag">{{ item.statusText }}</text>
+            <text class="tag">{{
+              item.status === 0 ? "待认领" : "已认领"
+            }}</text>
           </view>
         </view>
         <view class="divider"></view>
-        <view class="text-content mt-20"> 描述：{{ item.desc }} </view>
+        <view class="text-content mt-20">
+          描述：{{ item.desc_content || item.desc }}
+        </view>
         <!-- 图片展示 -->
         <view
           class="image-list mt-20"
@@ -136,11 +148,11 @@ const switchTab = (index) => {
 // 获取数据
 const fetchData = async () => {
   try {
-    const tab = activeTab.value === 0 ? "found" : "lost";
+    const type = activeTab.value === 0 ? 0 : 1; // 0: 捡到, 1: 丢失
     await lostFoundStore.fetchLostFoundList({
-      tab: tab,
+      type: type,
       page: 1,
-      limit: 10,
+      size: 10,
     });
   } catch (error) {
     console.error("获取失物招领列表失败:", error);

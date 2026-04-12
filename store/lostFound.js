@@ -234,19 +234,22 @@ export const useLostFoundStore = defineStore("lostFound", () => {
 
   /**
    * 点赞/取消点赞
-   * @param {string} lostFoundId - 失物招领ID
+   * @param {string} targetId - 目标ID
+   * @param {number} targetType - 目标类型 (1 失物 / 4 评论)
    * @returns {Promise} - 返回点赞状态和最新点赞数
    */
-  const like = async (lostFoundId) => {
+  const toggleLike = async (targetId, targetType = 1) => {
     isLoading.value = true;
     error.value = null;
     try {
       const res = await like({
-        target_id: lostFoundId,
-        target_type: 1, // 1 失物
+        target_id: targetId,
+        target_type: targetType,
       });
-      // 点赞成功后刷新详情
-      await fetchLostFoundDetail(lostFoundId);
+      // 点赞成功后刷新详情（如果是失物招领）
+      if (targetType === 1) {
+        await fetchLostFoundDetail(targetId);
+      }
       return res;
     } catch (err) {
       error.value = err.message || "点赞操作失败";
@@ -323,7 +326,7 @@ export const useLostFoundStore = defineStore("lostFound", () => {
     comment,
     getComments,
     removeComment,
-    like,
+    toggleLike,
     collect,
     getMyList,
   };

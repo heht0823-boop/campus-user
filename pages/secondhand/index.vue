@@ -13,42 +13,71 @@
       </view>
     </view>
 
+    <!-- 加载状态 -->
+    <view v-if="secondhandStore.isLoading" class="loading-container">
+      <text>加载中...</text>
+    </view>
+
     <!-- 全部商品 -->
-    <view v-if="activeTab === 0">
-      <view class="card" v-for="item in goodsList" :key="item.id" @click="goDetail(item.id)">
+    <view v-else-if="activeTab === 0">
+      <view
+        class="card"
+        v-for="item in secondhandStore.secondhandList"
+        :key="item.id"
+        @click="goDetail(item.id)"
+      >
         <view class="flex">
           <image class="goods-img" :src="item.cover" mode="aspectFill"></image>
           <view class="flex-1 ml-30">
             <text class="text-title">{{ item.name }}</text>
-            <view class="text-desc mt-20">{{ item.time }}</view>
+            <view class="text-desc mt-20">{{
+              item.time || item.create_time
+            }}</view>
             <view class="flex-between mt-20">
               <text class="text-main">¥{{ item.price }}</text>
-              <text class="text-tip">{{ item.status }}</text>
+              <text class="text-tip">{{
+                item.status === "on_sale" ? "可出售" : "已售出"
+              }}</text>
             </view>
           </view>
         </view>
       </view>
 
-      <empty v-if="goodsList.length === 0" content="暂无二手商品" />
+      <empty
+        v-if="secondhandStore.secondhandList.length === 0"
+        content="暂无二手商品"
+      />
     </view>
 
     <!-- 我的发布 -->
-    <view v-if="activeTab === 1">
-      <view class="card" v-for="item in myGoods" :key="item.id" @click="goDetail(item.id)">
+    <view v-else-if="activeTab === 1">
+      <view
+        class="card"
+        v-for="item in secondhandStore.secondhandList"
+        :key="item.id"
+        @click="goDetail(item.id)"
+      >
         <view class="flex">
           <image class="goods-img" :src="item.cover" mode="aspectFill"></image>
           <view class="flex-1 ml-30">
             <text class="text-title">{{ item.name }}</text>
-            <view class="text-desc mt-20">{{ item.time }}</view>
+            <view class="text-desc mt-20">{{
+              item.time || item.create_time
+            }}</view>
             <view class="flex-between mt-20">
               <text class="text-main">¥{{ item.price }}</text>
-              <text class="text-tip">{{ item.status }}</text>
+              <text class="text-tip">{{
+                item.status === "on_sale" ? "可出售" : "已售出"
+              }}</text>
             </view>
           </view>
         </view>
       </view>
 
-      <empty v-if="myGoods.length === 0" content="暂无发布商品" />
+      <empty
+        v-if="secondhandStore.secondhandList.length === 0"
+        content="暂无发布商品"
+      />
     </view>
 
     <!-- 发布按钮 -->
@@ -62,65 +91,63 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import empty from '@/components/empty.vue'
+import { ref, onMounted, watch } from "vue";
+import empty from "@/components/empty.vue";
+import { useSecondhandStore } from "@/store/secondhand";
 
-const tabs = ref(['全部商品', '我的发布'])
-const activeTab = ref(0)
+const secondhandStore = useSecondhandStore();
+const tabs = ref(["全部商品", "我的发布"]);
+const activeTab = ref(0);
 
 const switchTab = (index) => {
-  activeTab.value = index
-}
+  activeTab.value = index;
+};
 
-// 模拟数据
-const goodsList = ref([
-  {
-    id: 1,
-    name: '九成新游戏本',
-    cover: '/static/goods/default.png',
-    price: 2800,
-    time: '2026-04-05',
-    status: '可出售'
-  },
-  {
-    id: 2,
-    name: '全新教材全套',
-    cover: '/static/goods/default.png',
-    price: 120,
-    time: '2026-04-04',
-    status: '可出售'
-  }
-])
+// 监听标签变化，重新获取数据
+watch(activeTab, async (newTab) => {
+  await fetchData();
+});
 
-const myGoods = ref([
-  {
-    id: 3,
-    name: '闲置蓝牙耳机',
-    cover: '/static/goods/default.png',
-    price: 89,
-    time: '2026-04-03',
-    status: '已售出'
+// 获取数据
+const fetchData = async () => {
+  try {
+    if (activeTab.value === 0) {
+      await secondhandStore.fetchSecondhandList({ page: 1, size: 10 });
+    } else {
+      await secondhandStore.getMyPublish({ page: 1, size: 10 });
+    }
+  } catch (error) {
+    console.error("获取二手交易数据失败:", error);
+    uni.showToast({
+      title: "获取数据失败",
+      icon: "none",
+    });
   }
-])
+};
+
+// 页面加载时获取数据
+onMounted(() => {
+  fetchData();
+});
 
 // 跳转详情
 const goDetail = (id) => {
   uni.navigateTo({
-    url: '/pages/secondhand/detail'
-  })
-}
+    url: `/pages/secondhand/detail?id=${id}`,
+  });
+};
 
 // 跳转发布
 const goPublish = () => {
   uni.navigateTo({
-    url: '/pages/secondhand/publish'
-  })
-}
+    url: "/pages/secondhand/publish",
+  });
+};
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/common.scss';
-@import '@/styles/variables.scss';
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
 
 .goods-img {
   width: 120rpx;

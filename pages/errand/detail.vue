@@ -53,12 +53,19 @@
       }}</text>
     </view>
 
-    <!-- 发布人信息卡片（预留头像/昵称） -->
+    <!-- 发布人信息卡片 -->
     <view class="card">
       <text class="text-title">发布人信息</text>
       <view class="divider mt-20"></view>
       <view class="flex mt-30">
-        <image src="/static/icons/avatar.png" class="user-avatar"></image>
+        <image
+          :src="
+            errandStore.errandDetail?.User?.avatar ||
+            errandStore.errandDetail?.user_info?.avatar ||
+            '/static/icons/avatar.png'
+          "
+          class="user-avatar"
+        ></image>
         <view class="ml-30 flex-1">
           <text class="text-content">{{ orderInfo.nickName }}</text>
           <view class="text-desc mt-10">校园实名认证用户</view>
@@ -134,15 +141,22 @@ const orderInfo = computed(() => {
       nickName: "匿名同学",
     };
   }
+  // 状态文本映射
+  const statusMap = {
+    pending: "待接单",
+    accepted: "进行中",
+    completed: "已完成",
+    cancelled: "已关闭",
+  };
   return {
     id: data.id || "",
-    title: data.typeName || "加载中...",
+    title: data.title || "加载中...",
     price: data.price || 0,
-    status: data.status || "待接单",
-    time: data.createTime || "",
+    status: statusMap[data.status] || "待接单",
+    time: data.time || data.create_time || "",
     address: data.address || "",
     remark: data.remark || "",
-    nickName: data.nickName || "匿名同学",
+    nickName: data.User?.nickname || data.user_info?.nickname || "匿名同学",
   };
 });
 
@@ -189,7 +203,7 @@ const finishOrder = async () => {
     success: async (res) => {
       if (res.confirm) {
         try {
-          await errandStore.complete(orderInfo.value.id);
+          await errandStore.finish(orderInfo.value.id);
           uni.showToast({ title: "订单已完成" });
         } catch (error) {
           console.error("确认完成失败:", error);

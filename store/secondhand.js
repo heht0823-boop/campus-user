@@ -242,7 +242,7 @@ export const useSecondhandStore = defineStore("secondhand", () => {
    * @param {string} secondhandId - 二手商品ID
    * @returns {Promise} - 返回点赞状态和最新点赞数
    */
-  const like = async (secondhandId) => {
+  const toggleLike = async (secondhandId) => {
     isLoading.value = true;
     error.value = null;
     try {
@@ -353,7 +353,7 @@ export const useSecondhandStore = defineStore("secondhand", () => {
     comment,
     getComments,
     removeComment,
-    like,
+    toggleLike,
     collect,
     getMyPublish,
     getMyCollect,

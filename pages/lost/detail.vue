@@ -104,6 +104,7 @@
                   ? '/static/icons/like.png'
                   : '/static/icons/like.png'
               "
+              :class="{ liked: detail.isLiked }"
               class="stat-icon"
             ></image>
             <text class="stat-text">{{ detail.like_count || 0 }}</text>
@@ -115,6 +116,7 @@
                   ? '/static/icons/collect.png'
                   : '/static/icons/collect.png'
               "
+              :class="{ collected: detail.isCollected }"
               class="stat-icon"
             ></image>
             <text class="stat-text">{{ detail.collect_count || 0 }}</text>
@@ -307,7 +309,7 @@ const contactOwner = () => {
 // 点赞/取消点赞
 const handleLike = async () => {
   try {
-    await lostFoundStore.like(detail.value.id);
+    await lostFoundStore.toggleLike(detail.value.id);
     // 刷新详情
     await fetchDetail(detail.value.id);
   } catch (error) {
@@ -337,7 +339,7 @@ const handleCollect = async () => {
 // 点赞评论
 const likeComment = async (commentId) => {
   try {
-    await lostFoundStore.like(commentId, 4); // 4 评论
+    await lostFoundStore.toggleLike(commentId, 4); // 4 评论
     // 刷新详情
     await fetchDetail(detail.value.id);
   } catch (error) {
@@ -519,6 +521,16 @@ const submitComment = async () => {
 .stat-text {
   font-size: 24rpx;
   color: #666;
+}
+
+.stat-icon.liked {
+  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg)
+    brightness(90%) contrast(100%);
+}
+
+.stat-icon.collected {
+  filter: invert(50%) sepia(100%) saturate(500%) hue-rotate(180deg)
+    brightness(90%) contrast(100%);
 }
 
 .comment-input-container {
