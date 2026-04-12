@@ -32,8 +32,8 @@
     </view>
 
     <view class="mt-20" v-if="isLoading">
-      <view class="loading-container">
-        <text class="loading-text">加载中...</text>
+      <view class="loading-container flex-center">
+        <text class="loading-text text-tip">加载中...</text>
       </view>
     </view>
 
@@ -44,29 +44,31 @@
 
       <view v-else>
         <view
-          class="card"
+          class="card m-20 p-30 rounded-lg shadow-sm"
           v-for="item in lifeList"
           :key="item.id"
           @click="goDetail"
           :data-id="item.id"
         >
-          <view class="flex justify-between align-center">
-            <view class="flex align-center">
+          <view class="flex-between items-center">
+            <view class="flex items-center">
               <text class="text-main text-desc">{{ getItemType(item) }}</text>
               <text class="text-title ml-20">{{
                 item.title || item.name
               }}</text>
             </view>
-            <text v-if="item.price" class="text-main">¥{{ item.price }}</text>
+            <text v-if="item.price" class="text-main font-weight-bold"
+              >¥{{ item.price }}</text
+            >
           </view>
 
           <text class="text-content mt-20">{{
             item.desc_content || item.content
           }}</text>
 
-          <view class="flex align-center mt-30">
+          <view class="flex items-center mt-30">
             <image
-              class="user-avatar"
+              class="small-avatar"
               :src="
                 item.User?.avatar ||
                 item.user_info?.avatar ||
@@ -84,7 +86,7 @@
       </view>
     </view>
 
-    <view class="publish-btn" @click="goPublish">
+    <view class="publish-btn flex-center" @click="goPublish">
       <image src="/static/icons/add.png" class="icon-add"></image>
     </view>
   </view>
@@ -216,27 +218,11 @@ onMounted(async () => {
   height: 100rpx;
   background-color: #1296db;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: 999;
 }
 
 .loading-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
   padding: 100rpx 0;
-}
-
-.loading-text {
-  font-size: 32rpx;
-  color: #999;
-}
-
-.user-avatar {
-  width: 60rpx;
-  height: 60rpx;
-  border-radius: 50%;
 }
 
 .top-tabs {
@@ -274,49 +260,5 @@ onMounted(async () => {
 
 .card {
   background-color: #fff;
-  margin: 20rpx;
-  padding: 30rpx;
-  border-radius: 12rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-}
-
-.flex {
-  display: flex;
-}
-.justify-between {
-  justify-content: space-between;
-}
-.align-center {
-  align-items: center;
-}
-.ml-20 {
-  margin-left: 20rpx;
-}
-.mt-20 {
-  margin-top: 20rpx;
-}
-.mt-30 {
-  margin-top: 30rpx;
-}
-.text-main {
-  color: #1296db;
-}
-.text-title {
-  font-size: 34rpx;
-  font-weight: bold;
-  color: #333;
-}
-.text-content {
-  font-size: 28rpx;
-  color: #666;
-  line-height: 1.5;
-}
-.text-desc {
-  font-size: 26rpx;
-  color: #999;
-}
-.text-tip {
-  font-size: 24rpx;
-  color: #ccc;
 }
 </style>

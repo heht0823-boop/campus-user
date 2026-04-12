@@ -32,7 +32,7 @@
     </view>
 
     <view class="card mt-20">
-      <view class="flex justify-between align-center mb-20">
+      <view class="flex-between items-center mb-20">
         <text class="text-title">今日课表</text>
         <text class="text-desc"
           >{{ todayInfo.weekText }} · {{ todayInfo.weekNum }}</text
@@ -41,47 +41,51 @@
 
       <view class="mb-30">
         <text class="text-main text-content">正在上课</text>
-        <view class="flex align-center mt-10">
-          <text class="text-content bold">{{ currentCourse.name }}</text>
+        <view class="flex items-center mt-10">
+          <text class="text-content font-weight-bold">{{
+            currentCourse.name
+          }}</text>
           <text class="text-desc ml-20">{{ currentCourse.room }}</text>
         </view>
-        <text class="text-tip mt-5">{{ currentCourse.time }}</text>
+        <text class="text-tip mt-10">{{ currentCourse.time }}</text>
       </view>
 
       <view>
         <text class="text-main text-content">下一节课</text>
-        <view class="flex align-center mt-10">
-          <text class="text-content bold">{{ nextCourse.name }}</text>
+        <view class="flex items-center mt-10">
+          <text class="text-content font-weight-bold">{{
+            nextCourse.name
+          }}</text>
           <text class="text-desc ml-20">{{ nextCourse.room }}</text>
         </view>
-        <text class="text-tip mt-5">{{ nextCourse.time }}</text>
+        <text class="text-tip mt-10">{{ nextCourse.time }}</text>
       </view>
     </view>
 
     <view class="card mt-20">
       <text class="text-title mb-30">教务工具</text>
-      <view class="grid-container">
+      <view class="grid-container flex flex-wrap justify-between">
         <view
-          class="grid-item"
+          class="grid-item flex flex-column items-center mb-30"
           v-for="(item, index) in toolList"
           :key="index"
           @click="goPage"
           :data-url="item.path"
         >
-          <view class="icon-box bg-light">
+          <view class="icon-box rounded-full bg-light flex-center">
             <image :src="item.icon" class="icon-img" mode="aspectFit"></image>
           </view>
           <text class="text-content mt-10">{{ item.title }}</text>
-          <text class="text-tip mt-5">{{ item.desc }}</text>
+          <text class="text-tip mt-10">{{ item.desc }}</text>
         </view>
       </view>
     </view>
 
     <view class="card mt-20">
       <text class="text-title mb-30">常用功能</text>
-      <view class="common-func">
+      <view class="common-func w-full">
         <view
-          class="func-item"
+          class="func-item flex-between items-center p-30 rounded-lg mb-20"
           :class="item.type === 'main' ? 'bg-main' : ''"
           v-for="(item, index) in funcList"
           :key="index"
@@ -96,7 +100,7 @@
             >
             <text
               :class="item.type === 'main' ? 'text-white' : ''"
-              class="text-tip mt-5"
+              class="text-tip mt-10"
               >{{ item.desc }}</text
             >
           </view>
@@ -178,11 +182,11 @@ const funcList = ref([
 ]);
 
 const routeMap = [
-  '/pages/timetable/index',      // 索引 0 -> 课表查询
-  '/pages/score/index',           // 索引 1 -> 成绩查询
-  '/pages/examPlan/index',            // 索引 2 -> 考试安排
-  '/pages/educateNotice/index'           // 索引 3 -> 教务公告
-]
+  "/pages/timetable/index", // 索引 0 -> 课表查询
+  "/pages/score/index", // 索引 1 -> 成绩查询
+  "/pages/examPlan/index", // 索引 2 -> 考试安排
+  "/pages/educateNotice/index", // 索引 3 -> 教务公告
+];
 
 const getPageData = () => {
   console.log("页面数据加载完成");
@@ -191,10 +195,10 @@ const getPageData = () => {
 const switchTab = (e) => {
   const index = e.currentTarget.dataset.index;
   activeTab.value = index;
-  const targetUrl=routeMap[index]
+  const targetUrl = routeMap[index];
   uni.navigateTo({
-  	url:targetUrl
-  })
+    url: targetUrl,
+  });
 };
 
 const goPage = (e) => {
@@ -208,27 +212,13 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.grid-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
 .grid-item {
   width: 48%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 30rpx;
 }
 
 .icon-box {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .icon-img {
@@ -236,49 +226,12 @@ onMounted(() => {
   height: 60rpx;
 }
 
-.common-func {
-  width: 100%;
-}
-
-.func-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 30rpx;
-  border-radius: 20rpx;
-  margin-bottom: 20rpx;
-}
-
 .icon-arrow {
   width: 32rpx;
   height: 32rpx;
 }
 
-.flex {
-  display: flex;
-}
-.justify-between {
-  justify-content: space-between;
-}
-.align-center {
-  align-items: center;
-}
-.text-center {
-  text-align: center;
-}
-.bold {
-  font-weight: bold;
-}
-.ml-20 {
-  margin-left: 20rpx;
-}
-.mt-5 {
-  margin-top: 5rpx;
-}
-.mt-10 {
-  margin-top: 10rpx;
-}
-.text-white {
-  color: #fff;
+.w-full {
+  width: 100%;
 }
 </style>

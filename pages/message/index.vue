@@ -1,10 +1,10 @@
 <template>
   <view class="page-container">
-    <view class="nav-bar">
+    <view class="nav-bar flex items-center justify-between bg-white p-30">
       <view class="nav-left" @click="goBack">
         <image src="/static/icons/arrow-left.png" class="icon-back"></image>
       </view>
-      <text class="nav-title">消息通知</text>
+      <text class="nav-title text-title">消息通知</text>
       <view class="nav-right" @click="markReadAll">
         <text class="text-desc">全部已读</text>
       </view>
@@ -12,25 +12,31 @@
 
     <view class="list-wrap mt-20">
       <view v-if="messageList.length === 0">
-        <empty :content="暂未更多消息"/>
+        <empty content="暂未更多消息" />
       </view>
 
       <view v-else>
         <view
-          class="card message-item"
+          class="card message-item flex items-start m-20 p-30 rounded-lg shadow-sm"
           v-for="item in messageList"
           :key="item.id"
           @click="goDetail"
           :data-id="item.id"
         >
-          <view class="msg-left">
-            <view class="avatar-wrap">
-              <image :src="iconMap[item.type]" class="msg-avatar"></image>
-              <view class="dot" v-if="!item.isRead"></view>
+          <view class="msg-left flex-shrink-0">
+            <view class="avatar-wrap relative">
+              <image
+                :src="iconMap[item.type]"
+                class="msg-avatar rounded-lg bg-white"
+              ></image>
+              <view
+                class="dot absolute top-0 right-0"
+                v-if="!item.isRead"
+              ></view>
             </view>
           </view>
-          <view class="msg-content">
-            <view class="flex justify-between align-center">
+          <view class="msg-content flex-1 ml-20">
+            <view class="flex-between items-center">
               <text class="text-title">{{ item.title }}</text>
               <text class="text-tip">{{ item.time }}</text>
             </view>
@@ -44,7 +50,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import empty from '@/components/empty.vue'
+import empty from "@/components/empty.vue";
 
 const iconMap = ref({
   comment: "/static/icons/functionIcon/评论.png",
@@ -134,70 +140,45 @@ const goDetail = (e) => {
 </script>
 
 <style scoped>
-.nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #fff;
-  padding: 20rpx 30rpx;
-}
 .nav-left,
 .nav-right {
   width: 60rpx;
 }
-.icon-back,
-.icon-check {
+
+.icon-back {
   width: 32rpx;
   height: 32rpx;
 }
-.nav-title {
-  font-size: 36rpx;
-  font-weight: bold;
-  color: #333;
-}
 
-.message-item {
-  display: flex;
-  align-items: flex-start;
-}
-.msg-left {
-  flex-shrink: 0;
-}
-.avatar-wrap {
-  position: relative;
-}
 .msg-avatar {
   width: 100rpx;
   height: 100rpx;
-  background: #ffffff;
 }
+
 .dot {
-  position: absolute;
-  top: 0;
-  right: 0;
   width: 16rpx;
   height: 16rpx;
   background: #ff4d4f;
   border-radius: 50%;
 }
-.msg-content {
-  flex: 1;
-  margin-left: 20rpx;
+
+.relative {
+  position: relative;
 }
 
-.flex {
-  display: flex;
+.absolute {
+  position: absolute;
 }
-.justify-between {
-  justify-content: space-between;
+
+.top-0 {
+  top: 0;
 }
-.align-center {
-  align-items: center;
+
+.right-0 {
+  right: 0;
 }
-.mt-10 {
-  margin-top: 10rpx;
-}
-.mt-20 {
-  margin-top: 20rpx;
+
+.card {
+  background: #fff;
 }
 </style>

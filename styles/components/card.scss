@@ -1,0 +1,209 @@
+@import "../variables.scss";
+
+/* 卡片组件样式 */
+.card {
+  background: $bg-white;
+  border-radius: $border-radius-lg;
+  padding: $spacing-30;
+  margin: $spacing-20;
+  box-shadow: $shadow-sm;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  
+  &:hover {
+    transform: translateY(-4rpx);
+    box-shadow: $shadow-md;
+  }
+  
+  /* 卡片头部 */
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-20;
+    padding-bottom: $spacing-20;
+    border-bottom: $border-width solid $border-color;
+  }
+  
+  /* 卡片标题 */
+  &__title {
+    font-size: $font-title;
+    font-weight: $font-weight-bold;
+    color: $text-title;
+    margin: 0;
+  }
+  
+  /* 卡片内容 */
+  &__body {
+    margin-bottom: $spacing-20;
+  }
+  
+  /* 卡片底部 */
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: $spacing-20;
+    border-top: $border-width solid $border-color;
+  }
+  
+  /* 卡片尺寸 */
+  &--small {
+    padding: $spacing-20;
+    margin: $spacing-10;
+  }
+  
+  &--medium {
+    padding: $spacing-30;
+    margin: $spacing-20;
+  }
+  
+  &--large {
+    padding: $spacing-40;
+    margin: $spacing-30;
+  }
+  
+  /* 卡片样式变体 */
+  &--bordered {
+    border: $border-width solid $border-color;
+    box-shadow: none;
+  }
+  
+  &--elevated {
+    box-shadow: $shadow-md;
+  }
+  
+  &--flat {
+    box-shadow: none;
+    border: $border-width solid $border-color;
+  }
+  
+  /* 卡片状态 */
+  &--loading {
+    position: relative;
+    pointer-events: none;
+    
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40rpx;
+      height: 40rpx;
+      border: 3rpx solid $border-color;
+      border-top: 3rpx solid $main-color;
+      border-radius: $border-radius-full;
+      animation: spin 1s linear infinite;
+      z-index: 1;
+    }
+  }
+  
+  /* 卡片特殊样式 */
+  &--rounded {
+    border-radius: $border-radius-full;
+  }
+  
+  &--circle {
+    border-radius: $border-radius-full;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* 卡片阴影变体 */
+  &--shadow-sm {
+    box-shadow: $shadow-sm;
+  }
+  
+  &--shadow-md {
+    box-shadow: $shadow-md;
+  }
+  
+  &--shadow-lg {
+    box-shadow: $shadow-lg;
+  }
+}
+
+@keyframes spin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* 卡片列表 */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-20;
+  
+  .card {
+    margin: 0;
+  }
+}
+
+/* 卡片网格 */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300rpx, 1fr));
+  gap: $spacing-20;
+  
+  .card {
+    margin: 0;
+  }
+}
+
+/* 响应式卡片 */
+@media screen and (max-width: $breakpoint-md) {
+  .card {
+    padding: $spacing-20;
+    margin: $spacing-10;
+  }
+  
+  .card--small {
+    padding: $spacing-15;
+  }
+  
+  .card--large {
+    padding: $spacing-30;
+  }
+  
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250rpx, 1fr));
+    gap: $spacing-15;
+  }
+}
+
+@media screen and (max-width: $breakpoint-sm) {
+  .card {
+    padding: $spacing-15;
+    margin: $spacing-10;
+  }
+  
+  .card--small {
+    padding: $spacing-10;
+  }
+  
+  .card--large {
+    padding: $spacing-20;
+  }
+  
+  .card-grid {
+    grid-template-columns: 1fr;
+    gap: $spacing-10;
+  }
+}

@@ -1,7 +1,7 @@
 <template>
   <view class="page-container">
-    <view class="header">
-      <view class="header-title">校园一站式服务</view>
+    <view class="page-header flex-between">
+      <view class="header-title text-title text-main">校园一站式服务</view>
       <view class="header-icon" @click="goToMessage">
         <image
           src="/static/icons/notice.png"
@@ -11,36 +11,46 @@
       </view>
     </view>
 
-    <view class="search-bar" @click="goTosearch">
+    <view
+      class="search-bar flex-center p-20 m-20 rounded-md bg-gray border"
+      @click="goTosearch"
+    >
       <image
         src="/static/icons/search.png"
         mode="aspectFit"
-        class="search-icon"
+        class="search-icon mr-20"
       />
       <input
         placeholder="搜索校内服务、资讯..."
         placeholder-class="text-tip"
-        class="search-input"
+        class="search-input flex-1"
       />
     </view>
 
-    <swiper class="banner-swiper" indicator-dots circular autoplay>
+    <swiper
+      class="banner-swiper m-30 rounded-lg overflow-hidden"
+      indicator-dots
+      circular
+      autoplay
+    >
       <swiper-item v-for="item in bannerList" :key="item.id">
         <image :src="item.imgUrl" class="banner-img" mode="aspectFill" />
-        <view class="banner-text">{{ item.title }}</view>
+        <view class="banner-text text-white font-weight-bold">{{
+          item.title
+        }}</view>
       </swiper-item>
     </swiper>
 
-    <view class="notice-bar card">
+    <view class="notice-bar flex-center p-30 m-20 rounded-md bg-light">
       <image
         src="/static/icons/speaker.png"
         mode="aspectFit"
-        class="notice-icon"
+        class="notice-icon mr-20"
       />
-      <view class="notice-text text-content">{{ notice }}</view>
+      <view class="notice-text text-content flex-1">{{ notice }}</view>
     </view>
 
-    <view class="function-grid">
+    <view class="function-grid bg-white m-20 rounded-lg p-30">
       <view
         class="function-item"
         v-for="item in functionList"
@@ -48,17 +58,19 @@
         @click="onFunctionTap"
         :data-path="item.path"
       >
-        <view class="function-icon-box">
+        <view class="function-icon-box rounded-lg shadow-sm flex-center">
           <image :src="item.icon" class="function-icon" mode="aspectFit" />
         </view>
-        <view class="function-name text-desc">{{ item.name }}</view>
+        <view class="function-name text-desc mt-10 text-center">{{
+          item.name
+        }}</view>
       </view>
     </view>
 
-    <view class="section-title p-30">
+    <view class="section-title flex-between items-center p-30">
       <view class="text-title">最新动态</view>
-      <view class="more-box" @click="goToMoreNews">
-        <text class="more-btn">更多内容</text>
+      <view class="more-box flex-center" @click="goToMoreNews">
+        <text class="more-btn text-desc mr-10">更多内容</text>
         <image
           class="right-icon"
           src="/static/icons/arrow-right.png"
@@ -69,26 +81,25 @@
 
     <view class="news-list" v-if="combineList.length > 0">
       <view
-        class="news-item card"
+        class="news-item card m-20"
         v-for="item in combineList"
         :key="item.id || item.data.id"
         @click="onNewsTap"
         :data-id="item.data.id"
         :data-source-type="item.source_type"
       >
-        <view class="news-header">
+        <view class="news-header flex-start p-20 pt-30">
           <view
-            class="news-tag"
-            :style="{
-              background:
-                item.source_type === 'lost_found'
-                  ? '#1296db'
-                  : item.source_type === 'errand'
-                    ? '#4caf50'
-                    : item.source_type === 'secondhand'
-                      ? '#ff9800'
-                      : '#9c27b0',
-              color: '#ffffff',
+            class="news-tag rounded-sm mr-20"
+            :class="{
+              tag: true,
+              'tag-info': item.source_type === 'lost_found',
+              'tag-success': item.source_type === 'errand',
+              'tag-warning': item.source_type === 'secondhand',
+              'tag-error':
+                item.source_type !== 'lost_found' &&
+                item.source_type !== 'errand' &&
+                item.source_type !== 'secondhand',
             }"
             >{{
               item.source_type === "lost_found"
@@ -100,10 +111,12 @@
                     : "其他"
             }}</view
           >
-          <view class="news-time text-tip">{{ item.data.time || "刚刚" }}</view>
+          <view class="news-time text-tip">{{
+            item.data.time || item.data.create_time || "刚刚"
+          }}</view>
         </view>
-        <view class="news-content">
-          <view class="news-left">
+        <view class="news-content flex p-20">
+          <view class="news-left flex-1 mr-20">
             <view class="news-title text-content">{{
               item.data.title || item.data.name
             }}</view>
@@ -112,35 +125,9 @@
               v-if="item.data.desc_content || item.data.content"
               >{{ item.data.desc_content || item.data.content }}</view
             >
-            <view class="news-stat mt-20">
-              <view class="view-comment-box">
-                <image
-                  class="icon-arrow"
-                  src="/static/icons/eye.png"
-                  mode="aspectFit"
-                />
-                <text class="text-tip">{{ item.data.view_count || 0 }}</text>
-              </view>
-              <view class="view-comment-box">
-                <image
-                  class="icon-arrow"
-                  src="/static/icons/comment.png"
-                  mode="aspectFit"
-                />
-                <text class="text-tip">{{ item.data.comment_count || 0 }}</text>
-              </view>
-              <view class="view-comment-box">
-                <image
-                  class="icon-arrow"
-                  src="/static/icons/like.png"
-                  mode="aspectFit"
-                />
-                <text class="text-tip">{{ item.data.like_count || 0 }}</text>
-              </view>
-            </view>
           </view>
           <view
-            class="news-right"
+            class="news-right rounded-md overflow-hidden"
             v-if="item.data.images && item.data.images.length > 0"
           >
             <image
@@ -149,8 +136,47 @@
               mode="aspectFill"
             />
           </view>
-          <view class="news-right" v-else-if="item.data.cover">
+          <view
+            class="news-right rounded-md overflow-hidden"
+            v-else-if="item.data.cover"
+          >
             <image :src="item.data.cover" class="news-img" mode="aspectFill" />
+          </view>
+        </view>
+        <!-- 统计信息在卡片底部 -->
+        <view class="news-stat flex items-center p-20 pt-0 border-top">
+          <view class="view-comment-box flex-center mr-30">
+            <image
+              class="icon-eye mr-10"
+              src="/static/icons/eye.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.data.view_count || 0 }}</text>
+          </view>
+          <!-- 只有失物招领和二手交易显示点赞和评论 -->
+          <template v-if="item.source_type !== 'errand'">
+            <view class="view-comment-box flex-center mr-30">
+              <image
+                class="icon-comment mr-10"
+                src="/static/icons/comment.png"
+                mode="aspectFit"
+              />
+              <text class="text-tip">{{ item.data.comment_count || 0 }}</text>
+            </view>
+            <view class="view-comment-box flex-center">
+              <image
+                class="icon-like mr-10"
+                src="/static/icons/like.png"
+                mode="aspectFit"
+              />
+              <text class="text-tip">{{ item.data.like_count || 0 }}</text>
+            </view>
+          </template>
+          <!-- 跑腿订单显示价格 -->
+          <view v-else class="price-box ml-auto">
+            <text class="text-main font-weight-bold"
+              >¥{{ item.data.price || 0 }}</text
+            >
           </view>
         </view>
       </view>
@@ -326,89 +352,27 @@ const goToMessage = () => {
 
 <style scoped>
 /* 可选：为根容器添加基本样式 */
-.page-container {
-  min-height: 100vh;
-  background-color: #f8f8f8;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20rpx 30rpx;
-  background: #fff;
-}
-.header-title {
-  font-size: 40rpx;
-  font-weight: bold;
-  color: #1296db;
-}
-.icon-bell {
-  width: 40rpx;
-  height: 40rpx;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  background: #f5f5f5;
-  border-radius: 40rpx;
-  margin: 20rpx 30rpx;
-  padding: 20rpx 30rpx;
-  border: 1rpx solid #aba8a8;
-}
-.search-icon {
-  width: 32rpx;
-  height: 32rpx;
-  margin-right: 20rpx;
-}
-.search-input {
-  flex: 1;
-  font-size: 32rpx;
-}
-
 .banner-swiper {
-  width: 90%;
-  margin: 0 auto;
   height: 360rpx;
-  border-radius: 20rpx;
-  overflow: hidden;
 }
+
 .banner-img {
   width: 100%;
   height: 100%;
 }
+
 .banner-text {
   position: absolute;
   bottom: 40rpx;
   left: 30rpx;
-  color: #fff;
   font-size: 34rpx;
-  font-weight: bold;
-}
-
-.notice-bar {
-  display: flex;
-  align-items: center;
-  margin: 20rpx;
-  padding: 20rpx 30rpx;
-  background: #e8f4f8;
-}
-.notice-icon {
-  width: 32rpx;
-  height: 32rpx;
-  font-size: 32rpx;
-  margin-right: 20rpx;
 }
 
 .function-grid {
   display: flex;
   flex-wrap: wrap;
-  background: #fff;
-  margin: 20rpx;
-  border-radius: 20rpx;
-  padding: 30rpx 0;
 }
+
 .function-item {
   width: 25%;
   display: flex;
@@ -416,40 +380,41 @@ const goToMessage = () => {
   align-items: center;
   margin-bottom: 30rpx;
 }
+
 .function-icon-box {
   width: 100rpx;
   height: 100rpx;
   background: #fff;
-  border-radius: 20rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
 }
+
 .function-icon {
   width: 56rpx;
   height: 56rpx;
 }
-.function-name {
-  margin-top: 10rpx;
-  text-align: center;
+
+.news-right {
+  width: 160rpx;
+  height: 160rpx;
 }
 
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.more-box {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.news-img {
+  width: 100%;
+  height: 100%;
 }
 
-.more-btn {
-  font-size: 28rpx;
-  color: #767373;
-  margin-right: 1rpx;
+.icon-bell {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.notice-icon {
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .right-icon {
@@ -457,50 +422,18 @@ const goToMessage = () => {
   height: 32rpx;
 }
 
-.news-item {
-  margin: 20rpx;
+.icon-eye {
+  width: 28rpx;
+  height: 28rpx;
 }
-.news-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20rpx;
+
+.icon-comment {
+  width: 28rpx;
+  height: 28rpx;
 }
-.news-tag {
-  font-size: 24rpx;
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
-  margin-right: 20rpx;
-}
-.news-time {
-  font-size: 26rpx;
-}
-.news-content {
-  display: flex;
-  justify-content: space-between;
-}
-.news-left {
-  flex: 1;
-  margin-right: 20rpx;
-}
-.news-right {
-  width: 180rpx;
-  height: 180rpx;
-}
-.news-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 12rpx;
-}
-.news-stat {
-  display: flex;
-}
-.view-comment-box {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-left: 8px;
-}
-.ml-20 {
-  margin-left: 20rpx;
+
+.icon-like {
+  width: 28rpx;
+  height: 28rpx;
 }
 </style>

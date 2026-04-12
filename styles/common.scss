@@ -5,6 +5,20 @@
   全局公共样式 · 100%统一规范
 ============================== */
 
+/* 基础样式重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: $font-family;
+  font-size: $font-content;
+  color: $text-title;
+  background-color: $bg-gray;
+}
+
 /* 页面容器 */
 .page-container {
   min-height: 100vh;
@@ -12,95 +26,474 @@
   padding-bottom: 120rpx;
 }
 
+/* 页面布局 */
+.page-header {
+  background: $bg-white;
+  padding: $spacing-20 $spacing-30;
+  border-bottom: $border-width solid $border-color;
+}
+
+.page-body {
+  padding: $spacing-20;
+}
+
+.page-footer {
+  background: $bg-white;
+  padding: $spacing-20 $spacing-30;
+  border-top: $border-width solid $border-color;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+}
+
 /* 文字规范 */
 .text-title {
   font-size: $font-title;
-  font-weight: bold;
+  font-weight: $font-weight-bold;
   color: $text-title;
 }
+
 .text-content {
   font-size: $font-content;
   color: $text-title;
 }
+
 .text-desc {
   font-size: $font-desc;
   color: $text-desc;
 }
+
 .text-tip {
   font-size: $font-tip;
   color: $text-tip;
 }
+
 .text-main {
   color: $main-color;
+}
+
+.text-success {
+  color: $success-color;
+}
+
+.text-warning {
+  color: $warning-color;
+}
+
+.text-error {
+  color: $error-color;
+}
+
+.text-info {
+  color: $info-color;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
 }
 
 /* 颜色工具类 */
 .main {
   color: $main-color;
 }
+
+.success {
+  color: $success-color;
+}
+
+.warning {
+  color: $warning-color;
+}
+
+.error {
+  color: $error-color;
+}
+
+.info {
+  color: $info-color;
+}
+
 .bg-main {
   background-color: $main-color;
 }
+
 .bg-light {
   background-color: $bg-light;
 }
+
 .bg-gray {
   background-color: $bg-gray;
 }
+
 .bg-white {
   background-color: $bg-white;
 }
 
+.bg-success {
+  background-color: $bg-success;
+}
+
+.bg-warning {
+  background-color: $bg-warning;
+}
+
+.bg-error {
+  background-color: $bg-error;
+}
+
+.bg-info {
+  background-color: $bg-info;
+}
+
 /* 间距工具类 */
+.mt-10 {
+  margin-top: $spacing-10;
+}
+
 .mt-20 {
   margin-top: $spacing-20;
 }
+
 .mt-30 {
   margin-top: $spacing-30;
 }
+
+.mt-40 {
+  margin-top: $spacing-40;
+}
+
+.mt-50 {
+  margin-top: $spacing-50;
+}
+
+.mb-10 {
+  margin-bottom: $spacing-10;
+}
+
 .mb-20 {
   margin-bottom: $spacing-20;
 }
+
 .mb-30 {
   margin-bottom: $spacing-30;
 }
+
+.mb-40 {
+  margin-bottom: $spacing-40;
+}
+
+.mb-50 {
+  margin-bottom: $spacing-50;
+}
+
 .ml-10 {
   margin-left: $spacing-10;
 }
+
 .ml-20 {
   margin-left: $spacing-20;
 }
+
+.ml-30 {
+  margin-left: $spacing-30;
+}
+
+.ml-40 {
+  margin-left: $spacing-40;
+}
+
+.ml-50 {
+  margin-left: $spacing-50;
+}
+
 .mr-10 {
-  margin-right: 10rpx;
+  margin-right: $spacing-10;
 }
+
 .mr-20 {
-  margin-right: 20rpx;
+  margin-right: $spacing-20;
 }
+
 .mr-30 {
-  margin-right: 30rpx;
+  margin-right: $spacing-30;
 }
-.mt-10 {
-  margin-top: 10rpx;
+
+.mr-40 {
+  margin-right: $spacing-40;
 }
+
+.mr-50 {
+  margin-right: $spacing-50;
+}
+
+.p-10 {
+  padding: $spacing-10;
+}
+
 .p-20 {
   padding: $spacing-20;
 }
+
 .p-30 {
   padding: $spacing-30;
 }
+
+.p-40 {
+  padding: $spacing-40;
+}
+
+.p-50 {
+  padding: $spacing-50;
+}
+
+.pt-10 {
+  padding-top: $spacing-10;
+}
+
+.pt-20 {
+  padding-top: $spacing-20;
+}
+
+.pt-30 {
+  padding-top: $spacing-30;
+}
+
+.pb-10 {
+  padding-bottom: $spacing-10;
+}
+
+.pb-20 {
+  padding-bottom: $spacing-20;
+}
+
+.pb-30 {
+  padding-bottom: $spacing-30;
+}
+
 .pb-120 {
   padding-bottom: 120rpx;
+}
+
+.pl-10 {
+  padding-left: $spacing-10;
+}
+
+.pl-20 {
+  padding-left: $spacing-20;
+}
+
+.pl-30 {
+  padding-left: $spacing-30;
+}
+
+.pr-10 {
+  padding-right: $spacing-10;
+}
+
+.pr-20 {
+  padding-right: $spacing-20;
+}
+
+.pr-30 {
+  padding-right: $spacing-30;
+}
+
+/* 布局工具类 */
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-start {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.flex-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-2 {
+  flex: 2;
+}
+
+.flex-3 {
+  flex: 3;
+}
+
+/* 视觉工具类 */
+.rounded-sm {
+  border-radius: $border-radius-sm;
+}
+
+.rounded-md {
+  border-radius: $border-radius-md;
+}
+
+.rounded-lg {
+  border-radius: $border-radius-lg;
+}
+
+.rounded-full {
+  border-radius: $border-radius-full;
+}
+
+.shadow-sm {
+  box-shadow: $shadow-sm;
+}
+
+.shadow-md {
+  box-shadow: $shadow-md;
+}
+
+.shadow-lg {
+  box-shadow: $shadow-lg;
+}
+
+.border {
+  border: $border-width solid $border-color;
+}
+
+.border-top {
+  border-top: $border-width solid $border-color;
+}
+
+.border-bottom {
+  border-bottom: $border-width solid $border-color;
+}
+
+.border-left {
+  border-left: $border-width solid $border-color;
+}
+
+.border-right {
+  border-right: $border-width solid $border-color;
+}
+
+/* 动画工具类 */
+.transition {
+  transition: all 0.3s ease;
+}
+
+.transition-fast {
+  transition: all 0.2s ease;
+}
+
+.transition-slow {
+  transition: all 0.5s ease;
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.fade-out {
+  animation: fadeOut 0.3s ease-in-out;
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-in-out;
+}
+
+.slide-out {
+  animation: slideOut 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
 }
 
 /* 卡片 */
 .card {
   background: $bg-white;
-  border-radius: 20rpx;
+  border-radius: $border-radius-lg;
   padding: $spacing-30;
   margin: $spacing-20;
+  box-shadow: $shadow-sm;
+  transition: all 0.3s ease;
 }
+
+.card:hover {
+  transform: translateY(-4rpx);
+  box-shadow: $shadow-md;
+}
+
 .card-line {
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: $border-width solid $border-color;
 }
 
 /* 按钮 */
@@ -113,7 +506,19 @@
   border-radius: 44rpx;
   text-align: center;
   font-size: $font-content;
+  transition: all 0.3s ease;
 }
+
+.btn:hover {
+  opacity: 0.9;
+  transform: translateY(-2rpx);
+}
+
+.btn:active {
+  opacity: 0.8;
+  transform: translateY(0);
+}
+
 .btn-small {
   height: 68rpx;
   line-height: 68rpx;
@@ -122,15 +527,47 @@
   padding: 0 $spacing-30;
 }
 
+.btn-large {
+  height: 100rpx;
+  line-height: 100rpx;
+  border-radius: 50rpx;
+  font-size: $font-title;
+}
+
+.btn-secondary {
+  background: $bg-white;
+  color: $main-color;
+  border: $border-width solid $main-color;
+}
+
+.btn-disabled {
+  background: $bg-gray;
+  color: $text-tip;
+  cursor: not-allowed;
+}
+
 /* 输入框 */
 .input {
   background: $bg-white;
-  border: 1rpx solid #e5e5e5;
-  border-radius: 30rpx;
+  border: $border-width solid $border-color;
+  border-radius: $border-radius-md;
   font-size: $font-content;
   line-height: 32rpx;
   min-height: 92rpx;
   padding: 20rpx;
+  transition: all 0.3s ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: $main-color;
+  box-shadow: 0 0 0 2rpx rgba(18, 150, 219, 0.1);
+}
+
+.input-disabled {
+  background: $bg-gray;
+  color: $text-tip;
+  cursor: not-allowed;
 }
 
 /* 顶部标签导航 */
@@ -138,8 +575,9 @@
   display: flex;
   background: $bg-white;
   padding: 0 $spacing-30;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: $border-width solid $border-color;
 }
+
 .top-tab {
   flex: 1;
   height: 80rpx;
@@ -148,11 +586,14 @@
   font-size: $font-content;
   color: $text-desc;
   position: relative;
+  transition: all 0.3s ease;
 }
+
 .top-tab.active {
   color: $main-color;
-  font-weight: bold;
+  font-weight: $font-weight-bold;
 }
+
 .top-tab.active::after {
   content: "";
   position: absolute;
@@ -163,13 +604,19 @@
   height: 6rpx;
   background: $main-color;
   border-radius: 3rpx;
+  transition: all 0.3s ease;
 }
 
 /* 列表项 */
 .list-item {
   background: $bg-white;
   padding: $spacing-30;
-  border-bottom: 1rpx solid $bg-gray;
+  border-bottom: $border-width solid $border-color;
+  transition: all 0.3s ease;
+}
+
+.list-item:hover {
+  background: $bg-light;
 }
 
 /* 空数据 */
@@ -180,34 +627,17 @@
   padding: 100rpx 0;
   color: $text-tip;
 }
+
 .empty-text {
   font-size: $font-desc;
   margin-top: $spacing-20;
 }
 
-/* 分割线（高频缺）*/
+/* 分割线 */
 .divider {
-  height: 1rpx;
-  background: #f0f0f0;
+  height: $border-width;
+  background: $border-color;
   margin: $spacing-20 0;
-}
-
-/* 弹性布局快捷类（省去每次写flex）*/
-.flex {
-  display: flex;
-}
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.flex-between {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.flex-1 {
-  flex: 1;
 }
 
 /* 圆角全屏卡片（弹窗/提示块常用）*/
@@ -215,6 +645,7 @@
   border-radius: 50rpx 50rpx 0 0;
   background: $bg-white;
   padding: $spacing-30;
+  box-shadow: $shadow-lg;
 }
 
 /* 小字标标签（课程标签、状态tag）*/
@@ -224,6 +655,27 @@
   border-radius: 10rpx;
   background: $bg-light;
   color: $main-color;
+  display: inline-block;
+}
+
+.tag-success {
+  background: $bg-success;
+  color: $success-color;
+}
+
+.tag-warning {
+  background: $bg-warning;
+  color: $warning-color;
+}
+
+.tag-error {
+  background: $bg-error;
+  color: $error-color;
+}
+
+.tag-info {
+  background: $bg-info;
+  color: $info-color;
 }
 
 /* 全局图标样式 */
@@ -231,19 +683,155 @@
   width: 32rpx;
   height: 32rpx;
 }
+
 .icon-add {
   width: 44rpx;
   height: 44rpx;
+}
+
+.icon-eye {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.icon-like {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.icon-comment {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.icon-collect {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.icon-search {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.icon-notice {
+  width: 32rpx;
+  height: 32rpx;
 }
 
 /* 头像 */
 .user-avatar {
   width: 100rpx;
   height: 100rpx;
-  border-radius: 50%;
+  border-radius: $border-radius-full;
+  overflow: hidden;
 }
+
 .small-avatar {
   width: 60rpx;
   height: 60rpx;
-  border-radius: 50%;
+  border-radius: $border-radius-full;
+  overflow: hidden;
+}
+
+/* 响应式设计 */
+@media screen and (max-width: $breakpoint-md) {
+  .page-container {
+    padding-bottom: 100rpx;
+  }
+  
+  .card {
+    margin: $spacing-10;
+    padding: $spacing-20;
+  }
+  
+  .top-tabs {
+    padding: 0 $spacing-20;
+  }
+  
+  .top-tab {
+    height: 70rpx;
+    line-height: 70rpx;
+    font-size: $font-desc;
+  }
+}
+
+@media screen and (max-width: $breakpoint-sm) {
+  .page-container {
+    padding-bottom: 90rpx;
+  }
+  
+  .card {
+    margin: $spacing-10;
+    padding: $spacing-15;
+  }
+  
+  .top-tabs {
+    padding: 0 $spacing-15;
+  }
+  
+  .top-tab {
+    height: 60rpx;
+    line-height: 60rpx;
+    font-size: $font-tip;
+  }
+  
+  .btn {
+    height: 78rpx;
+    line-height: 78rpx;
+    font-size: $font-desc;
+  }
+}
+
+/* 辅助类 */
+.hidden {
+  display: none;
+}
+
+.visible {
+  display: block;
+}
+
+.invisible {
+  visibility: hidden;
+}
+
+.opacity-0 {
+  opacity: 0;
+}
+
+.opacity-50 {
+  opacity: 0.5;
+}
+
+.opacity-100 {
+  opacity: 1;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.no-select {
+  user-select: none;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ellipsis-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

@@ -21,7 +21,7 @@
       </view>
       <!-- 列表有数据 -->
       <view
-        class="card"
+        class="card item-card"
         v-for="item in lostFoundStore.lostFoundList"
         :key="item.id"
         @click="goToDetail(item.id)"
@@ -35,7 +35,7 @@
             <view class="text-desc mt-20">地点：{{ item.place }}</view>
           </view>
           <view>
-            <text class="tag">{{
+            <text class="tag" :class="{ 'tag-completed': item.status === 1 }">{{
               item.status === 0 ? "待认领" : "已认领"
             }}</text>
           </view>
@@ -54,6 +54,33 @@
             class="item-image"
             mode="aspectFill"
           ></image>
+        </view>
+        <!-- 统计信息 -->
+        <view class="item-stat mt-20">
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/eye.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.view_count || 0 }}</text>
+          </view>
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/comment.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.comment_count || 0 }}</text>
+          </view>
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/like.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.like_count || 0 }}</text>
+          </view>
         </view>
       </view>
 
@@ -73,7 +100,7 @@
         <text>加载中...</text>
       </view>
       <view
-        class="card"
+        class="card item-card"
         v-for="item in lostFoundStore.lostFoundList"
         :key="item.id"
         @click="goToDetail(item.id)"
@@ -87,7 +114,7 @@
             <view class="text-desc mt-20">地点：{{ item.place }}</view>
           </view>
           <view>
-            <text class="tag">{{
+            <text class="tag" :class="{ 'tag-completed': item.status === 1 }">{{
               item.status === 0 ? "待认领" : "已认领"
             }}</text>
           </view>
@@ -106,6 +133,33 @@
             class="item-image"
             mode="aspectFill"
           ></image>
+        </view>
+        <!-- 统计信息 -->
+        <view class="item-stat mt-20">
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/eye.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.view_count || 0 }}</text>
+          </view>
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/comment.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.comment_count || 0 }}</text>
+          </view>
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/like.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.like_count || 0 }}</text>
+          </view>
         </view>
       </view>
 
@@ -208,5 +262,59 @@ const goToDetail = (id) => {
   width: 100rpx;
   height: 100rpx;
   border-radius: 8rpx;
+}
+
+/* 卡片样式 */
+.item-card {
+  margin: 20rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  padding: 20rpx;
+}
+
+.item-card:hover {
+  transform: translateY(-4rpx);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 标签样式 */
+.tag {
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  background-color: #1296db;
+  color: white;
+}
+
+.tag-completed {
+  background-color: #4caf50;
+}
+
+/* 统计信息样式 */
+.item-stat {
+  display: flex;
+  align-items: center;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+  margin-top: 10rpx;
+}
+
+.view-comment-box {
+  display: flex;
+  align-items: center;
+  margin-right: 30rpx;
+}
+
+.icon-stat {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 8rpx;
+}
+
+.view-comment-box text {
+  font-size: 24rpx;
+  color: #999;
 }
 </style>

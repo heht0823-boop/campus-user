@@ -1,8 +1,8 @@
 <template>
-  <view class="page-container">
+  <view class="page-container p-20 bg-gray">
     <!-- 用户信息卡片 -->
-    <view class="card">
-      <view class="user-info">
+    <view class="card mb-20 p-30 rounded-lg">
+      <view class="user-info flex items-center">
         <view class="avatar-box">
           <image
             class="user-avatar"
@@ -10,34 +10,42 @@
             mode="aspectFill"
           ></image>
         </view>
-        <view class="user-text">
+        <view class="user-text flex-1 ml-24 flex flex-column justify-center">
           <text class="text-title">{{ userInfo.nickname }}</text>
           <text class="text-desc mt-10"
             >学号：{{ userInfo.stuId }} | {{ userInfo.college }}</text
           >
-          <text class="auth-tag mt-10" @click="goToIdentify">{{ userInfo.authText }}</text>
+          <text class="auth-tag text-main mt-10" @click="goToIdentify">{{
+            userInfo.authText
+          }}</text>
         </view>
       </view>
     </view>
 
     <!-- 数据统计 -->
-    <view class="card stat-box">
-      <view class="stat-item" v-for="item in statList" :key="item.id">
-        <text class="text-title text-main">{{ item.num }}</text>
-        <text class="text-desc mt-10">{{ item.name }}</text>
+    <view class="card mb-20 p-30 rounded-lg">
+      <view class="stat-box flex text-center">
+        <view
+          class="stat-item flex-1 flex flex-column gap-12"
+          v-for="item in statList"
+          :key="item.id"
+        >
+          <text class="text-title text-main">{{ item.num }}</text>
+          <text class="text-desc mt-10">{{ item.name }}</text>
+        </view>
       </view>
     </view>
 
     <!-- 功能菜单 -->
-    <view class="card">
+    <view class="card mb-20 rounded-lg">
       <view
-        class="menu-item"
+        class="menu-item flex items-center justify-between p-24 border-bottom"
         v-for="item in menuList"
         :key="item.id"
         @click="goPage(item.path)"
       >
-        <view class="menu-left">
-          <view class="menu-icon bg-light">
+        <view class="menu-left flex items-center">
+          <view class="menu-icon bg-light rounded-md flex-center">
             <image :src="item.icon" class="icon-inner" mode="aspectFit"></image>
           </view>
           <text class="text-content ml-20">{{ item.name }}</text>
@@ -47,10 +55,10 @@
     </view>
 
     <!-- 帮助客服 -->
-    <view class="card">
-      <view class="menu-item" @click="goHelp">
-        <view class="menu-left">
-          <view class="menu-icon bg-light">
+    <view class="card mb-20 rounded-lg">
+      <view class="menu-item flex items-center justify-between p-24">
+        <view class="menu-left flex items-center">
+          <view class="menu-icon bg-light rounded-md flex-center">
             <image
               src="/static/icons/functionIcon/帮助中心.png"
               class="icon-inner"
@@ -59,14 +67,20 @@
           </view>
           <text class="text-content ml-20">帮助中心</text>
         </view>
-        <image :src="userInfo.service" class="service-avatar"></image>
+        <image
+          :src="userInfo.service"
+          class="service-avatar rounded-full"
+        ></image>
       </view>
     </view>
 
     <!-- 退出登录 -->
-    <view class="logout-box">
-      <view class="btn-logout" @click="logout">
-        <text class="text-logout">退出登录</text>
+    <view class="logout-box mt-40">
+      <view
+        class="btn-logout flex items-center justify-center h-88 rounded-full bg-error"
+        @click="logout"
+      >
+        <text class="text-logout text-white font-content">退出登录</text>
       </view>
     </view>
 
@@ -133,12 +147,12 @@ const goPage = (path) => {
   uni.navigateTo({ url: path });
 };
 //去实名
-const goToIdentify=()=>{
-	if(userInfo.value.authText==='未实名')
-	uni.navigateTo({
-		url:'/pages/mine/identify'
-	})
-}
+const goToIdentify = () => {
+  if (userInfo.value.authText === "未实名")
+    uni.navigateTo({
+      url: "/pages/mine/identify",
+    });
+};
 // 帮助中心
 const goHelp = () => {
   uni.navigateTo({ url: "/pages/help/help" });
@@ -160,148 +174,53 @@ const logout = () => {
 </script>
 
 <style scoped>
-/* 基础卡片样式（补充原代码缺失样式） */
-.card {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  margin-bottom: 20rpx;
-}
 .page-container {
-  padding: 20rpx;
-  background: #f5f5f5;
   min-height: 100vh;
 }
+
 .user-avatar {
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
 }
 
-/* 用户信息 */
-.user-info {
-  display: flex;
-  align-items: center;
-}
-.avatar-box {
-  flex-shrink: 0;
-}
-.user-text {
-  flex: 1;
-  margin-left: 24rpx;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.auth-tag {
-  font-size: 24rpx;
-  color: #1296db;
-}
-
-/* 统计 */
-.stat-box {
-  display: flex;
-  text-align: center;
-}
-.stat-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-}
-
-/* 菜单项 */
-.menu-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
-}
-.menu-item:last-child {
-  border-bottom: none;
-}
-.menu-left {
-  display: flex;
-  align-items: center;
-}
 .menu-icon {
   width: 80rpx;
   height: 80rpx;
-  border-radius: 16rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: #f5f7fa;
 }
+
 .icon-inner {
   width: 40rpx;
   height: 40rpx;
 }
+
 .icon-arrow {
   width: 24rpx;
   height: 24rpx;
 }
+
 .service-avatar {
   width: 60rpx;
   height: 60rpx;
-  border-radius: 50%;
 }
 
-/* 退出按钮 */
-.logout-box {
-  margin-top: 40rpx;
-  padding: 0 20rpx;
-}
-.btn-logout {
-  background: #eb5858;
+.h-88 {
   height: 88rpx;
-  border-radius: 44rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.text-logout {
-  color: #ffffff;
-  font-size: 32rpx;
 }
 
-/* 文字样式 */
-.text-title {
-  font-size: 32rpx;
-  color: #333;
-  font-weight: 500;
-}
-.text-desc {
-  font-size: 26rpx;
-  color: #666;
-}
-.text-tip {
-  font-size: 24rpx;
-  color: #999;
+.ml-24 {
+  margin-left: 24rpx;
 }
 
-/* 全局工具 */
-.flex {
-  display: flex;
+.gap-12 {
+  gap: 12rpx;
 }
-.align-center {
-  align-items: center;
+
+.card {
+  background: #fff;
 }
-.justify-between {
-  justify-content: space-between;
-}
-.text-center {
-  text-align: center;
-}
-.mt-10 {
-  margin-top: 10rpx;
-}
-.mt-30 {
-  margin-top: 30rpx;
-}
-.ml-20 {
-  margin-left: 20rpx;
+
+.menu-item:last-child {
+  border-bottom: none;
 }
 </style>

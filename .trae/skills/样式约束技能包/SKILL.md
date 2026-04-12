@@ -1,0 +1,44 @@
+---
+name: 样式约束技能包
+description: 当进行页面新建修改等等操作时确保样式一致性
+---
+
+一、目录与导入
+全局样式统一放在 styles/ 目录
+variables.scss 存放主题变量，common.scss 存放工具类
+App.vue 全局导入 common.scss
+组件 / 页面按需导入变量或组件样式
+二、全局样式规范
+必须使用 SCSS 变量，禁止颜色、字号、间距、圆角硬编码
+统一使用主色、文字色、背景色、功能色、字体、间距、阴影、断点变量
+单位优先使用 rpx，适配多端
+三、组件样式规范
+组件必须使用 scoped 做样式隔离
+遵循 BEM 命名：block__element--modifier
+统一状态样式：正常 /hover/active /disabled
+组件样式优先级：全局变量 > 组件默认样式 > 私有样式
+四、页面样式规范
+页面固定结构：.page-container > .page-header + .page-body + .page-footer
+统一内边距、背景、文字层级
+页面样式只做页面专属调整，不污染全局
+五、响应式规则
+使用预设断点变量做媒体查询
+布局优先 flex /grid
+小屏简化布局，大屏优化展示
+图片使用自适应模式
+六、工具类优先使用
+布局工具：flex、flex-center、flex-between、flex-column
+间距工具：mt/mb/ml/mr/p-10/20/30
+文本工具：text-title /content/desc /tip
+视觉工具：bg、rounded、shadow 系列
+七、命名与文件规范
+类名：BEM 规范
+文件 / 变量：小写 + 连字符 / 驼峰
+组件样式放 components/，页面样式放 pages/
+八、性能优化
+减少选择器层级，避免冗余代码
+使用工具类减少重复样式
+动画优先使用 transform /opacity
+构建压缩样式，移除无用代码
+九、开发流程
+提取设计变量 → 定义全局变量 → 使用工具类快速布局 → 编写组件 / 页面样式 → 响应式适配 → 测试多端表现

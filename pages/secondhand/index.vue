@@ -21,7 +21,7 @@
     <!-- 全部商品 -->
     <view v-else-if="activeTab === 0">
       <view
-        class="card"
+        class="card item-card"
         v-for="item in secondhandStore.secondhandList"
         :key="item.id"
         @click="goDetail(item.id)"
@@ -35,10 +35,39 @@
             }}</view>
             <view class="flex-between mt-20">
               <text class="text-main">¥{{ item.price }}</text>
-              <text class="text-tip">{{
-                item.status === "on_sale" ? "可出售" : "已售出"
-              }}</text>
+              <text
+                class="tag"
+                :class="{ 'tag-sold': item.status !== 'on_sale' }"
+                >{{ item.status === "on_sale" ? "可出售" : "已售出" }}</text
+              >
             </view>
+          </view>
+        </view>
+        <!-- 统计信息 -->
+        <view class="item-stat mt-20">
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/eye.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.view_count || 0 }}</text>
+          </view>
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/comment.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.comment_count || 0 }}</text>
+          </view>
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/like.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.like_count || 0 }}</text>
           </view>
         </view>
       </view>
@@ -52,7 +81,7 @@
     <!-- 我的发布 -->
     <view v-else-if="activeTab === 1">
       <view
-        class="card"
+        class="card item-card"
         v-for="item in secondhandStore.secondhandList"
         :key="item.id"
         @click="goDetail(item.id)"
@@ -66,10 +95,39 @@
             }}</view>
             <view class="flex-between mt-20">
               <text class="text-main">¥{{ item.price }}</text>
-              <text class="text-tip">{{
-                item.status === "on_sale" ? "可出售" : "已售出"
-              }}</text>
+              <text
+                class="tag"
+                :class="{ 'tag-sold': item.status !== 'on_sale' }"
+                >{{ item.status === "on_sale" ? "可出售" : "已售出" }}</text
+              >
             </view>
+          </view>
+        </view>
+        <!-- 统计信息 -->
+        <view class="item-stat mt-20">
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/eye.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.view_count || 0 }}</text>
+          </view>
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/comment.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.comment_count || 0 }}</text>
+          </view>
+          <view class="view-comment-box">
+            <image
+              class="icon-stat"
+              src="/static/icons/like.png"
+              mode="aspectFit"
+            />
+            <text class="text-tip">{{ item.like_count || 0 }}</text>
           </view>
         </view>
       </view>
@@ -161,5 +219,59 @@ const goPublish = () => {
 }
 .mr-20 {
   margin-right: $spacing-20;
+}
+
+/* 卡片样式 */
+.item-card {
+  margin: 20rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  padding: 20rpx;
+}
+
+.item-card:hover {
+  transform: translateY(-4rpx);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 标签样式 */
+.tag {
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  background-color: #ff9800;
+  color: white;
+}
+
+.tag-sold {
+  background-color: #999;
+}
+
+/* 统计信息样式 */
+.item-stat {
+  display: flex;
+  align-items: center;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+  margin-top: 10rpx;
+}
+
+.view-comment-box {
+  display: flex;
+  align-items: center;
+  margin-right: 30rpx;
+}
+
+.icon-stat {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 8rpx;
+}
+
+.view-comment-box text {
+  font-size: 24rpx;
+  color: #999;
 }
 </style>

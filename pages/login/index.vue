@@ -1,29 +1,35 @@
 <template>
-  <view class="login-container">
+  <view class="login-container flex flex-column items-center justify-center">
     <!-- 顶部logo区域 -->
-    <view class="logo-area">
-      <image src="/static/icons/wechat.png" class="wechat-logo" />
-      <text class="app-name">校园一站式服务</text>
+    <view class="logo-area flex flex-column items-center mb-50">
+      <image src="/static/icons/wechat.png" class="wechat-logo mb-30" />
+      <text class="app-name text-content font-weight-medium"
+        >校园一站式服务</text
+      >
     </view>
 
     <!-- 登录按钮区域 -->
-    <view class="login-btn-area">
+    <view class="login-btn-area w-full mb-50">
       <button
-        class="wechat-login-btn"
+        class="wechat-login-btn flex items-center justify-center w-full h-80 rounded-full bg-success text-white font-content font-weight-medium"
         :loading="isLogging"
         @click="wechatLogin"
       >
-        <image src="/static/icons/微信.png" class="btn-icon" />
+        <image src="/static/icons/微信.png" class="btn-icon mr-20" />
         <text class="btn-text">微信登录</text>
       </button>
     </view>
 
     <!-- 底部文字区域 -->
-    <view class="bottom-text">
+    <view class="bottom-text flex flex-wrap justify-center text-tip">
       <text>登录即表示同意</text>
-      <text class="link" @click="showAgreement">《用户协议》</text>
+      <text class="link text-main mx-10" @click="showAgreement"
+        >《用户协议》</text
+      >
       <text>和</text>
-      <text class="link" @click="showPrivacy">《隐私政策》</text>
+      <text class="link text-main mx-10" @click="showPrivacy"
+        >《隐私政策》</text
+      >
     </view>
   </view>
 </template>
@@ -72,74 +78,32 @@ const showPrivacy = () => {
 };
 </script>
 
-<style lang="scss">
+<style scoped>
 .login-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   height: 100vh;
   background-color: #f5f5f5;
   padding: 0 30rpx;
+}
 
-  .logo-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 100rpx;
+.wechat-logo {
+  width: 160rpx;
+  height: 160rpx;
+}
 
-    .wechat-logo {
-      width: 160rpx;
-      height: 160rpx;
-      margin-bottom: 30rpx;
-    }
+.btn-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
 
-    .app-name {
-      font-size: 32rpx;
-      color: #333;
-      font-weight: 500;
-    }
-  }
+.w-full {
+  width: 100%;
+}
 
-  .login-btn-area {
-    width: 100%;
-    margin-bottom: 150rpx;
+.h-80 {
+  height: 80rpx;
+}
 
-    .wechat-login-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 80rpx;
-      background-color: #07c160;
-      border-radius: 40rpx;
-      color: white;
-      font-size: 30rpx;
-      border: none;
-
-      .btn-icon {
-        width: 40rpx;
-        height: 40rpx;
-        margin-right: 15rpx;
-      }
-
-      .btn-text {
-        font-weight: 500;
-      }
-    }
-  }
-
-  .bottom-text {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    font-size: 24rpx;
-    color: #999;
-
-    .link {
-      color: #1296db;
-      margin: 0 5rpx;
-    }
-  }
+.mx-10 {
+  margin: 0 10rpx;
 }
 </style>

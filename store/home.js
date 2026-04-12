@@ -30,9 +30,10 @@ export const useHomeStore = defineStore("home", () => {
     try {
       const res = await getCombineList(params);
       // 处理统一接口返回的数据结构
-      if (res.data) {
+      // 后端已在响应拦截中处理，直接使用res
+      if (res) {
         // 提取轮播图数据
-        banners.value = (res.data.banner || []).map((item) => ({
+        banners.value = (res.banner || []).map((item) => ({
           id: item.id,
           title: item.title,
           imgUrl: item.image,
@@ -40,10 +41,10 @@ export const useHomeStore = defineStore("home", () => {
         }));
 
         // 提取公告栏数据
-        noticeBar.value = res.data.noticeBar || null;
+        noticeBar.value = res.noticeBar || null;
 
         // 提取新闻动态数据
-        newsList.value = (res.data.newsFeed || []).map((item) => ({
+        newsList.value = (res.newsFeed || []).map((item) => ({
           id: item.id,
           title: item.title,
           time: item.time,
@@ -54,9 +55,9 @@ export const useHomeStore = defineStore("home", () => {
         let combinedList = [];
 
         // 处理失物招领数据
-        if (res.data.lostfound && Array.isArray(res.data.lostfound)) {
+        if (res.lostfound && Array.isArray(res.lostfound)) {
           combinedList = combinedList.concat(
-            res.data.lostfound.map((item) => ({
+            res.lostfound.map((item) => ({
               source_type: "lost_found",
               data: item,
             })),
@@ -64,9 +65,9 @@ export const useHomeStore = defineStore("home", () => {
         }
 
         // 处理二手交易数据
-        if (res.data.secondhand && Array.isArray(res.data.secondhand)) {
+        if (res.secondhand && Array.isArray(res.secondhand)) {
           combinedList = combinedList.concat(
-            res.data.secondhand.map((item) => ({
+            res.secondhand.map((item) => ({
               source_type: "secondhand",
               data: item,
             })),
@@ -74,9 +75,9 @@ export const useHomeStore = defineStore("home", () => {
         }
 
         // 处理跑腿代办数据
-        if (res.data.errands && Array.isArray(res.data.errands)) {
+        if (res.errands && Array.isArray(res.errands)) {
           combinedList = combinedList.concat(
-            res.data.errands.map((item) => ({
+            res.errands.map((item) => ({
               source_type: "errand",
               data: item,
             })),
@@ -87,7 +88,7 @@ export const useHomeStore = defineStore("home", () => {
         total.value = combinedList.length;
         currentPage.value = params.page || 1;
       } else {
-        // 兼容旧接口格式
+        // 兼容旧接口格式或错误处理
         combineList.value = res.list || [];
         total.value = res.total || 0;
         currentPage.value = params.page || 1;
