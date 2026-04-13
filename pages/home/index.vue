@@ -11,46 +11,53 @@
       </view>
     </view>
 
-    <view
-      class="search-bar flex-center p-20 m-20 rounded-md bg-gray border"
-      @click="goTosearch"
-    >
-      <image
-        src="/static/icons/search.png"
-        mode="aspectFit"
-        class="search-icon mr-20"
-      />
-      <input
-        placeholder="搜索校内服务、资讯..."
-        placeholder-class="text-tip"
-        class="search-input flex-1"
-      />
+    <view class="p-20">
+      <view
+        class="search-bar flex-center p-24 rounded-md bg-gray border"
+        @click="goTosearch"
+      >
+        <image
+          src="/static/icons/search.png"
+          mode="aspectFit"
+          class="search-icon mr-20"
+        />
+        <input
+          placeholder="搜索校内服务、资讯..."
+          placeholder-class="text-tip"
+          class="search-input flex-1"
+        />
+      </view>
     </view>
 
-    <swiper
-      class="banner-swiper m-30 rounded-lg overflow-hidden"
-      indicator-dots
-      circular
-      autoplay
-    >
+    <view class="p-20">
+      <swiper
+        class="banner-swiper rounded-lg overflow-hidden"
+        indicator-dots
+        circular
+        autoplay
+      >
       <swiper-item v-for="item in bannerList" :key="item.id">
         <image :src="item.imgUrl" class="banner-img" mode="aspectFill" />
         <view class="banner-text text-white font-weight-bold">{{
           item.title
         }}</view>
       </swiper-item>
-    </swiper>
-
-    <view class="notice-bar flex-center p-30 m-20 rounded-md bg-light">
-      <image
-        src="/static/icons/speaker.png"
-        mode="aspectFit"
-        class="notice-icon mr-20"
-      />
-      <view class="notice-text text-content flex-1">{{ notice }}</view>
+      </swiper>
     </view>
 
-    <view class="function-grid bg-white m-20 rounded-lg p-30">
+    <view class="p-20">
+      <view class="notice-bar flex-center p-24 rounded-md bg-light">
+        <image
+          src="/static/icons/speaker.png"
+          mode="aspectFit"
+          class="notice-icon mr-20"
+        />
+        <view class="notice-text text-content flex-1">{{ notice }}</view>
+      </view>
+    </view>
+
+    <view class="p-20">
+      <view class="function-grid bg-white rounded-lg p-30">
       <view
         class="function-item"
         v-for="item in functionList"
@@ -67,15 +74,17 @@
       </view>
     </view>
 
-    <view class="section-title flex-between items-center p-30">
-      <view class="text-title">最新动态</view>
-      <view class="more-box flex-center" @click="goToMoreNews">
-        <text class="more-btn text-desc mr-10">更多内容</text>
-        <image
-          class="right-icon"
-          src="/static/icons/arrow-right.png"
-          mode="aspectFit"
-        />
+    <view class="p-20">
+      <view class="section-title flex-between items-center">
+        <view class="text-title">最新动态</view>
+        <view class="more-box flex-center" @click="goToMoreNews">
+          <text class="more-btn text-desc mr-10">更多内容</text>
+          <image
+            class="right-icon"
+            src="/static/icons/arrow-right.png"
+            mode="aspectFit"
+          />
+        </view>
       </view>
     </view>
 

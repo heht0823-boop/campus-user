@@ -370,7 +370,10 @@ const goToSecondhand = (id) => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
+
 .nav-left {
   width: 60rpx;
 }
@@ -378,21 +381,39 @@ const goToSecondhand = (id) => {
 .icon-back {
   width: 32rpx;
   height: 32rpx;
+  transition: opacity 0.3s ease;
+}
+
+.icon-back:hover {
+  opacity: 0.7;
 }
 
 .icon-search {
   width: 32rpx;
   height: 32rpx;
+  opacity: 0.6;
 }
 
 .service-icon {
   width: 60rpx;
   height: 60rpx;
+  transition: transform 0.3s ease;
+}
+
+.service-item:hover .service-icon {
+  transform: scale(1.1);
 }
 
 .secondhand-cover {
   width: 120rpx;
   height: 120rpx;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-sm;
+  transition: transform 0.3s ease;
+}
+
+.secondhand-item:hover .secondhand-cover {
+  transform: scale(1.05);
 }
 
 .w-22 {
@@ -412,11 +433,65 @@ const goToSecondhand = (id) => {
 }
 
 .card {
-  background: #fff;
+  background: $bg-white;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-sm;
+  border: $border-width solid $border-color;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: $shadow-md;
+  transform: translateY(-2rpx);
+}
+
+.article-item,
+.secondhand-item {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.article-item:hover,
+.secondhand-item:hover {
+  background: rgba(0, 0, 0, 0.02);
+  padding-left: $spacing-8;
 }
 
 .article-item:last-child,
 .secondhand-item:last-child {
   border-bottom: none;
+}
+
+.search-input {
+  font-size: $font-size-md;
+  color: $text-main;
+  placeholder-color: $text-tip;
+}
+
+.history-item {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.history-item:hover {
+  background: $main-color;
+  color: $bg-white;
+  transform: translateY(-2rpx);
+}
+
+.text-clear {
+  transition: color 0.3s ease;
+}
+
+.text-clear:hover {
+  color: darken($error-color, 10%);
+}
+
+.text-desc {
+  transition: color 0.3s ease;
+}
+
+.text-desc:hover {
+  color: $main-color;
 }
 </style>

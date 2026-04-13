@@ -27,47 +27,85 @@
         @click="goDetail(item.id)"
       >
         <view class="flex">
-          <image class="goods-img" :src="item.cover" mode="aspectFill"></image>
-          <view class="flex-1 ml-30">
-            <text class="text-title">{{ item.name }}</text>
-            <view class="text-desc mt-20">{{
-              item.time || item.create_time
-            }}</view>
-            <view class="flex-between mt-20">
-              <text class="text-main">¥{{ item.price }}</text>
+          <!-- 图片预览 -->
+          <view class="item-image-container mr-24">
+            <image
+              class="goods-img"
+              :src="item.cover"
+              mode="aspectFill"
+            ></image>
+          </view>
+
+          <!-- 内容区域 -->
+          <view class="flex-1">
+            <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
+            <view class="flex-between items-center mb-16">
+              <view class="flex items-center">
+                <text class="tag tag-secondhand mr-16">二手交易</text>
+                <text class="text-desc">{{
+                  formatTime(item.time || item.create_time)
+                }}</text>
+              </view>
+              <view class="flex items-center">
+                <view class="view-comment-box mr-16">
+                  <image
+                    class="icon-stat"
+                    :class="{ 'icon-stat-zero': isZeroData(item.view_count) }"
+                    src="/static/icons/eye.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.view_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.view_count || 0 }}</text
+                  >
+                </view>
+                <view class="view-comment-box mr-16">
+                  <image
+                    class="icon-stat"
+                    :class="{
+                      'icon-stat-zero': isZeroData(item.comment_count),
+                    }"
+                    src="/static/icons/comment.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.comment_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.comment_count || 0 }}</text
+                  >
+                </view>
+                <view class="view-comment-box">
+                  <image
+                    class="icon-stat"
+                    :class="{ 'icon-stat-zero': isZeroData(item.like_count) }"
+                    src="/static/icons/like.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.like_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.like_count || 0 }}</text
+                  >
+                </view>
+              </view>
+            </view>
+
+            <!-- 标题和价格 -->
+            <text class="text-title mb-16">{{ item.name }}</text>
+
+            <!-- 价格和状态 -->
+            <view class="flex-between items-center">
+              <text class="text-main font-weight-bold">¥{{ item.price }}</text>
               <text
                 class="tag"
                 :class="{ 'tag-sold': item.status !== 'on_sale' }"
-                >{{ item.status === "on_sale" ? "可出售" : "已售出" }}</text
+                >{{ item.status === "on_sale" ? "在售" : "已售出" }}</text
               >
             </view>
-          </view>
-        </view>
-        <!-- 统计信息 -->
-        <view class="item-stat mt-20">
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/eye.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.view_count || 0 }}</text>
-          </view>
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/comment.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.comment_count || 0 }}</text>
-          </view>
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/like.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.like_count || 0 }}</text>
           </view>
         </view>
       </view>
@@ -87,47 +125,85 @@
         @click="goDetail(item.id)"
       >
         <view class="flex">
-          <image class="goods-img" :src="item.cover" mode="aspectFill"></image>
-          <view class="flex-1 ml-30">
-            <text class="text-title">{{ item.name }}</text>
-            <view class="text-desc mt-20">{{
-              item.time || item.create_time
-            }}</view>
-            <view class="flex-between mt-20">
-              <text class="text-main">¥{{ item.price }}</text>
+          <!-- 图片预览 -->
+          <view class="item-image-container mr-24">
+            <image
+              class="goods-img"
+              :src="item.cover"
+              mode="aspectFill"
+            ></image>
+          </view>
+
+          <!-- 内容区域 -->
+          <view class="flex-1">
+            <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
+            <view class="flex-between items-center mb-16">
+              <view class="flex items-center">
+                <text class="tag tag-secondhand mr-16">二手交易</text>
+                <text class="text-desc">{{
+                  formatTime(item.time || item.create_time)
+                }}</text>
+              </view>
+              <view class="flex items-center">
+                <view class="view-comment-box mr-16">
+                  <image
+                    class="icon-stat"
+                    :class="{ 'icon-stat-zero': isZeroData(item.view_count) }"
+                    src="/static/icons/eye.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.view_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.view_count || 0 }}</text
+                  >
+                </view>
+                <view class="view-comment-box mr-16">
+                  <image
+                    class="icon-stat"
+                    :class="{
+                      'icon-stat-zero': isZeroData(item.comment_count),
+                    }"
+                    src="/static/icons/comment.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.comment_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.comment_count || 0 }}</text
+                  >
+                </view>
+                <view class="view-comment-box">
+                  <image
+                    class="icon-stat"
+                    :class="{ 'icon-stat-zero': isZeroData(item.like_count) }"
+                    src="/static/icons/like.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.like_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.like_count || 0 }}</text
+                  >
+                </view>
+              </view>
+            </view>
+
+            <!-- 标题和价格 -->
+            <text class="text-title mb-16">{{ item.name }}</text>
+
+            <!-- 价格和状态 -->
+            <view class="flex-between items-center">
+              <text class="text-main font-weight-bold">¥{{ item.price }}</text>
               <text
                 class="tag"
                 :class="{ 'tag-sold': item.status !== 'on_sale' }"
-                >{{ item.status === "on_sale" ? "可出售" : "已售出" }}</text
+                >{{ item.status === "on_sale" ? "在售" : "已售出" }}</text
               >
             </view>
-          </view>
-        </view>
-        <!-- 统计信息 -->
-        <view class="item-stat mt-20">
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/eye.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.view_count || 0 }}</text>
-          </view>
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/comment.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.comment_count || 0 }}</text>
-          </view>
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/like.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.like_count || 0 }}</text>
           </view>
         </view>
       </view>
@@ -153,6 +229,40 @@ import { ref, onMounted, watch } from "vue";
 import empty from "@/components/empty.vue";
 import { useSecondhandStore } from "@/store/secondhand";
 import { requireLogin } from "@/utils/auth";
+
+// 时间格式化函数
+const formatTime = (timeStr) => {
+  if (!timeStr) return "";
+
+  const date = new Date(timeStr);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const itemDate = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+
+  const hours = date.getHours().toString().padStart(2, "0");
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+
+  if (itemDate.getTime() === today.getTime()) {
+    return `今天 ${hours}:${minutes}`;
+  } else if (itemDate.getTime() === yesterday.getTime()) {
+    return `昨天 ${hours}:${minutes}`;
+  } else {
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const day = date.getDate().toString().padStart(2, "0");
+    return `${month}-${day} ${hours}:${minutes}`;
+  }
+};
+
+// 计算是否为0数据
+const isZeroData = (value) => {
+  return !value || value === 0;
+};
 
 const secondhandStore = useSecondhandStore();
 const tabs = ref(["全部商品", "我的发布"]);
@@ -214,13 +324,18 @@ const goPublish = () => {
 .goods-img {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 16rpx;
+  border-radius: $border-radius-md;
   background: $bg-gray;
 }
 
-.ml-30 {
-  margin-left: $spacing-24;
+.item-image-container {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: $border-radius-md;
+  overflow: hidden;
+  box-shadow: $shadow-sm;
 }
+
 .mr-20 {
   margin-right: $spacing-16;
 }
@@ -249,8 +364,12 @@ const goPublish = () => {
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
   font-size: 24rpx;
-  background-color: #ff9800;
   color: white;
+  font-weight: $font-weight-medium;
+}
+
+.tag-secondhand {
+  background-color: $warning-color;
 }
 
 .tag-sold {
@@ -258,28 +377,25 @@ const goPublish = () => {
 }
 
 /* 统计信息样式 */
-.item-stat {
-  display: flex;
-  align-items: center;
-  padding-top: 20rpx;
-  border-top: 1rpx solid #f0f0f0;
-  margin-top: 10rpx;
-}
-
 .view-comment-box {
   display: flex;
   align-items: center;
-  margin-right: 30rpx;
+  margin-right: $spacing-16;
 }
 
 .icon-stat {
   width: 28rpx;
   height: 28rpx;
   margin-right: 8rpx;
+  transition: opacity 0.3s ease;
+}
+
+.icon-stat-zero {
+  opacity: 0.5;
 }
 
 .view-comment-box text {
   font-size: 24rpx;
-  color: #999;
+  transition: color 0.3s ease;
 }
 </style>

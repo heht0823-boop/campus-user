@@ -26,60 +26,92 @@
         :key="item.id"
         @click="goToDetail(item.id)"
       >
-        <view class="flex-between">
+        <view class="flex">
+          <!-- 图片预览 -->
+          <view
+            v-if="item.images && item.images.length > 0"
+            class="item-image-container mr-24"
+          >
+            <image
+              :src="item.images[0]"
+              class="item-image"
+              mode="aspectFill"
+            ></image>
+          </view>
+
+          <!-- 内容区域 -->
           <view class="flex-1">
-            <text class="text-title">{{ item.title }}</text>
-            <view class="text-desc mt-20">{{
-              item.time || item.create_time
-            }}</view>
-            <view class="text-desc mt-20">地点：{{ item.place }}</view>
-          </view>
-          <view>
-            <text class="tag" :class="{ 'tag-completed': item.status === 1 }">{{
-              item.status === 0 ? "待认领" : "已认领"
-            }}</text>
-          </view>
-        </view>
-        <view class="divider"></view>
-        <view class="text-content mt-20">
-          描述：{{ item.desc_content || item.desc }}
-        </view>
-        <!-- 图片展示 -->
-        <view
-          class="image-list mt-20"
-          v-if="item.images && item.images.length > 0"
-        >
-          <image
-            :src="item.images[0]"
-            class="item-image"
-            mode="aspectFill"
-          ></image>
-        </view>
-        <!-- 统计信息 -->
-        <view class="item-stat mt-20">
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/eye.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.view_count || 0 }}</text>
-          </view>
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/comment.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.comment_count || 0 }}</text>
-          </view>
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/like.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.like_count || 0 }}</text>
+            <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
+            <view class="flex-between items-center mb-16">
+              <view class="flex items-center">
+                <text class="tag tag-lost mr-16">失物招领</text>
+                <text class="text-desc">{{
+                  formatTime(item.time || item.create_time)
+                }}</text>
+              </view>
+              <view class="flex items-center">
+                <view class="view-comment-box mr-16">
+                  <image
+                    class="icon-stat"
+                    :class="{ 'icon-stat-zero': isZeroData(item.view_count) }"
+                    src="/static/icons/eye.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.view_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.view_count || 0 }}</text
+                  >
+                </view>
+                <view class="view-comment-box mr-16">
+                  <image
+                    class="icon-stat"
+                    :class="{
+                      'icon-stat-zero': isZeroData(item.comment_count),
+                    }"
+                    src="/static/icons/comment.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.comment_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.comment_count || 0 }}</text
+                  >
+                </view>
+                <view class="view-comment-box">
+                  <image
+                    class="icon-stat"
+                    :class="{ 'icon-stat-zero': isZeroData(item.like_count) }"
+                    src="/static/icons/like.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.like_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.like_count || 0 }}</text
+                  >
+                </view>
+              </view>
+            </view>
+
+            <!-- 标题和状态 -->
+            <view class="flex-between items-start mb-16">
+              <text class="text-title">{{ item.title }}</text>
+              <text
+                class="tag"
+                :class="{ 'tag-completed': item.status === 1 }"
+                >{{ item.status === 0 ? "待认领" : "已认领" }}</text
+              >
+            </view>
+
+            <!-- 地点和描述 -->
+            <view class="text-desc mb-16">地点：{{ item.place }}</view>
+            <view class="text-content mb-16">
+              {{ item.desc_content || item.desc }}
+            </view>
           </view>
         </view>
       </view>
@@ -105,60 +137,90 @@
         :key="item.id"
         @click="goToDetail(item.id)"
       >
-        <view class="flex-between">
+        <view class="flex">
+          <!-- 图片预览 -->
+          <view
+            v-if="item.images && item.images.length > 0"
+            class="item-image-container mr-24"
+          >
+            <image
+              :src="item.images[0]"
+              class="item-image"
+              mode="aspectFill"
+            ></image>
+          </view>
+
+          <!-- 内容区域 -->
           <view class="flex-1">
-            <text class="text-title">{{ item.title }}</text>
-            <view class="text-desc mt-20">{{
-              item.time || item.create_time
-            }}</view>
-            <view class="text-desc mt-20">地点：{{ item.place }}</view>
-          </view>
-          <view>
-            <text class="tag" :class="{ 'tag-completed': item.status === 1 }">{{
-              item.status === 0 ? "待认领" : "已认领"
-            }}</text>
-          </view>
-        </view>
-        <view class="divider"></view>
-        <view class="text-content mt-20">
-          描述：{{ item.desc_content || item.desc }}
-        </view>
-        <!-- 图片展示 -->
-        <view
-          class="image-list mt-20"
-          v-if="item.images && item.images.length > 0"
-        >
-          <image
-            :src="item.images[0]"
-            class="item-image"
-            mode="aspectFill"
-          ></image>
-        </view>
-        <!-- 统计信息 -->
-        <view class="item-stat mt-20">
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/eye.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.view_count || 0 }}</text>
-          </view>
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/comment.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.comment_count || 0 }}</text>
-          </view>
-          <view class="view-comment-box">
-            <image
-              class="icon-stat"
-              src="/static/icons/like.png"
-              mode="aspectFit"
-            />
-            <text class="text-tip">{{ item.like_count || 0 }}</text>
+            <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
+            <view class="flex-between items-center mb-16">
+              <view class="flex items-center">
+                <text class="tag tag-lost mr-16">失物招领</text>
+                <text class="text-desc">{{
+                  formatTime(item.time || item.create_time)
+                }}</text>
+              </view>
+              <view class="flex items-center">
+                <view class="view-comment-box mr-16">
+                  <image
+                    class="icon-stat"
+                    :class="{ 'icon-stat-zero': isZeroData(item.view_count) }"
+                    src="/static/icons/eye.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.view_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.view_count || 0 }}</text
+                  >
+                </view>
+                <view class="view-comment-box mr-16">
+                  <image
+                    class="icon-stat"
+                    :class="{
+                      'icon-stat-zero': isZeroData(item.comment_count),
+                    }"
+                    src="/static/icons/comment.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.comment_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.comment_count || 0 }}</text
+                  >
+                </view>
+                <view class="view-comment-box">
+                  <image
+                    class="icon-stat"
+                    :class="{ 'icon-stat-zero': isZeroData(item.like_count) }"
+                    src="/static/icons/like.png"
+                    mode="aspectFit"
+                  />
+                  <text
+                    :class="[
+                      isZeroData(item.like_count) ? 'text-tip' : 'text-desc',
+                    ]"
+                    >{{ item.like_count || 0 }}</text
+                  >
+                </view>
+              </view>
+            </view>
+
+            <!-- 标题和状态 -->
+            <view class="flex-between items-start mb-16">
+              <text class="text-title">{{ item.title }}</text>
+              <text class="tag" :class="{ 'tag-completed': item.status === 1 }">
+                {{ item.status === 0 ? "待认领" : "已认领" }}
+              </text>
+            </view>
+
+            <!-- 地点和描述 -->
+            <view class="text-desc mb-16">地点：{{ item.place }}</view>
+            <view class="text-content mb-16">
+              {{ item.desc_content || item.desc }}
+            </view>
           </view>
         </view>
       </view>
@@ -182,10 +244,44 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import empty from "@/components/empty.vue"; // 你的空组件
 import { useLostFoundStore } from "@/store/lostFound";
 import { requireLogin } from "@/utils/auth";
+
+// 时间格式化函数
+const formatTime = (timeStr) => {
+  if (!timeStr) return "";
+
+  const date = new Date(timeStr);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const itemDate = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+
+  const hours = date.getHours().toString().padStart(2, "0");
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+
+  if (itemDate.getTime() === today.getTime()) {
+    return `今天 ${hours}:${minutes}`;
+  } else if (itemDate.getTime() === yesterday.getTime()) {
+    return `昨天 ${hours}:${minutes}`;
+  } else {
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const day = date.getDate().toString().padStart(2, "0");
+    return `${month}-${day} ${hours}:${minutes}`;
+  }
+};
+
+// 计算是否为0数据
+const isZeroData = (value) => {
+  return !value || value === 0;
+};
 
 const lostFoundStore = useLostFoundStore();
 
@@ -262,10 +358,18 @@ const goToDetail = (id) => {
   gap: 10rpx;
 }
 
+.item-image-container {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: $border-radius-md;
+  overflow: hidden;
+  box-shadow: $shadow-sm;
+}
+
 .item-image {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 8rpx;
+  width: 100%;
+  height: 100%;
+  border-radius: $border-radius-md;
 }
 
 /* 卡片样式 */
@@ -292,37 +396,38 @@ const goToDetail = (id) => {
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
   font-size: 24rpx;
-  background-color: #1296db;
   color: white;
+  font-weight: $font-weight-medium;
+}
+
+.tag-lost {
+  background-color: $main-color;
 }
 
 .tag-completed {
-  background-color: #4caf50;
+  background-color: $success-color;
 }
 
 /* 统计信息样式 */
-.item-stat {
-  display: flex;
-  align-items: center;
-  padding-top: 20rpx;
-  border-top: 1rpx solid #f0f0f0;
-  margin-top: 10rpx;
-}
-
 .view-comment-box {
   display: flex;
   align-items: center;
-  margin-right: 30rpx;
+  margin-right: $spacing-16;
 }
 
 .icon-stat {
   width: 28rpx;
   height: 28rpx;
   margin-right: 8rpx;
+  transition: opacity 0.3s ease;
+}
+
+.icon-stat-zero {
+  opacity: 0.5;
 }
 
 .view-comment-box text {
   font-size: 24rpx;
-  color: #999;
+  transition: color 0.3s ease;
 }
 </style>

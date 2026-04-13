@@ -255,16 +255,20 @@ const importCourse = () => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
+
 .page {
-  background: #f8f9fa;
+  background: $bg-gray;
   min-height: 100vh;
 }
 
 .semester-bar {
-  background: #fff;
-  padding: 20rpx 30rpx;
-  border-bottom: 1rpx solid #eee;
+  background: $bg-white;
+  padding: $spacing-20 $spacing-30;
+  border-bottom: $border-width solid $border-color;
+  box-shadow: $shadow-sm;
 }
 .semester-select {
   display: flex;
@@ -272,24 +276,27 @@ const importCourse = () => {
   justify-content: space-between;
 }
 .semester-text {
-  font-size: 30rpx;
-  color: #333;
+  font-size: $font-size-lg;
+  color: $text-main;
+  font-weight: $font-weight-medium;
 }
 
 .week-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20rpx 30rpx;
-  background: #fff;
+  padding: $spacing-20 $spacing-30;
+  background: $bg-white;
+  border-bottom: $border-width solid $border-color;
 }
 .week-title {
   display: flex;
   align-items: center;
 }
 .title {
-  font-size: 32rpx;
-  font-weight: bold;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $text-main;
 }
 .arrow {
   width: 24rpx;
@@ -302,83 +309,107 @@ const importCourse = () => {
 .icon {
   width: 32rpx;
   height: 32rpx;
-  margin-left: 20rpx;
+  margin-left: $spacing-16;
+  transition: opacity 0.3s ease;
+}
+.icon:hover {
+  opacity: 0.7;
 }
 
 .day-bar {
   display: flex;
   justify-content: space-around;
-  background: #fff;
-  padding: 10rpx 0;
+  background: $bg-white;
+  padding: $spacing-10 0;
+  border-bottom: $border-width solid $border-color;
+  box-shadow: $shadow-sm;
 }
 .day-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 10rpx 20rpx;
-  border-radius: 10rpx;
+  padding: $spacing-10 $spacing-16;
+  border-radius: $border-radius-md;
+  transition: all 0.3s ease;
+  margin: 0 $spacing-8;
 }
 .day-item.active {
-  background: #0066cc;
-  color: #fff;
+  background: $main-color;
+  color: $bg-white;
+  transform: translateY(-2rpx);
+  box-shadow: $shadow-sm;
 }
 .week {
-  font-size: 24rpx;
+  font-size: $font-size-sm;
+  margin-bottom: 4rpx;
 }
 .date {
-  font-size: 28rpx;
-  font-weight: bold;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
 }
 .dot {
   width: 6rpx;
   height: 6rpx;
-  background: #fff;
+  background: $bg-white;
   border-radius: 50%;
   margin-top: 5rpx;
 }
 
 .course-list {
-  margin: 20rpx;
+  margin: $spacing-20;
 }
 .course-item {
   display: flex;
-  background: #fff;
-  border-radius: 12rpx;
-  margin-bottom: 20rpx;
+  background: $bg-white;
+  border-radius: $border-radius-lg;
+  margin-bottom: $spacing-20;
   overflow: hidden;
+  box-shadow: $shadow-sm;
+  transition: all 0.3s ease;
+  border: $border-width solid $border-color;
+}
+.course-item:hover {
+  transform: translateY(-4rpx);
+  box-shadow: $shadow-md;
+  border-color: $main-color;
 }
 .time-col {
-  padding: 20rpx;
+  padding: $spacing-20;
   display: flex;
   flex-direction: column;
   justify-content: center;
   text-align: center;
+  background: rgba(0, 102, 204, 0.05);
 }
 .section {
-  font-size: 26rpx;
-  font-weight: bold;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $text-main;
 }
 .time {
-  font-size: 22rpx;
-  color: #666;
+  font-size: $font-size-xs;
+  color: $text-desc;
   margin-top: 5rpx;
 }
 .info-col {
   flex: 1;
-  padding: 20rpx;
+  padding: $spacing-20;
 }
 .course-name {
-  font-size: 28rpx;
-  font-weight: bold;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $text-main;
+  margin-bottom: $spacing-12;
 }
 .course-detail {
   display: flex;
-  margin-top: 10rpx;
+  flex-wrap: wrap;
 }
 .detail-item {
   display: flex;
   align-items: center;
-  margin-right: 30rpx;
+  margin-right: $spacing-24;
+  margin-bottom: $spacing-8;
 }
 .detail-icon {
   width: 20rpx;
@@ -386,42 +417,49 @@ const importCourse = () => {
   margin-right: 5rpx;
 }
 .course-detail text {
-  font-size: 24rpx;
-  color: #666;
+  font-size: $font-size-sm;
+  color: $text-desc;
 }
 
 .rest-box {
-  background: #fff;
-  border-radius: 12rpx;
-  border: 1rpx dashed #ccc;
+  background: $bg-white;
+  border-radius: $border-radius-lg;
+  border: 1rpx dashed $border-color;
   height: 200rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #999;
-  margin-bottom: 20rpx;
+  color: $text-tip;
+  margin-bottom: $spacing-20;
+  transition: all 0.3s ease;
+}
+.rest-box:hover {
+  border-color: $main-color;
+  box-shadow: $shadow-sm;
 }
 .rest-icon {
   width: 32rpx;
   height: 32rpx;
 }
 .rest-text {
-  font-size: 26rpx;
-  margin-top: 10rpx;
+  font-size: $font-size-md;
+  margin-top: $spacing-10;
+  color: $text-desc;
 }
 .rest-time {
-  font-size: 28rpx;
-  color: #000;
+  font-size: $font-size-md;
+  color: $text-main;
   margin-top: 5rpx;
+  font-weight: $font-weight-medium;
 }
 
 .btn-group {
   display: flex;
   justify-content: space-between;
-  padding: 0 30rpx;
-  margin-top: 30rpx;
-  padding-bottom: 30rpx;
+  padding: 0 $spacing-30;
+  margin-top: $spacing-30;
+  padding-bottom: $spacing-30;
 }
 .btn {
   width: 48%;
@@ -430,13 +468,25 @@ const importCourse = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0066cc;
-  color: #fff;
+  background: $main-color;
+  color: $bg-white;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  transition: all 0.3s ease;
+  border: none;
+}
+.btn:hover {
+  background: darken($main-color, 10%);
+  transform: translateY(-2rpx);
+  box-shadow: $shadow-sm;
 }
 .btn-light {
-  background: #fff;
-  color: #0066cc;
-  border: 1rpx solid #0066cc;
+  background: $bg-white;
+  color: $main-color;
+  border: $border-width solid $main-color;
+}
+.btn-light:hover {
+  background: rgba(18, 150, 219, 0.05);
 }
 .btn-icon {
   width: 24rpx;

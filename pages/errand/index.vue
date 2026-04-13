@@ -26,38 +26,41 @@
         :key="item.id"
         @click="goToErrandDetail(item.id)"
       >
-        <view class="flex-between">
-          <view class="flex-1">
-            <text class="text-title">{{ item.title }}</text>
-            <view class="text-desc mt-20">{{
-              item.time || item.create_time
-            }}</view>
-            <view class="text-desc mt-20">地址：{{ item.address }}</view>
+        <!-- 顶栏：分类标签 + 时间 -->
+        <view class="flex-between items-center mb-16">
+          <view class="flex items-center">
+            <text class="tag tag-errand mr-16">校园跑腿</text>
+            <text class="text-desc">{{
+              formatTime(item.time || item.create_time)
+            }}</text>
           </view>
-          <view>
-            <text
-              class="tag"
-              :class="{
-                'tag-pending': item.status === 'pending',
-                'tag-accepted': item.status === 'accepted',
-                'tag-completed':
-                  item.status === 'completed' || item.status === 'cancelled',
-              }"
-              >{{
-                item.status === "pending"
-                  ? "待接单"
-                  : item.status === "accepted"
-                    ? "进行中"
-                    : "已完成"
-              }}</text
-            >
-          </view>
+          <text
+            class="tag"
+            :class="{
+              'tag-pending': item.status === 'pending',
+              'tag-accepted': item.status === 'accepted',
+              'tag-completed':
+                item.status === 'completed' || item.status === 'cancelled',
+            }"
+            >{{
+              item.status === "pending"
+                ? "待接单"
+                : item.status === "accepted"
+                  ? "进行中"
+                  : "已完成"
+            }}</text
+          >
         </view>
 
-        <view class="divider"></view>
+        <!-- 标题和地址 -->
+        <text class="text-title mb-16">{{ item.title }}</text>
+        <view class="text-desc mb-16">地址：{{ item.address }}</view>
 
-        <view class="flex-between mt-20">
-          <text class="text-main">酬金：¥{{ item.price }}</text>
+        <!-- 酬金和箭头 -->
+        <view class="flex-between items-center mt-8">
+          <text class="text-main font-weight-bold"
+            >酬金：¥{{ item.price }}</text
+          >
           <image
             class="icon-arrow"
             src="/static/icons/arrow-right.png"
@@ -81,38 +84,41 @@
         :key="item.id"
         @click="goToErrandDetail(item.id)"
       >
-        <view class="flex-between">
-          <view class="flex-1">
-            <text class="text-title">{{ item.title }}</text>
-            <view class="text-desc mt-20">{{
-              item.time || item.create_time
-            }}</view>
-            <view class="text-desc mt-20">地址：{{ item.address }}</view>
+        <!-- 顶栏：分类标签 + 时间 -->
+        <view class="flex-between items-center mb-16">
+          <view class="flex items-center">
+            <text class="tag tag-errand mr-16">校园跑腿</text>
+            <text class="text-desc">{{
+              formatTime(item.time || item.create_time)
+            }}</text>
           </view>
-          <view>
-            <text
-              class="tag"
-              :class="{
-                'tag-pending': item.status === 'pending',
-                'tag-accepted': item.status === 'accepted',
-                'tag-completed':
-                  item.status === 'completed' || item.status === 'cancelled',
-              }"
-              >{{
-                item.status === "pending"
-                  ? "待接单"
-                  : item.status === "accepted"
-                    ? "进行中"
-                    : "已完成"
-              }}</text
-            >
-          </view>
+          <text
+            class="tag"
+            :class="{
+              'tag-pending': item.status === 'pending',
+              'tag-accepted': item.status === 'accepted',
+              'tag-completed':
+                item.status === 'completed' || item.status === 'cancelled',
+            }"
+            >{{
+              item.status === "pending"
+                ? "待接单"
+                : item.status === "accepted"
+                  ? "进行中"
+                  : "已完成"
+            }}</text
+          >
         </view>
 
-        <view class="divider"></view>
+        <!-- 标题和地址 -->
+        <text class="text-title mb-16">{{ item.title }}</text>
+        <view class="text-desc mb-16">地址：{{ item.address }}</view>
 
-        <view class="flex-between mt-20">
-          <text class="text-main">酬金：¥{{ item.price }}</text>
+        <!-- 酬金和箭头 -->
+        <view class="flex-between items-center mt-8">
+          <text class="text-main font-weight-bold"
+            >酬金：¥{{ item.price }}</text
+          >
           <image
             class="icon-arrow"
             src="/static/icons/arrow-right.png"
@@ -142,6 +148,35 @@ import { ref, onMounted, watch } from "vue";
 import empty from "@/components/empty.vue";
 import { useErrandStore } from "@/store/errand";
 import { requireLogin } from "@/utils/auth";
+
+// 时间格式化函数
+const formatTime = (timeStr) => {
+  if (!timeStr) return "";
+
+  const date = new Date(timeStr);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const itemDate = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+
+  const hours = date.getHours().toString().padStart(2, "0");
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+
+  if (itemDate.getTime() === today.getTime()) {
+    return `今天 ${hours}:${minutes}`;
+  } else if (itemDate.getTime() === yesterday.getTime()) {
+    return `昨天 ${hours}:${minutes}`;
+  } else {
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const day = date.getDate().toString().padStart(2, "0");
+    return `${month}-${day} ${hours}:${minutes}`;
+  }
+};
 
 const errandStore = useErrandStore();
 // 顶部标签
@@ -230,18 +265,23 @@ const goToErrandDetail = (id) => {
   border-radius: 8rpx;
   font-size: 24rpx;
   color: white;
+  font-weight: $font-weight-medium;
+}
+
+.tag-errand {
+  background-color: $main-color;
 }
 
 .tag-pending {
-  background-color: #ff9800;
+  background-color: $warning-color;
 }
 
 .tag-accepted {
-  background-color: #1296db;
+  background-color: $main-color;
 }
 
 .tag-completed {
-  background-color: #4caf50;
+  background-color: $success-color;
 }
 
 /* 箭头图标样式 */
