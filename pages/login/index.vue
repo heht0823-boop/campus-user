@@ -44,19 +44,46 @@ const wechatLogin = async () => {
 
   isLogging.value = true;
 
-  const AuthStore = useAuthStore();
-  const code = "123456";
-
   try {
-    await AuthStore.login(code);
-    console.log("登录成功token:", AuthStore.token);
-    uni.switchTab({ url: "/pages/home/index" });
+    // 调用微信登录API获取code
+    uni.login({
+      provider: 'weixin',
+      success: async (res) => {
+        if (res.code) {
+          const AuthStore = useAuthStore();
+          try {
+            await AuthStore.login(res.code);
+            console.log("登录成功token:", AuthStore.token);
+            uni.switchTab({ url: "/pages/home/index" });
+          } catch (error) {
+            uni.showToast({
+              title: error.message || "登录失败",
+              icon: "none",
+            });
+          } finally {
+            isLogging.value = false;
+          }
+        } else {
+          uni.showToast({
+            title: "获取登录凭证失败",
+            icon: "none",
+          });
+          isLogging.value = false;
+        }
+      },
+      fail: (err) => {
+        uni.showToast({
+          title: "微信登录失败",
+          icon: "none",
+        });
+        isLogging.value = false;
+      }
+    });
   } catch (error) {
     uni.showToast({
       title: error.message || "登录失败",
       icon: "none",
     });
-  } finally {
     isLogging.value = false;
   }
 };

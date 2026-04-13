@@ -5,65 +5,70 @@
       <view 
         class="top-tab" 
         :class="{ active: activeTab === 0 }"
-        @click="activeTab = 0"
+        @click="switchTab(0)"
       >
         全部反馈
       </view>
       <view 
         class="top-tab" 
         :class="{ active: activeTab === 1 }"
-        @click="activeTab = 1"
+        @click="switchTab(1)"
       >
         我的反馈
       </view>
     </view>
 
+    <!-- 加载状态 -->
+    <view v-if="feedbackStore.isLoading" class="loading-container">
+      <text>加载中...</text>
+    </view>
+
     <!-- 全部反馈列表 -->
-    <view v-if="activeTab === 0">
+    <view v-else-if="activeTab === 0">
       <view 
-        v-for="item in allList" 
-        :key="item.id"
+        v-for="(item, index) in feedbackStore.feedbackList" 
+        :key="item.id || index"
         class="list-item"
         @click="goDetail(item.id)"
       >
         <view class="flex-between">
           <view class="text-title flex-1">{{ item.title }}</view>
-          <view class="tag" :style="{ background: item.status === '已回复' ? '#e8f4f8' : '#f5f5f5' }">
-            {{ item.status }}
+          <view class="tag" :style="{ background: item.status === 'replied' ? '#e8f4f8' : '#f5f5f5' }">
+            {{ item.status === 'replied' ? '已回复' : '待处理' }}
           </view>
         </view>
         <view class="text-desc mt-20">{{ item.content }}</view>
         <view class="text-tip mt-20 flex-between">
-          <text>{{ item.time }}</text>
+          <text>{{ item.created_at || item.time }}</text>
           <text>点击查看详情</text>
         </view>
       </view>
       <!-- 空数据 -->
-      <empty v-if="allList.length === 0" text="暂无公开反馈" />
+      <empty v-if="feedbackStore.feedbackList.length === 0" text="暂无公开反馈" />
     </view>
 
     <!-- 我的反馈列表 -->
     <view v-else>
       <view 
-        v-for="item in myList" 
-        :key="item.id"
+        v-for="(item, index) in feedbackStore.myFeedbackList" 
+        :key="item.id || index"
         class="list-item"
         @click="goDetail(item.id)"
       >
         <view class="flex-between">
           <view class="text-title flex-1">{{ item.title }}</view>
-          <view class="tag" :style="{ background: item.status === '已回复' ? '#e8f4f8' : '#f5f5f5' }">
-            {{ item.status }}
+          <view class="tag" :style="{ background: item.status === 'replied' ? '#e8f4f8' : '#f5f5f5' }">
+            {{ item.status === 'replied' ? '已回复' : '待处理' }}
           </view>
         </view>
         <view class="text-desc mt-20">{{ item.content }}</view>
         <view class="text-tip mt-20 flex-between">
-          <text>{{ item.time }}</text>
+          <text>{{ item.created_at || item.time }}</text>
           <text>点击查看详情</text>
         </view>
       </view>
       <!-- 空数据 -->
-      <empty v-if="myList.length === 0" text="你还未提交任何反馈" />
+      <empty v-if="feedbackStore.myFeedbackList.length === 0" text="你还未提交任何反馈" />
     </view>
 
     <!-- 固定提交按钮（悬浮底部） -->
@@ -76,21 +81,25 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import empty from '@/components/empty.vue'
+import { useFeedbackStore } from '@/store/feedback'
 
 // 顶部标签激活状态
 const activeTab = ref(0)
 
-// 模拟数据：全部反馈列表
-const allList = ref([
-  { id: 1, title: '校园网络卡顿问题', content: '宿舍区晚间网络经常掉线，希望尽快修复', status: '已回复', time: '2026-04-01' },
-  { id: 2, title: '食堂菜品建议', content: '希望增加清淡菜品，满足不同口味需求', status: '待处理', time: '2026-04-02' }
-])
+// 反馈 store
+const feedbackStore = useFeedbackStore()
 
-// 模拟数据：我的反馈列表
-const myList = ref([
-  { id: 3, title: '图书馆座位不足', content: '期末复习座位紧张，建议增加座位', status: '已回复', time: '2026-04-03' }
-])
+// 切换标签
+const switchTab = async (tab) => {
+  activeTab.value = tab
+  if (tab === 0) {
+    await feedbackStore.fetchFeedbackList()
+  } else {
+    await feedbackStore.fetchMyFeedbackList()
+  }
+}
 
 // 跳转详情页
 const goDetail = (id) => {
@@ -101,6 +110,15 @@ const goDetail = (id) => {
 const goPublish = () => {
   uni.navigateTo({ url: '/pages/feedback/publish' })
 }
+
+// 页面加载时获取数据
+onMounted(async () => {
+  try {
+    await feedbackStore.fetchFeedbackList()
+  } catch (error) {
+    console.error('获取反馈列表失败:', error)
+  }
+})
 </script>
 
 <style lang="scss" scoped>

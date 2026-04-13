@@ -10,18 +10,22 @@
       </view>
     </view>
 
+    <!-- 加载状态 -->
+    <view v-if="messageStore.isLoading" class="loading-container">
+      <text>加载中...</text>
+    </view>
+
     <view class="list-wrap mt-20">
-      <view v-if="messageList.length === 0">
+      <view v-if="messageStore.messageList.length === 0">
         <empty content="暂未更多消息" />
       </view>
 
       <view v-else>
         <view
           class="card message-item flex items-start m-20 p-30 rounded-lg shadow-sm"
-          v-for="item in messageList"
-          :key="item.id"
-          @click="goDetail"
-          :data-id="item.id"
+          v-for="(item, index) in messageStore.messageList"
+          :key="item.id || index"
+          @click="goDetail(item.id)"
         >
           <view class="msg-left flex-shrink-0">
             <view class="avatar-wrap relative">
@@ -31,14 +35,14 @@
               ></image>
               <view
                 class="dot absolute top-0 right-0"
-                v-if="!item.isRead"
+                v-if="item.is_read === 0"
               ></view>
             </view>
           </view>
           <view class="msg-content flex-1 ml-20">
             <view class="flex-between items-center">
               <text class="text-title">{{ item.title }}</text>
-              <text class="text-tip">{{ item.time }}</text>
+              <text class="text-tip">{{ item.created_at || item.time }}</text>
             </view>
             <text class="text-desc mt-10">{{ item.content }}</text>
           </view>
@@ -51,6 +55,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import empty from "@/components/empty.vue";
+import { useMessageStore } from "@/store/message";
 
 const iconMap = ref({
   comment: "/static/icons/functionIcon/评论.png",
@@ -59,46 +64,16 @@ const iconMap = ref({
   system: "/static/icons/functionIcon/系统维护.png",
 });
 
-const messageList = ref([
-  {
-    id: 1,
-    type: "comment",
-    title: "有人评论了你",
-    content:
-      "你好，请问锦江学院图书馆的开放时间是多少？我想去借阅一些学术资料，谢谢。",
-    time: "10:45",
-    isRead: false,
-  },
-  {
-    id: 2,
-    type: "notice",
-    title: "校园公告更新",
-    content:
-      "关于2024年春季学期奖学金评选工作的通知已发布，请符合条件的同学在规定时间内提交申请。",
-    time: "09:12",
-    isRead: true,
-  },
-  {
-    id: 3,
-    type: "like",
-    title: "收到一个点赞",
-    content: '"校园摄影大赛"中的照片获得了新的赞。',
-    time: "昨天 18:30",
-    isRead: true,
-  },
-  {
-    id: 4,
-    type: "system",
-    title: "系统维护通知",
-    content:
-      "教务系统将于本周六凌晨2:00至4:00进行例行维护，届时登录服务可能受到影响，请合理安排时间。",
-    time: "2024-05-20",
-    isRead: true,
-  },
-]);
+// 消息 store
+const messageStore = useMessageStore();
 
-const getMessageList = () => {
-  // 未来写接口
+// 获取消息列表
+const getMessageList = async () => {
+  try {
+    await messageStore.fetchMessageList();
+  } catch (error) {
+    console.error('获取消息列表失败:', error);
+  }
 };
 
 onMounted(() => {
@@ -109,33 +84,35 @@ const goBack = () => {
   uni.navigateBack();
 };
 
-const markReadAll = () => {
+const markReadAll = async () => {
   uni.showModal({
     title: "提示",
     content: "确定标记所有消息为已读？",
-    success: (res) => {
+    success: async (res) => {
       if (res.confirm) {
-        messageList.value = messageList.value.map((item) => ({
-          ...item,
-          isRead: true,
-        }));
-        uni.showToast({ title: "已全部标记", icon: "success" });
+        try {
+          await messageStore.readAllMessage();
+          await getMessageList();
+          uni.showToast({ title: "已全部标记", icon: "success" });
+        } catch (error) {
+          console.error('标记全部已读失败:', error);
+          uni.showToast({ title: "操作失败", icon: "none" });
+        }
       }
     },
   });
 };
 
-const goDetail = (e) => {
-  const id = parseInt(e.currentTarget.dataset.id);
-
-  messageList.value = messageList.value.map((item) => {
-    if (item.id === id) return { ...item, isRead: true };
-    return item;
-  });
-
-  uni.navigateTo({
-    url: `/pages/message/detail/detail?id=${id}`,
-  });
+const goDetail = async (id) => {
+  try {
+    await messageStore.readMessage(id);
+    await getMessageList();
+    uni.navigateTo({
+      url: `/pages/message/detail/detail?id=${id}`,
+    });
+  } catch (error) {
+    console.error('标记已读失败:', error);
+  }
 };
 </script>
 

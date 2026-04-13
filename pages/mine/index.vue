@@ -1,108 +1,112 @@
 <template>
   <view class="page-container p-20 bg-gray">
-    <!-- 用户信息卡片 -->
-    <view class="card mb-20 p-30 rounded-lg">
-      <view class="user-info flex items-center">
-        <view class="avatar-box">
-          <image
-            class="user-avatar"
-            :src="userInfo.avatar"
-            mode="aspectFill"
-          ></image>
-        </view>
-        <view class="user-text flex-1 ml-24 flex flex-column justify-center">
-          <text class="text-title">{{ userInfo.nickname }}</text>
-          <text class="text-desc mt-10"
-            >学号：{{ userInfo.stuId }} | {{ userInfo.college }}</text
-          >
-          <text class="auth-tag text-main mt-10" @click="goToIdentify">{{
-            userInfo.authText
-          }}</text>
-        </view>
-      </view>
+    <!-- 加载状态 -->
+    <view v-if="userStore.isLoading" class="loading-container">
+      <text>加载中...</text>
     </view>
 
-    <!-- 数据统计 -->
-    <view class="card mb-20 p-30 rounded-lg">
-      <view class="stat-box flex text-center">
-        <view
-          class="stat-item flex-1 flex flex-column gap-12"
-          v-for="item in statList"
-          :key="item.id"
-        >
-          <text class="text-title text-main">{{ item.num }}</text>
-          <text class="text-desc mt-10">{{ item.name }}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 功能菜单 -->
-    <view class="card mb-20 rounded-lg">
-      <view
-        class="menu-item flex items-center justify-between p-24 border-bottom"
-        v-for="item in menuList"
-        :key="item.id"
-        @click="goPage(item.path)"
-      >
-        <view class="menu-left flex items-center">
-          <view class="menu-icon bg-light rounded-md flex-center">
-            <image :src="item.icon" class="icon-inner" mode="aspectFit"></image>
-          </view>
-          <text class="text-content ml-20">{{ item.name }}</text>
-        </view>
-        <image src="/static/icons/arrow-down.png" class="icon-arrow"></image>
-      </view>
-    </view>
-
-    <!-- 帮助客服 -->
-    <view class="card mb-20 rounded-lg">
-      <view class="menu-item flex items-center justify-between p-24">
-        <view class="menu-left flex items-center">
-          <view class="menu-icon bg-light rounded-md flex-center">
+    <view v-else>
+      <!-- 用户信息卡片 -->
+      <view class="card mb-20 p-30 rounded-lg">
+        <view class="user-info flex items-center">
+          <view class="avatar-box">
             <image
-              src="/static/icons/functionIcon/帮助中心.png"
-              class="icon-inner"
-              mode="aspectFit"
+              class="user-avatar"
+              :src="userStore.userInfo?.avatar || '/static/icons/avatar.png'"
+              mode="aspectFill"
             ></image>
           </view>
-          <text class="text-content ml-20">帮助中心</text>
+          <view class="user-text flex-1 ml-24 flex flex-column justify-center">
+            <text class="text-title">{{ userStore.userInfo?.nickname || '加载中' }}</text>
+            <text class="text-desc mt-10"
+              >学号：{{ userStore.userInfo?.student_id || '加载中' }} | {{ userStore.userInfo?.college || '加载中' }}</text
+            >
+            <text class="auth-tag text-main mt-10" @click="goToIdentify">{{
+              userStore.userInfo?.is_verified ? '已实名' : '未实名'
+            }}</text>
+          </view>
         </view>
-        <image
-          :src="userInfo.service"
-          class="service-avatar rounded-full"
-        ></image>
       </view>
-    </view>
 
-    <!-- 退出登录 -->
-    <view class="logout-box mt-40">
-      <view
-        class="btn-logout flex items-center justify-center h-88 rounded-full bg-error"
-        @click="logout"
-      >
-        <text class="text-logout text-white font-content">退出登录</text>
+      <!-- 数据统计 -->
+      <view class="card mb-20 p-30 rounded-lg">
+        <view class="stat-box flex text-center">
+          <view
+            class="stat-item flex-1 flex flex-column gap-12"
+            v-for="item in statList"
+            :key="item.id"
+          >
+            <text class="text-title text-main">{{ item.num }}</text>
+            <text class="text-desc mt-10">{{ item.name }}</text>
+          </view>
+        </view>
       </view>
-    </view>
 
-    <!-- 版本 -->
-    <view class="text-tip text-center mt-30"> 加里敦大学 · Version 1.0.0 </view>
+      <!-- 功能菜单 -->
+      <view class="card mb-20 rounded-lg">
+        <view
+          class="menu-item flex items-center justify-between p-24 border-bottom"
+          v-for="item in menuList"
+          :key="item.id"
+          @click="goPage(item.path)"
+        >
+          <view class="menu-left flex items-center">
+            <view class="menu-icon bg-light rounded-md flex-center">
+              <image :src="item.icon" class="icon-inner" mode="aspectFit"></image>
+            </view>
+            <text class="text-content ml-20">{{ item.name }}</text>
+          </view>
+          <image src="/static/icons/arrow-down.png" class="icon-arrow"></image>
+        </view>
+      </view>
+
+      <!-- 帮助客服 -->
+      <view class="card mb-20 rounded-lg">
+        <view class="menu-item flex items-center justify-between p-24">
+          <view class="menu-left flex items-center">
+            <view class="menu-icon bg-light rounded-md flex-center">
+              <image
+                src="/static/icons/functionIcon/帮助中心.png"
+                class="icon-inner"
+                mode="aspectFit"
+              ></image>
+            </view>
+            <text class="text-content ml-20">帮助中心</text>
+          </view>
+          <image
+            src="/static/icons/functionIcon/帮助中心.png"
+            class="service-avatar rounded-full"
+          ></image>
+        </view>
+      </view>
+
+      <!-- 退出登录 -->
+      <view class="logout-box mt-40">
+        <view
+          class="btn-logout flex items-center justify-center h-88 rounded-full bg-error"
+          @click="logout"
+        >
+          <text class="text-logout text-white font-content">退出登录</text>
+        </view>
+      </view>
+
+      <!-- 版本 -->
+      <view class="text-tip text-center mt-30"> 加里敦大学 · Version 1.0.0 </view>
+    </view>
   </view>
 </template>
 
 <script setup>
 // Vue3 组合式API 写法
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
+import { useUserStore } from "@/store/user";
+import { useAuthStore } from "@/store/index";
+
+// 用户 store
+const userStore = useUserStore();
+const authStore = useAuthStore();
 
 // 响应式数据
-const userInfo = ref({
-  avatar: "/static/icons/avatar.png",
-  nickname: "死狗王孝飞",
-  stuId: "2023001001",
-  college: "计算机学院",
-  authText: "未实名",
-  service: "/static/icons/functionIcon/帮助中心.png",
-});
-
 const statList = ref([
   { id: 1, name: "我的发布", num: 8 },
   { id: 2, name: "我的收藏", num: 24 },
@@ -126,13 +130,13 @@ const menuList = ref([
     id: 3,
     name: "我的消息",
     icon: "/static/icons/functionIcon/我的消息.png",
-    path: "",
+    path: "/pages/message/index",
   },
   {
     id: 4,
     name: "意见反馈",
     icon: "/static/icons/functionIcon/意见反馈.png",
-    path: "",
+    path: "/pages/feedback/index",
   },
   {
     id: 5,
@@ -144,18 +148,18 @@ const menuList = ref([
 
 // 页面跳转
 const goPage = (path) => {
-  uni.navigateTo({ url: path });
+  if (path) {
+    uni.navigateTo({ url: path });
+  }
 };
-//去实名
+
+// 去实名
 const goToIdentify = () => {
-  if (userInfo.value.authText === "未实名")
+  if (!userStore.userInfo?.is_verified) {
     uni.navigateTo({
       url: "/pages/mine/identify",
     });
-};
-// 帮助中心
-const goHelp = () => {
-  uni.navigateTo({ url: "/pages/help/help" });
+  }
 };
 
 // 退出登录
@@ -163,14 +167,29 @@ const logout = () => {
   uni.showModal({
     title: "提示",
     content: "确定退出登录？",
-    success: (res) => {
+    success: async (res) => {
       if (res.confirm) {
-        uni.removeStorageSync("token");
-        uni.redirectTo({ url: "/pages/login/login" });
+        try {
+          await authStore.logout();
+          uni.redirectTo({ url: "/pages/login/index" });
+        } catch (error) {
+          console.error('退出登录失败:', error);
+          uni.removeStorageSync("token");
+          uni.redirectTo({ url: "/pages/login/index" });
+        }
       }
     },
   });
 };
+
+// 页面加载时获取数据
+onMounted(async () => {
+  try {
+    await userStore.fetchUserInfo();
+  } catch (error) {
+    console.error('获取用户信息失败:', error);
+  }
+});
 </script>
 
 <style scoped>

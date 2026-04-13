@@ -1,32 +1,44 @@
 <template>
   <view class="page-container">
-    <view class="card" v-for="item in recordList" :key="item.id">
-      <view class="flex-between">
-        <view>
-          <text class="text-content">{{ item.title }}</text>
-          <view class="text-tip mt-10">{{ item.time }}</view>
-        </view>
-        <text class="text-main" :style="{ color: item.type == 0 ? '#333' : '#1296db' }">
-          {{ item.type == 0 ? '-' : '+' }}¥{{ item.money }}
-        </text>
-      </view>
+    <!-- 加载状态 -->
+    <view v-if="cardStore.isLoading" class="loading-container">
+      <text>加载中...</text>
     </view>
 
-    <empty v-if="recordList.length === 0" content="暂无交易记录" />
+    <view v-else>
+      <view class="card" v-for="(item, index) in cardStore.records" :key="item.id || index">
+        <view class="flex-between">
+          <view>
+            <text class="text-content">{{ item.description || item.title }}</text>
+            <view class="text-tip mt-10">{{ item.created_at || item.time }}</view>
+          </view>
+          <text class="text-main" :style="{ color: item.type == 0 ? '#333' : '#1296db' }">
+            {{ item.type == 0 ? '-' : '+' }}¥{{ item.amount || item.money }}
+          </text>
+        </view>
+      </view>
+
+      <empty v-if="cardStore.records.length === 0" content="暂无交易记录" />
+    </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted } from 'vue'
 import empty from '@/components/empty.vue'
+import { useCardStore } from '@/store/card'
 
-// 交易记录模拟数据
-const recordList = ref([
-  { id: 1, title: '一食堂早餐', time: '2026-04-05 07:30', money: '8.00', type: 0 },
-  { id: 2, title: '校园超市', time: '2026-04-04 18:20', money: '12.50', type: 0 },
-  { id: 3, title: '微信充值', time: '2026-04-03 12:10', money: '100.00', type: 1 },
-  { id: 4, title: '二食堂午餐', time: '2026-04-02 12:00', money: '15.00', type: 0 }
-])
+// 校园卡 store
+const cardStore = useCardStore()
+
+// 页面加载时获取数据
+onMounted(async () => {
+  try {
+    await cardStore.fetchCardRecords({ page: 1, limit: 20 })
+  } catch (error) {
+    console.error('获取交易记录失败:', error)
+  }
+})
 </script>
 
 <style lang="scss" scoped>

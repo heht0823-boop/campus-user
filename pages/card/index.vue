@@ -13,107 +13,158 @@
       </view>
     </view>
 
+    <!-- 加载状态 -->
+    <view v-if="cardStore.isLoading" class="loading-container">
+      <text>加载中...</text>
+    </view>
+
     <!-- 卡片信息 -->
-    <view v-if="activeTab === 0" class="card card-main">
+    <view v-else-if="activeTab === 0" class="card card-main">
       <view class="flex-between">
-        <text class="text-title" style="color:#fff;">校园卡余额</text>
-        <text class="text-content" style="color:#fff;">{{ cardNo }}</text>
+        <text class="text-title" style="color: #fff">校园卡余额</text>
+        <text class="text-content" style="color: #fff">{{
+          cardStore.cardInfo?.card_no || "加载中"
+        }}</text>
       </view>
       <view class="mt-30">
-        <text style="font-size:60rpx; font-weight:bold; color:#fff;">¥{{ balance }}</text>
+        <text style="font-size: 60rpx; font-weight: bold; color: #fff"
+          >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
+        >
       </view>
       <view class="flex-between mt-30">
         <view class="btn-small bg-white text-main" @click="goRecharge">
           立即充值
         </view>
-        <text class="text-content" style="color:#fff;">{{ status }}</text>
+        <text class="text-content" style="color: #fff">{{
+          cardStore.cardInfo?.status_text || "加载中"
+        }}</text>
       </view>
     </view>
 
     <!-- 常用功能 -->
-    <view v-if="activeTab === 0" class="card">
+    <view v-else-if="activeTab === 0" class="card">
       <text class="text-title">常用功能</text>
       <view class="divider mt-20"></view>
       <view class="flex-between mt-30">
         <view class="flex-center flex-1" @click="goRecord">
-          <image src="/static/icons/functionIcon/交易记录.png" class="icon-add"></image>
+          <image
+            src="/static/icons/functionIcon/交易记录.png"
+            class="icon-add"
+          ></image>
           <text class="text-desc ml-10">交易记录</text>
         </view>
         <view class="flex-center flex-1">
-          <image src="/static/icons/functionIcon/付款码.png" class="icon-add"></image>
+          <image
+            src="/static/icons/functionIcon/付款码.png"
+            class="icon-add"
+          ></image>
           <text class="text-desc ml-10">付款码</text>
         </view>
-        <view class="flex-center flex-1">
-          <image src="/static/icons/functionIcon/挂失卡.png" class="icon-add"></image>
+        <view class="flex-center flex-1" @click="handleReportLoss">
+          <image
+            src="/static/icons/functionIcon/挂失卡.png"
+            class="icon-add"
+          ></image>
           <text class="text-desc ml-10">挂失卡</text>
         </view>
       </view>
     </view>
 
     <!-- 消费统计 -->
-    <view v-if="activeTab === 1" class="card">
+    <view v-else-if="activeTab === 1" class="card">
       <text class="text-title">本月消费</text>
       <view class="divider mt-20"></view>
       <view class="flex-between mt-30">
         <text class="text-desc">总支出</text>
-        <text class="text-main">¥{{ monthCost }}</text>
+        <text class="text-main"
+          >¥{{ cardStore.monthStatistics?.total || "0.00" }}</text
+        >
       </view>
       <view class="flex-between mt-20">
         <text class="text-desc">食堂消费</text>
-        <text class="text-content">¥{{ eatCost }}</text>
+        <text class="text-content"
+          >¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text
+        >
       </view>
       <view class="flex-between mt-20">
         <text class="text-desc">超市消费</text>
-        <text class="text-content">¥{{ marketCost }}</text>
+        <text class="text-content"
+          >¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text
+        >
       </view>
 
-      <empty v-if="monthCost == 0" content="本月暂无消费" />
+      <empty
+        v-if="
+          !cardStore.monthStatistics || cardStore.monthStatistics.total == 0
+        "
+        content="本月暂无消费"
+      />
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import empty from '@/components/empty.vue'
+import { ref, onMounted } from "vue";
+import empty from "@/components/empty.vue";
+import { useCardStore } from "@/store/card";
 
 // 标签
-const tabs = ref(['卡片信息', '消费统计'])
-const activeTab = ref(0)
+const tabs = ref(["卡片信息", "消费统计"]);
+const activeTab = ref(0);
 
-// 校园卡信息（模拟数据）
-const cardNo = ref('2024001001')
-const balance = ref('128.50')
-const status = ref('正常使用')
-
-// 消费统计
-const monthCost = ref('186.00')
-const eatCost = ref('142.00')
-const marketCost = ref('44.00')
+// 校园卡 store
+const cardStore = useCardStore();
 
 // 切换
 const switchTab = (index) => {
-  activeTab.value = index
-}
+  activeTab.value = index;
+};
 
 // 跳转充值
 const goRecharge = () => {
   uni.navigateTo({
-    url: '/pages/card/recharge'
-  })
-}
+    url: "/pages/card/recharge",
+  });
+};
 
 // 跳转记录
 const goRecord = () => {
   uni.navigateTo({
-    url: '/pages/card/record'
-  })
-}
+    url: "/pages/card/record",
+  });
+};
+
+// 挂失卡
+const handleReportLoss = async () => {
+  try {
+    await cardStore.reportLoss();
+    uni.showToast({
+      title: "挂失成功",
+      icon: "success",
+    });
+  } catch (error) {
+    uni.showToast({
+      title: "挂失失败",
+      icon: "none",
+    });
+  }
+};
+
+// 页面加载时获取数据
+onMounted(async () => {
+  try {
+    await cardStore.fetchCardInfo();
+    await cardStore.fetchMonthStatistics();
+  } catch (error) {
+    console.error("获取校园卡信息失败:", error);
+  }
+});
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/common.scss';
-@import '@/styles/variables.scss';
-.card-main{
-	background-color: #1296db;
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
+.card-main {
+  background-color: #1296db;
 }
 </style>

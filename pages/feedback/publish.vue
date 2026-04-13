@@ -34,8 +34,8 @@
 
     <!-- 提交按钮 -->
     <view class="p-30 mt-30">
-      <button class="btn" @click="submitFeedback" :disabled="loading">
-        {{ loading ? '提交中...' : '确认提交' }}
+      <button class="btn" @click="submitFeedback" :disabled="feedbackStore.isLoading">
+        {{ feedbackStore.isLoading ? '提交中...' : '确认提交' }}
       </button>
     </view>
   </view>
@@ -43,32 +43,39 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useFeedbackStore } from '@/store/feedback'
 
-// 表单数据（预留字段，后期直接对接接口）
+// 表单数据
 const form = ref({
   title: '',
   content: '',
   images: [] // 图片数组占位
 })
 
-const loading = ref(false)
+// 反馈 store
+const feedbackStore = useFeedbackStore()
 
 // 提交反馈
 const submitFeedback = async () => {
   if (!form.value.title.trim()) {
-    return showToast({ title: '请输入反馈标题', icon: 'none' })
+    return uni.showToast({ title: '请输入反馈标题', icon: 'none' })
   }
   if (!form.value.content.trim()) {
-    return showToast({ title: '请输入反馈内容', icon: 'none' })
+    return uni.showToast({ title: '请输入反馈内容', icon: 'none' })
   }
 
-  loading.value = true
-  // 模拟接口请求
-  setTimeout(() => {
-    showToast({ title: '提交成功' })
-    loading.value = false
-    navigateBack()
-  }, 1000)
+  try {
+    await feedbackStore.createFeedback({
+      title: form.value.title,
+      content: form.value.content,
+      images: form.value.images
+    })
+    uni.showToast({ title: '提交成功' })
+    uni.navigateBack()
+  } catch (error) {
+    console.error('提交反馈失败:', error)
+    uni.showToast({ title: '提交失败', icon: 'none' })
+  }
 }
 </script>
 
