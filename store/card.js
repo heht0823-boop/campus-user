@@ -103,7 +103,14 @@ export const useCardStore = defineStore('card', () => {
     isLoading.value = true
     error.value = null
     try {
-      const res = await getCardMonthStatistics(params)
+      // 如果没有传入参数，默认使用当前年月
+      const now = new Date()
+      const defaultParams = {
+        year: now.getFullYear(),
+        month: now.getMonth() + 1
+      }
+      const finalParams = { ...defaultParams, ...params }
+      const res = await getCardMonthStatistics(finalParams)
       monthStatistics.value = res
       return res
     } catch (err) {

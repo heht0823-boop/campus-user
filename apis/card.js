@@ -40,7 +40,8 @@ export function reportCardLoss() {
 /**
  * 月度消费统计
  * @param {object} params - 查询参数
- * @param {string} [params.month] - 月份(YYYY-MM)
+ * @param {number} params.year - 年份
+ * @param {number} params.month - 月份
  * @returns {Promise} - 返回当月食堂、超市等分类消费总额
  */
 export function getCardMonthStatistics(params) {

@@ -134,15 +134,18 @@ onMounted(() => {
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
+
 .publish-btn {
   position: fixed;
-  right: 30rpx;
+  right: $spacing-30;
   bottom: 160rpx;
   width: 100rpx;
   height: 100rpx;
-  background-color: #1296db;
-  border-radius: 50%;
+  background-color: $main-color;
+  border-radius: $border-radius-full;
   z-index: 999;
 }
 
@@ -150,40 +153,7 @@ onMounted(() => {
   padding: 100rpx 0;
 }
 
-.top-tabs {
-  display: flex;
-  background-color: #fff;
-  padding: 0 20rpx;
-  border-bottom: 1rpx solid #f0f0f0;
-}
-
-.top-tab {
-  flex: 1;
-  text-align: center;
-  padding: 30rpx 0;
-  font-size: 32rpx;
-  color: #666;
-  position: relative;
-}
-
-.top-tab.active {
-  color: #1296db;
-  font-weight: bold;
-}
-
-.top-tab.active::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60rpx;
-  height: 4rpx;
-  background-color: #1296db;
-  border-radius: 2rpx;
-}
-
 .card {
-  background-color: #fff;
+  background-color: $bg-white;
 }
 </style>

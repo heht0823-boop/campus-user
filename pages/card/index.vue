@@ -73,22 +73,22 @@
     </view>
 
     <!-- 消费统计 -->
-    <view v-else-if="activeTab === 1" class="card">
+    <view v-else-if="activeTab === 1" class="card stat-card">
       <text class="text-title">本月消费</text>
       <view class="divider mt-20"></view>
-      <view class="flex-between mt-30">
+      <view class="flex-between stat-item">
         <text class="text-desc">总支出</text>
         <text class="text-main"
           >¥{{ cardStore.monthStatistics?.total || "0.00" }}</text
         >
       </view>
-      <view class="flex-between mt-20">
+      <view class="flex-between stat-item">
         <text class="text-desc">食堂消费</text>
         <text class="text-content"
           >¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text
         >
       </view>
-      <view class="flex-between mt-20">
+      <view class="flex-between stat-item">
         <text class="text-desc">超市消费</text>
         <text class="text-content"
           >¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text
@@ -168,5 +168,45 @@ onMounted(async () => {
 @import "@/styles/variables.scss";
 .card-main {
   background-color: #1296db;
+  color: #fff;
+  margin: 20rpx;
+  padding: 30rpx;
+  border-radius: 20rpx;
+  box-shadow: $shadow-md;
+  transition: all 0.3s ease;
+}
+
+.card-main:hover {
+  transform: translateY(-4rpx);
+  box-shadow: $shadow-lg;
+}
+
+.top-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: $bg-white;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 100rpx 0;
+  color: $text-tip;
+}
+
+// 消费统计卡片样式
+.stat-card {
+  margin-top: 20rpx;
+}
+
+.stat-item {
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid $border-color;
+}
+
+.stat-item:last-child {
+  border-bottom: none;
 }
 </style>

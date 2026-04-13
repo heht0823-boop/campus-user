@@ -12,20 +12,18 @@
           <view class="avatar-box">
             <image
               class="user-avatar"
-              :src="userStore.userInfo?.avatar || '/static/icons/avatar.png'"
+              :src="userInfo?.avatar || '/static/icons/avatar.png'"
               mode="aspectFill"
             ></image>
           </view>
           <view class="user-text flex-1 ml-24 flex flex-column justify-center">
-            <text class="text-title">{{
-              userStore.userInfo?.nickname || "加载中"
-            }}</text>
+            <text class="text-title">{{ userInfo?.nickname || "加载中" }}</text>
             <text class="text-desc mt-10"
-              >学号：{{ userStore.userInfo?.student_id || "加载中" }} |
-              {{ userStore.userInfo?.college || "加载中" }}</text
+              >学号：{{ userInfo?.student_id || "加载中" }} |
+              {{ userInfo?.college || "加载中" }}</text
             >
             <text class="auth-tag text-main mt-10" @click="goToIdentify">{{
-              userStore.userInfo?.is_verified ? "已实名" : "未实名"
+              userInfo?.is_verified ? "已实名" : "未实名"
             }}</text>
           </view>
         </view>
@@ -63,7 +61,6 @@
             </view>
             <text class="text-content ml-20">{{ item.name }}</text>
           </view>
-          <image src="/static/icons/arrow-down.png" class="icon-arrow"></image>
         </view>
       </view>
 
@@ -80,10 +77,6 @@
             </view>
             <text class="text-content ml-20">帮助中心</text>
           </view>
-          <image
-            src="/static/icons/functionIcon/帮助中心.png"
-            class="service-avatar rounded-full"
-          ></image>
         </view>
       </view>
 
@@ -107,13 +100,16 @@
 
 <script setup>
 // Vue3 组合式API 写法
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useUserStore } from "@/store/user";
 import { useAuthStore } from "@/store/auth";
 
 // 用户 store
 const userStore = useUserStore();
 const authStore = useAuthStore();
+
+// 计算属性获取用户信息，兼容模板中的userInfo引用
+const userInfo = computed(() => userStore.profile);
 
 // 响应式数据
 const statList = ref([
@@ -164,7 +160,7 @@ const goPage = (path) => {
 
 // 去实名
 const goToIdentify = () => {
-  if (!userStore.userInfo?.is_verified) {
+  if (!userInfo.value?.is_verified) {
     uni.navigateTo({
       url: "/pages/mine/identify",
     });
@@ -194,27 +190,37 @@ const logout = () => {
 // 页面加载时获取数据
 onMounted(async () => {
   try {
-    await userStore.fetchUserInfo();
+    await userStore.fetchProfile();
   } catch (error) {
     console.error("获取用户信息失败:", error);
   }
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
+
 .page-container {
   min-height: 100vh;
+  padding-bottom: 120rpx;
 }
 
 .user-avatar {
   width: 120rpx;
   height: 120rpx;
-  border-radius: 50%;
+  border-radius: $border-radius-full;
+  box-shadow: $shadow-sm;
 }
 
 .menu-icon {
   width: 80rpx;
   height: 80rpx;
+  transition: all 0.3s ease;
+}
+
+.menu-icon:hover {
+  transform: scale(1.05);
 }
 
 .icon-inner {
@@ -225,30 +231,53 @@ onMounted(async () => {
 .icon-arrow {
   width: 24rpx;
   height: 24rpx;
+  transition: transform 0.3s ease;
+}
+
+.menu-item {
+  transition: all 0.3s ease;
+}
+
+.menu-item:hover {
+  background-color: $bg-light;
+}
+
+.menu-item:hover .icon-arrow {
+  transform: translateX(8rpx);
 }
 
 .service-avatar {
   width: 60rpx;
   height: 60rpx;
+  border-radius: $border-radius-full;
+  box-shadow: $shadow-sm;
 }
 
-.h-88 {
-  height: 88rpx;
+.logout-box {
+  padding: 0 $spacing-30;
 }
 
-.ml-24 {
-  margin-left: 24rpx;
+.btn-logout {
+  background: $error-color;
+  color: $text-white;
+  border-radius: $border-radius-full;
+  font-size: $font-content;
+  font-weight: $font-weight-bold;
+  transition: all 0.3s ease;
+  box-shadow: $shadow-sm;
 }
 
-.gap-12 {
-  gap: 12rpx;
+.btn-logout:active {
+  transform: translateY(0);
+  box-shadow: $shadow-sm;
 }
 
 .card {
-  background: #fff;
+  transition: all 0.3s ease;
 }
 
-.menu-item:last-child {
-  border-bottom: none;
+.card:hover {
+  box-shadow: $shadow-md;
+  transform: translateY(-2rpx);
 }
 </style>

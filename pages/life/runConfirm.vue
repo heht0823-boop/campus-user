@@ -40,7 +40,14 @@ const submit = () => {
 
 <style lang="scss" scoped>
 @import '@/styles/common.scss';
+@import '@/styles/variables.scss';
+
 .fixed-bottom-btn {
-  position: fixed; left:0; right:0; bottom:0; padding:20rpx; background:#fff;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-20;
+  background: $bg-white;
 }
 </style>

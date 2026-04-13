@@ -211,7 +211,10 @@ onMounted(() => {
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
+
 .grid-container {
   display: flex;
   flex-wrap: wrap;
@@ -223,7 +226,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 30rpx;
+  margin-bottom: $spacing-30;
 }
 
 .icon-box {
@@ -239,9 +242,5 @@ onMounted(() => {
 .icon-arrow {
   width: 32rpx;
   height: 32rpx;
-}
-
-.w-full {
-  width: 100%;
 }
 </style>

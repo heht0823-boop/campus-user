@@ -60,7 +60,7 @@ const goHome = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40rpx;
+  padding: $spacing-40;
   width: 100%;
 }
 
@@ -72,12 +72,12 @@ const goHome = () => {
 .info-card {
   width: 100%;
   background: $bg-white;
-  border-radius: 20rpx;
+  border-radius: $border-radius-lg;
   padding: $spacing-30;
 }
 
 .info-item {
-  padding-bottom: 15rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  padding-bottom: $spacing-15;
+  border-bottom: $border-width solid $border-color;
 }
 </style>
