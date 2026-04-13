@@ -36,12 +36,12 @@
         circular
         autoplay
       >
-      <swiper-item v-for="item in bannerList" :key="item.id">
-        <image :src="item.imgUrl" class="banner-img" mode="aspectFill" />
-        <view class="banner-text text-white font-weight-bold">{{
-          item.title
-        }}</view>
-      </swiper-item>
+        <swiper-item v-for="item in bannerList" :key="item.id">
+          <image :src="item.imgUrl" class="banner-img" mode="aspectFill" />
+          <view class="banner-text text-white font-weight-bold">{{
+            item.title
+          }}</view>
+        </swiper-item>
       </swiper>
     </view>
 
@@ -58,19 +58,20 @@
 
     <view class="p-20">
       <view class="function-grid bg-white rounded-lg p-30">
-      <view
-        class="function-item"
-        v-for="item in functionList"
-        :key="item.id"
-        @click="onFunctionTap"
-        :data-path="item.path"
-      >
-        <view class="function-icon-box rounded-lg shadow-sm flex-center">
-          <image :src="item.icon" class="function-icon" mode="aspectFit" />
+        <view
+          class="function-item"
+          v-for="item in functionList"
+          :key="item.id"
+          @click="onFunctionTap"
+          :data-path="item.path"
+        >
+          <view class="function-icon-box rounded-lg shadow-sm flex-center">
+            <image :src="item.icon" class="function-icon" mode="aspectFit" />
+          </view>
+          <view class="function-name text-desc mt-10 text-center">{{
+            item.name
+          }}</view>
         </view>
-        <view class="function-name text-desc mt-10 text-center">{{
-          item.name
-        }}</view>
       </view>
     </view>
 
