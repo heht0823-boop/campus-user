@@ -10,7 +10,6 @@
 </template>
 
 <script setup>
-
 const props = defineProps({
   stats: {
     type: Array,
@@ -30,11 +29,11 @@ const props = defineProps({
   margin-bottom: $spacing-16;
   box-shadow: $shadow-sm;
   transition: all 0.3s ease;
+}
 
-  &:hover {
-    box-shadow: $shadow-md;
-    transform: translateY(-2rpx);
-  }
+.stat-card--hover {
+  box-shadow: $shadow-md;
+  transform: translateY(-2rpx);
 }
 
 .stat-card__content {
@@ -48,21 +47,21 @@ const props = defineProps({
   padding: $spacing-16 0;
   transition: all 0.3s ease;
   position: relative;
+}
 
-  &:hover {
-    transform: translateY(-4rpx);
-  }
+.stat-card__item--hover {
+  transform: translateY(-4rpx);
+}
 
-  &:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: $border-width;
-    height: 60%;
-    background-color: $border-color;
-  }
+.stat-card__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: $border-width;
+  height: 60%;
+  background-color: $border-color;
 }
 
 .stat-card__number {

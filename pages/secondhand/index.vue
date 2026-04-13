@@ -227,7 +227,7 @@ const goPublish = () => {
 
 /* 卡片样式 */
 .item-card {
-  margin: $spacing-16;
+  margin: $spacing-16 $spacing-16;
   border-radius: $border-radius-lg;
   overflow: hidden;
   box-shadow: $shadow-sm;
@@ -235,9 +235,10 @@ const goPublish = () => {
   padding: $spacing-24;
   background: $bg-white;
   border: $border-width solid $border-color;
+  margin-bottom: $spacing-24;
 }
 
-.item-card:hover {
+.item-card--hover {
   transform: translateY(-4rpx);
   box-shadow: $shadow-md;
   border-color: $main-color;

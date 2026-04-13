@@ -523,7 +523,7 @@ page {
   transition: all 0.3s ease;
 }
 
-.card:hover {
+.card--hover {
   transform: translateY(-4rpx);
   box-shadow: $shadow-md;
 }
@@ -545,12 +545,12 @@ page {
   transition: all 0.3s ease;
 }
 
-.btn:hover {
+.btn--hover {
   opacity: 0.9;
   transform: translateY(-2rpx);
 }
 
-.btn:active {
+.btn--active {
   opacity: 0.8;
   transform: translateY(0);
 }
@@ -587,12 +587,12 @@ page {
   color: $text-white;
 }
 
-.btn-error:hover {
+.btn-error--hover {
   opacity: 0.9;
   transform: translateY(-2rpx);
 }
 
-.btn-error:active {
+.btn-error--active {
   opacity: 0.8;
   transform: translateY(0);
 }
@@ -609,7 +609,7 @@ page {
   transition: all 0.3s ease;
 }
 
-.input:focus {
+.input--focus {
   outline: none;
   border-color: $main-color;
   box-shadow: 0 0 0 2rpx rgba(18, 150, 219, 0.1);
@@ -666,7 +666,7 @@ page {
   transition: all 0.3s ease;
 }
 
-.list-item:hover {
+.list-item--hover {
   background: $bg-light;
 }
 
@@ -895,7 +895,7 @@ page {
   transition: all 0.3s ease;
 }
 
-.notice-item:hover {
+.notice-item--hover {
   background: $bg-light;
 }
 

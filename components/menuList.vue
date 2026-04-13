@@ -25,7 +25,6 @@
 </template>
 
 <script setup>
-
 const props = defineProps({
   menuItems: {
     type: Array,
@@ -51,10 +50,10 @@ const handleItemClick = (path) => {
   box-shadow: $shadow-sm;
   overflow: hidden;
   transition: all 0.3s ease;
+}
 
-  &:hover {
-    box-shadow: $shadow-md;
-  }
+.menu-list--hover {
+  box-shadow: $shadow-md;
 }
 
 .menu-list__item {
@@ -65,20 +64,20 @@ const handleItemClick = (path) => {
   border-bottom: $border-width solid $border-color;
   transition: all 0.3s ease;
   cursor: pointer;
+}
 
-  &:last-child {
-    border-bottom: none;
-  }
+.menu-list__item:last-child {
+  border-bottom: none;
+}
 
-  &:hover {
-    background-color: $bg-light;
-    padding-left: $spacing-32;
-  }
+.menu-list__item--hover {
+  background-color: $bg-light;
+  padding-left: $spacing-32;
+}
 
-  &:active {
-    background-color: $bg-light;
-    transform: scale(0.98);
-  }
+.menu-list__item--active {
+  background-color: $bg-light;
+  transform: scale(0.98);
 }
 
 .menu-list__left {

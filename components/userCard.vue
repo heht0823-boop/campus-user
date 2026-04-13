@@ -51,11 +51,11 @@ const handleAuthClick = () => {
   margin-bottom: $spacing-16;
   box-shadow: $shadow-sm;
   transition: all 0.3s ease;
+}
 
-  &:hover {
-    box-shadow: $shadow-md;
-    transform: translateY(-2rpx);
-  }
+.user-card--hover {
+  box-shadow: $shadow-md;
+  transform: translateY(-2rpx);
 }
 
 .user-card__content {
@@ -70,11 +70,11 @@ const handleAuthClick = () => {
   box-shadow: $shadow-sm;
   transition: all 0.3s ease;
   margin-right: $spacing-24;
+}
 
-  &:hover {
-    transform: scale(1.05);
-    box-shadow: $shadow-md;
-  }
+.user-card__avatar--hover {
+  transform: scale(1.05);
+  box-shadow: $shadow-md;
 }
 
 .user-card__info {
