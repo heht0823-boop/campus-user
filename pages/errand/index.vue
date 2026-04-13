@@ -141,6 +141,7 @@
 import { ref, onMounted, watch } from "vue";
 import empty from "@/components/empty.vue";
 import { useErrandStore } from "@/store/errand";
+import { requireLogin } from "@/utils/auth";
 
 const errandStore = useErrandStore();
 // 顶部标签
@@ -159,6 +160,7 @@ watch(activeTab, async (newTab) => {
 
 // 获取数据
 const fetchData = async () => {
+  if (!requireLogin()) return;
   try {
     if (activeTab.value === 0) {
       await errandStore.fetchErrandList({ page: 1, size: 10 });
@@ -181,6 +183,7 @@ onMounted(() => {
 
 // 跳转发布页
 const goToPublish = () => {
+  if (!requireLogin()) return;
   uni.navigateTo({
     url: "/pages/errand/publish",
   });
@@ -204,17 +207,20 @@ const goToErrandDetail = (id) => {
 
 /* 卡片样式 */
 .item-card {
-  margin: 20rpx;
-  border-radius: 16rpx;
+  margin: $spacing-16;
+  border-radius: $border-radius-lg;
   overflow: hidden;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  box-shadow: $shadow-sm;
   transition: all 0.3s ease;
-  padding: 20rpx;
+  padding: $spacing-24;
+  background: $bg-white;
+  border: $border-width solid $border-color;
 }
 
 .item-card:hover {
   transform: translateY(-4rpx);
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  box-shadow: $shadow-md;
+  border-color: $main-color;
 }
 
 /* 标签样式 */

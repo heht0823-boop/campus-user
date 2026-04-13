@@ -16,7 +16,6 @@
 </template>
 
 <script setup>
-
 const props = defineProps({
   title: {
     type: String,
@@ -150,16 +149,16 @@ const handleClick = () => {
   margin-left: $spacing-16;
 }
 
-.func-button:active .func-button__title,
-.func-button:active .func-button__desc {
+.func-button--active .func-button__title,
+.func-button--active .func-button__desc {
   color: $text-white;
 }
 
-.func-button:active .func-button__arrow {
+.func-button--active .func-button__arrow {
   filter: brightness(0) invert(1);
 }
 
-.func-button:hover .func-button__arrow {
+.func-button--hover .func-button__arrow {
   transform: translateX(4rpx);
 }
 </style>

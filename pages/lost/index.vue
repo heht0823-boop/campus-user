@@ -185,6 +185,7 @@
 import { ref, onMounted } from "vue";
 import empty from "@/components/empty.vue"; // 你的空组件
 import { useLostFoundStore } from "@/store/lostFound";
+import { requireLogin } from "@/utils/auth";
 
 const lostFoundStore = useLostFoundStore();
 
@@ -201,6 +202,7 @@ const switchTab = (index) => {
 
 // 获取数据
 const fetchData = async () => {
+  if (!requireLogin()) return;
   try {
     const type = activeTab.value === 0 ? 0 : 1; // 0: 捡到, 1: 丢失
     await lostFoundStore.fetchLostFoundList({
@@ -224,6 +226,7 @@ onMounted(() => {
 
 // 跳转到发布页面
 const goToCreateLost = () => {
+  if (!requireLogin()) return;
   uni.navigateTo({
     url: "/pages/lost/publish",
   });
@@ -231,6 +234,7 @@ const goToCreateLost = () => {
 
 // 跳转到详情页面
 const goToDetail = (id) => {
+  if (!requireLogin()) return;
   uni.navigateTo({
     url: `/pages/lost/detail?id=${id}`,
   });
@@ -266,17 +270,20 @@ const goToDetail = (id) => {
 
 /* 卡片样式 */
 .item-card {
-  margin: 20rpx;
-  border-radius: 16rpx;
+  margin: $spacing-16;
+  border-radius: $border-radius-lg;
   overflow: hidden;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  box-shadow: $shadow-sm;
   transition: all 0.3s ease;
-  padding: 20rpx;
+  padding: $spacing-24;
+  background: $bg-white;
+  border: $border-width solid $border-color;
 }
 
 .item-card:hover {
   transform: translateY(-4rpx);
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  box-shadow: $shadow-md;
+  border-color: $main-color;
 }
 
 /* 标签样式 */

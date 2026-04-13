@@ -72,19 +72,19 @@ const props = defineProps({
   color: $main-color;
   margin-bottom: $spacing-8;
   transition: color 0.3s ease;
+}
 
-  .stat-card__item:hover & {
-    color: darken($main-color, 10%);
-  }
+.stat-card__item--hover .stat-card__number {
+  color: darken($main-color, 10%);
 }
 
 .stat-card__label {
   font-size: $font-desc;
   color: $text-desc;
   transition: color 0.3s ease;
+}
 
-  .stat-card__item:hover & {
-    color: $text-title;
-  }
+.stat-card__item--hover .stat-card__label {
+  color: $text-title;
 }
 </style>

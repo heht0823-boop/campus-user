@@ -97,42 +97,42 @@ const handleItemClick = (path) => {
   margin-right: $spacing-16;
   transition: all 0.3s ease;
   box-shadow: $shadow-sm;
+}
 
-  .menu-list__item:hover & {
-    transform: scale(1.05);
-    background: $bg-main;
-    box-shadow: $shadow-md;
-  }
+.menu-list__item--hover .menu-list__icon {
+  transform: scale(1.05);
+  background: $bg-main;
+  box-shadow: $shadow-md;
 }
 
 .menu-list__icon-img {
   width: 32rpx;
   height: 32rpx;
   transition: all 0.3s ease;
+}
 
-  .menu-list__item:hover & {
-    filter: brightness(0) invert(1);
-    transform: scale(1.1);
-  }
+.menu-list__item--hover .menu-list__icon-img {
+  filter: brightness(0) invert(1);
+  transform: scale(1.1);
 }
 
 .menu-list__text {
   font-size: $font-content;
   color: $text-title;
   transition: color 0.3s ease;
+}
 
-  .menu-list__item:hover & {
-    color: $main-color;
-  }
+.menu-list__item--hover .menu-list__text {
+  color: $main-color;
 }
 
 .menu-list__arrow {
   width: 24rpx;
   height: 24rpx;
   transition: transform 0.3s ease;
+}
 
-  .menu-list__item:hover & {
-    transform: translateX(8rpx) rotate(3deg);
-  }
+.menu-list__item--hover .menu-list__arrow {
+  transform: translateX(8rpx) rotate(3deg);
 }
 </style>
