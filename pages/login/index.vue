@@ -35,7 +35,7 @@
 </template>
 
 <script setup>
-import { useAuthStore } from "@/store/index";
+import { useAuthStore } from "@/store/auth";
 import { ref } from "vue";
 const isLogging = ref(false);
 
@@ -47,7 +47,7 @@ const wechatLogin = async () => {
   try {
     // 调用微信登录API获取code
     uni.login({
-      provider: 'weixin',
+      provider: "weixin",
       success: async (res) => {
         if (res.code) {
           const AuthStore = useAuthStore();
@@ -77,7 +77,7 @@ const wechatLogin = async () => {
           icon: "none",
         });
         isLogging.value = false;
-      }
+      },
     });
   } catch (error) {
     uni.showToast({

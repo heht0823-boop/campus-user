@@ -17,12 +17,15 @@
             ></image>
           </view>
           <view class="user-text flex-1 ml-24 flex flex-column justify-center">
-            <text class="text-title">{{ userStore.userInfo?.nickname || '加载中' }}</text>
+            <text class="text-title">{{
+              userStore.userInfo?.nickname || "加载中"
+            }}</text>
             <text class="text-desc mt-10"
-              >学号：{{ userStore.userInfo?.student_id || '加载中' }} | {{ userStore.userInfo?.college || '加载中' }}</text
+              >学号：{{ userStore.userInfo?.student_id || "加载中" }} |
+              {{ userStore.userInfo?.college || "加载中" }}</text
             >
             <text class="auth-tag text-main mt-10" @click="goToIdentify">{{
-              userStore.userInfo?.is_verified ? '已实名' : '未实名'
+              userStore.userInfo?.is_verified ? "已实名" : "未实名"
             }}</text>
           </view>
         </view>
@@ -52,7 +55,11 @@
         >
           <view class="menu-left flex items-center">
             <view class="menu-icon bg-light rounded-md flex-center">
-              <image :src="item.icon" class="icon-inner" mode="aspectFit"></image>
+              <image
+                :src="item.icon"
+                class="icon-inner"
+                mode="aspectFit"
+              ></image>
             </view>
             <text class="text-content ml-20">{{ item.name }}</text>
           </view>
@@ -91,7 +98,9 @@
       </view>
 
       <!-- 版本 -->
-      <view class="text-tip text-center mt-30"> 加里敦大学 · Version 1.0.0 </view>
+      <view class="text-tip text-center mt-30">
+        加里敦大学 · Version 1.0.0
+      </view>
     </view>
   </view>
 </template>
@@ -100,7 +109,7 @@
 // Vue3 组合式API 写法
 import { ref, onMounted } from "vue";
 import { useUserStore } from "@/store/user";
-import { useAuthStore } from "@/store/index";
+import { useAuthStore } from "@/store/auth";
 
 // 用户 store
 const userStore = useUserStore();
@@ -173,7 +182,7 @@ const logout = () => {
           await authStore.logout();
           uni.redirectTo({ url: "/pages/login/index" });
         } catch (error) {
-          console.error('退出登录失败:', error);
+          console.error("退出登录失败:", error);
           uni.removeStorageSync("token");
           uni.redirectTo({ url: "/pages/login/index" });
         }
@@ -187,7 +196,7 @@ onMounted(async () => {
   try {
     await userStore.fetchUserInfo();
   } catch (error) {
-    console.error('获取用户信息失败:', error);
+    console.error("获取用户信息失败:", error);
   }
 });
 </script>

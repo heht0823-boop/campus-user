@@ -19,53 +19,55 @@
     </view>
 
     <!-- 卡片信息 -->
-    <view v-else-if="activeTab === 0" class="card card-main">
-      <view class="flex-between">
-        <text class="text-title" style="color: #fff">校园卡余额</text>
-        <text class="text-content" style="color: #fff">{{
-          cardStore.cardInfo?.card_no || "加载中"
-        }}</text>
-      </view>
-      <view class="mt-30">
-        <text style="font-size: 60rpx; font-weight: bold; color: #fff"
-          >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
-        >
-      </view>
-      <view class="flex-between mt-30">
-        <view class="btn-small bg-white text-main" @click="goRecharge">
-          立即充值
+    <view v-else-if="activeTab === 0">
+      <view class="card card-main">
+        <view class="flex-between">
+          <text class="text-title" style="color: #fff">校园卡余额</text>
+          <text class="text-content" style="color: #fff">{{
+            cardStore.cardInfo?.card_no || "加载中"
+          }}</text>
         </view>
-        <text class="text-content" style="color: #fff">{{
-          cardStore.cardInfo?.status_text || "加载中"
-        }}</text>
+        <view class="mt-30">
+          <text style="font-size: 60rpx; font-weight: bold; color: #fff"
+            >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
+          >
+        </view>
+        <view class="flex-between mt-30">
+          <view class="btn-small bg-white text-main" @click="goRecharge">
+            立即充值
+          </view>
+          <text class="text-content" style="color: #fff">{{
+            cardStore.cardInfo?.status_text || "加载中"
+          }}</text>
+        </view>
       </view>
-    </view>
 
-    <!-- 常用功能 -->
-    <view v-else-if="activeTab === 0" class="card">
-      <text class="text-title">常用功能</text>
-      <view class="divider mt-20"></view>
-      <view class="flex-between mt-30">
-        <view class="flex-center flex-1" @click="goRecord">
-          <image
-            src="/static/icons/functionIcon/交易记录.png"
-            class="icon-add"
-          ></image>
-          <text class="text-desc ml-10">交易记录</text>
-        </view>
-        <view class="flex-center flex-1">
-          <image
-            src="/static/icons/functionIcon/付款码.png"
-            class="icon-add"
-          ></image>
-          <text class="text-desc ml-10">付款码</text>
-        </view>
-        <view class="flex-center flex-1" @click="handleReportLoss">
-          <image
-            src="/static/icons/functionIcon/挂失卡.png"
-            class="icon-add"
-          ></image>
-          <text class="text-desc ml-10">挂失卡</text>
+      <!-- 常用功能 -->
+      <view class="card">
+        <text class="text-title">常用功能</text>
+        <view class="divider mt-20"></view>
+        <view class="flex-between mt-30">
+          <view class="flex-center flex-1" @click="goRecord">
+            <image
+              src="/static/icons/functionIcon/交易记录.png"
+              class="icon-add"
+            ></image>
+            <text class="text-desc ml-10">交易记录</text>
+          </view>
+          <view class="flex-center flex-1">
+            <image
+              src="/static/icons/functionIcon/付款码.png"
+              class="icon-add"
+            ></image>
+            <text class="text-desc ml-10">付款码</text>
+          </view>
+          <view class="flex-center flex-1" @click="handleReportLoss">
+            <image
+              src="/static/icons/functionIcon/挂失卡.png"
+              class="icon-add"
+            ></image>
+            <text class="text-desc ml-10">挂失卡</text>
+          </view>
         </view>
       </view>
     </view>

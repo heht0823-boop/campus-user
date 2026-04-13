@@ -1,8 +1,9 @@
 <template>
   <view class="page-container">
-    <view class="nav-bar flex items-center justify-between bg-white p-30">
+    <!-- 顶部导航栏 -->
+    <view class="page-header flex-between items-center">
       <view class="nav-left" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-back"></image>
+        <image src="/static/icons/arrow-left.png" class="icon-arrow"></image>
       </view>
       <text class="nav-title text-title">消息通知</text>
       <view class="nav-right" @click="markReadAll">
@@ -72,7 +73,7 @@ const getMessageList = async () => {
   try {
     await messageStore.fetchMessageList();
   } catch (error) {
-    console.error('获取消息列表失败:', error);
+    console.error("获取消息列表失败:", error);
   }
 };
 
@@ -95,7 +96,7 @@ const markReadAll = async () => {
           await getMessageList();
           uni.showToast({ title: "已全部标记", icon: "success" });
         } catch (error) {
-          console.error('标记全部已读失败:', error);
+          console.error("标记全部已读失败:", error);
           uni.showToast({ title: "操作失败", icon: "none" });
         }
       }
@@ -111,7 +112,7 @@ const goDetail = async (id) => {
       url: `/pages/message/detail/detail?id=${id}`,
     });
   } catch (error) {
-    console.error('标记已读失败:', error);
+    console.error("标记已读失败:", error);
   }
 };
 </script>
