@@ -223,10 +223,10 @@ const finishOrder = async () => {
 @import "@/styles/variables.scss";
 
 .ml-20 {
-  margin-left: $spacing-20;
+  margin-left: $spacing-16;
 }
 .ml-30 {
-  margin-left: $spacing-30;
+  margin-left: $spacing-24;
 }
 .mt-10 {
   margin-top: 10rpx;

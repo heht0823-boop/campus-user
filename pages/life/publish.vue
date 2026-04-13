@@ -228,11 +228,11 @@ const handlePublish = () => {
 .agreement-tip {
   text-align: center;
   line-height: 1.5;
-  padding: 0 $spacing-30;
+  padding: 0 $spacing-24;
 }
 
 .publish-btn {
-  padding: 0 $spacing-30;
+  padding: 0 $spacing-24;
   margin-bottom: 40rpx;
 }
 </style>

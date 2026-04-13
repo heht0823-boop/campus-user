@@ -176,7 +176,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 60rpx $spacing-40 $spacing-20;
+  padding: 60rpx $spacing-32 $spacing-16;
 }
 
 .shield-icon {
@@ -184,7 +184,7 @@ onMounted(async () => {
   height: 120rpx;
   background: $main-color;
   border-radius: $border-radius-full;
-  padding: $spacing-20;
+  padding: $spacing-16;
   color: $text-white;
 }
 
@@ -203,13 +203,13 @@ onMounted(async () => {
 .footer-btn {
   position: fixed;
   bottom: 80rpx;
-  left: $spacing-20;
-  right: $spacing-20;
+  left: $spacing-16;
+  right: $spacing-16;
 }
 
 .copyright {
   text-align: center;
   font-size: $font-tip;
-  margin-bottom: $spacing-40;
+  margin-bottom: $spacing-32;
 }
 </style>

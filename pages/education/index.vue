@@ -81,35 +81,22 @@
       </view>
     </view>
 
-    <view class="card mt-20">
-      <text class="text-title mb-30">常用功能</text>
+    <view class="card mt-16">
+      <text class="text-title mb-24">常用功能</text>
       <view class="common-func w-full">
-        <view
-          class="func-item flex-between items-center p-30 rounded-lg mb-20"
-          :class="item.type === 'main' ? 'bg-main' : ''"
+        <func-button
           v-for="(item, index) in funcList"
           :key="index"
-          @click="goPage"
-          :data-url="item.path"
-        >
-          <view>
-            <text
-              :class="item.type === 'main' ? 'text-white' : ''"
-              class="text-content"
-              >{{ item.title }}</text
-            >
-            <text
-              :class="item.type === 'main' ? 'text-white' : ''"
-              class="text-tip mt-10"
-              >{{ item.desc }}</text
-            >
-          </view>
-          <image src="/static/icons/arrow-right.png" class="icon-arrow"></image>
-        </view>
+          :title="item.title"
+          :desc="item.desc"
+          :variant="item.type === 'main' ? 'primary' : 'default'"
+          size="md"
+          @click="goPage(item.path)"
+        />
       </view>
     </view>
 
-    <view class="text-tip text-center mt-30 mb-50">
+    <view class="text-tip text-center mt-24 mb-48">
       所有数据来自教务系统，线下核对为准
     </view>
   </view>
@@ -117,6 +104,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
+import funcButton from "@/components/funcButton.vue";
 
 const activeTab = ref(0);
 
@@ -201,9 +189,10 @@ const switchTab = (e) => {
   });
 };
 
-const goPage = (e) => {
-  const url = e.currentTarget.dataset.url;
-  uni.navigateTo({ url });
+const goPage = (url) => {
+  if (url) {
+    uni.navigateTo({ url });
+  }
 };
 
 onMounted(() => {
@@ -226,7 +215,12 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: $spacing-30;
+  margin-bottom: $spacing-24;
+  transition: all 0.3s ease;
+}
+
+.grid-item:hover {
+  transform: translateY(-4rpx);
 }
 
 .icon-box {
@@ -242,5 +236,6 @@ onMounted(() => {
 .icon-arrow {
   width: 32rpx;
   height: 32rpx;
+  transition: all 0.3s ease;
 }
 </style>

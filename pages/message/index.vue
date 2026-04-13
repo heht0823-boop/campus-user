@@ -117,7 +117,9 @@ const goDetail = async (id) => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@import '@/styles/common.scss';
+
 .nav-left,
 .nav-right {
   width: 60rpx;
@@ -136,8 +138,8 @@ const goDetail = async (id) => {
 .dot {
   width: 16rpx;
   height: 16rpx;
-  background: #ff4d4f;
-  border-radius: 50%;
+  background: $error-color;
+  border-radius: $border-radius-full;
 }
 
 .relative {
@@ -154,9 +156,5 @@ const goDetail = async (id) => {
 
 .right-0 {
   right: 0;
-}
-
-.card {
-  background: #fff;
 }
 </style>

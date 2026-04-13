@@ -140,7 +140,7 @@ onMounted(() => {
 
 .publish-btn {
   position: fixed;
-  right: $spacing-30;
+  right: $spacing-24;
   bottom: 160rpx;
   width: 100rpx;
   height: 100rpx;

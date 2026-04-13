@@ -31,23 +31,23 @@ page {
 .page-container {
   min-height: 100vh;
   background: $bg-gray;
-  padding-bottom: 120rpx;
+  padding-bottom: 96rpx;
 }
 
 /* 页面布局 */
 .page-header {
   background: $bg-white;
-  padding: $spacing-20 $spacing-30;
+  padding: $spacing-16 $spacing-24;
   border-bottom: $border-width solid $border-color;
 }
 
 .page-body {
-  padding: $spacing-20;
+  padding: $spacing-16;
 }
 
 .page-footer {
   background: $bg-white;
-  padding: $spacing-20 $spacing-30;
+  padding: $spacing-16 $spacing-24;
   border-top: $border-width solid $border-color;
   position: fixed;
   bottom: 0;
@@ -164,156 +164,184 @@ page {
 }
 
 /* 间距工具类 */
-.mt-10 {
-  margin-top: $spacing-10;
+.mt-8 {
+  margin-top: $spacing-8;
 }
 
-.mt-20 {
-  margin-top: $spacing-20;
+.mt-16 {
+  margin-top: $spacing-16;
 }
 
-.mt-30 {
-  margin-top: $spacing-30;
+.mt-24 {
+  margin-top: $spacing-24;
 }
 
-.mt-40 {
-  margin-top: $spacing-40;
+.mt-32 {
+  margin-top: $spacing-32;
 }
 
-.mt-50 {
-  margin-top: $spacing-50;
+.mt-48 {
+  margin-top: $spacing-48;
 }
 
-.mb-10 {
-  margin-bottom: $spacing-10;
+.mt-64 {
+  margin-top: $spacing-64;
 }
 
-.mb-20 {
-  margin-bottom: $spacing-20;
+.mb-8 {
+  margin-bottom: $spacing-8;
 }
 
-.mb-30 {
-  margin-bottom: $spacing-30;
+.mb-16 {
+  margin-bottom: $spacing-16;
 }
 
-.mb-40 {
-  margin-bottom: $spacing-40;
+.mb-24 {
+  margin-bottom: $spacing-24;
 }
 
-.mb-50 {
-  margin-bottom: $spacing-50;
+.mb-32 {
+  margin-bottom: $spacing-32;
 }
 
-.ml-10 {
-  margin-left: $spacing-10;
+.mb-48 {
+  margin-bottom: $spacing-48;
 }
 
-.ml-20 {
-  margin-left: $spacing-20;
+.mb-64 {
+  margin-bottom: $spacing-64;
 }
 
-.ml-30 {
-  margin-left: $spacing-30;
+.ml-8 {
+  margin-left: $spacing-8;
 }
 
-.ml-40 {
-  margin-left: $spacing-40;
+.ml-16 {
+  margin-left: $spacing-16;
 }
 
-.ml-50 {
-  margin-left: $spacing-50;
+.ml-24 {
+  margin-left: $spacing-24;
 }
 
-.mr-10 {
-  margin-right: $spacing-10;
+.ml-32 {
+  margin-left: $spacing-32;
 }
 
-.mr-20 {
-  margin-right: $spacing-20;
+.ml-48 {
+  margin-left: $spacing-48;
 }
 
-.mr-30 {
-  margin-right: $spacing-30;
+.mr-8 {
+  margin-right: $spacing-8;
 }
 
-.mr-40 {
-  margin-right: $spacing-40;
+.mr-16 {
+  margin-right: $spacing-16;
 }
 
-.mr-50 {
-  margin-right: $spacing-50;
+.mr-24 {
+  margin-right: $spacing-24;
 }
 
-.p-10 {
-  padding: $spacing-10;
+.mr-32 {
+  margin-right: $spacing-32;
 }
 
-.p-20 {
-  padding: $spacing-20;
+.mr-48 {
+  margin-right: $spacing-48;
 }
 
-.p-30 {
-  padding: $spacing-30;
+.p-8 {
+  padding: $spacing-8;
 }
 
-.p-40 {
-  padding: $spacing-40;
+.p-16 {
+  padding: $spacing-16;
 }
 
-.p-50 {
-  padding: $spacing-50;
+.p-24 {
+  padding: $spacing-24;
 }
 
-.pt-10 {
-  padding-top: $spacing-10;
+.p-32 {
+  padding: $spacing-32;
 }
 
-.pt-20 {
-  padding-top: $spacing-20;
+.p-48 {
+  padding: $spacing-48;
 }
 
-.pt-30 {
-  padding-top: $spacing-30;
+.p-64 {
+  padding: $spacing-64;
 }
 
-.pb-10 {
-  padding-bottom: $spacing-10;
+.pt-8 {
+  padding-top: $spacing-8;
 }
 
-.pb-20 {
-  padding-bottom: $spacing-20;
+.pt-16 {
+  padding-top: $spacing-16;
 }
 
-.pb-30 {
-  padding-bottom: $spacing-30;
+.pt-24 {
+  padding-top: $spacing-24;
 }
 
-.pb-120 {
-  padding-bottom: 120rpx;
+.pt-32 {
+  padding-top: $spacing-32;
 }
 
-.pl-10 {
-  padding-left: $spacing-10;
+.pb-8 {
+  padding-bottom: $spacing-8;
 }
 
-.pl-20 {
-  padding-left: $spacing-20;
+.pb-16 {
+  padding-bottom: $spacing-16;
 }
 
-.pl-30 {
-  padding-left: $spacing-30;
+.pb-24 {
+  padding-bottom: $spacing-24;
 }
 
-.pr-10 {
-  padding-right: $spacing-10;
+.pb-32 {
+  padding-bottom: $spacing-32;
 }
 
-.pr-20 {
-  padding-right: $spacing-20;
+.pb-96 {
+  padding-bottom: 96rpx;
 }
 
-.pr-30 {
-  padding-right: $spacing-30;
+.pl-8 {
+  padding-left: $spacing-8;
+}
+
+.pl-16 {
+  padding-left: $spacing-16;
+}
+
+.pl-24 {
+  padding-left: $spacing-24;
+}
+
+.pl-32 {
+  padding-left: $spacing-32;
+}
+
+.pr-8 {
+  padding-right: $spacing-8;
+}
+
+.pr-16 {
+  padding-right: $spacing-16;
+}
+
+.pr-24 {
+  padding-right: $spacing-24;
+}
+
+.pr-32 {
+  padding-right: $spacing-32;
 }
 
 /* 布局工具类 */
@@ -489,8 +517,8 @@ page {
 .card {
   background: $bg-white;
   border-radius: $border-radius-lg;
-  padding: $spacing-30;
-  margin: $spacing-20;
+  padding: $spacing-24;
+  margin: $spacing-16;
   box-shadow: $shadow-sm;
   transition: all 0.3s ease;
 }
@@ -511,7 +539,7 @@ page {
   line-height: 88rpx;
   background: $main-color;
   color: $text-white;
-  border-radius: 50rpx;
+  border-radius: 48rpx;
   text-align: center;
   font-size: $font-content;
   transition: all 0.3s ease;
@@ -528,17 +556,17 @@ page {
 }
 
 .btn-small {
-  height: 68rpx;
-  line-height: 68rpx;
-  border-radius: 40rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  border-radius: 32rpx;
   font-size: $font-desc;
-  padding: 0 $spacing-30;
+  padding: 0 $spacing-24;
 }
 
 .btn-large {
-  height: 100rpx;
-  line-height: 100rpx;
-  border-radius: 60rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  border-radius: 48rpx;
   font-size: $font-title;
 }
 
@@ -554,6 +582,21 @@ page {
   cursor: not-allowed;
 }
 
+.btn-error {
+  background: $error-color;
+  color: $text-white;
+}
+
+.btn-error:hover {
+  opacity: 0.9;
+  transform: translateY(-2rpx);
+}
+
+.btn-error:active {
+  opacity: 0.8;
+  transform: translateY(0);
+}
+
 /* 输入框 */
 .input {
   background: $bg-white;
@@ -561,8 +604,8 @@ page {
   border-radius: $border-radius-md;
   font-size: $font-content;
   line-height: 32rpx;
-  min-height: 92rpx;
-  padding: 20rpx;
+  min-height: 88rpx;
+  padding: $spacing-16;
   transition: all 0.3s ease;
 }
 
@@ -582,7 +625,7 @@ page {
 .top-tabs {
   display: flex;
   background: $bg-white;
-  padding: 0 $spacing-30;
+  padding: 0 $spacing-24;
   border-bottom: $border-width solid $border-color;
 }
 
@@ -591,7 +634,7 @@ page {
   height: 80rpx;
   line-height: 80rpx;
   text-align: center;
-  font-size: 34rpx;
+  font-size: 32rpx;
   color: $text-desc;
   position: relative;
   transition: all 0.3s ease;
@@ -608,7 +651,7 @@ page {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 40rpx;
+  width: 32rpx;
   height: 6rpx;
   background: $main-color;
   border-radius: 3rpx;
@@ -618,7 +661,7 @@ page {
 /* 列表项 */
 .list-item {
   background: $bg-white;
-  padding: $spacing-30;
+  padding: $spacing-24;
   border-bottom: $border-width solid $border-color;
   transition: all 0.3s ease;
 }
@@ -632,35 +675,35 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 100rpx 0;
+  padding: 96rpx 0;
   color: $text-tip;
 }
 
 .empty-text {
   font-size: $font-desc;
-  margin-top: $spacing-20;
+  margin-top: $spacing-16;
 }
 
 /* 分割线 */
 .divider {
   height: $border-width;
   background: $border-color;
-  margin: $spacing-20 0;
+  margin: $spacing-16 0;
 }
 
 /* 圆角全屏卡片（弹窗/提示块常用）*/
 .card-round-full {
-  border-radius: 50rpx 50rpx 0 0;
+  border-radius: 48rpx 48rpx 0 0;
   background: $bg-white;
-  padding: $spacing-30;
+  padding: $spacing-24;
   box-shadow: $shadow-lg;
 }
 
 /* 小字标标签（课程标签、状态tag）*/
 .tag {
   font-size: $font-tip;
-  padding: 6rpx 12rpx;
-  border-radius: 10rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
   background: $bg-light;
   color: $main-color;
   display: inline-block;
@@ -693,8 +736,8 @@ page {
 }
 
 .icon-add {
-  width: 44rpx;
-  height: 44rpx;
+  width: 48rpx;
+  height: 48rpx;
 }
 
 .icon-eye {
@@ -729,15 +772,15 @@ page {
 
 /* 头像 */
 .user-avatar {
-  width: 100rpx;
-  height: 100rpx;
+  width: 96rpx;
+  height: 96rpx;
   border-radius: $border-radius-full;
   overflow: hidden;
 }
 
 .small-avatar {
-  width: 60rpx;
-  height: 60rpx;
+  width: 64rpx;
+  height: 64rpx;
   border-radius: $border-radius-full;
   overflow: hidden;
 }
@@ -745,48 +788,48 @@ page {
 /* 响应式设计 */
 @media screen and (max-width: $breakpoint-md) {
   .page-container {
-    padding-bottom: 100rpx;
+    padding-bottom: 96rpx;
   }
 
   .card {
-    margin: $spacing-10;
-    padding: $spacing-20;
+    margin: $spacing-8;
+    padding: $spacing-16;
   }
 
   .top-tabs {
-    padding: 0 $spacing-20;
+    padding: 0 $spacing-16;
   }
 
   .top-tab {
-    height: 70rpx;
-    line-height: 70rpx;
+    height: 72rpx;
+    line-height: 72rpx;
     font-size: $font-desc;
   }
 }
 
 @media screen and (max-width: $breakpoint-sm) {
   .page-container {
-    padding-bottom: 90rpx;
+    padding-bottom: 88rpx;
   }
 
   .card {
-    margin: $spacing-10;
-    padding: $spacing-15;
+    margin: $spacing-8;
+    padding: $spacing-16;
   }
 
   .top-tabs {
-    padding: 0 $spacing-15;
+    padding: 0 $spacing-16;
   }
 
   .top-tab {
-    height: 60rpx;
-    line-height: 60rpx;
+    height: 64rpx;
+    line-height: 64rpx;
     font-size: $font-tip;
   }
 
   .btn {
-    height: 78rpx;
-    line-height: 78rpx;
+    height: 72rpx;
+    line-height: 72rpx;
     font-size: $font-desc;
   }
 }
@@ -832,14 +875,109 @@ page {
 
 .ellipsis-2 {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .ellipsis-3 {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* 公告样式 */
+.notice-item {
+  background: $bg-white;
+  padding: $spacing-24;
+  border-bottom: $border-width solid $border-color;
+  transition: all 0.3s ease;
+}
+
+.notice-item:hover {
+  background: $bg-light;
+}
+
+.notice-title {
+  font-size: $font-content;
+  font-weight: $font-weight-bold;
+  color: $text-title;
+  margin-bottom: $spacing-8;
+}
+
+.notice-content {
+  font-size: $font-desc;
+  color: $text-desc;
+  line-height: 1.5;
+}
+
+.notice-meta {
+  font-size: $font-tip;
+  color: $text-tip;
+  margin-top: $spacing-16;
+}
+
+.notice-badge {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  font-size: $font-tip;
+  border-radius: 8rpx;
+  background: $bg-error;
+  color: $error-color;
+  margin-left: $spacing-16;
+}
+
+.notice-read {
+  background: $bg-light;
+  color: $text-tip;
+}
+
+.notice-card {
+  background: $bg-white;
+  border-radius: $border-radius-lg;
+  padding: $spacing-24;
+  box-shadow: $shadow-sm;
+  margin-bottom: $spacing-16;
+}
+
+.notice-header {
+  margin-bottom: $spacing-16;
+  padding-bottom: $spacing-16;
+  border-bottom: $border-width solid $border-color;
+}
+
+.notice-body {
+  line-height: 1.6;
+}
+
+.notice-footer {
+  margin-top: $spacing-24;
+  padding-top: $spacing-16;
+  border-top: $border-width solid $border-color;
+  font-size: $font-tip;
+  color: $text-tip;
+}
+
+/* 公告栏样式 */
+.notice-bar {
+  background: $bg-light;
+  border-radius: $border-radius-md;
+  padding: $spacing-24;
+  margin: $spacing-16;
+  display: flex;
+  align-items: center;
+}
+
+.notice-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: $spacing-16;
+}
+
+.notice-text {
+  flex: 1;
+  font-size: $font-content;
+  color: $text-title;
+  line-height: 1.4;
 }

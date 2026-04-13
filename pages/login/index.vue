@@ -105,32 +105,103 @@ const showPrivacy = () => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
+
 .login-container {
   height: 100vh;
-  background-color: #f5f5f5;
-  padding: 0 30rpx;
+  background-color: $bg-gray;
+  padding: 0 $spacing-24;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: $spacing-64;
 }
 
 .wechat-logo {
   width: 160rpx;
   height: 160rpx;
+  margin-bottom: $spacing-32;
+  border-radius: $border-radius-lg;
+  box-shadow: $shadow-md;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: $shadow-lg;
+  }
+}
+
+.app-name {
+  font-size: $font-title;
+  font-weight: $font-weight-bold;
+  color: $text-title;
+  text-align: center;
+}
+
+.login-btn-area {
+  width: 100%;
+  margin-bottom: $spacing-64;
+}
+
+.wechat-login-btn {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  background-color: $success-color;
+  color: $text-white;
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $font-content;
+  font-weight: $font-weight-medium;
+  transition: all 0.3s ease;
+  box-shadow: $shadow-sm;
+
+  &:hover {
+    background-color: darken($success-color, 5%);
+    transform: translateY(-2rpx);
+    box-shadow: $shadow-md;
+  }
+
+  &:active {
+    background-color: darken($success-color, 10%);
+    transform: translateY(0);
+  }
 }
 
 .btn-icon {
   width: 40rpx;
   height: 40rpx;
+  margin-right: $spacing-16;
 }
 
-.w-full {
-  width: 100%;
+.bottom-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: $font-tip;
+  color: $text-tip;
+  line-height: 1.4;
 }
 
-.h-80 {
-  height: 80rpx;
-}
+.link {
+  color: $main-color;
+  margin: 0 $spacing-8;
+  transition: color 0.3s ease;
 
-.mx-10 {
-  margin: 0 10rpx;
+  &:hover {
+    color: darken($main-color, 10%);
+    text-decoration: underline;
+  }
 }
 </style>

@@ -215,10 +215,10 @@ const goPublish = () => {
 }
 
 .ml-30 {
-  margin-left: $spacing-30;
+  margin-left: $spacing-24;
 }
 .mr-20 {
-  margin-right: $spacing-20;
+  margin-right: $spacing-16;
 }
 
 /* 卡片样式 */

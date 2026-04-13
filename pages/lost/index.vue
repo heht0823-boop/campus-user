@@ -242,7 +242,7 @@ const goToDetail = (id) => {
 @import "@/styles/variables.scss";
 
 .mr-20 {
-  margin-right: $spacing-20;
+  margin-right: $spacing-16;
 }
 
 .loading-container {

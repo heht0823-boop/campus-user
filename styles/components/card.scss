@@ -4,28 +4,28 @@
 .card {
   background: $bg-white;
   border-radius: $border-radius-lg;
-  padding: $spacing-30;
-  margin: $spacing-20;
+  padding: $spacing-24;
+  margin: $spacing-16;
   box-shadow: $shadow-sm;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  
+
   &:hover {
     transform: translateY(-4rpx);
     box-shadow: $shadow-md;
   }
-  
+
   /* 卡片头部 */
   &__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: $spacing-20;
-    padding-bottom: $spacing-20;
+    margin-bottom: $spacing-16;
+    padding-bottom: $spacing-16;
     border-bottom: $border-width solid $border-color;
   }
-  
+
   /* 卡片标题 */
   &__title {
     font-size: $font-title;
@@ -33,57 +33,57 @@
     color: $text-title;
     margin: 0;
   }
-  
+
   /* 卡片内容 */
   &__body {
-    margin-bottom: $spacing-20;
+    margin-bottom: $spacing-16;
   }
-  
+
   /* 卡片底部 */
   &__footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: $spacing-20;
+    padding-top: $spacing-16;
     border-top: $border-width solid $border-color;
   }
-  
+
   /* 卡片尺寸 */
   &--small {
-    padding: $spacing-20;
-    margin: $spacing-10;
+    padding: $spacing-16;
+    margin: $spacing-8;
   }
-  
+
   &--medium {
-    padding: $spacing-30;
-    margin: $spacing-20;
+    padding: $spacing-24;
+    margin: $spacing-16;
   }
-  
+
   &--large {
     padding: $spacing-40;
     margin: $spacing-30;
   }
-  
+
   /* 卡片样式变体 */
   &--bordered {
     border: $border-width solid $border-color;
     box-shadow: none;
   }
-  
+
   &--elevated {
     box-shadow: $shadow-md;
   }
-  
+
   &--flat {
     box-shadow: none;
     border: $border-width solid $border-color;
   }
-  
+
   /* 卡片状态 */
   &--loading {
     position: relative;
     pointer-events: none;
-    
+
     &::after {
       content: "";
       position: absolute;
@@ -96,7 +96,7 @@
       align-items: center;
       justify-content: center;
     }
-    
+
     &::before {
       content: "";
       position: absolute;
@@ -112,12 +112,12 @@
       z-index: 1;
     }
   }
-  
+
   /* 卡片特殊样式 */
   &--rounded {
     border-radius: $border-radius-full;
   }
-  
+
   &--circle {
     border-radius: $border-radius-full;
     aspect-ratio: 1 / 1;
@@ -125,32 +125,36 @@
     align-items: center;
     justify-content: center;
   }
-  
+
   /* 卡片阴影变体 */
   &--shadow-sm {
     box-shadow: $shadow-sm;
   }
-  
+
   &--shadow-md {
     box-shadow: $shadow-md;
   }
-  
+
   &--shadow-lg {
     box-shadow: $shadow-lg;
   }
 }
 
 @keyframes spin {
-  0% { transform: translate(-50%, -50%) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) rotate(360deg); }
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
 }
 
 /* 卡片列表 */
 .card-list {
   display: flex;
   flex-direction: column;
-  gap: $spacing-20;
-  
+  gap: $spacing-16;
+
   .card {
     margin: 0;
   }
@@ -160,8 +164,8 @@
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300rpx, 1fr));
-  gap: $spacing-20;
-  
+  gap: $spacing-16;
+
   .card {
     margin: 0;
   }
@@ -170,40 +174,40 @@
 /* 响应式卡片 */
 @media screen and (max-width: $breakpoint-md) {
   .card {
-    padding: $spacing-20;
-    margin: $spacing-10;
+    padding: $spacing-16;
+    margin: $spacing-8;
   }
-  
+
   .card--small {
-    padding: $spacing-15;
+    padding: $spacing-16;
   }
-  
+
   .card--large {
-    padding: $spacing-30;
+    padding: $spacing-24;
   }
-  
+
   .card-grid {
     grid-template-columns: repeat(auto-fill, minmax(250rpx, 1fr));
-    gap: $spacing-15;
+    gap: $spacing-16;
   }
 }
 
 @media screen and (max-width: $breakpoint-sm) {
   .card {
-    padding: $spacing-15;
-    margin: $spacing-10;
+    padding: $spacing-16;
+    margin: $spacing-8;
   }
-  
+
   .card--small {
-    padding: $spacing-10;
+    padding: $spacing-8;
   }
-  
+
   .card--large {
-    padding: $spacing-20;
+    padding: $spacing-16;
   }
-  
+
   .card-grid {
     grid-template-columns: 1fr;
-    gap: $spacing-10;
+    gap: $spacing-8;
   }
 }

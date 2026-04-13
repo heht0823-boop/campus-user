@@ -47,7 +47,7 @@ const submit = () => {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: $spacing-20;
+  padding: $spacing-16;
   background: $bg-white;
 }
 </style>

@@ -20,21 +20,21 @@
 
     <!-- 公告列表 -->
     <view v-else-if="activeTab === 'notice'" class="mt-20">
-      <view class="list-item" v-for="(item, index) in eduStore.noticeList" :key="item.id || index" @click="toDetail(item.id)">
+      <view class="notice-item" v-for="(item, index) in eduStore.noticeList" :key="item.id || index" @click="toDetail(item.id)">
         <view class="flex-between">
           <view>
-            <view class="text-content">{{ item.title }}</view>
-            <view class="text-tip mt-20">{{ item.created_at || item.date }}</view>
+            <view class="notice-title">{{ item.title }}</view>
+            <view class="notice-meta">{{ item.created_at || item.date }}</view>
           </view>
-          <view class="tag" v-if="item.is_read === 0">未读</view>
+          <view class="notice-badge" v-if="item.is_read === 0">未读</view>
         </view>
       </view>
-      <empty v-if="eduStore.noticeList.length === 0" content="暂无公告" />
+      <empty v-if="(eduStore.noticeList || []).length === 0" content="暂无公告" />
     </view>
 
     <!-- 选课 -->
     <view v-else-if="activeTab === 'course'" class="mt-20">
-      <view class="card" v-for="(item, index) in eduStore.courseList" :key="item.id || index">
+      <view class="card" v-for="(item, index) in (eduStore.courseList || [])" :key="item.id || index">
         <view class="flex-between">
           <view>
             <view class="text-content">{{ item.course_name || item.name }}</view>
@@ -45,12 +45,12 @@
           </view>
         </view>
       </view>
-      <empty v-if="eduStore.courseList.length === 0" content="暂无课程" />
+      <empty v-if="(eduStore.courseList || []).length === 0" content="暂无课程" />
     </view>
 
     <!-- 评教 -->
    <view v-else-if="activeTab === 'evaluate'" class="mt-20">
-     <view class="card" v-for="(item, index) in evaluateList" :key="item.id || index">
+     <view class="card" v-for="(item, index) in (evaluateList || [])" :key="item.id || index">
        <view class="flex-between">
          <view>
            <view class="text-content">{{ item.course_name || item.courseName }}</view>
@@ -61,16 +61,16 @@
          </view>
        </view>
      </view>
-     <empty v-if="evaluateList.length === 0" content="暂无评教任务" />
+     <empty v-if="(evaluateList || []).length === 0" content="暂无评教任务" />
    </view>
 
     <!-- 通知 -->
     <view v-else-if="activeTab === 'notify'" class="mt-20">
-      <view class="list-item" v-for="(item, index) in notifyList" :key="item.id || index">
+      <view class="list-item" v-for="(item, index) in (notifyList || [])" :key="item.id || index">
         <view class="text-content">{{ item.title }}</view>
         <view class="text-tip mt-20">{{ item.created_at || item.date }}</view>
       </view>
-      <empty v-if="notifyList.length === 0" content="暂无通知" />
+      <empty v-if="(notifyList || []).length === 0" content="暂无通知" />
     </view>
   </view>
 </template>

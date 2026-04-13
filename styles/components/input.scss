@@ -13,84 +13,84 @@
   width: 100%;
   outline: none;
   font-family: $font-family;
-  
+
   &:focus {
     border-color: $main-color;
     box-shadow: 0 0 0 2rpx rgba(18, 150, 219, 0.1);
   }
-  
+
   &:hover {
     border-color: $main-color;
   }
-  
+
   &:disabled {
     background: $bg-gray;
     color: $text-tip;
     cursor: not-allowed;
     border-color: $border-color;
   }
-  
+
   &::placeholder {
     color: $text-tip;
     font-size: $font-desc;
   }
-  
+
   /* 输入框尺寸 */
   &--small {
     min-height: 72rpx;
     padding: 15rpx;
     font-size: $font-desc;
   }
-  
+
   &--large {
     min-height: 112rpx;
     padding: 25rpx;
     font-size: $font-title;
   }
-  
+
   /* 输入框类型 */
   &--primary {
     border-color: $main-color;
   }
-  
+
   &--success {
     border-color: $success-color;
   }
-  
+
   &--warning {
     border-color: $warning-color;
   }
-  
+
   &--error {
     border-color: $error-color;
   }
-  
+
   /* 输入框形状 */
   &--round {
     border-radius: $border-radius-full;
   }
-  
+
   &--square {
     border-radius: $border-radius-sm;
   }
-  
+
   /* 输入框状态 */
   &--focused {
     border-color: $main-color;
     box-shadow: 0 0 0 2rpx rgba(18, 150, 219, 0.1);
   }
-  
+
   &--error {
     border-color: $error-color;
-    
+
     &:focus {
       box-shadow: 0 0 0 2rpx rgba(255, 82, 82, 0.1);
     }
   }
-  
+
   &--success {
     border-color: $success-color;
-    
+
     &:focus {
       box-shadow: 0 0 0 2rpx rgba(76, 175, 80, 0.1);
     }
@@ -102,41 +102,41 @@
   position: relative;
   display: flex;
   align-items: center;
-  
+
   .input {
     flex: 1;
   }
-  
+
   /* 输入框前缀 */
   &__prefix {
     position: absolute;
-    left: $spacing-20;
+    left: $spacing-16;
     color: $text-tip;
     pointer-events: none;
   }
-  
+
   /* 输入框后缀 */
   &__suffix {
     position: absolute;
-    right: $spacing-20;
+    right: $spacing-16;
     color: $text-tip;
     pointer-events: none;
   }
-  
+
   /* 带前缀的输入框 */
   &--prefix {
     .input {
       padding-left: $spacing-60;
     }
   }
-  
+
   /* 带后缀的输入框 */
   &--suffix {
     .input {
       padding-right: $spacing-60;
     }
   }
-  
+
   /* 带前后缀的输入框 */
   &--both {
     .input {
@@ -153,30 +153,30 @@
   border-radius: $border-radius-md;
   font-size: $font-content;
   line-height: 1.5;
-  padding: $spacing-20;
+  padding: $spacing-16;
   transition: all 0.3s ease;
   width: 100%;
   min-height: 200rpx;
   resize: vertical;
   outline: none;
   font-family: $font-family;
-  
+
   &:focus {
     border-color: $main-color;
     box-shadow: 0 0 0 2rpx rgba(18, 150, 219, 0.1);
   }
-  
+
   &:hover {
     border-color: $main-color;
   }
-  
+
   &:disabled {
     background: $bg-gray;
     color: $text-tip;
     cursor: not-allowed;
     border-color: $border-color;
   }
-  
+
   &::placeholder {
     color: $text-tip;
     font-size: $font-desc;
@@ -190,20 +190,20 @@
     padding: 15rpx;
     font-size: $font-desc;
   }
-  
+
   .input--small {
     min-height: 62rpx;
     padding: 10rpx;
   }
-  
+
   .input--large {
     min-height: 102rpx;
     padding: 20rpx;
   }
-  
+
   .textarea {
     min-height: 180rpx;
-    padding: $spacing-15;
+    padding: $spacing-16;
     font-size: $font-desc;
   }
 }
@@ -214,20 +214,20 @@
     padding: 10rpx;
     font-size: $font-tip;
   }
-  
+
   .input--small {
     min-height: 52rpx;
     padding: 8rpx;
   }
-  
+
   .input--large {
     min-height: 92rpx;
     padding: 15rpx;
   }
-  
+
   .textarea {
     min-height: 150rpx;
-    padding: $spacing-10;
+    padding: $spacing-8;
     font-size: $font-tip;
   }
 }

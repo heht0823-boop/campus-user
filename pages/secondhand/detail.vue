@@ -147,7 +147,7 @@ const contact = () => {
 }
 
 .ml-30 {
-  margin-left: $spacing-30;
+  margin-left: $spacing-24;
 }
 .mt-10 {
   margin-top: 10rpx;

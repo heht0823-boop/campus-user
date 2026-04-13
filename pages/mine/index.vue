@@ -1,97 +1,30 @@
 <template>
-  <view class="page-container p-20 bg-gray">
+  <view class="page-container p-16 bg-gray">
     <!-- 加载状态 -->
     <view v-if="userStore.isLoading" class="loading-container">
       <text>加载中...</text>
     </view>
 
-    <view v-else>
+    <view v-else class="content-wrapper">
       <!-- 用户信息卡片 -->
-      <view class="card mb-20 p-30 rounded-lg">
-        <view class="user-info flex items-center">
-          <view class="avatar-box">
-            <image
-              class="user-avatar"
-              :src="userInfo?.avatar || '/static/icons/avatar.png'"
-              mode="aspectFill"
-            ></image>
-          </view>
-          <view class="user-text flex-1 ml-24 flex flex-column justify-center">
-            <text class="text-title">{{ userInfo?.nickname || "加载中" }}</text>
-            <text class="text-desc mt-10"
-              >学号：{{ userInfo?.student_id || "加载中" }} |
-              {{ userInfo?.college || "加载中" }}</text
-            >
-            <text class="auth-tag text-main mt-10" @click="goToIdentify">{{
-              userInfo?.is_verified ? "已实名" : "未实名"
-            }}</text>
-          </view>
-        </view>
-      </view>
+      <user-card :user-info="userInfo" @auth-click="goToIdentify" />
 
       <!-- 数据统计 -->
-      <view class="card mb-20 p-30 rounded-lg">
-        <view class="stat-box flex text-center">
-          <view
-            class="stat-item flex-1 flex flex-column gap-12"
-            v-for="item in statList"
-            :key="item.id"
-          >
-            <text class="text-title text-main">{{ item.num }}</text>
-            <text class="text-desc mt-10">{{ item.name }}</text>
-          </view>
-        </view>
-      </view>
+      <stat-card :stats="statList" />
 
       <!-- 功能菜单 -->
-      <view class="card mb-20 rounded-lg">
-        <view
-          class="menu-item flex items-center justify-between p-24 border-bottom"
-          v-for="item in menuList"
-          :key="item.id"
-          @click="goPage(item.path)"
-        >
-          <view class="menu-left flex items-center">
-            <view class="menu-icon bg-light rounded-md flex-center">
-              <image
-                :src="item.icon"
-                class="icon-inner"
-                mode="aspectFit"
-              ></image>
-            </view>
-            <text class="text-content ml-20">{{ item.name }}</text>
-          </view>
-        </view>
-      </view>
+      <MenuList :menu-items="menuList" @item-click="goPage" />
 
       <!-- 帮助客服 -->
-      <view class="card mb-20 rounded-lg">
-        <view class="menu-item flex items-center justify-between p-24">
-          <view class="menu-left flex items-center">
-            <view class="menu-icon bg-light rounded-md flex-center">
-              <image
-                src="/static/icons/functionIcon/帮助中心.png"
-                class="icon-inner"
-                mode="aspectFit"
-              ></image>
-            </view>
-            <text class="text-content ml-20">帮助中心</text>
-          </view>
-        </view>
-      </view>
+      <MenuList :menu-items="helpList" @item-click="goPage" />
 
       <!-- 退出登录 -->
-      <view class="logout-box mt-40">
-        <view
-          class="btn-logout flex items-center justify-center h-88 rounded-full bg-error"
-          @click="logout"
-        >
-          <text class="text-logout text-white font-content">退出登录</text>
-        </view>
+      <view class="logout-box mt-32">
+        <view class="btn btn-error" @click="logout">退出登录</view>
       </view>
 
       <!-- 版本 -->
-      <view class="text-tip text-center mt-30">
+      <view class="text-tip text-center mt-24 mb-48">
         加里敦大学 · Version 1.0.0
       </view>
     </view>
@@ -103,6 +36,9 @@
 import { ref, computed, onMounted } from "vue";
 import { useUserStore } from "@/store/user";
 import { useAuthStore } from "@/store/auth";
+import userCard from "@/components/userCard.vue";
+import statCard from "@/components/statCard.vue";
+import MenuList from "@/components/menuList.vue";
 
 // 用户 store
 const userStore = useUserStore();
@@ -147,6 +83,15 @@ const menuList = ref([
     id: 5,
     name: "关于我们",
     icon: "/static/icons/functionIcon/关于我们.png",
+    path: "",
+  },
+]);
+
+const helpList = ref([
+  {
+    id: 1,
+    name: "帮助中心",
+    icon: "/static/icons/functionIcon/帮助中心.png",
     path: "",
   },
 ]);
@@ -203,81 +148,18 @@ onMounted(async () => {
 
 .page-container {
   min-height: 100vh;
-  padding-bottom: 120rpx;
-}
-
-.user-avatar {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: $border-radius-full;
-  box-shadow: $shadow-sm;
-}
-
-.menu-icon {
-  width: 80rpx;
-  height: 80rpx;
-  transition: all 0.3s ease;
-}
-
-.menu-icon:hover {
-  transform: scale(1.05);
-}
-
-.icon-inner {
-  width: 40rpx;
-  height: 40rpx;
-}
-
-.icon-arrow {
-  width: 24rpx;
-  height: 24rpx;
-  transition: transform 0.3s ease;
-}
-
-.menu-item {
-  transition: all 0.3s ease;
-}
-
-.menu-item:hover {
-  background-color: $bg-light;
-}
-
-.menu-item:hover .icon-arrow {
-  transform: translateX(8rpx);
-}
-
-.service-avatar {
-  width: 60rpx;
-  height: 60rpx;
-  border-radius: $border-radius-full;
-  box-shadow: $shadow-sm;
+  padding-bottom: 96rpx;
 }
 
 .logout-box {
-  padding: 0 $spacing-30;
+  padding: 0 $spacing-24;
 }
 
-.btn-logout {
-  background: $error-color;
-  color: $text-white;
-  border-radius: $border-radius-full;
-  font-size: $font-content;
-  font-weight: $font-weight-bold;
-  transition: all 0.3s ease;
-  box-shadow: $shadow-sm;
-}
-
-.btn-logout:active {
-  transform: translateY(0);
-  box-shadow: $shadow-sm;
-}
-
-.card {
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  box-shadow: $shadow-md;
-  transform: translateY(-2rpx);
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200rpx;
+  color: $text-tip;
 }
 </style>
