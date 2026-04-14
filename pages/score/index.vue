@@ -182,8 +182,17 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss" scoped>
-@import "@/styles/index.scss";
+/* ================================== 全局样式（不带 scoped，让工具类生效）
+================================== */
+<style lang="scss">
+/* 这里什么都不用写！因为 App.vue 已经引过了 */
+</style>
+
+/* ================================== 页面自身样式（带 scoped，自己写）
+================================== */
+<style scoped lang="scss">
+/* 只需要引入变量，不要引入整个 index.scss */
+@import "@/styles/variables.scss";
 
 .page-container {
   min-height: 100vh;

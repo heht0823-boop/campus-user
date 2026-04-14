@@ -2,7 +2,9 @@
   <view class="page-container">
     <!-- 页面头部 -->
     <view class="page-header flex-between px-24 py-16">
-      <view class="header-title text-2xl text-main font-bold">校园一站式服务</view>
+      <view class="header-title text-2xl text-main font-bold"
+        >校园一站式服务</view
+      >
       <view class="header-icon hover-scale" @click="goToMessage">
         <image
           src="/static/icons/notice.png"
@@ -39,7 +41,9 @@
       >
         <swiper-item v-for="item in bannerList" :key="item.id">
           <image :src="item.imgUrl" class="banner-img" mode="aspectFill" />
-          <view class="banner-text text-white font-bold text-xl px-24 py-12 bg-gradient-to-t from-black/50 to-transparent">
+          <view
+            class="banner-text text-white font-bold text-xl px-24 py-12 bg-gradient-to-t from-black/50 to-transparent"
+          >
             {{ item.title }}
           </view>
         </swiper-item>
@@ -70,7 +74,9 @@
           @click="onFunctionTap"
           :data-path="item.path"
         >
-          <view class="function-icon-box rounded-lg shadow-sm flex-center bg-light hover-shadow">
+          <view
+            class="function-icon-box rounded-lg shadow-sm flex-center bg-light hover-shadow"
+          >
             <image :src="item.icon" class="function-icon" mode="aspectFit" />
           </view>
           <view class="function-name text-sm mt-12 text-center text-regular">{{
@@ -273,10 +279,18 @@ const goToMessage = () => {
 };
 </script>
 
-<style scoped lang="scss">
-@import "@/styles/index.scss";
+/* ================================== 全局样式（不带 scoped，让工具类生效）
+================================== */
+<style lang="scss">
+/* 这里什么都不用写！因为 App.vue 已经引过了 */
+</style>
 
-/* 页面特定样式 */
+/* ================================== 页面自身样式（带 scoped，自己写）
+================================== */
+<style scoped lang="scss">
+/* 只需要引入变量，不要引入整个 index.scss */
+@import "@/styles/variables.scss";
+
 .page-container {
   min-height: 100vh;
   background: $bg-page;
@@ -296,7 +310,6 @@ const goToMessage = () => {
   justify-content: center;
 }
 
-/* 轮播图 */
 .banner-swiper {
   height: $spacing-360;
 }
@@ -313,7 +326,6 @@ const goToMessage = () => {
   right: 0;
 }
 
-/* 功能网格 */
 .function-grid {
   display: flex;
   flex-wrap: wrap;
@@ -340,7 +352,6 @@ const goToMessage = () => {
   height: $spacing-56;
 }
 
-/* 响应式设计 */
 @media screen and (max-width: $breakpoint-md) {
   .function-icon-box {
     width: $spacing-80;
