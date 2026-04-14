@@ -374,36 +374,6 @@ const goToSecondhand = (id) => {
 @import "@/styles/common.scss";
 @import "@/styles/variables.scss";
 
-.nav-left {
-  width: 60rpx;
-}
-
-.icon-back {
-  width: 32rpx;
-  height: 32rpx;
-  transition: opacity 0.3s ease;
-}
-
-.icon-back:hover {
-  opacity: 0.7;
-}
-
-.icon-search {
-  width: 32rpx;
-  height: 32rpx;
-  opacity: 0.6;
-}
-
-.service-icon {
-  width: 60rpx;
-  height: 60rpx;
-  transition: transform 0.3s ease;
-}
-
-.service-item:hover .service-icon {
-  transform: scale(1.1);
-}
-
 .secondhand-cover {
   width: 120rpx;
   height: 120rpx;
@@ -414,35 +384,6 @@ const goToSecondhand = (id) => {
 
 .secondhand-item:hover .secondhand-cover {
   transform: scale(1.05);
-}
-
-.w-22 {
-  width: 22%;
-}
-
-.gap-16 {
-  gap: 16rpx;
-}
-
-.mr-16 {
-  margin-right: 16rpx;
-}
-
-.p-50 {
-  padding: 100rpx 0;
-}
-
-.card {
-  background: $bg-white;
-  border-radius: $border-radius-lg;
-  box-shadow: $shadow-sm;
-  border: $border-width solid $border-color;
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  box-shadow: $shadow-md;
-  transform: translateY(-2rpx);
 }
 
 .article-item,
@@ -460,12 +401,6 @@ const goToSecondhand = (id) => {
 .article-item:last-child,
 .secondhand-item:last-child {
   border-bottom: none;
-}
-
-.search-input {
-  font-size: $font-size-md;
-  color: $text-main;
-  placeholder-color: $text-tip;
 }
 
 .history-item {

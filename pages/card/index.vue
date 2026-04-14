@@ -181,13 +181,6 @@ onMounted(async () => {
   box-shadow: $shadow-lg;
 }
 
-.top-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: $bg-white;
-}
-
 .loading-container {
   display: flex;
   justify-content: center;

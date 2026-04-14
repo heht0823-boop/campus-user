@@ -63,13 +63,6 @@ const submitEvaluate = () => {
 <style lang="scss" scoped>
 @import '@/styles/common.scss';
 
-/* 确保按钮换行且有间距，适配4个选项 */
-.btn-small {
-  width: auto;
-  min-width: 100rpx;
-  margin: 0 10rpx 10rpx 0;
-}
-
 /* 强制换行，防止内容溢出 */
 .flex-between {
   flex-wrap: wrap;

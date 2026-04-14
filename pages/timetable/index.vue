@@ -259,11 +259,6 @@ const importCourse = () => {
 @import "@/styles/common.scss";
 @import "@/styles/variables.scss";
 
-.page {
-  background: $bg-gray;
-  min-height: 100vh;
-}
-
 .semester-bar {
   background: $bg-white;
   padding: $spacing-20 $spacing-30;
@@ -461,36 +456,14 @@ const importCourse = () => {
   margin-top: $spacing-30;
   padding-bottom: $spacing-30;
 }
-.btn {
-  width: 48%;
-  height: 80rpx;
-  border-radius: 40rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: $main-color;
-  color: $bg-white;
-  font-size: $font-size-md;
-  font-weight: $font-weight-medium;
-  transition: all 0.3s ease;
-  border: none;
-}
-.btn:hover {
-  background: darken($main-color, 10%);
-  transform: translateY(-2rpx);
-  box-shadow: $shadow-sm;
-}
+
 .btn-light {
   background: $bg-white;
   color: $main-color;
   border: $border-width solid $main-color;
 }
+
 .btn-light:hover {
   background: rgba(18, 150, 219, 0.05);
-}
-.btn-icon {
-  width: 24rpx;
-  height: 24rpx;
-  margin-right: 8rpx;
 }
 </style>

@@ -125,11 +125,6 @@ const goDetail = async (id) => {
   width: 60rpx;
 }
 
-.icon-back {
-  width: 32rpx;
-  height: 32rpx;
-}
-
 .msg-avatar {
   width: 100rpx;
   height: 100rpx;
@@ -140,21 +135,5 @@ const goDetail = async (id) => {
   height: 16rpx;
   background: $error-color;
   border-radius: $border-radius-full;
-}
-
-.relative {
-  position: relative;
-}
-
-.absolute {
-  position: absolute;
-}
-
-.top-0 {
-  top: 0;
-}
-
-.right-0 {
-  right: 0;
 }
 </style>

@@ -40,7 +40,5 @@ const waitList = ref([
 
 <style lang="scss" scoped>
 @import '@/styles/common.scss';
-.btn-small {
-  width: auto;
-}
+
 </style>

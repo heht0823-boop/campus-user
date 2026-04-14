@@ -145,22 +145,4 @@ const contact = () => {
   width: 100%;
   height: 400rpx;
 }
-
-.ml-30 {
-  margin-left: $spacing-24;
-}
-.mt-10 {
-  margin-top: 10rpx;
-}
-
-.btn {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 88rpx;
-  padding: 0;
-  border-radius: 50rpx;
-  font-size: 32rpx;
-  font-weight: bold;
-}
 </style>

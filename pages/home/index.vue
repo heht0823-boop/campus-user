@@ -329,28 +329,18 @@ const goToMessage = () => {
   height: 32rpx;
 }
 
-.notice-icon {
-  width: 32rpx;
-  height: 32rpx;
-}
-
 .right-icon {
   width: 32rpx;
   height: 32rpx;
 }
 
-.icon-eye {
-  width: 28rpx;
-  height: 28rpx;
+.icon-bell {
+  width: 40rpx;
+  height: 40rpx;
 }
 
-.icon-comment {
-  width: 28rpx;
-  height: 28rpx;
-}
-
-.icon-like {
-  width: 28rpx;
-  height: 28rpx;
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
 }
 </style>

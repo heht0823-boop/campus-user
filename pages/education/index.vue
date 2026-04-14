@@ -232,10 +232,4 @@ onMounted(() => {
   width: 60rpx;
   height: 60rpx;
 }
-
-.icon-arrow {
-  width: 32rpx;
-  height: 32rpx;
-  transition: all 0.3s ease;
-}
 </style>

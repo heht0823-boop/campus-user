@@ -16,6 +16,7 @@ $text-success: $success-color;
 $text-warning: $warning-color;
 $text-error: $error-color;
 $text-info: $info-color;
+$text-main: $text-title;
 
 /* 背景色 */
 $bg-main: $main-color;
@@ -29,18 +30,29 @@ $bg-info: #e3f2fd;
 
 /* 字体 */
 $font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-$font-title: 36rpx;
-$font-content: 32rpx;
-$font-desc: 28rpx;
-$font-tip: 24rpx;
+$font-size-xl: 36rpx;
+$font-size-lg: 32rpx;
+$font-size-md: 28rpx;
+$font-size-sm: 24rpx;
+$font-size-xs: 20rpx;
 $font-weight-normal: 400;
 $font-weight-medium: 500;
 $font-weight-bold: 700;
 
+/* 字体别名 */
+$font-title: $font-size-xl;
+$font-content: $font-size-lg;
+$font-desc: $font-size-md;
+$font-tip: $font-size-sm;
+
 /* 间距 */
 $spacing-8: 8rpx;
+$spacing-10: 10rpx;
+$spacing-12: 12rpx;
 $spacing-16: 16rpx;
+$spacing-20: 20rpx;
 $spacing-24: 24rpx;
+$spacing-30: 30rpx;
 $spacing-32: 32rpx;
 $spacing-48: 48rpx;
 $spacing-64: 64rpx;

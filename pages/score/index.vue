@@ -170,7 +170,5 @@ onMounted(async () => {
 @import "@/styles/common.scss";
 @import "@/styles/variables.scss";
 
-.text-right {
-  text-align: right;
-}
+
 </style>
