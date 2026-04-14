@@ -105,7 +105,7 @@ const handleClick = (e) => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .card {
   background: #fff;
   border-radius: 24rpx;

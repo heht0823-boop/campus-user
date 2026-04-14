@@ -11,7 +11,7 @@
     <!-- 登录按钮区域 -->
     <view class="login-btn-area w-full mb-50">
       <button
-        class="wechat-login-btn flex items-center justify-center w-full h-80 rounded-full bg-success text-white font-content font-weight-medium"
+        class="wechat-login-btn flex items-center justify-center w-full rounded-full bg-success text-white font-content font-weight-medium"
         :loading="isLogging"
         @click="wechatLogin"
       >
@@ -43,47 +43,18 @@ const wechatLogin = async () => {
   if (isLogging.value) return;
 
   isLogging.value = true;
-
+  const code = "123456";
+  const AuthStore = useAuthStore();
   try {
-    // 调用微信登录API获取code
-    uni.login({
-      provider: "weixin",
-      success: async (res) => {
-        if (res.code) {
-          const AuthStore = useAuthStore();
-          try {
-            await AuthStore.login(res.code);
-            console.log("登录成功token:", AuthStore.token);
-            uni.switchTab({ url: "/pages/home/index" });
-          } catch (error) {
-            uni.showToast({
-              title: error.message || "登录失败",
-              icon: "none",
-            });
-          } finally {
-            isLogging.value = false;
-          }
-        } else {
-          uni.showToast({
-            title: "获取登录凭证失败",
-            icon: "none",
-          });
-          isLogging.value = false;
-        }
-      },
-      fail: (err) => {
-        uni.showToast({
-          title: "微信登录失败",
-          icon: "none",
-        });
-        isLogging.value = false;
-      },
-    });
+    await AuthStore.login(code);
+    console.log("登录成功token:", AuthStore.token);
+    uni.switchTab({ url: "/pages/home/index" });
   } catch (error) {
     uni.showToast({
       title: error.message || "登录失败",
       icon: "none",
     });
+  } finally {
     isLogging.value = false;
   }
 };
@@ -117,6 +88,7 @@ const showPrivacy = () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
 }
 
 .logo-area {

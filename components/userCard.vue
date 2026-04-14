@@ -9,7 +9,7 @@
       <view class="user-card__info">
         <text class="user-card__name">{{ userInfo?.nickname || "用户" }}</text>
         <text class="user-card__detail"
-          >学号：{{ userInfo?.student_id || "加载中" }} |
+          >学号：{{ userInfo?.stuId || "加载中" }} |
           {{ userInfo?.college || "加载中" }}</text
         >
         <text
@@ -25,7 +25,6 @@
 </template>
 
 <script setup>
-
 const props = defineProps({
   userInfo: {
     type: Object,

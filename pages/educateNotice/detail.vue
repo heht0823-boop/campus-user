@@ -83,7 +83,7 @@ const fetchDetail = async (id) => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .page-container {
   padding: 20rpx;
 }

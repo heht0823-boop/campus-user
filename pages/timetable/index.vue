@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page-container">
     <!-- 学期选择 -->
     <view class="semester-bar">
       <picker
@@ -259,6 +259,12 @@ const importCourse = () => {
 @import "@/styles/common.scss";
 @import "@/styles/variables.scss";
 
+.page-container {
+  min-height: 100vh;
+  background-color: $bg-gray;
+  padding-bottom: 96rpx;
+}
+
 .semester-bar {
   background: $bg-white;
   padding: $spacing-20 $spacing-30;
@@ -362,6 +368,18 @@ const importCourse = () => {
   box-shadow: $shadow-sm;
   transition: all 0.3s ease;
   border: $border-width solid $border-color;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .course-item:hover {
   transform: translateY(-4rpx);

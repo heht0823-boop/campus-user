@@ -166,7 +166,7 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/common.scss";
 @import "@/styles/variables.scss";
 

@@ -2,7 +2,7 @@
   <view class="page-container">
     <!-- 顶部图标与标题 -->
     <view class="header-card">
-      <image src="/static/icons/shield.png" class="shield-icon"></image>
+      <image src="/static/icons/实名认证.png" class="shield-icon"></image>
       <view class="text-title mt-20">学生身份验证</view>
       <view class="text-tip mt-10">
         请填写您的真实学籍信息，验证成功后即可解锁校园专属服务。

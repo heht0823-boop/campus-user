@@ -11,7 +11,7 @@
       </view>
     </view>
 
-    <view class="p-20">
+    <view class="p-16">
       <view
         class="search-bar flex-center p-24 rounded-md bg-gray border"
         @click="goTosearch"
@@ -19,7 +19,7 @@
         <image
           src="/static/icons/search.png"
           mode="aspectFit"
-          class="search-icon mr-20"
+          class="search-icon mr-16"
         />
         <input
           placeholder="搜索校内服务、资讯..."
@@ -29,7 +29,7 @@
       </view>
     </view>
 
-    <view class="p-20">
+    <view class="p-16">
       <swiper
         class="banner-swiper rounded-lg overflow-hidden"
         indicator-dots
@@ -45,19 +45,19 @@
       </swiper>
     </view>
 
-    <view class="p-20">
+    <view class="p-16">
       <view class="notice-bar flex-center p-24 rounded-md bg-light">
         <image
           src="/static/icons/speaker.png"
           mode="aspectFit"
-          class="notice-icon mr-20"
+          class="notice-icon mr-16"
         />
         <view class="notice-text text-content flex-1">{{ notice }}</view>
       </view>
     </view>
 
-    <view class="p-20">
-      <view class="function-grid bg-white rounded-lg p-30">
+    <view class="p-16">
+      <view class="function-grid bg-white rounded-lg p-32">
         <view
           class="function-item"
           v-for="item in functionList"
@@ -68,18 +68,18 @@
           <view class="function-icon-box rounded-lg shadow-sm flex-center">
             <image :src="item.icon" class="function-icon" mode="aspectFit" />
           </view>
-          <view class="function-name text-desc mt-10 text-center">{{
+          <view class="function-name text-desc mt-8 text-center">{{
             item.name
           }}</view>
         </view>
       </view>
     </view>
 
-    <view class="p-20">
+    <view class="p-16">
       <view class="section-title flex-between items-center">
         <view class="text-title">最新动态</view>
         <view class="more-box flex-center" @click="goToMoreNews">
-          <text class="more-btn text-desc mr-10">更多内容</text>
+          <text class="more-btn text-desc mr-8">更多内容</text>
           <image
             class="right-icon"
             src="/static/icons/arrow-right.png"
@@ -267,7 +267,7 @@ const goToMessage = () => {
 };
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 /* 可选：为根容器添加基本样式 */
 .banner-swiper {
   height: 360rpx;
@@ -288,6 +288,7 @@ const goToMessage = () => {
 .function-grid {
   display: flex;
   flex-wrap: wrap;
+  gap: 20rpx;
 }
 
 .function-item {
@@ -296,12 +297,56 @@ const goToMessage = () => {
   flex-direction: column;
   align-items: center;
   margin-bottom: 30rpx;
+  transition: transform 0.3s ease;
+}
+
+.function-item:active {
+  transform: scale(0.95);
 }
 
 .function-icon-box {
   width: 100rpx;
   height: 100rpx;
-  background: #fff;
+  background: $bg-light;
+
+  border: $border-width solid $border-color;
+  box-shadow: $shadow-sm;
+  transition: all 0.3s ease;
+}
+
+.function-item:active .function-icon-box {
+  box-shadow: $shadow-md;
+  transform: scale(1.05);
+  background: $bg-main;
+}
+
+.function-item:active .function-icon {
+  filter: brightness(0) invert(1);
+}
+
+/* 响应式设计 */
+@media screen and (max-width: $breakpoint-md) {
+  .function-icon-box {
+    width: 80rpx;
+    height: 80rpx;
+  }
+
+  .function-icon {
+    width: 48rpx;
+    height: 48rpx;
+  }
+}
+
+@media screen and (max-width: $breakpoint-sm) {
+  .function-icon-box {
+    width: 72rpx;
+    height: 72rpx;
+  }
+
+  .function-icon {
+    width: 40rpx;
+    height: 40rpx;
+  }
 }
 
 .function-icon {
@@ -330,16 +375,6 @@ const goToMessage = () => {
 }
 
 .right-icon {
-  width: 32rpx;
-  height: 32rpx;
-}
-
-.icon-bell {
-  width: 40rpx;
-  height: 40rpx;
-}
-
-.search-icon {
   width: 32rpx;
   height: 32rpx;
 }

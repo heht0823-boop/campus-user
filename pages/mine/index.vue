@@ -1,11 +1,11 @@
 <template>
-  <view class="page-container p-16 bg-gray">
+  <view class="page-container bg-gray">
     <!-- 加载状态 -->
     <view v-if="userStore.isLoading" class="loading-container">
       <text>加载中...</text>
     </view>
 
-    <view v-else class="content-wrapper">
+    <view v-else class="content-wrapper p-16">
       <!-- 用户信息卡片 -->
       <user-card :user-info="userInfo" @auth-click="goToIdentify" />
 
@@ -13,10 +13,10 @@
       <stat-card :stats="statList" />
 
       <!-- 功能菜单 -->
-      <MenuList :menu-items="menuList" @item-click="goPage" />
+      <menu-list :menu-items="menuList" @item-click="goPage" />
 
       <!-- 帮助客服 -->
-      <MenuList :menu-items="helpList" @item-click="goPage" />
+      <menu-list :menu-items="helpList" @item-click="goPage" />
 
       <!-- 退出登录 -->
       <view class="logout-box mt-32">
@@ -38,7 +38,7 @@ import { useUserStore } from "@/store/user";
 import { useAuthStore } from "@/store/auth";
 import userCard from "@/components/userCard.vue";
 import statCard from "@/components/statCard.vue";
-import MenuList from "@/components/menuList.vue";
+import menuList from "@/components/menuList.vue";
 
 // 用户 store
 const userStore = useUserStore();
@@ -155,11 +155,33 @@ onMounted(async () => {
   padding: 0 $spacing-24;
 }
 
+.logout-box .btn {
+  transition: all 0.3s ease;
+}
+
+.logout-box .btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
 .loading-container {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 200rpx;
   color: $text-tip;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
 }
 </style>
