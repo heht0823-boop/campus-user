@@ -23,17 +23,17 @@
                 : "其他"
         }}</view
       >
-      <view class="news-time text-tip">{{
+      <view class="news-time text-secondary">{{
         item.data.time || item.data.create_time || "刚刚"
       }}</view>
     </view>
     <view class="news-content flex p-20">
       <view class="news-left flex-1 mr-20">
-        <view class="news-title text-content">{{
+        <view class="news-title text-base">{{
           item.data.title || item.data.name
         }}</view>
         <view
-          class="news-info text-tip mt-20"
+          class="news-info text-secondary mt-20"
           v-if="item.data.desc_content || item.data.content"
           >{{ item.data.desc_content || item.data.content }}</view
         >
@@ -59,7 +59,7 @@
           src="/static/icons/eye.png"
           mode="aspectFit"
         />
-        <text class="text-tip">{{ item.data.view_count || 0 }}</text>
+        <text class="text-secondary">{{ item.data.view_count || 0 }}</text>
       </view>
       <!-- 只有失物招领和二手交易显示点赞和评论 -->
       <template v-if="item.source_type !== 'errand'">
@@ -69,7 +69,7 @@
             src="/static/icons/comment.png"
             mode="aspectFit"
           />
-          <text class="text-tip">{{ item.data.comment_count || 0 }}</text>
+          <text class="text-secondary">{{ item.data.comment_count || 0 }}</text>
         </view>
         <view class="view-comment-box flex-center">
           <image
@@ -77,12 +77,12 @@
             src="/static/icons/like.png"
             mode="aspectFit"
           />
-          <text class="text-tip">{{ item.data.like_count || 0 }}</text>
+          <text class="text-secondary">{{ item.data.like_count || 0 }}</text>
         </view>
       </template>
       <!-- 跑腿订单显示价格 -->
       <view v-else class="price-box ml-auto">
-        <text class="text-main font-weight-bold"
+        <text class="text-primary font-bold"
           >¥{{ item.data.price || 0 }}</text
         >
       </view>
@@ -106,22 +106,25 @@ const handleClick = (e) => {
 </script>
 
 <style lang="scss" scoped>
+@import "@/styles/common.scss";
+@import "@/styles/variables.scss";
+
 .card {
-  background: #fff;
-  border-radius: 24rpx;
-  margin: 20rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-  transition: all 0.3s ease;
+  background: $bg-card;
+  border-radius: $radius-lg;
+  margin: $spacing-20;
+  box-shadow: $shadow-sm;
+  transition: $transition-base;
 }
 
 .card:hover {
   transform: translateY(-4rpx);
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  box-shadow: $shadow-md;
 }
 
 .news-right {
-  width: 160rpx;
-  height: 160rpx;
+  width: $spacing-160;
+  height: $spacing-160;
 }
 
 .news-img {
@@ -130,17 +133,17 @@ const handleClick = (e) => {
 }
 
 .icon-eye {
-  width: 28rpx;
-  height: 28rpx;
+  width: $spacing-28;
+  height: $spacing-28;
 }
 
 .icon-comment {
-  width: 28rpx;
-  height: 28rpx;
+  width: $spacing-28;
+  height: $spacing-28;
 }
 
 .icon-like {
-  width: 28rpx;
-  height: 28rpx;
+  width: $spacing-28;
+  height: $spacing-28;
 }
 </style>

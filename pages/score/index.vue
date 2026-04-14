@@ -1,11 +1,11 @@
 <template>
-  <view class="page-container">
+  <view class="page-container bg-page">
     <!-- 顶部学期切换标签 -->
-    <view class="top-tabs">
+    <view class="top-tabs bg-white shadow-sm">
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="top-tab"
+        class="top-tab flex-center"
         :class="{ active: activeTab === index }"
         @click="switchTab(index)"
       >
@@ -14,35 +14,48 @@
     </view>
 
     <!-- 学期标题 -->
-    <view class="p-30">
-      <text class="text-title">本学期课程 ({{ gradeList.length }})</text>
-      <text class="tag" style="margin-left: 20rpx">已公示</text>
+    <view class="px-24 py-20">
+      <view class="flex-center">
+        <text class="text-xl font-bold text-primary"
+          >本学期课程 ({{ gradeList.length }})</text
+        >
+        <text
+          class="tag ml-16 px-12 py-4 rounded-full bg-success/20 text-success text-sm font-medium"
+          >已公示</text
+        >
+      </view>
     </view>
 
     <!-- 课程成绩列表 -->
-    <view v-if="gradeList.length > 0">
-      <view class="card" v-for="(item, index) in gradeList" :key="index">
-        <view class="flex-between">
+    <view class="px-24" v-if="gradeList.length > 0">
+      <view
+        class="card rounded-xl shadow-sm hover-shadow mb-16"
+        v-for="(item, index) in gradeList"
+        :key="index"
+      >
+        <view class="flex-between px-24 py-20">
           <view class="flex-1">
-            <text class="text-title">{{ item.courseName }}</text>
-            <view class="text-desc mt-20">
+            <text class="text-lg font-bold text-primary">{{
+              item.courseName
+            }}</text>
+            <view class="text-sm text-regular mt-12">
               {{ item.courseType }} · {{ item.credit }} 学分
             </view>
           </view>
           <view class="text-right">
-            <text class="text-title" style="font-size: 48rpx; color: #3b82f6">{{
+            <text class="text-2xl font-bold text-primary">{{
               item.score
             }}</text>
-            <view class="text-desc" style="font-size: 24rpx">SCORE</view>
+            <view class="text-xs text-secondary">SCORE</view>
           </view>
         </view>
 
-        <view class="divider"></view>
+        <view class="divider mx-24"></view>
 
-        <view class="flex-between" style="margin-top: 20rpx">
-          <view class="text-desc">绩点: {{ item.gpa }}</view>
+        <view class="flex-between px-24 py-16">
+          <view class="text-sm text-regular">绩点: {{ item.gpa }}</view>
           <image
-            class="icon-arrow"
+            class="icon-arrow w-8 h-8"
             src="/static/icons/arrow-right.png"
             mode="aspectFit"
           ></image>
@@ -51,31 +64,34 @@
     </view>
 
     <!-- 空数据 -->
-    <empty v-else content="暂无成绩" />
+    <view class="px-24" v-else>
+      <empty content="暂无成绩" />
+    </view>
 
     <!-- 底部统计卡片 -->
-    <view
-      class="card mt-30"
-      style="display: flex; align-items: center; justify-content: space-between"
-    >
-      <view class="flex-center">
-        <image
-          src="/static/icons/star.png"
-          style="width: 80rpx; height: 80rpx; margin-right: 20rpx"
-          mode="aspectFit"
-        ></image>
-        <view>
-          <view class="text-desc">TOTAL GPA</view>
-          <view class="text-title" style="font-size: 48rpx; color: #3b82f6">{{
-            totalGpa
-          }}</view>
+    <view class="px-24 pb-32" v-if="gradeList.length > 0">
+      <view class="card rounded-xl shadow-sm hover-shadow p-24">
+        <view class="flex-between items-center">
+          <view class="flex-center">
+            <image
+              src="/static/icons/star.png"
+              class="w-20 h-20 mr-16"
+              mode="aspectFit"
+            ></image>
+            <view>
+              <view class="text-xs text-secondary">TOTAL GPA</view>
+              <view class="text-2xl font-bold text-primary">{{
+                totalGpa
+              }}</view>
+            </view>
+          </view>
+          <view class="text-right">
+            <view class="text-xs text-secondary">CREDITS</view>
+            <view class="text-xl font-bold text-primary"
+              >{{ totalCredits }} / {{ requiredCredits }}</view
+            >
+          </view>
         </view>
-      </view>
-      <view class="text-right">
-        <view class="text-desc">CREDITS</view>
-        <view class="text-title" style="font-size: 36rpx"
-          >{{ totalCredits }} / {{ requiredCredits }}</view
-        >
       </view>
     </view>
   </view>
@@ -167,8 +183,66 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
 
+.page-container {
+  min-height: 100vh;
+  padding-bottom: $spacing-96;
+}
 
+.top-tabs {
+  display: flex;
+  border-bottom: $border-width solid $border-light;
+  overflow-x: auto;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.top-tab {
+  flex: 1;
+  padding: $spacing-20 0;
+  font-size: $font-base;
+  color: $text-regular;
+  position: relative;
+  transition: all $transition-base;
+  min-width: 33.33%;
+}
+
+.top-tab.active {
+  color: $primary;
+  font-weight: $font-weight-medium;
+}
+
+.top-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background-color: $primary;
+  border-radius: 2rpx;
+}
+
+.card {
+  background: $bg-white;
+  transition: all $transition-base;
+}
+
+.divider {
+  height: $border-width;
+  background-color: $border-light;
+  margin: $spacing-16 0;
+}
+
+.icon-arrow {
+  transition: transform $transition-base;
+}
+
+.card:active .icon-arrow {
+  transform: translateX(8rpx);
+}
 </style>

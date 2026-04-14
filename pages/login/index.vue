@@ -1,33 +1,33 @@
 <template>
-  <view class="login-container flex flex-column items-center justify-center">
+  <view class="login-container flex flex-col flex-center">
     <!-- 顶部logo区域 -->
-    <view class="logo-area flex flex-column items-center mb-50">
-      <image src="/static/icons/wechat.png" class="wechat-logo mb-30" />
-      <text class="app-name text-content font-weight-medium"
+    <view class="logo-area flex-col flex-center mb-64 hover-scale">
+      <image src="/static/icons/wechat.png" class="wechat-logo mb-32" />
+      <text class="app-name text-2xl font-bold text-primary"
         >校园一站式服务</text
       >
     </view>
 
     <!-- 登录按钮区域 -->
-    <view class="login-btn-area w-full mb-50">
+    <view class="login-btn-area w-full mb-64">
       <button
-        class="wechat-login-btn flex items-center justify-center w-full rounded-full bg-success text-white font-content font-weight-medium"
+        class="wechat-login-btn flex-center w-full rounded-full bg-success text-white text-lg font-medium hover-scale"
         :loading="isLogging"
         @click="wechatLogin"
       >
-        <image src="/static/icons/微信.png" class="btn-icon mr-20" />
+        <image src="/static/icons/微信.png" class="btn-icon mr-16" />
         <text class="btn-text">微信登录</text>
       </button>
     </view>
 
     <!-- 底部文字区域 -->
-    <view class="bottom-text flex flex-wrap justify-center text-tip">
+    <view class="bottom-text flex-wrap flex-center text-sm text-secondary">
       <text>登录即表示同意</text>
-      <text class="link text-main mx-10" @click="showAgreement"
+      <text class="link text-primary mx-8 hover-scale" @click="showAgreement"
         >《用户协议》</text
       >
       <text>和</text>
-      <text class="link text-main mx-10" @click="showPrivacy"
+      <text class="link text-primary mx-8 hover-scale" @click="showPrivacy"
         >《隐私政策》</text
       >
     </view>
@@ -77,103 +77,88 @@ const showPrivacy = () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
 
 .login-container {
   height: 100vh;
-  background-color: $bg-gray;
-  padding: 0 $spacing-24;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 0 $spacing-32;
+  background: linear-gradient(135deg, #f8fafc 0%, #e3f2fd 100%);
 }
 
 .logo-area {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: $spacing-64;
+  transition: all $transition-base;
 }
 
 .wechat-logo {
-  width: 160rpx;
-  height: 160rpx;
+  width: $spacing-160;
+  height: $spacing-160;
   margin-bottom: $spacing-32;
-  border-radius: $border-radius-lg;
+  border-radius: $radius-xl;
   box-shadow: $shadow-md;
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: scale(1.05);
-    box-shadow: $shadow-lg;
-  }
+  transition: all $transition-base;
 }
 
 .app-name {
-  font-size: $font-title;
+  font-size: $font-2xl;
   font-weight: $font-weight-bold;
-  color: $text-title;
+  color: $text-primary;
   text-align: center;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
 }
 
 .login-btn-area {
   width: 100%;
-  margin-bottom: $spacing-64;
 }
 
 .wechat-login-btn {
-  width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
+  height: $spacing-88;
+  line-height: $spacing-88;
   background-color: $success-color;
   color: $text-white;
-  border-radius: 44rpx;
+  border-radius: $spacing-44;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: $font-content;
+  font-size: $font-lg;
   font-weight: $font-weight-medium;
-  transition: all 0.3s ease;
+  transition: all $transition-base;
+  box-shadow: $shadow-md;
+}
+
+.wechat-login-btn:active {
+  background-color: darken($success-color, 5%);
+  transform: scale(0.98);
   box-shadow: $shadow-sm;
-
-  &:hover {
-    background-color: darken($success-color, 5%);
-    transform: translateY(-2rpx);
-    box-shadow: $shadow-md;
-  }
-
-  &:active {
-    background-color: darken($success-color, 10%);
-    transform: translateY(0);
-  }
 }
 
 .btn-icon {
-  width: 40rpx;
-  height: 40rpx;
+  width: $spacing-40;
+  height: $spacing-40;
   margin-right: $spacing-16;
+  filter: brightness(0) invert(1);
 }
 
 .bottom-text {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  font-size: $font-tip;
-  color: $text-tip;
+  font-size: $font-sm;
+  color: $text-secondary;
   line-height: 1.4;
+  padding: 0 $spacing-16;
 }
 
 .link {
-  color: $main-color;
+  color: $primary;
   margin: 0 $spacing-8;
-  transition: color 0.3s ease;
+  transition: all $transition-base;
+  cursor: pointer;
+}
 
-  &:hover {
-    color: darken($main-color, 10%);
-    text-decoration: underline;
-  }
+.link:active {
+  text-decoration: underline;
 }
 </style>

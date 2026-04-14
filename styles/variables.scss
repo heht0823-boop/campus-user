@@ -1,26 +1,40 @@
-/* 主色 */
-$main-color: #1296db;
+/* 主色 - 校园青春主题 */
+$primary: #64b5f6;
+$main-color: #64b5f6;
+
+/* 辅助色 - 柔和点缀 */
+$accent-blue: #90caf9;
+$accent-pink: #f8bbd0;
+$accent-yellow: #fff3e0;
+$accent-green: #c8e6c9;
 
 /* 功能色 */
 $success-color: #4caf50;
-$warning-color: #ff9800;
-$error-color: #ff5252;
-$info-color: #2196f3;
+$warning-color: #ffb74d;
+$error-color: #ff8a80;
+$info-color: #64b5f6;
 
 /* 文字颜色 */
-$text-title: #333;
-$text-desc: #666;
-$text-tip: #999;
+$text-primary: #333;
+$text-regular: #666;
+$text-secondary: #999;
+$text-placeholder: #c0c0c0;
 $text-white: #fff;
 $text-success: $success-color;
 $text-warning: $warning-color;
 $text-error: $error-color;
 $text-info: $info-color;
-$text-main: $text-title;
+$text-main: $primary;
+$text-title: $text-primary;
+$text-desc: $text-regular;
+$text-tip: $text-secondary;
 
 /* 背景色 */
-$bg-main: $main-color;
-$bg-light: #e8f4f8;
+$bg-primary: $primary;
+$bg-main: $primary;
+$bg-page: #f8fafc;
+$bg-card: #fff;
+$bg-light: #e3f2fd;
 $bg-gray: #f5f5f5;
 $bg-white: #fff;
 $bg-success: #e8f5e8;
@@ -28,46 +42,72 @@ $bg-warning: #fff3e0;
 $bg-error: #ffebee;
 $bg-info: #e3f2fd;
 
-/* 字体 */
-$font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-$font-size-xl: 36rpx;
-$font-size-lg: 32rpx;
-$font-size-md: 28rpx;
-$font-size-sm: 24rpx;
+/* 字体 - 年轻化校园感 */
+$font-family: "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
 $font-size-xs: 20rpx;
+$font-size-sm: 24rpx;
+$font-size-base: 28rpx;
+$font-size-lg: 32rpx;
+$font-size-xl: 36rpx;
+$font-size-2xl: 40rpx;
 $font-weight-normal: 400;
 $font-weight-medium: 500;
-$font-weight-bold: 700;
+$font-weight-bold: 600;
 
 /* 字体别名 */
 $font-title: $font-size-xl;
-$font-content: $font-size-lg;
-$font-desc: $font-size-md;
-$font-tip: $font-size-sm;
+$font-subtitle: $font-size-lg;
+$font-content: $font-size-base;
+$font-desc: $font-size-sm;
+$font-tip: $font-size-xs;
+$font-size-md: $font-size-base;
 
-/* 间距 */
+/* 间距 - 8px 栅格系统，充足留白 */
+$spacing-4: 4rpx;
 $spacing-8: 8rpx;
-$spacing-10: 10rpx;
 $spacing-12: 12rpx;
 $spacing-16: 16rpx;
 $spacing-20: 20rpx;
 $spacing-24: 24rpx;
-$spacing-30: 30rpx;
+$spacing-28: 28rpx;
 $spacing-32: 32rpx;
+$spacing-40: 40rpx;
 $spacing-48: 48rpx;
+$spacing-56: 56rpx;
 $spacing-64: 64rpx;
+$spacing-72: 72rpx;
+$spacing-80: 80rpx;
 $spacing-96: 96rpx;
+$spacing-120: 120rpx;
+$spacing-160: 160rpx;
 
-/* 尺寸 */
-$border-radius-sm: 8rpx;
-$border-radius-md: 16rpx;
-$border-radius-lg: 24rpx;
-$border-radius-full: 50%;
-$shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-$shadow-md: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
-$shadow-lg: 0 8rpx 32rpx rgba(0, 0, 0, 0.12);
+/* 尺寸 - 柔和圆角 */
+$radius-sm: 12rpx;
+$radius-md: 16rpx;
+$radius-lg: 20rpx;
+$radius-xl: 24rpx;
+$radius-full: 50%;
+$border-radius-sm: $radius-sm;
+$border-radius-md: $radius-md;
+$border-radius-lg: $radius-lg;
+$border-radius-xl: $radius-xl;
+$border-radius-full: $radius-full;
+
+/* 阴影 - 轻阴影，营造柔和感 */
+$shadow-sm: 0 2rpx 8rpx rgba(100, 181, 246, 0.1);
+$shadow-md: 0 4rpx 16rpx rgba(100, 181, 246, 0.15);
+$shadow-lg: 0 8rpx 24rpx rgba(100, 181, 246, 0.2);
+
+/* 边框 */
 $border-width: 1rpx;
-$border-color: #f0f0f0;
+$border-base: #e3f2fd;
+$border-light: #f0f9ff;
+$border-color: #e3f2fd;
+
+/* 过渡 - 适度优雅的动画 */
+$transition-base: all 0.3s ease;
+$transition-fast: all 0.2s ease;
+$transition-slow: all 0.5s ease;
 
 /* 断点 */
 $breakpoint-xs: 320px;

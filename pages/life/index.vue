@@ -1,66 +1,79 @@
 <template>
-  <view class="page-container">
-    <view class="top-tabs">
+  <view class="page-container bg-page">
+    <!-- 顶部导航栏 -->
+    <view class="top-tabs bg-white shadow-sm">
       <view
-        class="top-tab"
+        class="top-tab flex-center"
         :class="activeTab === 0 ? 'active' : ''"
         @click="switchTab"
         :data-index="0"
-        >全部</view
       >
+        全部
+      </view>
       <view
-        class="top-tab"
+        class="top-tab flex-center"
         :class="activeTab === 1 ? 'active' : ''"
         @click="switchTab"
         :data-index="1"
-        >失物招领</view
       >
+        失物招领
+      </view>
       <view
-        class="top-tab"
+        class="top-tab flex-center"
         :class="activeTab === 2 ? 'active' : ''"
         @click="switchTab"
         :data-index="2"
-        >校园跑腿</view
       >
+        校园跑腿
+      </view>
       <view
-        class="top-tab"
+        class="top-tab flex-center"
         :class="activeTab === 3 ? 'active' : ''"
         @click="switchTab"
         :data-index="3"
-        >二手交易</view
       >
-    </view>
-
-    <view class="mt-20" v-if="isLoading">
-      <view class="loading-container flex-center">
-        <text class="loading-text text-tip">加载中...</text>
+        二手交易
       </view>
     </view>
 
-    <view class="mt-20" v-else>
+    <!-- 加载状态 -->
+    <view class="px-24 py-32" v-if="isLoading">
+      <view class="loading-container flex-center">
+        <text class="loading-text text-secondary">加载中...</text>
+      </view>
+    </view>
+
+    <!-- 内容区域 -->
+    <view class="px-24 py-16" v-else>
       <view v-if="combineList.length === 0">
         <empty content="暂未更多内容推荐" />
       </view>
 
       <view v-else>
         <!-- 统一渲染所有数据，通过条件判断显示 -->
-        <card
+        <view
           v-for="(item, index) in combineList"
           :key="item.id || index"
-          :item="item"
-          @click="goDetail"
           v-show="
             activeTab === 0 ||
             (activeTab === 1 && item.source_type === 'lost_found') ||
             (activeTab === 2 && item.source_type === 'errand') ||
             (activeTab === 3 && item.source_type === 'secondhand')
           "
-        />
+          class="mb-20 hover-shadow"
+        >
+          <card :item="item" @click="goDetail" class="rounded-xl shadow-sm" />
+        </view>
       </view>
     </view>
 
-    <view class="publish-btn flex-center" @click="goPublish">
-      <image src="/static/icons/add.png" class="icon-add"></image>
+    <!-- 发布按钮 -->
+    <view class="publish-btn flex-center hover-scale" @click="goPublish">
+      <image
+        src="/static/icons/add.png"
+        class="icon-add"
+        mode="aspectFit"
+      ></image>
     </view>
   </view>
 </template>
@@ -79,13 +92,6 @@ const isLoading = ref(false);
 const combineList = computed(() => {
   return homeStore.combineList;
 });
-// 获取项目类型
-const getItemType = (item) => {
-  if (item.type !== undefined) return item.type === 0 ? "捡到" : "丢失";
-  if (item.errand_type) return item.errand_type;
-  if (item.category) return item.category;
-  return "其他";
-};
 
 // 切换标签
 const switchTab = (e) => {
@@ -135,8 +141,48 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
+
+.page-container {
+  min-height: 100vh;
+}
+
+.top-tabs {
+  display: flex;
+  border-bottom: $border-width solid $border-light;
+  overflow-x: auto;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.top-tab {
+  flex: 1;
+  padding: $spacing-20 0;
+  font-size: $font-base;
+  color: $text-regular;
+  position: relative;
+  transition: all $transition-base;
+  min-width: 25%;
+}
+
+.top-tab.active {
+  color: $primary;
+  font-weight: $font-weight-medium;
+}
+
+.top-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background-color: $primary;
+  border-radius: 2rpx;
+}
 
 .publish-btn {
   position: fixed;
@@ -144,16 +190,25 @@ onMounted(() => {
   bottom: 160rpx;
   width: 100rpx;
   height: 100rpx;
-  background-color: $main-color;
+  background-color: $primary;
   border-radius: $border-radius-full;
   z-index: 999;
+  box-shadow: $shadow-lg;
+  transition: all $transition-base;
+}
+
+.publish-btn:active {
+  transform: scale(0.95);
+  box-shadow: $shadow-md;
+}
+
+.icon-add {
+  width: 48rpx;
+  height: 48rpx;
+  filter: brightness(0) invert(1);
 }
 
 .loading-container {
   padding: 100rpx 0;
-}
-
-.card {
-  background-color: $bg-white;
 }
 </style>

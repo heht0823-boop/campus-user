@@ -1,13 +1,13 @@
 <template>
-  <view class="menu-list">
+  <view class="menu-list hover-shadow">
     <view
-      class="menu-list__item"
+      class="menu-list__item hover-scale"
       v-for="item in menuItems"
       :key="item.id"
       @click="handleItemClick(item.path)"
     >
       <view class="menu-list__left">
-        <view class="menu-list__icon">
+        <view class="menu-list__icon hover-scale">
           <image
             :src="item.icon"
             class="menu-list__icon-img"
@@ -40,29 +40,23 @@ const handleItemClick = (path) => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
 
 .menu-list {
   background: $bg-white;
-  border-radius: $border-radius-lg;
-  margin-bottom: $spacing-16;
+  border-radius: $border-radius-xl;
   box-shadow: $shadow-sm;
   overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.menu-list--hover {
-  box-shadow: $shadow-md;
+  transition: all $transition-base;
 }
 
 .menu-list__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: $spacing-24;
-  border-bottom: $border-width solid $border-color;
-  transition: all 0.3s ease;
+  padding: $spacing-28;
+  border-bottom: $border-width solid $border-light;
+  transition: all $transition-base;
   cursor: pointer;
 }
 
@@ -70,14 +64,8 @@ const handleItemClick = (path) => {
   border-bottom: none;
 }
 
-.menu-list__item--hover {
+.menu-list__item:active {
   background-color: $bg-light;
-  padding-left: $spacing-32;
-}
-
-.menu-list__item--active {
-  background-color: $bg-light;
-  transform: scale(0.98);
 }
 
 .menu-list__left {
@@ -86,52 +74,54 @@ const handleItemClick = (path) => {
 }
 
 .menu-list__icon {
-  width: 64rpx;
-  height: 64rpx;
+  width: 72rpx;
+  height: 72rpx;
   background: $bg-light;
   border-radius: $border-radius-md;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: $spacing-16;
-  transition: all 0.3s ease;
+  margin-right: $spacing-20;
   box-shadow: $shadow-sm;
+  transition: all $transition-base;
 }
 
-.menu-list__item--hover .menu-list__icon {
+.menu-list__item:active .menu-list__icon {
   transform: scale(1.05);
-  background: $bg-main;
+  background: $bg-primary;
   box-shadow: $shadow-md;
 }
 
-.menu-list__icon-img {
-  width: 32rpx;
-  height: 32rpx;
-  transition: all 0.3s ease;
-}
-
-.menu-list__item--hover .menu-list__icon-img {
+.menu-list__item:active .menu-list__icon-img {
   filter: brightness(0) invert(1);
   transform: scale(1.1);
 }
 
-.menu-list__text {
-  font-size: $font-content;
-  color: $text-title;
-  transition: color 0.3s ease;
+.menu-list__icon-img {
+  width: 36rpx;
+  height: 36rpx;
+  transition: all $transition-base;
 }
 
-.menu-list__item--hover .menu-list__text {
-  color: $main-color;
+.menu-list__text {
+  font-size: $font-content;
+  color: $text-primary;
+  font-weight: $font-weight-medium;
+  transition: color $transition-base;
+}
+
+.menu-list__item:active .menu-list__text {
+  color: $primary;
 }
 
 .menu-list__arrow {
-  width: 24rpx;
-  height: 24rpx;
-  transition: transform 0.3s ease;
+  width: 28rpx;
+  height: 28rpx;
+  transition: transform $transition-base;
+  flex-shrink: 0;
 }
 
-.menu-list__item--hover .menu-list__arrow {
-  transform: translateX(8rpx) rotate(3deg);
+.menu-list__item:active .menu-list__arrow {
+  transform: translateX(8rpx);
 }
 </style>

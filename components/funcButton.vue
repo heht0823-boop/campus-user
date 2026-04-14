@@ -45,47 +45,33 @@ const handleClick = () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
 
 .func-button {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: $spacing-24;
-  border-radius: $border-radius-lg;
+  border-radius: $border-radius-xl;
   background: $bg-white;
-  border: $border-width solid $border-color;
-  transition: all 0.3s ease;
+  border: $border-width solid $border-light;
+  transition: all $transition-base;
   cursor: pointer;
-  margin-bottom: $spacing-16;
   box-shadow: $shadow-sm;
 
-  &:hover {
-    background: $bg-light;
-    border-color: $main-color;
-    transform: translateY(-2rpx);
-    box-shadow: $shadow-md;
-  }
-
   &:active {
-    background: $bg-main;
-    color: $text-white;
+    background: $bg-light;
+    border-color: $primary;
     transform: translateY(0);
   }
 
   &--primary {
-    background: $bg-main;
+    background: $bg-primary;
     color: $text-white;
-    border-color: $main-color;
-
-    &:hover {
-      background: darken($bg-main, 5%);
-      box-shadow: $shadow-md;
-    }
+    border-color: $primary;
 
     &:active {
-      background: darken($bg-main, 10%);
+      background: darken($bg-primary, 5%);
     }
   }
 
@@ -102,7 +88,7 @@ const handleClick = () => {
   }
 
   &--md {
-    padding: $spacing-24;
+    padding: $spacing-28;
 
     .func-button__title {
       font-size: $font-content;
@@ -117,7 +103,7 @@ const handleClick = () => {
     padding: $spacing-32;
 
     .func-button__title {
-      font-size: $font-title;
+      font-size: $font-xl;
     }
 
     .func-button__desc {
@@ -133,32 +119,32 @@ const handleClick = () => {
 .func-button__title {
   font-weight: $font-weight-medium;
   margin-bottom: $spacing-8;
-  transition: all 0.3s ease;
+  transition: all $transition-base;
 }
 
 .func-button__desc {
-  color: $text-desc;
-  transition: all 0.3s ease;
+  color: $text-regular;
+  transition: all $transition-base;
   line-height: 1.4;
 }
 
 .func-button__arrow {
-  width: 24rpx;
-  height: 24rpx;
-  transition: all 0.3s ease;
+  width: 28rpx;
+  height: 28rpx;
+  transition: all $transition-base;
   margin-left: $spacing-16;
+  flex-shrink: 0;
 }
 
-.func-button--active .func-button__title,
-.func-button--active .func-button__desc {
-  color: $text-white;
+.func-button--primary .func-button__desc {
+  color: rgba(255, 255, 255, 0.85);
 }
 
-.func-button--active .func-button__arrow {
+.func-button--primary .func-button__arrow {
   filter: brightness(0) invert(1);
 }
 
-.func-button--hover .func-button__arrow {
-  transform: translateX(4rpx);
+.func-button:active .func-button__arrow {
+  transform: translateX(8rpx);
 }
 </style>

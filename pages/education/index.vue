@@ -1,102 +1,133 @@
 <template>
-  <view class="page-container">
-    <view class="top-tabs">
+  <view class="page-container bg-page">
+    <!-- 顶部导航栏 -->
+    <view class="top-tabs bg-white shadow-sm">
       <view
-        class="top-tab"
+        class="top-tab flex-center"
         :class="activeTab === 0 ? 'active' : ''"
         @click="switchTab"
         :data-index="0"
-        >课表查询</view
       >
+        课表查询
+      </view>
       <view
-        class="top-tab"
+        class="top-tab flex-center"
         :class="activeTab === 1 ? 'active' : ''"
         @click="switchTab"
         :data-index="1"
-        >成绩查询</view
       >
+        成绩查询
+      </view>
       <view
-        class="top-tab"
+        class="top-tab flex-center"
         :class="activeTab === 2 ? 'active' : ''"
         @click="switchTab"
         :data-index="2"
-        >考试安排</view
       >
+        考试安排
+      </view>
       <view
-        class="top-tab"
+        class="top-tab flex-center"
         :class="activeTab === 3 ? 'active' : ''"
         @click="switchTab"
         :data-index="3"
-        >教务公告</view
       >
-    </view>
-
-    <view class="card mt-20">
-      <view class="flex-between items-center mb-20">
-        <text class="text-title">今日课表</text>
-        <text class="text-desc"
-          >{{ todayInfo.weekText }} · {{ todayInfo.weekNum }}</text
-        >
-      </view>
-
-      <view class="mb-30">
-        <text class="text-main text-content">正在上课</text>
-        <view class="flex items-center mt-10">
-          <text class="text-content font-weight-bold">{{
-            currentCourse.name
-          }}</text>
-          <text class="text-desc ml-20">{{ currentCourse.room }}</text>
-        </view>
-        <text class="text-tip mt-10">{{ currentCourse.time }}</text>
-      </view>
-
-      <view>
-        <text class="text-main text-content">下一节课</text>
-        <view class="flex items-center mt-10">
-          <text class="text-content font-weight-bold">{{
-            nextCourse.name
-          }}</text>
-          <text class="text-desc ml-20">{{ nextCourse.room }}</text>
-        </view>
-        <text class="text-tip mt-10">{{ nextCourse.time }}</text>
+        教务公告
       </view>
     </view>
 
-    <view class="card mt-20">
-      <text class="text-title mb-30">教务工具</text>
-      <view class="grid-container flex flex-wrap justify-between">
-        <view
-          class="grid-item flex flex-column items-center mb-30"
-          v-for="(item, index) in toolList"
-          :key="index"
-          @click="goPage"
-          :data-url="item.path"
-        >
-          <view class="icon-box rounded-full bg-light flex-center">
-            <image :src="item.icon" class="icon-img" mode="aspectFit"></image>
+    <!-- 今日课表卡片 -->
+    <view class="px-24 py-16">
+      <view class="card rounded-xl shadow-sm hover-shadow mb-24">
+        <view class="flex-between items-center mb-20 px-24 py-20">
+          <text class="text-xl font-bold text-primary">今日课表</text>
+          <text class="text-sm text-regular"
+            >{{ todayInfo.weekText }} · {{ todayInfo.weekNum }}</text
+          >
+        </view>
+
+        <view class="px-24 pb-24">
+          <view class="mb-32 p-20 rounded-lg bg-light">
+            <text class="text-main text-base font-medium">正在上课</text>
+            <view class="flex items-center mt-12">
+              <text class="text-base font-bold text-primary">{{
+                currentCourse.name
+              }}</text>
+              <text class="text-sm text-regular ml-16">{{
+                currentCourse.room
+              }}</text>
+            </view>
+            <text class="text-xs text-secondary mt-12">{{
+              currentCourse.time
+            }}</text>
           </view>
-          <text class="text-content mt-10">{{ item.title }}</text>
-          <text class="text-tip mt-10">{{ item.desc }}</text>
+
+          <view class="p-20 rounded-lg bg-accent-blue/10">
+            <text class="text-main text-base font-medium">下一节课</text>
+            <view class="flex items-center mt-12">
+              <text class="text-base font-bold text-primary">{{
+                nextCourse.name
+              }}</text>
+              <text class="text-sm text-regular ml-16">{{
+                nextCourse.room
+              }}</text>
+            </view>
+            <text class="text-xs text-secondary mt-12">{{
+              nextCourse.time
+            }}</text>
+          </view>
         </view>
       </view>
     </view>
 
-    <view class="card mt-16">
-      <text class="text-title mb-24">常用功能</text>
-      <view class="common-func w-full">
-        <func-button
-          v-for="(item, index) in funcList"
-          :key="index"
-          :title="item.title"
-          :desc="item.desc"
-          :variant="item.type === 'main' ? 'primary' : 'default'"
-          size="md"
-          @click="goPage(item.path)"
-        />
+    <!-- 教务工具 -->
+    <view class="px-24 pb-16">
+      <view class="card rounded-xl shadow-sm hover-shadow mb-24">
+        <text class="text-xl font-bold text-primary px-24 py-20">教务工具</text>
+        <view class="grid-container px-24 pb-24">
+          <view
+            class="grid-item flex-col-center hover-scale"
+            v-for="(item, index) in toolList"
+            :key="index"
+            @click="goPage(item.path)"
+          >
+            <view
+              class="icon-box rounded-full bg-light flex-center shadow-sm hover-shadow"
+            >
+              <image :src="item.icon" class="icon-img" mode="aspectFit"></image>
+            </view>
+            <text class="text-base font-medium mt-12 text-primary">{{
+              item.title
+            }}</text>
+            <text class="text-xs text-secondary mt-8 text-center">{{
+              item.desc
+            }}</text>
+          </view>
+        </view>
       </view>
     </view>
 
-    <view class="text-tip text-center mt-24 mb-48">
+    <!-- 常用功能 -->
+    <view class="px-24 pb-24">
+      <view class="card rounded-xl shadow-sm hover-shadow">
+        <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
+        <view class="common-func px-24 pb-24">
+          <func-button
+            v-for="(item, index) in funcList"
+            :key="index"
+            :title="item.title"
+            :desc="item.desc"
+            :variant="item.type === 'main' ? 'primary' : 'default'"
+            size="md"
+            @click="goPage(item.path)"
+            class="mb-16 hover-scale"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部提示 -->
+    <view class="text-xs text-secondary text-center mb-48">
       所有数据来自教务系统，线下核对为准
     </view>
   </view>
@@ -201,35 +232,78 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
+
+.page-container {
+  min-height: 100vh;
+}
+
+.top-tabs {
+  display: flex;
+  border-bottom: $border-width solid $border-light;
+  overflow-x: auto;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.top-tab {
+  flex: 1;
+  padding: $spacing-20 0;
+  font-size: $font-base;
+  color: $text-regular;
+  position: relative;
+  transition: all $transition-base;
+  min-width: 25%;
+}
+
+.top-tab.active {
+  color: $primary;
+  font-weight: $font-weight-medium;
+}
+
+.top-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background-color: $primary;
+  border-radius: 2rpx;
+}
+
+.card {
+  background: $bg-white;
+  transition: all $transition-base;
+}
 
 .grid-container {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-around;
+  justify-content: space-between;
 }
 
 .grid-item {
-  width: 45%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  width: 48%;
   margin-bottom: $spacing-24;
-  transition: all 0.3s ease;
-}
-
-.grid-item:hover {
-  transform: translateY(-4rpx);
+  transition: all $transition-base;
 }
 
 .icon-box {
-  width: 120rpx;
-  height: 120rpx;
+  width: 128rpx;
+  height: 128rpx;
+  transition: all $transition-base;
 }
 
 .icon-img {
-  width: 60rpx;
-  height: 60rpx;
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.common-func {
+  width: 100%;
 }
 </style>

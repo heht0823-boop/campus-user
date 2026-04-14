@@ -1,11 +1,11 @@
 <template>
-  <view class="page-container">
+  <view class="page-container bg-page">
     <!-- 顶部标签栏 -->
-    <view class="top-tabs">
+    <view class="top-tabs bg-white shadow-sm">
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="top-tab"
+        class="top-tab flex-center"
         :class="{ active: activeTab === index }"
         @click="switchTab(index)"
       >
@@ -14,93 +14,113 @@
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="cardStore.isLoading" class="loading-container">
-      <text>加载中...</text>
+    <view
+      v-if="cardStore.isLoading"
+      class="loading-container flex-center py-64"
+    >
+      <text class="text-secondary">加载中...</text>
     </view>
 
     <!-- 卡片信息 -->
-    <view v-else-if="activeTab === 0">
-      <view class="card card-main">
-        <view class="flex-between">
-          <text class="text-title" style="color: #fff">校园卡余额</text>
-          <text class="text-content" style="color: #fff">{{
+    <view v-else-if="activeTab === 0" class="px-24 py-16">
+      <view class="card-main rounded-xl shadow-md hover-shadow mb-24">
+        <view class="flex-between px-24 py-20">
+          <text class="text-lg font-medium text-white">校园卡余额</text>
+          <text class="text-base text-white">{{
             cardStore.cardInfo?.card_no || "加载中"
           }}</text>
         </view>
-        <view class="mt-30">
-          <text style="font-size: 60rpx; font-weight: bold; color: #fff"
+        <view class="px-24 py-16">
+          <text class="text-3xl font-bold text-white"
             >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
           >
         </view>
-        <view class="flex-between mt-30">
-          <view class="btn-small bg-white text-main" @click="goRecharge">
+        <view class="flex-between px-24 pb-24">
+          <view
+            class="btn-small bg-white text-primary rounded-lg px-24 py-12 font-medium hover-scale"
+            @click="goRecharge"
+          >
             立即充值
           </view>
-          <text class="text-content" style="color: #fff">{{
+          <text class="text-base text-white">{{
             cardStore.cardInfo?.status_text || "加载中"
           }}</text>
         </view>
       </view>
 
       <!-- 常用功能 -->
-      <view class="card">
-        <text class="text-title">常用功能</text>
-        <view class="divider mt-20"></view>
-        <view class="flex-between mt-30">
-          <view class="flex-center flex-1" @click="goRecord">
+      <view class="card rounded-xl shadow-sm hover-shadow">
+        <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
+        <view class="divider mx-24"></view>
+        <view class="flex justify-around px-24 py-24">
+          <view
+            class="flex-center flex-col items-center hover-scale"
+            @click="goRecord"
+          >
             <image
               src="/static/icons/functionIcon/交易记录.png"
-              class="icon-add"
+              class="icon-add w-16 h-16 mb-8"
+              mode="aspectFit"
             ></image>
-            <text class="text-desc ml-10">交易记录</text>
+            <text class="text-sm text-regular">交易记录</text>
           </view>
-          <view class="flex-center flex-1">
+          <view class="flex-center flex-col items-center hover-scale">
             <image
               src="/static/icons/functionIcon/付款码.png"
-              class="icon-add"
+              class="icon-add w-16 h-16 mb-8"
+              mode="aspectFit"
             ></image>
-            <text class="text-desc ml-10">付款码</text>
+            <text class="text-sm text-regular">付款码</text>
           </view>
-          <view class="flex-center flex-1" @click="handleReportLoss">
+          <view
+            class="flex-center flex-col items-center hover-scale"
+            @click="handleReportLoss"
+          >
             <image
               src="/static/icons/functionIcon/挂失卡.png"
-              class="icon-add"
+              class="icon-add w-16 h-16 mb-8"
+              mode="aspectFit"
             ></image>
-            <text class="text-desc ml-10">挂失卡</text>
+            <text class="text-sm text-regular">挂失卡</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- 消费统计 -->
-    <view v-else-if="activeTab === 1" class="card stat-card">
-      <text class="text-title">本月消费</text>
-      <view class="divider mt-20"></view>
-      <view class="flex-between stat-item">
-        <text class="text-desc">总支出</text>
-        <text class="text-main"
-          >¥{{ cardStore.monthStatistics?.total || "0.00" }}</text
-        >
-      </view>
-      <view class="flex-between stat-item">
-        <text class="text-desc">食堂消费</text>
-        <text class="text-content"
-          >¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text
-        >
-      </view>
-      <view class="flex-between stat-item">
-        <text class="text-desc">超市消费</text>
-        <text class="text-content"
-          >¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text
-        >
-      </view>
+    <view v-else-if="activeTab === 1" class="px-24 py-16">
+      <view class="card rounded-xl shadow-sm hover-shadow">
+        <text class="text-xl font-bold text-primary px-24 py-20">本月消费</text>
+        <view class="divider mx-24"></view>
+        <view class="px-24 py-16">
+          <view class="flex-between stat-item py-16 border-bottom border-light">
+            <text class="text-base text-regular">总支出</text>
+            <text class="text-xl font-bold text-primary"
+              >¥{{ cardStore.monthStatistics?.total || "0.00" }}</text
+            >
+          </view>
+          <view class="flex-between stat-item py-16 border-bottom border-light">
+            <text class="text-base text-regular">食堂消费</text>
+            <text class="text-lg text-regular"
+              >¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text
+            >
+          </view>
+          <view class="flex-between stat-item py-16">
+            <text class="text-base text-regular">超市消费</text>
+            <text class="text-lg text-regular"
+              >¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text
+            >
+          </view>
+        </view>
 
-      <empty
-        v-if="
-          !cardStore.monthStatistics || cardStore.monthStatistics.total == 0
-        "
-        content="本月暂无消费"
-      />
+        <empty
+          v-if="
+            !cardStore.monthStatistics || cardStore.monthStatistics.total == 0
+          "
+          content="本月暂无消费"
+          class="py-32"
+        />
+      </view>
     </view>
   </view>
 </template>
@@ -164,42 +184,72 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
-.card-main {
-  background-color: #1296db;
-  color: #fff;
-  margin: 20rpx;
-  padding: 30rpx;
-  border-radius: 20rpx;
-  box-shadow: $shadow-md;
-  transition: all 0.3s ease;
+@import "@/styles/index.scss";
+
+.page-container {
+  min-height: 100vh;
+  padding-bottom: $spacing-96;
 }
 
-.card-main:hover {
-  transform: translateY(-4rpx);
-  box-shadow: $shadow-lg;
-}
-
-.loading-container {
+.top-tabs {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 100rpx 0;
-  color: $text-tip;
+  border-bottom: $border-width solid $border-light;
+  overflow-x: auto;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
-// 消费统计卡片样式
-.stat-card {
-  margin-top: 20rpx;
+.top-tab {
+  flex: 1;
+  padding: $spacing-20 0;
+  font-size: $font-base;
+  color: $text-regular;
+  position: relative;
+  transition: all $transition-base;
+  min-width: 50%;
 }
 
-.stat-item {
-  padding: 15rpx 0;
-  border-bottom: 1rpx solid $border-color;
+.top-tab.active {
+  color: $primary;
+  font-weight: $font-weight-medium;
 }
 
-.stat-item:last-child {
-  border-bottom: none;
+.top-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background-color: $primary;
+  border-radius: 2rpx;
+}
+
+.card-main {
+  background: linear-gradient(135deg, $primary 0%, $accent-blue 100%);
+  color: $text-white;
+  transition: all $transition-base;
+}
+
+.card {
+  background: $bg-white;
+  transition: all $transition-base;
+}
+
+.divider {
+  height: $border-width;
+  background-color: $border-light;
+  margin: $spacing-16 0;
+}
+
+.btn-small {
+  transition: all $transition-base;
+}
+
+.btn-small:active {
+  transform: scale(0.98);
 }
 </style>

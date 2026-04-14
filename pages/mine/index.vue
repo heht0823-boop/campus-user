@@ -1,30 +1,43 @@
 <template>
-  <view class="page-container bg-gray">
+  <view class="page-container bg-page">
     <!-- 加载状态 -->
-    <view v-if="userStore.isLoading" class="loading-container">
-      <text>加载中...</text>
+    <view v-if="userStore.isLoading" class="loading-container flex-center">
+      <text class="text-secondary">加载中...</text>
     </view>
 
-    <view v-else class="content-wrapper p-16">
+    <view v-else class="content-wrapper px-24 py-16">
       <!-- 用户信息卡片 -->
-      <user-card :user-info="userInfo" @auth-click="goToIdentify" />
+      <view class="mb-24 hover-shadow">
+        <user-card :user-info="userInfo" @auth-click="goToIdentify" />
+      </view>
 
       <!-- 数据统计 -->
-      <stat-card :stats="statList" />
+      <view class="mb-24 hover-shadow">
+        <stat-card :stats="statList" />
+      </view>
 
       <!-- 功能菜单 -->
-      <menu-list :menu-items="menuList" @item-click="goPage" />
+      <view class="mb-24 hover-shadow">
+        <Menu-list :menu-items="menuList" @item-click="goPage" />
+      </view>
 
       <!-- 帮助客服 -->
-      <menu-list :menu-items="helpList" @item-click="goPage" />
+      <view class="mb-32 hover-shadow">
+        <Menu-list :menu-items="helpList" @item-click="goPage" />
+      </view>
 
       <!-- 退出登录 -->
-      <view class="logout-box mt-32">
-        <view class="btn btn-error" @click="logout">退出登录</view>
+      <view class="logout-box mb-32">
+        <view
+          class="btn btn-error rounded-xl text-center py-24 text-lg font-medium hover-scale"
+          @click="logout"
+        >
+          退出登录
+        </view>
       </view>
 
       <!-- 版本 -->
-      <view class="text-tip text-center mt-24 mb-48">
+      <view class="text-secondary text-center mb-48">
         加里敦大学 · Version 1.0.0
       </view>
     </view>
@@ -38,7 +51,7 @@ import { useUserStore } from "@/store/user";
 import { useAuthStore } from "@/store/auth";
 import userCard from "@/components/userCard.vue";
 import statCard from "@/components/statCard.vue";
-import menuList from "@/components/menuList.vue";
+import MenuList from "@/components/menuList.vue";
 
 // 用户 store
 const userStore = useUserStore();
@@ -143,33 +156,16 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
 
 .page-container {
   min-height: 100vh;
-  padding-bottom: 96rpx;
-}
-
-.logout-box {
-  padding: 0 $spacing-24;
-}
-
-.logout-box .btn {
-  transition: all 0.3s ease;
-}
-
-.logout-box .btn:active {
-  transform: scale(0.98);
-  opacity: 0.9;
+  padding-bottom: $spacing-96;
 }
 
 .loading-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 200rpx;
-  color: $text-tip;
+  height: $spacing-200;
+  color: $text-secondary;
   animation: pulse 1.5s infinite;
 }
 

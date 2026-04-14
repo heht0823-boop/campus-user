@@ -1,8 +1,8 @@
 <template>
-  <view class="user-card">
+  <view class="user-card hover-shadow">
     <view class="user-card__content">
       <image
-        class="user-card__avatar"
+        class="user-card__avatar hover-scale"
         :src="userInfo?.avatar || '/static/icons/avatar.png'"
         mode="aspectFill"
       ></image>
@@ -13,7 +13,7 @@
           {{ userInfo?.college || "加载中" }}</text
         >
         <text
-          class="user-card__auth"
+          class="user-card__auth hover-scale"
           :class="{ 'user-card__auth--verified': userInfo?.is_verified }"
           @click="handleAuthClick"
         >
@@ -40,21 +40,14 @@ const handleAuthClick = () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
 
 .user-card {
   background: $bg-white;
-  border-radius: $border-radius-lg;
-  padding: $spacing-24;
-  margin-bottom: $spacing-16;
+  border-radius: $border-radius-xl;
+  padding: $spacing-32;
   box-shadow: $shadow-sm;
-  transition: all 0.3s ease;
-}
-
-.user-card--hover {
-  box-shadow: $shadow-md;
-  transform: translateY(-2rpx);
+  transition: all $transition-base;
 }
 
 .user-card__content {
@@ -63,17 +56,11 @@ const handleAuthClick = () => {
 }
 
 .user-card__avatar {
-  width: 96rpx;
-  height: 96rpx;
+  width: 112rpx;
+  height: 112rpx;
   border-radius: $border-radius-full;
-  box-shadow: $shadow-sm;
-  transition: all 0.3s ease;
-  margin-right: $spacing-24;
-}
-
-.user-card__avatar--hover {
-  transform: scale(1.05);
   box-shadow: $shadow-md;
+  margin-right: $spacing-28;
 }
 
 .user-card__info {
@@ -83,42 +70,33 @@ const handleAuthClick = () => {
 }
 
 .user-card__name {
-  font-size: $font-title;
+  font-size: $font-xl;
   font-weight: $font-weight-bold;
-  color: $text-title;
-  margin-bottom: $spacing-8;
+  color: $text-primary;
+  margin-bottom: $spacing-12;
 }
 
 .user-card__detail {
   font-size: $font-desc;
-  color: $text-desc;
-  margin-bottom: $spacing-8;
+  color: $text-regular;
+  margin-bottom: $spacing-12;
+  line-height: 1.4;
 }
 
 .user-card__auth {
   font-size: $font-tip;
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
+  padding: 6rpx 16rpx;
+  border-radius: $border-radius-md;
   background: $bg-light;
-  color: $main-color;
+  color: $primary;
   display: inline-block;
-  transition: all 0.3s ease;
   cursor: pointer;
   width: fit-content;
-
-  &:hover {
-    background: $bg-main;
-    color: $text-white;
-  }
+  font-weight: $font-weight-medium;
 
   &--verified {
     background: $bg-success;
     color: $success-color;
-
-    &:hover {
-      background: $success-color;
-      color: $text-white;
-    }
   }
 }
 </style>

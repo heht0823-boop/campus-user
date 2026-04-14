@@ -1,89 +1,112 @@
 <template>
-  <view class="page-container">
+  <view class="page-container bg-page">
     <!-- 学期选择 -->
-    <view class="semester-bar">
+    <view class="semester-bar bg-white shadow-sm">
       <picker
         mode="selector"
         :range="semesterOptions"
         :value="semesterIndex"
         @change="onSemesterChange"
       >
-        <view class="semester-select">
-          <text class="semester-text">{{ currentSemester || "选择学期" }}</text>
-          <image class="arrow" src="/static/icons/arrow-down.png" />
+        <view class="semester-select flex-between items-center px-24 py-20">
+          <text class="semester-text text-lg font-medium text-primary">{{
+            currentSemester || "选择学期"
+          }}</text>
+          <image class="arrow w-8 h-8" src="/static/icons/arrow-down.png" />
         </view>
       </picker>
     </view>
 
     <!-- 周数标题 -->
-    <view class="week-bar">
-      <view class="week-title">
-        <text class="title">第{{ currentWeek }}周</text>
-      </view>
-      <view class="week-nav">
-        <image
-          class="icon"
-          src="/static/icons/arrow-left.png"
-          @click="prevWeek"
-        />
-        <image
-          class="icon"
-          src="/static/icons/arrow-right.png"
-          @click="nextWeek"
-        />
+    <view class="week-bar bg-white border-bottom">
+      <view class="flex-between items-center px-24 py-20">
+        <view class="week-title">
+          <text class="title text-xl font-bold text-primary"
+            >第{{ currentWeek }}周</text
+          >
+        </view>
+        <view class="week-nav flex">
+          <image
+            class="icon w-10 h-10 mr-16 hover-scale"
+            src="/static/icons/arrow-left.png"
+            @click="prevWeek"
+            mode="aspectFit"
+          />
+          <image
+            class="icon w-10 h-10 hover-scale"
+            src="/static/icons/arrow-right.png"
+            @click="nextWeek"
+            mode="aspectFit"
+          />
+        </view>
       </view>
     </view>
 
     <!-- 日期栏 -->
-    <view class="day-bar">
+    <view class="day-bar bg-white shadow-sm">
       <view
-        class="day-item"
+        class="day-item flex-col-center"
         :class="{ active: item.active }"
         v-for="item in dayList"
         :key="item.day"
         @click="changeDay(item.day)"
       >
-        <text class="week">{{ item.week }}</text>
-        <text class="date">{{ item.date }}</text>
+        <text class="week text-sm mb-4">{{ item.week }}</text>
+        <text class="date text-base font-bold">{{ item.date }}</text>
         <view class="dot" v-if="item.active"></view>
       </view>
     </view>
 
     <!-- 课程列表 -->
-    <view class="course-list">
+    <view class="course-list px-24 py-16">
       <template v-if="timetableList.length > 0">
         <template v-for="item in timetableList" :key="item.id">
           <!-- 课程项 -->
-          <view class="course-item">
+          <view
+            class="course-item rounded-xl shadow-sm hover-shadow mb-16 border border-light"
+          >
             <view
               class="time-col"
-              :style="{ borderLeft: `6rpx solid ${item.color || '#0066cc'}` }"
+              :style="{ borderLeft: `6rpx solid ${item.color || '#64b5f6'}` }"
             >
-              <text class="section">{{ item.section }}</text>
-              <text class="time">{{ item.startTime }}</text>
+              <text class="section text-base font-bold text-primary">{{
+                item.section
+              }}</text>
+              <text class="time text-xs text-secondary mt-4">{{
+                item.startTime
+              }}</text>
             </view>
             <view class="info-col">
-              <text class="course-name">{{ item.courseName }}</text>
-              <view class="course-detail">
-                <view class="detail-item">
-                  <text>{{ item.teacherName }}</text>
+              <text class="course-name text-lg font-bold text-primary mb-12">{{
+                item.courseName
+              }}</text>
+              <view class="course-detail flex flex-wrap">
+                <view class="detail-item mr-24 mb-8">
+                  <text class="text-sm text-regular">{{
+                    item.teacherName
+                  }}</text>
                 </view>
-                <view class="detail-item">
-                  <text>{{ item.classroom }}</text>
+                <view class="detail-item mr-24 mb-8">
+                  <text class="text-sm text-regular">{{ item.classroom }}</text>
                 </view>
               </view>
             </view>
           </view>
 
           <!-- 在 3-4 节后面 插入午休 -->
-          <view v-if="item.section === '3-4' && showRest" class="rest-box">
+          <view
+            v-if="item.section === '3-4' && showRest"
+            class="rest-box rounded-xl border border-dashed border-light mb-16"
+          >
             <image
-              class="rest-icon"
+              class="rest-icon w-12 h-12"
               src="/static/icons/functionIcon/休息图标.png"
               mode="aspectFit"
             />
-            <view class="rest-text">午间休息</view>
-            <view class="rest-time">12:00-14:00</view>
+            <view class="rest-text text-base text-regular mt-10">午间休息</view>
+            <view class="rest-time text-base text-primary mt-4 font-medium"
+              >12:00-14:00</view
+            >
           </view>
         </template>
       </template>
@@ -91,9 +114,19 @@
     </view>
 
     <!-- 底部按钮 -->
-    <view class="btn-group">
-      <button class="btn btn-light" @click="refresh">一键刷新</button>
-      <button class="btn" @click="importCourse">导入课表</button>
+    <view class="btn-group px-24 pb-32">
+      <button
+        class="btn btn-light flex-1 mr-16 rounded-xl py-24 text-lg font-medium hover-scale"
+        @click="refresh"
+      >
+        一键刷新
+      </button>
+      <button
+        class="btn flex-1 rounded-xl py-24 text-lg font-medium hover-scale"
+        @click="importCourse"
+      >
+        导入课表
+      </button>
     </view>
   </view>
 </template>
@@ -256,98 +289,43 @@ const importCourse = () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import "@/styles/index.scss";
 
 .page-container {
   min-height: 100vh;
-  background-color: $bg-gray;
-  padding-bottom: 96rpx;
+  padding-bottom: $spacing-96;
 }
 
 .semester-bar {
-  background: $bg-white;
-  padding: $spacing-20 $spacing-30;
-  border-bottom: $border-width solid $border-color;
-  box-shadow: $shadow-sm;
-}
-.semester-select {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.semester-text {
-  font-size: $font-size-lg;
-  color: $text-main;
-  font-weight: $font-weight-medium;
+  border-bottom: $border-width solid $border-light;
 }
 
 .week-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: $spacing-20 $spacing-30;
-  background: $bg-white;
-  border-bottom: $border-width solid $border-color;
-}
-.week-title {
-  display: flex;
-  align-items: center;
-}
-.title {
-  font-size: $font-size-xl;
-  font-weight: $font-weight-bold;
-  color: $text-main;
-}
-.arrow {
-  width: 24rpx;
-  height: 24rpx;
-  margin-left: 10rpx;
-}
-.week-nav {
-  display: flex;
-}
-.icon {
-  width: 32rpx;
-  height: 32rpx;
-  margin-left: $spacing-16;
-  transition: opacity 0.3s ease;
-}
-.icon:hover {
-  opacity: 0.7;
+  border-bottom: $border-width solid $border-light;
 }
 
 .day-bar {
   display: flex;
   justify-content: space-around;
-  background: $bg-white;
-  padding: $spacing-10 0;
-  border-bottom: $border-width solid $border-color;
-  box-shadow: $shadow-sm;
+  padding: $spacing-12 0;
+  border-bottom: $border-width solid $border-light;
 }
+
 .day-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: $spacing-10 $spacing-16;
+  padding: $spacing-12 $spacing-16;
   border-radius: $border-radius-md;
-  transition: all 0.3s ease;
+  transition: all $transition-base;
   margin: 0 $spacing-8;
+  min-width: 80rpx;
 }
+
 .day-item.active {
-  background: $main-color;
+  background: $primary;
   color: $bg-white;
   transform: translateY(-2rpx);
   box-shadow: $shadow-sm;
 }
-.week {
-  font-size: $font-size-sm;
-  margin-bottom: 4rpx;
-}
-.date {
-  font-size: $font-size-md;
-  font-weight: $font-weight-bold;
-}
+
 .dot {
   width: 6rpx;
   height: 6rpx;
@@ -356,18 +334,11 @@ const importCourse = () => {
   margin-top: 5rpx;
 }
 
-.course-list {
-  margin: $spacing-20;
-}
 .course-item {
   display: flex;
   background: $bg-white;
-  border-radius: $border-radius-lg;
-  margin-bottom: $spacing-20;
   overflow: hidden;
-  box-shadow: $shadow-sm;
-  transition: all 0.3s ease;
-  border: $border-width solid $border-color;
+  transition: all $transition-base;
   animation: fadeIn 0.5s ease-in-out;
 }
 
@@ -381,107 +352,61 @@ const importCourse = () => {
     transform: translateY(0);
   }
 }
-.course-item:hover {
-  transform: translateY(-4rpx);
-  box-shadow: $shadow-md;
-  border-color: $main-color;
-}
+
 .time-col {
   padding: $spacing-20;
   display: flex;
   flex-direction: column;
   justify-content: center;
   text-align: center;
-  background: rgba(0, 102, 204, 0.05);
+  background: rgba(100, 181, 246, 0.05);
+  min-width: 120rpx;
 }
-.section {
-  font-size: $font-size-md;
-  font-weight: $font-weight-bold;
-  color: $text-main;
-}
-.time {
-  font-size: $font-size-xs;
-  color: $text-desc;
-  margin-top: 5rpx;
-}
+
 .info-col {
   flex: 1;
   padding: $spacing-20;
 }
-.course-name {
-  font-size: $font-size-lg;
-  font-weight: $font-weight-bold;
-  color: $text-main;
-  margin-bottom: $spacing-12;
-}
-.course-detail {
-  display: flex;
-  flex-wrap: wrap;
-}
-.detail-item {
-  display: flex;
-  align-items: center;
-  margin-right: $spacing-24;
-  margin-bottom: $spacing-8;
-}
-.detail-icon {
-  width: 20rpx;
-  height: 20rpx;
-  margin-right: 5rpx;
-}
-.course-detail text {
-  font-size: $font-size-sm;
-  color: $text-desc;
-}
 
 .rest-box {
   background: $bg-white;
-  border-radius: $border-radius-lg;
-  border: 1rpx dashed $border-color;
   height: 200rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: $text-tip;
-  margin-bottom: $spacing-20;
-  transition: all 0.3s ease;
-}
-.rest-box:hover {
-  border-color: $main-color;
-  box-shadow: $shadow-sm;
-}
-.rest-icon {
-  width: 32rpx;
-  height: 32rpx;
-}
-.rest-text {
-  font-size: $font-size-md;
-  margin-top: $spacing-10;
-  color: $text-desc;
-}
-.rest-time {
-  font-size: $font-size-md;
-  color: $text-main;
-  margin-top: 5rpx;
-  font-weight: $font-weight-medium;
+  transition: all $transition-base;
 }
 
-.btn-group {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 $spacing-30;
-  margin-top: $spacing-30;
-  padding-bottom: $spacing-30;
+.rest-box:hover {
+  border-color: $primary;
+  box-shadow: $shadow-sm;
+}
+
+.btn {
+  background: $primary;
+  color: $text-white;
+  transition: all $transition-base;
+  box-shadow: $shadow-sm;
+}
+
+.btn:active {
+  background: darken($primary, 5%);
+  transform: scale(0.98);
+  box-shadow: $shadow-sm;
 }
 
 .btn-light {
   background: $bg-white;
-  color: $main-color;
-  border: $border-width solid $main-color;
+  color: $primary;
+  border: $border-width solid $primary;
+  transition: all $transition-base;
+  box-shadow: $shadow-sm;
 }
 
-.btn-light:hover {
-  background: rgba(18, 150, 219, 0.05);
+.btn-light:active {
+  background: rgba(100, 181, 246, 0.05);
+  transform: scale(0.98);
+  box-shadow: $shadow-sm;
 }
 </style>

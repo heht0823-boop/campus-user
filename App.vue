@@ -23,6 +23,6 @@ export default {
   },
 };
 </script>
-<style lang="scss" scoped>
-@import "@/styles/common.scss";
+<style lang="scss">
+@import "@/styles/index.scss";
 </style>

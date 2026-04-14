@@ -1,87 +1,93 @@
 <template>
   <view class="page-container">
-    <view class="page-header flex-between">
-      <view class="header-title text-title text-main">校园一站式服务</view>
-      <view class="header-icon" @click="goToMessage">
+    <!-- 页面头部 -->
+    <view class="page-header flex-between px-24 py-16">
+      <view class="header-title text-2xl text-main font-bold">校园一站式服务</view>
+      <view class="header-icon hover-scale" @click="goToMessage">
         <image
           src="/static/icons/notice.png"
           mode="aspectFit"
-          class="icon-bell"
+          class="w-12 h-12"
         />
       </view>
     </view>
 
-    <view class="p-16">
+    <!-- 搜索栏 -->
+    <view class="px-24 py-16">
       <view
-        class="search-bar flex-center p-24 rounded-md bg-gray border"
+        class="search-bar flex-center p-20 rounded-lg bg-light hover-shadow"
         @click="goTosearch"
       >
         <image
           src="/static/icons/search.png"
           mode="aspectFit"
-          class="search-icon mr-16"
+          class="w-10 h-10 mr-16"
         />
-        <input
-          placeholder="搜索校内服务、资讯..."
-          placeholder-class="text-tip"
-          class="search-input flex-1"
-        />
+        <text class="text-secondary text-base">搜索校内服务、资讯...</text>
       </view>
     </view>
 
-    <view class="p-16">
+    <!-- 轮播图 -->
+    <view class="px-24 pb-16">
       <swiper
-        class="banner-swiper rounded-lg overflow-hidden"
+        class="banner-swiper rounded-xl overflow-hidden shadow-md"
         indicator-dots
         circular
         autoplay
+        indicator-color="rgba(255, 255, 255, 0.6)"
+        indicator-active-color="#fff"
       >
         <swiper-item v-for="item in bannerList" :key="item.id">
           <image :src="item.imgUrl" class="banner-img" mode="aspectFill" />
-          <view class="banner-text text-white font-weight-bold">{{
-            item.title
-          }}</view>
+          <view class="banner-text text-white font-bold text-xl px-24 py-12 bg-gradient-to-t from-black/50 to-transparent">
+            {{ item.title }}
+          </view>
         </swiper-item>
       </swiper>
     </view>
 
-    <view class="p-16">
-      <view class="notice-bar flex-center p-24 rounded-md bg-light">
+    <!-- 通知栏 -->
+    <view class="px-24 pb-16">
+      <view class="notice-bar flex-center p-20 rounded-lg bg-accent-blue/20">
         <image
           src="/static/icons/speaker.png"
           mode="aspectFit"
-          class="notice-icon mr-16"
+          class="w-10 h-10 mr-16 flex-shrink-0"
         />
-        <view class="notice-text text-content flex-1">{{ notice }}</view>
+        <view class="notice-text text-base flex-1 text-primary">
+          {{ notice }}
+        </view>
       </view>
     </view>
 
-    <view class="p-16">
-      <view class="function-grid bg-white rounded-lg p-32">
+    <!-- 功能网格 -->
+    <view class="px-24 pb-24">
+      <view class="function-grid bg-white rounded-xl p-32 shadow-sm">
         <view
-          class="function-item"
+          class="function-item hover-scale"
           v-for="item in functionList"
           :key="item.id"
           @click="onFunctionTap"
           :data-path="item.path"
         >
-          <view class="function-icon-box rounded-lg shadow-sm flex-center">
+          <view class="function-icon-box rounded-lg shadow-sm flex-center bg-light hover-shadow">
             <image :src="item.icon" class="function-icon" mode="aspectFit" />
           </view>
-          <view class="function-name text-desc mt-8 text-center">{{
+          <view class="function-name text-sm mt-12 text-center text-regular">{{
             item.name
           }}</view>
         </view>
       </view>
     </view>
 
-    <view class="p-16">
-      <view class="section-title flex-between items-center">
-        <view class="text-title">最新动态</view>
-        <view class="more-box flex-center" @click="goToMoreNews">
-          <text class="more-btn text-desc mr-8">更多内容</text>
+    <!-- 最新动态 -->
+    <view class="px-24 pb-16">
+      <view class="section-title flex-between items-center mb-16">
+        <view class="text-xl font-bold text-primary">最新动态</view>
+        <view class="more-box flex-center hover-scale" @click="goToMoreNews">
+          <text class="more-btn text-sm text-secondary mr-8">更多内容</text>
           <image
-            class="right-icon"
+            class="w-8 h-8"
             src="/static/icons/arrow-right.png"
             mode="aspectFit"
           />
@@ -89,16 +95,16 @@
       </view>
     </view>
 
-    <view class="news-list" v-if="combineList.length > 0">
+    <!-- 动态列表 -->
+    <view class="news-list px-24 pb-32">
       <card
         v-for="item in combineList"
         :key="item.id || item.data.id"
         :item="item"
         @click="onNewsTap"
+        class="mb-16 hover-shadow"
       />
-    </view>
-    <view class="news-list" v-else>
-      <empty content="暂无动态消息" />
+      <empty v-if="combineList.length === 0" content="暂无动态消息" />
     </view>
   </view>
 </template>
@@ -268,9 +274,31 @@ const goToMessage = () => {
 </script>
 
 <style scoped lang="scss">
-/* 可选：为根容器添加基本样式 */
+@import "@/styles/index.scss";
+
+/* 页面特定样式 */
+.page-container {
+  min-height: 100vh;
+  background: $bg-page;
+  padding-bottom: $spacing-96;
+}
+
+.page-header {
+  background: $bg-card;
+  border-bottom: $border-width solid $border-base;
+}
+
+.header-icon {
+  width: $spacing-64;
+  height: $spacing-64;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 轮播图 */
 .banner-swiper {
-  height: 360rpx;
+  height: $spacing-360;
 }
 
 .banner-img {
@@ -280,15 +308,16 @@ const goToMessage = () => {
 
 .banner-text {
   position: absolute;
-  bottom: 40rpx;
-  left: 30rpx;
-  font-size: 34rpx;
+  bottom: 0;
+  left: 0;
+  right: 0;
 }
 
+/* 功能网格 */
 .function-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 20rpx;
+  gap: $spacing-16;
 }
 
 .function-item {
@@ -296,86 +325,43 @@ const goToMessage = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 30rpx;
-  transition: transform 0.3s ease;
-}
-
-.function-item:active {
-  transform: scale(0.95);
+  margin-bottom: $spacing-24;
+  transition: transform $transition-base;
 }
 
 .function-icon-box {
-  width: 100rpx;
-  height: 100rpx;
-  background: $bg-light;
-
-  border: $border-width solid $border-color;
-  box-shadow: $shadow-sm;
-  transition: all 0.3s ease;
+  width: $spacing-96;
+  height: $spacing-96;
+  transition: all $transition-base;
 }
 
-.function-item:active .function-icon-box {
-  box-shadow: $shadow-md;
-  transform: scale(1.05);
-  background: $bg-main;
-}
-
-.function-item:active .function-icon {
-  filter: brightness(0) invert(1);
+.function-icon {
+  width: $spacing-56;
+  height: $spacing-56;
 }
 
 /* 响应式设计 */
 @media screen and (max-width: $breakpoint-md) {
   .function-icon-box {
-    width: 80rpx;
-    height: 80rpx;
+    width: $spacing-80;
+    height: $spacing-80;
   }
 
   .function-icon {
-    width: 48rpx;
-    height: 48rpx;
+    width: $spacing-48;
+    height: $spacing-48;
   }
 }
 
 @media screen and (max-width: $breakpoint-sm) {
   .function-icon-box {
-    width: 72rpx;
-    height: 72rpx;
+    width: $spacing-72;
+    height: $spacing-72;
   }
 
   .function-icon {
-    width: 40rpx;
-    height: 40rpx;
+    width: $spacing-40;
+    height: $spacing-40;
   }
-}
-
-.function-icon {
-  width: 56rpx;
-  height: 56rpx;
-}
-
-.news-right {
-  width: 160rpx;
-  height: 160rpx;
-}
-
-.news-img {
-  width: 100%;
-  height: 100%;
-}
-
-.icon-bell {
-  width: 40rpx;
-  height: 40rpx;
-}
-
-.search-icon {
-  width: 32rpx;
-  height: 32rpx;
-}
-
-.right-icon {
-  width: 32rpx;
-  height: 32rpx;
 }
 </style>
