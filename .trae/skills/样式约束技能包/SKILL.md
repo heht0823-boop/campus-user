@@ -6,6 +6,7 @@ description: 当进行页面新建修改等等操作时确保样式一致性
 一、目录与导入
 全局样式统一放在 styles/ 目录
 variables.scss 存放主题变量，common.scss 存放工具类
+components/ 目录存放组件样式（input.scss、card.scss、btn.scss）
 App.vue 全局导入 common.scss
 组件 / 页面按需导入变量或组件样式
 二、全局样式规范
@@ -22,23 +23,23 @@ App.vue 全局导入 common.scss
 统一内边距、背景、文字层级
 页面样式只做页面专属调整，不污染全局
 五、响应式规则
-使用预设断点变量做媒体查询
-布局优先 flex /grid
+使用预设断点变量做媒体查询（$breakpoint-xs, $breakpoint-sm, $breakpoint-md, $breakpoint-lg, $breakpoint-xl）
+布局优先 flex 布局
 小屏简化布局，大屏优化展示
 图片使用自适应模式
 六、工具类优先使用
-布局工具：flex、flex-center、flex-between、flex-column
-间距工具：mt/mb/ml/mr/p-10/20/30
-文本工具：text-title /content/desc /tip
-视觉工具：bg、rounded、shadow 系列
+布局工具：flex、flex-center、flex-between、flex-start、flex-end、flex-col、flex-col-center
+间距工具：mt/mb/ml/mr/p/py/px 系列（基于 8px 栅格系统）
+文本工具：text-xs/sm/base/lg/xl/2xl、font-normal/medium/bold
+视觉工具：bg-*、rounded-*、shadow-* 系列
 七、命名与文件规范
 类名：BEM 规范
 文件 / 变量：小写 + 连字符 / 驼峰
-组件样式放 components/，页面样式放 pages/
+组件样式放 styles/components/，页面样式放 pages/
 八、性能优化
 减少选择器层级，避免冗余代码
 使用工具类减少重复样式
 动画优先使用 transform /opacity
 构建压缩样式，移除无用代码
 九、开发流程
-提取设计变量 → 定义全局变量 → 使用工具类快速布局 → 编写组件 / 页面样式 → 响应式适配 → 测试多端表现
+提取设计变量 → 定义全局变量 → 编写工具类 → 开发组件 / 页面样式 → 响应式适配 → 测试多端表现
