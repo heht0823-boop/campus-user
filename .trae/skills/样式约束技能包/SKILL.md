@@ -23,15 +23,15 @@ App.vue 全局导入 common.scss
 统一内边距、背景、文字层级
 页面样式只做页面专属调整，不污染全局
 五、响应式规则
-使用预设断点变量做媒体查询（$breakpoint-xs, $breakpoint-sm, $breakpoint-md, $breakpoint-lg, $breakpoint-xl）
+UniApp 小程序使用 rpx 自动响应式，无需编写 @media 媒体查询
 布局优先 flex 布局
-小屏简化布局，大屏优化展示
 图片使用自适应模式
 六、工具类优先使用
 布局工具：flex、flex-center、flex-between、flex-start、flex-end、flex-col、flex-col-center
 间距工具：mt/mb/ml/mr/p/py/px 系列（基于 8px 栅格系统）
 文本工具：text-xs/sm/base/lg/xl/2xl、font-normal/medium/bold
 视觉工具：bg-*、rounded-*、shadow-* 系列
+图标工具：icon-size（40rpx x 40rpx 统一尺寸）
 七、命名与文件规范
 类名：BEM 规范
 文件 / 变量：小写 + 连字符 / 驼峰

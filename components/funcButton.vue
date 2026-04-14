@@ -1,6 +1,6 @@
 <template>
   <view
-    class="flex items-center justify-between rounded-xl border border-light bg-white shadow-sm transition pointer"
+    class="flex rounded-xl border border-light bg-white shadow-sm transition pointer"
     :class="[
       variant === 'primary' ? 'bg-primary border-main text-white' : '',
       size === 'sm' ? 'p-16' : size === 'lg' ? 'p-32' : 'p-28',
@@ -9,7 +9,7 @@
   >
     <view class="flex-1">
       <text
-        class="font-medium mb-8 transition block"
+        class="font-medium mb-8 transition"
         :class="
           size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-base'
         "
@@ -28,7 +28,7 @@
     </view>
     <image
       src="/static/icons/arrow-right.png"
-      class="w-28 h-28 transition ml-16 flex-shrink-0"
+      class="transition ml-16"
       :style="
         variant === 'primary' ? { filter: 'brightness(0) invert(1)' } : {}
       "
@@ -69,64 +69,8 @@ const handleClick = () => {
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
-.items-center {
-  align-items: center;
-}
-
-.justify-between {
-  justify-content: space-between;
-}
-
-.border-light {
-  border-color: $border-light;
-}
-
-.bg-primary {
-  background-color: $bg-primary;
-}
-
 .border-main {
   border-color: $primary;
-}
-
-.text-white {
-  color: $text-white;
-}
-
-.p-16 {
-  padding: $spacing-16;
-}
-
-.p-28 {
-  padding: $spacing-28;
-}
-
-.p-32 {
-  padding: $spacing-32;
-}
-
-.font-medium {
-  font-weight: $font-weight-medium;
-}
-
-.mb-8 {
-  margin-bottom: $spacing-8;
-}
-
-.text-regular {
-  color: $text-regular;
-}
-
-.w-28 {
-  width: 28rpx;
-}
-
-.h-28 {
-  height: 28rpx;
-}
-
-.ml-16 {
-  margin-left: $spacing-16;
 }
 
 /* 交互样式 */
@@ -137,10 +81,10 @@ const handleClick = () => {
 }
 
 :deep(view):active image {
-  transform: translateX(8rpx);
+  transform: translateX($spacing-8);
 }
 
 :deep(view.bg-primary):active {
-  background-color: #53a8e6;
+  background-color: darken($primary, 10%);
 }
 </style>

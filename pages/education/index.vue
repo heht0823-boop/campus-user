@@ -13,7 +13,7 @@
         课表查询
         <view
           v-if="activeTab === 0"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -25,7 +25,7 @@
         成绩查询
         <view
           v-if="activeTab === 1"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -37,7 +37,7 @@
         考试安排
         <view
           v-if="activeTab === 2"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -49,7 +49,7 @@
         教务公告
         <view
           v-if="activeTab === 3"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -322,7 +322,7 @@ onMounted(() => {
   bottom: 0;
 }
 
-.left-1\/2 {
+.left-half {
   left: 50%;
 }
 
@@ -330,7 +330,7 @@ onMounted(() => {
   transform: translateX(-50%);
 }
 
-.-translate-x-1\/2 {
+.translate-x-negative-half {
   transform: translateX(-50%);
 }
 

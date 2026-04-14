@@ -13,7 +13,7 @@
         全部
         <view
           v-if="activeTab === 0"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -25,7 +25,7 @@
         失物招领
         <view
           v-if="activeTab === 1"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -37,7 +37,7 @@
         校园跑腿
         <view
           v-if="activeTab === 2"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -49,7 +49,7 @@
         二手交易
         <view
           v-if="activeTab === 3"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -230,7 +230,7 @@ onMounted(() => {
   bottom: 0;
 }
 
-.left-1\/2 {
+.left-half {
   left: 50%;
 }
 
@@ -238,7 +238,7 @@ onMounted(() => {
   transform: translateX(-50%);
 }
 
-.-translate-x-1\/2 {
+.translate-x-negative-half {
   transform: translateX(-50%);
 }
 
@@ -275,8 +275,8 @@ onMounted(() => {
 }
 
 .py-100 {
-  padding-top: 100rpx;
-  padding-bottom: 100rpx;
+  padding-top: $spacing-96;
+  padding-bottom: $spacing-96;
 }
 
 .text-secondary {
@@ -301,7 +301,7 @@ onMounted(() => {
 }
 
 .bottom-160 {
-  bottom: 160rpx;
+  bottom: $spacing-160;
 }
 
 .w-100 {

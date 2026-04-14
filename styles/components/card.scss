@@ -171,43 +171,4 @@
   }
 }
 
-/* 响应式卡片 */
-@media screen and (max-width: $breakpoint-md) {
-  .card {
-    padding: $spacing-16;
-    margin: $spacing-8;
-  }
 
-  .card--small {
-    padding: $spacing-16;
-  }
-
-  .card--large {
-    padding: $spacing-24;
-  }
-
-  .card-grid {
-    grid-template-columns: repeat(auto-fill, minmax(250rpx, 1fr));
-    gap: $spacing-16;
-  }
-}
-
-@media screen and (max-width: $breakpoint-sm) {
-  .card {
-    padding: $spacing-16;
-    margin: $spacing-8;
-  }
-
-  .card--small {
-    padding: $spacing-8;
-  }
-
-  .card--large {
-    padding: $spacing-16;
-  }
-
-  .card-grid {
-    grid-template-columns: 1fr;
-    gap: $spacing-8;
-  }
-}

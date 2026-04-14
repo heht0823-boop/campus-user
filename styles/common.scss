@@ -765,6 +765,12 @@ page {
   box-shadow: $shadow-md;
 }
 
+/* 图标尺寸统一约束 */
+.icon-size {
+  width: 40rpx;
+  height: 40rpx;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

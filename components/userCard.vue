@@ -1,6 +1,6 @@
 <template>
   <view class="bg-white rounded-xl p-32 shadow-sm transition hover-shadow">
-    <view class="flex items-center">
+    <view class="flex">
       <image
         class="w-112 h-112 rounded-full shadow-md mr-28 hover-scale"
         :src="userInfo?.avatar || '/static/icons/avatar.png'"
@@ -14,7 +14,7 @@
           `学号：${userInfo?.stuId || "加载中"} | ${userInfo?.college || "加载中"}`
         }}</text>
         <text
-          class="text-xs px-16 py-6 rounded-md bg-light text-primary inline-block pointer font-medium hover-scale"
+          class="text-xs px-16 py-8 rounded-md bg-light text-primary inline-block pointer font-medium hover-scale"
           :class="userInfo?.is_verified ? 'bg-success text-success' : ''"
           @click="handleAuthClick"
         >
@@ -50,23 +50,5 @@ const handleAuthClick = () => {
 
 .h-112 {
   height: 112rpx;
-}
-
-.text-xl {
-  font-size: $font-size-xl;
-}
-
-.px-16 {
-  padding-left: $spacing-16;
-  padding-right: $spacing-16;
-}
-
-.py-6 {
-  padding-top: 6rpx;
-  padding-bottom: 6rpx;
-}
-
-.inline-block {
-  display: inline-block;
 }
 </style>

@@ -3,21 +3,17 @@
     class="bg-white rounded-xl shadow-sm overflow-hidden transition hover-shadow"
   >
     <view
-      class="flex items-center justify-between p-28 border-b border-light transition pointer hover-scale"
+      class="flex p-28 border-light transition pointer hover-scale"
       v-for="(item, index) in menuItems"
       :key="item.id"
       :class="index === menuItems.length - 1 ? 'border-b-0' : ''"
       @click="handleItemClick(item.path)"
     >
-      <view class="flex items-center">
+      <view class="flex">
         <view
           class="w-72 h-72 bg-light rounded-md flex-center mr-20 shadow-sm transition hover-scale"
         >
-          <image
-            :src="item.icon"
-            class="w-36 h-36 transition"
-            mode="aspectFit"
-          ></image>
+          <image :src="item.icon" class="transition" mode="aspectFit"></image>
         </view>
         <text class="text-base text-primary font-medium transition">
           {{ item.name }}
@@ -25,7 +21,7 @@
       </view>
       <image
         src="/static/icons/arrow-right.png"
-        class="w-28 h-28 transition flex-shrink-0"
+        class="transition ml-16"
       ></image>
     </view>
   </view>
@@ -62,13 +58,7 @@ const handleItemClick = (path) => {
   height: 72rpx;
 }
 
-.w-36 {
-  width: 36rpx;
-}
 
-.h-36 {
-  height: 36rpx;
-}
 
 /* 交互样式 */
 :deep(view):active {
@@ -81,16 +71,7 @@ const handleItemClick = (path) => {
   box-shadow: $shadow-md;
 }
 
-:deep(view):active .w-36 {
-  filter: brightness(0) invert(1);
-  transform: scale(1.1);
-}
-
 :deep(view):active .text-primary {
   color: $primary;
-}
-
-:deep(view):active .w-28 {
-  transform: translateX(8rpx);
 }
 </style>

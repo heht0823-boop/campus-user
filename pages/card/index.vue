@@ -14,7 +14,7 @@
         {{ item }}
         <view
           v-if="activeTab === index"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -60,7 +60,7 @@
       <!-- 常用功能 -->
       <view class="bg-white rounded-xl shadow-sm hover-shadow transition">
         <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
-        <view class="h-0.5 bg-border-light mx-24 my-16"></view>
+        <view class="h-border bg-border-light mx-24 my-16"></view>
         <view class="flex justify-around px-24 py-24">
           <view
             class="flex-center flex-col items-center hover-scale"
@@ -100,7 +100,7 @@
     <view v-else-if="activeTab === 1" class="px-24 py-16">
       <view class="bg-white rounded-xl shadow-sm hover-shadow transition">
         <text class="text-xl font-bold text-primary px-24 py-20">本月消费</text>
-        <view class="h-0.5 bg-border-light mx-24 my-16"></view>
+        <view class="h-border bg-border-light mx-24 my-16"></view>
         <view class="px-24 py-16">
           <view class="flex-between py-16 border-b border-light">
             <text class="text-base text-regular">总支出</text>
@@ -257,7 +257,7 @@ onMounted(async () => {
   bottom: 0;
 }
 
-.left-1\/2 {
+.left-half {
   left: 50%;
 }
 
@@ -265,7 +265,7 @@ onMounted(async () => {
   transform: translateX(-50%);
 }
 
-.-translate-x-1\/2 {
+.translate-x-negative-half {
   transform: translateX(-50%);
 }
 
@@ -317,7 +317,7 @@ onMounted(async () => {
 }
 
 .text-3xl {
-  font-size: 3xl;
+  font-size: $font-size-2xl;
 }
 
 .font-bold {
@@ -346,7 +346,7 @@ onMounted(async () => {
   font-size: $font-size-xl;
 }
 
-.h-0\.5 {
+.h-border {
   height: $border-width;
 }
 

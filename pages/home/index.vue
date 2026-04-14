@@ -3,26 +3,15 @@
     <!-- 页面头部 -->
     <view class="flex-between px-24 py-16 bg-white border-bottom">
       <view class="text-2xl text-main font-bold">校园一站式服务</view>
-      <view class="w-64 h-64 flex-center hover-scale" @click="goToMessage">
-        <image
-          src="/static/icons/notice.png"
-          mode="aspectFit"
-          class="w-32 h-32"
-        />
+      <view class="w-64 h-64 flex-center" @click="goToMessage">
+        <image src="/static/icons/notice.png" mode="aspectFit" />
       </view>
     </view>
 
     <!-- 搜索栏 -->
     <view class="px-24 py-16">
-      <view
-        class="flex-center p-20 rounded-lg bg-light hover-shadow"
-        @click="goTosearch"
-      >
-        <image
-          src="/static/icons/search.png"
-          mode="aspectFit"
-          class="w-28 h-28 mr-16"
-        />
+      <view class="flex-center p-20 rounded-lg bg-light" @click="goTosearch">
+        <image src="/static/icons/search.png" mode="aspectFit" class="mr-16" />
         <text class="text-secondary text-base">搜索校内服务、资讯...</text>
       </view>
     </view>
@@ -38,10 +27,8 @@
         indicator-active-color="#fff"
       >
         <swiper-item v-for="item in bannerList" :key="item.id">
-          <image :src="item.imgUrl" class="w-full h-full" mode="aspectFill" />
-          <view
-            class="absolute bottom-0 left-0 right-0 text-white font-bold text-xl px-24 py-12 bg-gradient-to-t from-black/50 to-transparent"
-          >
+          <image :src="item.imgUrl" mode="aspectFill" />
+          <view class="text-white font-bold text-xl px-24 py-12">
             {{ item.title }}
           </view>
         </swiper-item>
@@ -51,11 +38,7 @@
     <!-- 通知栏 -->
     <view class="px-24 pb-16">
       <view class="flex-center p-20 rounded-lg bg-info">
-        <image
-          src="/static/icons/speaker.png"
-          mode="aspectFit"
-          class="w-28 h-28 mr-16 flex-shrink-0"
-        />
+        <image src="/static/icons/speaker.png" mode="aspectFit" class="mr-16" />
         <view class="text-base flex-1 text-primary">
           {{ notice }}
         </view>
@@ -66,15 +49,13 @@
     <view class="px-24 pb-24">
       <view class="bg-white rounded-xl p-32 shadow-sm flex flex-wrap gap-16">
         <view
-          class="w-1/4 flex-col items-center mb-24 hover-scale"
+          class="w-quarter flex-col mb-24"
           v-for="item in functionList"
           :key="item.id"
           @click="onFunctionTap"
           :data-path="item.path"
         >
-          <view
-            class="w-96 h-96 rounded-lg shadow-sm flex-center bg-light hover-shadow"
-          >
+          <view class="w-96 h-96 rounded-lg shadow-sm flex-center bg-light">
             <image :src="item.icon" class="w-56 h-56" mode="aspectFit" />
           </view>
           <view class="text-sm mt-12 text-center text-secondary">{{
@@ -86,15 +67,11 @@
 
     <!-- 最新动态 -->
     <view class="px-24 pb-16">
-      <view class="flex-between items-center mb-16">
+      <view class="flex-between mb-16">
         <view class="text-xl font-bold text-primary">最新动态</view>
-        <view class="flex-center hover-scale" @click="goToMoreNews">
+        <view class="flex-center" @click="goToMoreNews">
           <text class="text-sm text-secondary mr-8">更多内容</text>
-          <image
-            class="w-24 h-24"
-            src="/static/icons/arrow-right.png"
-            mode="aspectFit"
-          />
+          <image src="/static/icons/arrow-right.png" mode="aspectFit" />
         </view>
       </view>
     </view>
@@ -106,7 +83,7 @@
         :key="item.id || item.data.id"
         :item="item"
         @click="onNewsTap"
-        class="mb-16 hover-shadow"
+        class="mb-16"
       />
       <empty v-if="combineList.length === 0" content="暂无动态消息" />
     </view>
@@ -305,12 +282,8 @@ const goToMessage = () => {
   height: $spacing-160;
 }
 
-.w-1\/4 {
+.w-quarter {
   width: 25%;
-}
-
-.mb-24 {
-  margin-bottom: $spacing-24;
 }
 
 .gap-16 {
@@ -331,42 +304,5 @@ const goToMessage = () => {
 
 .h-56 {
   height: $spacing-56;
-}
-
-/* 响应式样式 */
-@media screen and (max-width: $breakpoint-md) {
-  .w-96 {
-    width: $spacing-80;
-  }
-
-  .h-96 {
-    height: $spacing-80;
-  }
-
-  .w-56 {
-    width: $spacing-48;
-  }
-
-  .h-56 {
-    height: $spacing-48;
-  }
-}
-
-@media screen and (max-width: $breakpoint-sm) {
-  .w-96 {
-    width: $spacing-72;
-  }
-
-  .h-96 {
-    height: $spacing-72;
-  }
-
-  .w-56 {
-    width: $spacing-40;
-  }
-
-  .h-56 {
-    height: $spacing-40;
-  }
 }
 </style>

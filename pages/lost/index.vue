@@ -12,7 +12,7 @@
         {{ item }}
         <view
           v-if="activeTab === index"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -28,7 +28,7 @@
       </view>
       <!-- 列表有数据 -->
       <view
-        class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow border border-light"
+        class="bg-white rounded-lg shadow-sm p-24 mb-16 border border-light"
         v-for="item in lostFoundStore.lostFoundList"
         :key="item.id"
         @click="goToDetail(item.id)"
@@ -39,18 +39,14 @@
             v-if="item.images && item.images.length > 0"
             class="w-120 h-120 rounded-md overflow-hidden shadow-sm mr-24"
           >
-            <image
-              :src="item.images[0]"
-              class="w-full h-full"
-              mode="aspectFill"
-            ></image>
+            <image :src="item.images[0]" mode="aspectFill"></image>
           </view>
 
           <!-- 内容区域 -->
           <view class="flex-1">
             <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
-            <view class="flex-between items-center mb-16">
-              <view class="flex items-center">
+            <view class="flex-between mb-16">
+              <view class="flex">
                 <text
                   class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
                   >失物招领</text
@@ -59,8 +55,8 @@
                   formatTime(item.time || item.create_time)
                 }}</text>
               </view>
-              <view class="flex items-center">
-                <view class="flex items-center mr-16">
+              <view class="flex">
+                <view class="flex mr-16">
                   <image
                     class="w-28 h-28 mr-8"
                     :src="'/static/icons/eye.png'"
@@ -75,7 +71,7 @@
                     >{{ item.view_count || 0 }}</text
                   >
                 </view>
-                <view class="flex items-center mr-16">
+                <view class="flex mr-16">
                   <image
                     class="w-28 h-28 mr-8"
                     :src="'/static/icons/comment.png'"
@@ -90,7 +86,7 @@
                     >{{ item.comment_count || 0 }}</text
                   >
                 </view>
-                <view class="flex items-center">
+                <view class="flex">
                   <image
                     class="w-28 h-28 mr-8"
                     :src="'/static/icons/like.png'"
@@ -109,7 +105,7 @@
             </view>
 
             <!-- 标题和状态 -->
-            <view class="flex-between items-start mb-16">
+            <view class="flex-between mb-16">
               <text class="text-base font-medium text-main">{{
                 item.title
               }}</text>
@@ -150,7 +146,7 @@
         <text>加载中...</text>
       </view>
       <view
-        class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow border border-light"
+        class="bg-white rounded-lg shadow-sm p-24 mb-16 border border-light"
         v-for="item in lostFoundStore.lostFoundList"
         :key="item.id"
         @click="goToDetail(item.id)"
@@ -161,18 +157,14 @@
             v-if="item.images && item.images.length > 0"
             class="w-120 h-120 rounded-md overflow-hidden shadow-sm mr-24"
           >
-            <image
-              :src="item.images[0]"
-              class="w-full h-full"
-              mode="aspectFill"
-            ></image>
+            <image :src="item.images[0]" mode="aspectFill"></image>
           </view>
 
           <!-- 内容区域 -->
           <view class="flex-1">
             <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
-            <view class="flex-between items-center mb-16">
-              <view class="flex items-center">
+            <view class="flex-between mb-16">
+              <view class="flex">
                 <text
                   class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
                   >失物招领</text
@@ -181,8 +173,8 @@
                   formatTime(item.time || item.create_time)
                 }}</text>
               </view>
-              <view class="flex items-center">
-                <view class="flex items-center mr-16">
+              <view class="flex">
+                <view class="flex mr-16">
                   <image
                     class="w-28 h-28 mr-8"
                     :src="'/static/icons/eye.png'"
@@ -197,7 +189,7 @@
                     >{{ item.view_count || 0 }}</text
                   >
                 </view>
-                <view class="flex items-center mr-16">
+                <view class="flex mr-16">
                   <image
                     class="w-28 h-28 mr-8"
                     :src="'/static/icons/comment.png'"
@@ -212,7 +204,7 @@
                     >{{ item.comment_count || 0 }}</text
                   >
                 </view>
-                <view class="flex items-center">
+                <view class="flex">
                   <image
                     class="w-28 h-28 mr-8"
                     :src="'/static/icons/like.png'"
@@ -231,7 +223,7 @@
             </view>
 
             <!-- 标题和状态 -->
-            <view class="flex-between items-start mb-16">
+            <view class="flex-between mb-16">
               <text class="text-base font-medium text-main">{{
                 item.title
               }}</text>
@@ -264,9 +256,9 @@
     <!-- 发布按钮（全局 btn 样式） -->
     <view class="p-30" @click="goToCreateLost">
       <view
-        class="bg-primary rounded-xl flex-center py-24 text-white font-medium hover-scale"
+        class="bg-primary rounded-xl flex-center py-24 text-white font-medium"
       >
-        <image src="/static/icons/add.png" class="w-32 h-32 mr-20"></image>
+        <image src="/static/icons/add.png" class="icon-size mr-20"></image>
         发布失物招领
       </view>
     </view>
@@ -379,137 +371,8 @@ const goToDetail = (id) => {
   min-height: 100vh;
 }
 
-.border-b {
-  border-bottom: $border-width solid $border-light;
-}
-
-.border-light {
-  border-color: $border-light;
-}
-
-.bg-white {
-  background-color: $bg-white;
-}
-
-.sticky {
-  position: sticky;
-}
-
-.top-0 {
-  top: 0;
-}
-
-.z-10 {
-  z-index: 10;
-}
-
-.flex {
-  display: flex;
-}
-
-.flex-1 {
-  flex: 1;
-}
-
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.py-20 {
-  padding-top: $spacing-20;
-  padding-bottom: $spacing-20;
-}
-
-.text-base {
-  font-size: $font-size-base;
-}
-
-.text-regular {
-  color: $text-regular;
-}
-
-.relative {
-  position: relative;
-}
-
-.text-primary {
-  color: $text-primary;
-}
-
-.font-medium {
-  font-weight: $font-weight-medium;
-}
-
-.absolute {
-  position: absolute;
-}
-
-.bottom-0 {
-  bottom: 0;
-}
-
-.left-1\/2 {
-  left: 50%;
-}
-
-.transform {
-  transform: translateX(-50%);
-}
-
-.-translate-x-1\/2 {
-  transform: translateX(-50%);
-}
-
-.w-40 {
-  width: 40rpx;
-}
-
-.h-4 {
-  height: 4rpx;
-}
-
-.bg-primary {
-  background-color: $primary;
-}
-
-.rounded-full {
-  border-radius: 50%;
-}
-
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
-
-.py-16 {
-  padding-top: $spacing-16;
-  padding-bottom: $spacing-16;
-}
-
 .h-200 {
-  height: $spacing-200;
-}
-
-.text-secondary {
-  color: $text-secondary;
-}
-
-.rounded-lg {
-  border-radius: $border-radius-lg;
-}
-
-.shadow-sm {
-  box-shadow: $shadow-sm;
-}
-
-.p-24 {
-  padding: $spacing-24;
-}
-
-.mb-16 {
-  margin-bottom: $spacing-16;
+  height: $spacing-160;
 }
 
 .w-120 {
@@ -520,50 +383,6 @@ const goToDetail = (id) => {
   height: 120rpx;
 }
 
-.rounded-md {
-  border-radius: $border-radius-md;
-}
-
-.overflow-hidden {
-  overflow: hidden;
-}
-
-.mr-24 {
-  margin-right: $spacing-24;
-}
-
-.w-full {
-  width: 100%;
-}
-
-.h-full {
-  height: 100%;
-}
-
-.flex-between {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.px-16 {
-  padding-left: $spacing-16;
-  padding-right: $spacing-16;
-}
-
-.py-8 {
-  padding-top: $spacing-8;
-  padding-bottom: $spacing-8;
-}
-
-.text-sm {
-  font-size: $font-size-sm;
-}
-
-.mr-16 {
-  margin-right: $spacing-16;
-}
-
 .w-28 {
   width: 28rpx;
 }
@@ -572,53 +391,8 @@ const goToDetail = (id) => {
   height: 28rpx;
 }
 
-.mr-8 {
-  margin-right: $spacing-8;
-}
-
-.text-xs {
-  font-size: $font-size-xs;
-}
-
-.text-main {
-  color: $primary;
-}
-
-.font-bold {
-  font-weight: $font-weight-bold;
-}
-
-.rounded-xl {
-  border-radius: $border-radius-xl;
-}
-
-.py-24 {
-  padding-top: $spacing-24;
-  padding-bottom: $spacing-24;
-}
-
-.text-white {
-  color: $text-white;
-}
-
 .p-30 {
-  padding: $spacing-30;
-}
-
-.w-32 {
-  width: 32rpx;
-}
-
-.h-32 {
-  height: 32rpx;
-}
-
-.border {
-  border: $border-width solid $border-light;
-}
-
-.bg-success {
-  background-color: $success-color;
+  padding: $spacing-32;
 }
 
 /* 动画 */
@@ -636,5 +410,14 @@ const goToDetail = (id) => {
   100% {
     opacity: 0.6;
   }
+}
+
+/* 自定义类 */
+.left-half {
+  left: 50%;
+}
+
+.translate-x-negative-half {
+  transform: translateX(-50%);
 }
 </style>

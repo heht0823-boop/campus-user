@@ -12,7 +12,7 @@
         {{ item.label }}
         <view
           v-if="activeTab === item.key"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -287,7 +287,7 @@ onMounted(async () => {
   bottom: 0;
 }
 
-.left-1\/2 {
+.left-half {
   left: 50%;
 }
 
@@ -295,7 +295,7 @@ onMounted(async () => {
   transform: translateX(-50%);
 }
 
-.-translate-x-1\/2 {
+.translate-x-negative-half {
   transform: translateX(-50%);
 }
 
@@ -316,7 +316,7 @@ onMounted(async () => {
 }
 
 .h-200 {
-  height: $spacing-200;
+  height: $spacing-160;
 }
 
 .text-secondary {

@@ -14,7 +14,7 @@
         {{ item }}
         <view
           v-if="activeTab === index"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -26,7 +26,7 @@
           >本学期课程 ({{ gradeList.length }})</text
         >
         <text
-          class="ml-16 px-12 py-4 rounded-full bg-success/20 text-success text-sm font-medium"
+          class="ml-16 px-12 py-4 rounded-full bg-success-light text-success text-sm font-medium"
           >已公示</text
         >
       </view>
@@ -56,7 +56,7 @@
           </view>
         </view>
 
-        <view class="h-0.5 bg-border-light mx-24 my-16"></view>
+        <view class="h-border bg-border-light mx-24 my-16"></view>
 
         <view class="flex-between px-24 py-16">
           <view class="text-sm text-regular">绩点: {{ item.gpa }}</view>
@@ -261,7 +261,7 @@ onMounted(async () => {
   bottom: 0;
 }
 
-.left-1\/2 {
+.left-half {
   left: 50%;
 }
 
@@ -269,7 +269,7 @@ onMounted(async () => {
   transform: translateX(-50%);
 }
 
-.-translate-x-1\/2 {
+.translate-x-negative-half {
   transform: translateX(-50%);
 }
 
@@ -313,16 +313,16 @@ onMounted(async () => {
 }
 
 .px-12 {
-  padding-left: 12rpx;
-  padding-right: 12rpx;
+  padding-left: $spacing-12;
+  padding-right: $spacing-12;
 }
 
 .py-4 {
-  padding-top: 4rpx;
-  padding-bottom: 4rpx;
+  padding-top: $spacing-4;
+  padding-bottom: $spacing-4;
 }
 
-.bg-success\/20 {
+.bg-success-light {
   background-color: rgba(76, 175, 80, 0.2);
 }
 
@@ -372,7 +372,7 @@ onMounted(async () => {
   color: $text-secondary;
 }
 
-.h-0\.5 {
+.h-border {
   height: $border-width;
 }
 

@@ -507,11 +507,11 @@ const importCourse = () => {
 }
 
 .h-200 {
-  height: 200rpx;
+  height: $spacing-160;
 }
 
 .mt-10 {
-  margin-top: 10rpx;
+  margin-top: $spacing-8;
 }
 
 .pb-32 {

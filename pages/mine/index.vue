@@ -181,7 +181,7 @@ onMounted(async () => {
 }
 
 .h-200 {
-  height: $spacing-200;
+  height: $spacing-160;
 }
 
 .text-secondary {

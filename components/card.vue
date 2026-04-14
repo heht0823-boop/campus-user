@@ -4,7 +4,7 @@
     @click="handleClick"
     :data-id="item.data.id"
   >
-    <view class="flex-start p-20 pt-30">
+    <view class="flex-start p-20 pt-32">
       <view
         class="rounded-sm mr-20 px-12 py-4 text-xs font-medium"
         :class="{
@@ -59,22 +59,18 @@
       </view>
     </view>
     <!-- 统计信息在卡片底部 -->
-    <view class="flex items-center p-20 pt-0 border-top">
-      <view class="flex-center mr-30">
-        <image
-          class="w-28 h-28 mr-10"
-          src="/static/icons/eye.png"
-          mode="aspectFit"
-        />
+    <view class="flex p-20 pt-0 border-top">
+      <view class="flex-center mr-32">
+        <image class="mr-12" src="/static/icons/eye.png" mode="aspectFit" />
         <text class="text-secondary text-sm">{{
           item.data.view_count || 0
         }}</text>
       </view>
       <!-- 只有失物招领和二手交易显示点赞和评论 -->
       <template v-if="item.source_type !== 'errand'">
-        <view class="flex-center mr-30">
+        <view class="flex-center mr-32">
           <image
-            class="w-28 h-28 mr-10"
+            class="mr-12"
             src="/static/icons/comment.png"
             mode="aspectFit"
           />
@@ -83,11 +79,7 @@
           }}</text>
         </view>
         <view class="flex-center">
-          <image
-            class="w-28 h-28 mr-10"
-            src="/static/icons/like.png"
-            mode="aspectFit"
-          />
+          <image class="mr-12" src="/static/icons/like.png" mode="aspectFit" />
           <text class="text-secondary text-sm">{{
             item.data.like_count || 0
           }}</text>
@@ -122,41 +114,11 @@ const handleClick = (e) => {
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
-.m-20 {
-  margin: $spacing-20;
-}
-
-.pt-30 {
-  padding-top: 30rpx;
-}
-
-.px-12 {
-  padding-left: $spacing-12;
-  padding-right: $spacing-12;
-}
-
-.py-4 {
-  padding-top: 4rpx;
-  padding-bottom: 4rpx;
-}
-
 .w-160 {
   width: $spacing-160;
 }
 
 .h-160 {
   height: $spacing-160;
-}
-
-.mr-30 {
-  margin-right: 30rpx;
-}
-
-.ml-auto {
-  margin-left: auto;
-}
-
-.mr-10 {
-  margin-right: 10rpx;
 }
 </style>

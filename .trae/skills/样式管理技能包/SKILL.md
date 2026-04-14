@@ -8,11 +8,11 @@ description: 小程序页面样式创建、修改、统一规范管理时
 样式隔离规范
 Vue 组件必须使用 <style scoped>，采用 BEM 命名规范（block__element--modifier），避免样式污染。
 布局与工具类优先
-优先使用 flex 工具类、间距工具类（mt/mb/ml/mr/p/py/px 系列）、文本工具类、圆角阴影类，减少重复样式代码。
+优先使用 flex 工具类、间距工具类（mt/mb/ml/mr/p/py/px 系列）、文本工具类、圆角阴影类、图标工具类（icon-size），减少重复样式代码。
 页面结构统一
 页面固定使用 .page-container > .page-header + .page-body + .page-footer 结构，统一内边距与背景。
 响应式规则
-全部使用 rpx / % 等相对单位，基于预设断点做媒体查询（$breakpoint-xs, $breakpoint-sm, $breakpoint-md, $breakpoint-lg, $breakpoint-xl），小屏简化布局、大屏优化展示。
+全部使用 rpx / % 等相对单位，UniApp 小程序使用 rpx 自动响应式，无需编写 @media 媒体查询。
 组件状态规范
 正常 /hover/active/disabled 状态统一命名，组件变体通过修饰符类实现，保持交互样式一致。
 文件组织规范
