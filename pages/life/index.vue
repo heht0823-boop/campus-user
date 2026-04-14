@@ -1,45 +1,63 @@
 <template>
-  <view class="page-container bg-page">
+  <view class="min-h-screen bg-page">
     <!-- 顶部导航栏 -->
-    <view class="top-tabs bg-white shadow-sm">
+    <view
+      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
+    >
       <view
-        class="top-tab flex-center"
-        :class="activeTab === 0 ? 'active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
+        :class="activeTab === 0 ? 'text-primary font-medium' : ''"
         @click="switchTab"
         :data-index="0"
       >
         全部
+        <view
+          v-if="activeTab === 0"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
       <view
-        class="top-tab flex-center"
-        :class="activeTab === 1 ? 'active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
+        :class="activeTab === 1 ? 'text-primary font-medium' : ''"
         @click="switchTab"
         :data-index="1"
       >
         失物招领
+        <view
+          v-if="activeTab === 1"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
       <view
-        class="top-tab flex-center"
-        :class="activeTab === 2 ? 'active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
+        :class="activeTab === 2 ? 'text-primary font-medium' : ''"
         @click="switchTab"
         :data-index="2"
       >
         校园跑腿
+        <view
+          v-if="activeTab === 2"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
       <view
-        class="top-tab flex-center"
-        :class="activeTab === 3 ? 'active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
+        :class="activeTab === 3 ? 'text-primary font-medium' : ''"
         @click="switchTab"
         :data-index="3"
       >
         二手交易
+        <view
+          v-if="activeTab === 3"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
     <view class="px-24 py-32" v-if="isLoading">
-      <view class="loading-container flex-center">
-        <text class="loading-text text-secondary">加载中...</text>
+      <view class="flex-center py-100">
+        <text class="text-secondary">加载中...</text>
       </view>
     </view>
 
@@ -68,11 +86,14 @@
     </view>
 
     <!-- 发布按钮 -->
-    <view class="publish-btn flex-center hover-scale" @click="goPublish">
+    <view
+      class="fixed right-24 bottom-160 w-100 h-100 bg-primary rounded-full z-999 shadow-lg transition hover-scale flex-center"
+    >
       <image
         src="/static/icons/add.png"
-        class="icon-add"
+        class="w-48 h-48"
         mode="aspectFit"
+        style="filter: brightness(0) invert(1)"
       ></image>
     </view>
   </view>
@@ -140,84 +161,176 @@ onMounted(() => {
 });
 </script>
 
-/* ================================== 全局样式（不带 scoped，让工具类生效）
-================================== */
 <style lang="scss">
-/* 这里什么都不用写！因为 App.vue 已经引过了 */
+/* 全局样式 */
 </style>
 
-/* ================================== 页面自身样式（带 scoped，自己写）
-================================== */
 <style scoped lang="scss">
-/* 只需要引入变量，不要引入整个 index.scss */
 @import "@/styles/variables.scss";
 
-.page-container {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
 }
 
-.top-tabs {
-  display: flex;
+.border-b {
   border-bottom: $border-width solid $border-light;
-  overflow-x: auto;
-  white-space: nowrap;
+}
+
+.border-light {
+  border-color: $border-light;
+}
+
+.sticky {
   position: sticky;
+}
+
+.top-0 {
   top: 0;
+}
+
+.z-10 {
   z-index: 10;
 }
 
-.top-tab {
-  flex: 1;
-  padding: $spacing-20 0;
-  font-size: $font-base;
+.py-20 {
+  padding-top: $spacing-20;
+  padding-bottom: $spacing-20;
+}
+
+.text-base {
+  font-size: $font-size-base;
+}
+
+.text-regular {
   color: $text-regular;
+}
+
+.relative {
   position: relative;
-  transition: all $transition-base;
+}
+
+.min-w-25 {
   min-width: 25%;
 }
 
-.top-tab.active {
-  color: $primary;
+.text-primary {
+  color: $text-primary;
+}
+
+.font-medium {
   font-weight: $font-weight-medium;
 }
 
-.top-tab.active::after {
-  content: "";
+.absolute {
   position: absolute;
+}
+
+.bottom-0 {
   bottom: 0;
+}
+
+.left-1\/2 {
   left: 50%;
+}
+
+.transform {
   transform: translateX(-50%);
+}
+
+.-translate-x-1\/2 {
+  transform: translateX(-50%);
+}
+
+.w-40 {
   width: 40rpx;
+}
+
+.h-4 {
   height: 4rpx;
-  background-color: $primary;
-  border-radius: 2rpx;
 }
 
-.publish-btn {
+.bg-primary {
+  background-color: $primary;
+}
+
+.rounded-full {
+  border-radius: 50%;
+}
+
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.py-32 {
+  padding-top: $spacing-32;
+  padding-bottom: $spacing-32;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.py-100 {
+  padding-top: 100rpx;
+  padding-bottom: 100rpx;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.py-16 {
+  padding-top: $spacing-16;
+  padding-bottom: $spacing-16;
+}
+
+.mb-20 {
+  margin-bottom: $spacing-20;
+}
+
+.fixed {
   position: fixed;
-  right: $spacing-24;
-  bottom: 160rpx;
-  width: 100rpx;
-  height: 100rpx;
-  background-color: $primary;
-  border-radius: $border-radius-full;
-  z-index: 999;
-  box-shadow: $shadow-lg;
-  transition: all $transition-base;
 }
 
-.publish-btn:active {
+.right-24 {
+  right: $spacing-24;
+}
+
+.bottom-160 {
+  bottom: 160rpx;
+}
+
+.w-100 {
+  width: 100rpx;
+}
+
+.h-100 {
+  height: 100rpx;
+}
+
+.z-999 {
+  z-index: 999;
+}
+
+.shadow-lg {
+  box-shadow: $shadow-lg;
+}
+
+.w-48 {
+  width: 48rpx;
+}
+
+.h-48 {
+  height: 48rpx;
+}
+
+/* 交互样式 */
+.fixed:active {
   transform: scale(0.95);
   box-shadow: $shadow-md;
-}
-
-.icon-add {
-  width: 48rpx;
-  height: 48rpx;
-  filter: brightness(0) invert(1);
-}
-
-.loading-container {
-  padding: 100rpx 0;
 }
 </style>

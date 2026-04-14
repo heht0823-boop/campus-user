@@ -1,27 +1,34 @@
 <template>
-  <view class="page-container">
+  <view class="min-h-screen bg-page">
     <!-- 顶部标签栏（二级切换 规范使用） -->
-    <view class="top-tabs">
+    <view class="flex border-b border-light bg-white sticky top-0 z-10">
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="top-tab"
-        :class="{ active: activeTab === index }"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition"
+        :class="activeTab === index ? 'text-primary font-medium' : ''"
         @click="switchTab(index)"
       >
         {{ item }}
+        <view
+          v-if="activeTab === index"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
     </view>
 
     <!-- 我捡到的 -->
-    <view v-if="activeTab === 0">
+    <view v-if="activeTab === 0" class="px-24 py-16">
       <!-- 加载状态 -->
-      <view v-if="lostFoundStore.isLoading" class="loading-container">
+      <view
+        v-if="lostFoundStore.isLoading"
+        class="flex-center h-200 text-secondary pulse"
+      >
         <text>加载中...</text>
       </view>
       <!-- 列表有数据 -->
       <view
-        class="card item-card"
+        class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow border border-light"
         v-for="item in lostFoundStore.lostFoundList"
         :key="item.id"
         @click="goToDetail(item.id)"
@@ -30,11 +37,11 @@
           <!-- 图片预览 -->
           <view
             v-if="item.images && item.images.length > 0"
-            class="item-image-container mr-24"
+            class="w-120 h-120 rounded-md overflow-hidden shadow-sm mr-24"
           >
             <image
               :src="item.images[0]"
-              class="item-image"
+              class="w-full h-full"
               mode="aspectFill"
             ></image>
           </view>
@@ -44,52 +51,56 @@
             <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
             <view class="flex-between items-center mb-16">
               <view class="flex items-center">
-                <text class="tag tag-lost mr-16">失物招领</text>
-                <text class="text-desc">{{
+                <text
+                  class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
+                  >失物招领</text
+                >
+                <text class="text-sm text-secondary">{{
                   formatTime(item.time || item.create_time)
                 }}</text>
               </view>
               <view class="flex items-center">
-                <view class="view-comment-box mr-16">
+                <view class="flex items-center mr-16">
                   <image
-                    class="icon-stat"
-                    :class="{ 'icon-stat-zero': isZeroData(item.view_count) }"
-                    src="/static/icons/eye.png"
+                    class="w-28 h-28 mr-8"
+                    :src="'/static/icons/eye.png'"
                     mode="aspectFit"
                   />
                   <text
                     :class="[
-                      isZeroData(item.view_count) ? 'text-tip' : 'text-desc',
+                      isZeroData(item.view_count)
+                        ? 'text-xs text-secondary'
+                        : 'text-sm text-secondary',
                     ]"
                     >{{ item.view_count || 0 }}</text
                   >
                 </view>
-                <view class="view-comment-box mr-16">
+                <view class="flex items-center mr-16">
                   <image
-                    class="icon-stat"
-                    :class="{
-                      'icon-stat-zero': isZeroData(item.comment_count),
-                    }"
-                    src="/static/icons/comment.png"
+                    class="w-28 h-28 mr-8"
+                    :src="'/static/icons/comment.png'"
                     mode="aspectFit"
                   />
                   <text
                     :class="[
-                      isZeroData(item.comment_count) ? 'text-tip' : 'text-desc',
+                      isZeroData(item.comment_count)
+                        ? 'text-xs text-secondary'
+                        : 'text-sm text-secondary',
                     ]"
                     >{{ item.comment_count || 0 }}</text
                   >
                 </view>
-                <view class="view-comment-box">
+                <view class="flex items-center">
                   <image
-                    class="icon-stat"
-                    :class="{ 'icon-stat-zero': isZeroData(item.like_count) }"
-                    src="/static/icons/like.png"
+                    class="w-28 h-28 mr-8"
+                    :src="'/static/icons/like.png'"
                     mode="aspectFit"
                   />
                   <text
                     :class="[
-                      isZeroData(item.like_count) ? 'text-tip' : 'text-desc',
+                      isZeroData(item.like_count)
+                        ? 'text-xs text-secondary'
+                        : 'text-sm text-secondary',
                     ]"
                     >{{ item.like_count || 0 }}</text
                   >
@@ -99,17 +110,21 @@
 
             <!-- 标题和状态 -->
             <view class="flex-between items-start mb-16">
-              <text class="text-title">{{ item.title }}</text>
+              <text class="text-base font-medium text-main">{{
+                item.title
+              }}</text>
               <text
-                class="tag"
-                :class="{ 'tag-completed': item.status === 1 }"
+                class="px-16 py-8 rounded-full text-sm font-medium text-white"
+                :class="item.status === 1 ? 'bg-success' : 'bg-primary'"
                 >{{ item.status === 0 ? "待认领" : "已认领" }}</text
               >
             </view>
 
             <!-- 地点和描述 -->
-            <view class="text-desc mb-16">地点：{{ item.place }}</view>
-            <view class="text-content mb-16">
+            <view class="text-sm text-secondary mb-16"
+              >地点：{{ item.place }}</view
+            >
+            <view class="text-sm text-regular mb-16">
               {{ item.desc_content || item.desc }}
             </view>
           </view>
@@ -126,13 +141,16 @@
     </view>
 
     <!-- 我丢失的 -->
-    <view v-if="activeTab === 1">
+    <view v-if="activeTab === 1" class="px-24 py-16">
       <!-- 加载状态 -->
-      <view v-if="lostFoundStore.isLoading" class="loading-container">
+      <view
+        v-if="lostFoundStore.isLoading"
+        class="flex-center h-200 text-secondary pulse"
+      >
         <text>加载中...</text>
       </view>
       <view
-        class="card item-card"
+        class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow border border-light"
         v-for="item in lostFoundStore.lostFoundList"
         :key="item.id"
         @click="goToDetail(item.id)"
@@ -141,11 +159,11 @@
           <!-- 图片预览 -->
           <view
             v-if="item.images && item.images.length > 0"
-            class="item-image-container mr-24"
+            class="w-120 h-120 rounded-md overflow-hidden shadow-sm mr-24"
           >
             <image
               :src="item.images[0]"
-              class="item-image"
+              class="w-full h-full"
               mode="aspectFill"
             ></image>
           </view>
@@ -155,52 +173,56 @@
             <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
             <view class="flex-between items-center mb-16">
               <view class="flex items-center">
-                <text class="tag tag-lost mr-16">失物招领</text>
-                <text class="text-desc">{{
+                <text
+                  class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
+                  >失物招领</text
+                >
+                <text class="text-sm text-secondary">{{
                   formatTime(item.time || item.create_time)
                 }}</text>
               </view>
               <view class="flex items-center">
-                <view class="view-comment-box mr-16">
+                <view class="flex items-center mr-16">
                   <image
-                    class="icon-stat"
-                    :class="{ 'icon-stat-zero': isZeroData(item.view_count) }"
-                    src="/static/icons/eye.png"
+                    class="w-28 h-28 mr-8"
+                    :src="'/static/icons/eye.png'"
                     mode="aspectFit"
                   />
                   <text
                     :class="[
-                      isZeroData(item.view_count) ? 'text-tip' : 'text-desc',
+                      isZeroData(item.view_count)
+                        ? 'text-xs text-secondary'
+                        : 'text-sm text-secondary',
                     ]"
                     >{{ item.view_count || 0 }}</text
                   >
                 </view>
-                <view class="view-comment-box mr-16">
+                <view class="flex items-center mr-16">
                   <image
-                    class="icon-stat"
-                    :class="{
-                      'icon-stat-zero': isZeroData(item.comment_count),
-                    }"
-                    src="/static/icons/comment.png"
+                    class="w-28 h-28 mr-8"
+                    :src="'/static/icons/comment.png'"
                     mode="aspectFit"
                   />
                   <text
                     :class="[
-                      isZeroData(item.comment_count) ? 'text-tip' : 'text-desc',
+                      isZeroData(item.comment_count)
+                        ? 'text-xs text-secondary'
+                        : 'text-sm text-secondary',
                     ]"
                     >{{ item.comment_count || 0 }}</text
                   >
                 </view>
-                <view class="view-comment-box">
+                <view class="flex items-center">
                   <image
-                    class="icon-stat"
-                    :class="{ 'icon-stat-zero': isZeroData(item.like_count) }"
-                    src="/static/icons/like.png"
+                    class="w-28 h-28 mr-8"
+                    :src="'/static/icons/like.png'"
                     mode="aspectFit"
                   />
                   <text
                     :class="[
-                      isZeroData(item.like_count) ? 'text-tip' : 'text-desc',
+                      isZeroData(item.like_count)
+                        ? 'text-xs text-secondary'
+                        : 'text-sm text-secondary',
                     ]"
                     >{{ item.like_count || 0 }}</text
                   >
@@ -210,15 +232,21 @@
 
             <!-- 标题和状态 -->
             <view class="flex-between items-start mb-16">
-              <text class="text-title">{{ item.title }}</text>
-              <text class="tag" :class="{ 'tag-completed': item.status === 1 }">
-                {{ item.status === 0 ? "待认领" : "已认领" }}
-              </text>
+              <text class="text-base font-medium text-main">{{
+                item.title
+              }}</text>
+              <text
+                class="px-16 py-8 rounded-full text-sm font-medium text-white"
+                :class="item.status === 1 ? 'bg-success' : 'bg-primary'"
+                >{{ item.status === 0 ? "待认领" : "已认领" }}</text
+              >
             </view>
 
             <!-- 地点和描述 -->
-            <view class="text-desc mb-16">地点：{{ item.place }}</view>
-            <view class="text-content mb-16">
+            <view class="text-sm text-secondary mb-16"
+              >地点：{{ item.place }}</view
+            >
+            <view class="text-sm text-regular mb-16">
               {{ item.desc_content || item.desc }}
             </view>
           </view>
@@ -235,8 +263,10 @@
 
     <!-- 发布按钮（全局 btn 样式） -->
     <view class="p-30" @click="goToCreateLost">
-      <view class="btn flex-center">
-        <image src="/static/icons/add.png" class="icon-add mr-20"></image>
+      <view
+        class="bg-primary rounded-xl flex-center py-24 text-white font-medium hover-scale"
+      >
+        <image src="/static/icons/add.png" class="w-32 h-32 mr-20"></image>
         发布失物招领
       </view>
     </view>
@@ -337,97 +367,274 @@ const goToDetail = (id) => {
 };
 </script>
 
-<style lang="scss" scoped>
-@import "@/styles/common.scss";
+<style lang="scss">
+/* 全局样式 */
+</style>
+
+<style scoped lang="scss">
 @import "@/styles/variables.scss";
 
-.mr-20 {
-  margin-right: $spacing-16;
+/* 页面个性化样式 */
+.min-h-screen {
+  min-height: 100vh;
 }
 
-.loading-container {
+.border-b {
+  border-bottom: $border-width solid $border-light;
+}
+
+.border-light {
+  border-color: $border-light;
+}
+
+.bg-white {
+  background-color: $bg-white;
+}
+
+.sticky {
+  position: sticky;
+}
+
+.top-0 {
+  top: 0;
+}
+
+.z-10 {
+  z-index: 10;
+}
+
+.flex {
   display: flex;
-  justify-content: center;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-center {
+  display: flex;
   align-items: center;
-  padding: 40rpx 0;
-  color: #999;
+  justify-content: center;
 }
 
-.image-list {
-  display: flex;
-  gap: 10rpx;
+.py-20 {
+  padding-top: $spacing-20;
+  padding-bottom: $spacing-20;
 }
 
-.item-image-container {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: $border-radius-md;
-  overflow: hidden;
-  box-shadow: $shadow-sm;
+.text-base {
+  font-size: $font-size-base;
 }
 
-.item-image {
-  width: 100%;
-  height: 100%;
-  border-radius: $border-radius-md;
+.text-regular {
+  color: $text-regular;
 }
 
-/* 卡片样式 */
-.item-card {
-  margin: $spacing-16 $spacing-16;
-  border-radius: $border-radius-lg;
-  overflow: hidden;
-  box-shadow: $shadow-sm;
-  transition: all 0.3s ease;
-  padding: $spacing-24;
-  background: $bg-white;
-  border: $border-width solid $border-color;
-  margin-bottom: $spacing-24;
+.relative {
+  position: relative;
 }
 
-.item-card--hover {
-  transform: translateY(-4rpx);
-  box-shadow: $shadow-md;
-  border-color: $main-color;
+.text-primary {
+  color: $text-primary;
 }
 
-/* 标签样式 */
-.tag {
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
-  font-size: 24rpx;
-  color: white;
+.font-medium {
   font-weight: $font-weight-medium;
 }
 
-.tag-lost {
-  background-color: $main-color;
+.absolute {
+  position: absolute;
 }
 
-.tag-completed {
-  background-color: $success-color;
+.bottom-0 {
+  bottom: 0;
 }
 
-/* 统计信息样式 */
-.view-comment-box {
+.left-1\/2 {
+  left: 50%;
+}
+
+.transform {
+  transform: translateX(-50%);
+}
+
+.-translate-x-1\/2 {
+  transform: translateX(-50%);
+}
+
+.w-40 {
+  width: 40rpx;
+}
+
+.h-4 {
+  height: 4rpx;
+}
+
+.bg-primary {
+  background-color: $primary;
+}
+
+.rounded-full {
+  border-radius: 50%;
+}
+
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.py-16 {
+  padding-top: $spacing-16;
+  padding-bottom: $spacing-16;
+}
+
+.h-200 {
+  height: $spacing-200;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.rounded-lg {
+  border-radius: $border-radius-lg;
+}
+
+.shadow-sm {
+  box-shadow: $shadow-sm;
+}
+
+.p-24 {
+  padding: $spacing-24;
+}
+
+.mb-16 {
+  margin-bottom: $spacing-16;
+}
+
+.w-120 {
+  width: 120rpx;
+}
+
+.h-120 {
+  height: 120rpx;
+}
+
+.rounded-md {
+  border-radius: $border-radius-md;
+}
+
+.overflow-hidden {
+  overflow: hidden;
+}
+
+.mr-24 {
+  margin-right: $spacing-24;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
+
+.flex-between {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+}
+
+.px-16 {
+  padding-left: $spacing-16;
+  padding-right: $spacing-16;
+}
+
+.py-8 {
+  padding-top: $spacing-8;
+  padding-bottom: $spacing-8;
+}
+
+.text-sm {
+  font-size: $font-size-sm;
+}
+
+.mr-16 {
   margin-right: $spacing-16;
 }
 
-.icon-stat {
+.w-28 {
   width: 28rpx;
+}
+
+.h-28 {
   height: 28rpx;
-  margin-right: 8rpx;
-  transition: opacity 0.3s ease;
 }
 
-.icon-stat-zero {
-  opacity: 0.5;
+.mr-8 {
+  margin-right: $spacing-8;
 }
 
-.view-comment-box text {
-  font-size: 24rpx;
-  transition: color 0.3s ease;
+.text-xs {
+  font-size: $font-size-xs;
+}
+
+.text-main {
+  color: $primary;
+}
+
+.font-bold {
+  font-weight: $font-weight-bold;
+}
+
+.rounded-xl {
+  border-radius: $border-radius-xl;
+}
+
+.py-24 {
+  padding-top: $spacing-24;
+  padding-bottom: $spacing-24;
+}
+
+.text-white {
+  color: $text-white;
+}
+
+.p-30 {
+  padding: $spacing-30;
+}
+
+.w-32 {
+  width: 32rpx;
+}
+
+.h-32 {
+  height: 32rpx;
+}
+
+.border {
+  border: $border-width solid $border-light;
+}
+
+.bg-success {
+  background-color: $success-color;
+}
+
+/* 动画 */
+.pulse {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
 }
 </style>

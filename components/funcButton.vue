@@ -1,16 +1,37 @@
 <template>
   <view
-    class="func-button"
-    :class="[`func-button--${variant}`, `func-button--${size}`]"
+    class="flex items-center justify-between rounded-xl border border-light bg-white shadow-sm transition pointer"
+    :class="[
+      variant === 'primary' ? 'bg-primary border-main text-white' : '',
+      size === 'sm' ? 'p-16' : size === 'lg' ? 'p-32' : 'p-28',
+    ]"
     @click="handleClick"
   >
-    <view class="func-button__content">
-      <text class="func-button__title">{{ title }}</text>
-      <text class="func-button__desc">{{ desc }}</text>
+    <view class="flex-1">
+      <text
+        class="font-medium mb-8 transition block"
+        :class="
+          size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-base'
+        "
+        >{{ title }}</text
+      >
+      <text
+        class="text-regular transition"
+        :class="
+          size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-base' : 'text-sm'
+        "
+        :style="
+          variant === 'primary' ? { color: 'rgba(255, 255, 255, 0.85)' } : {}
+        "
+        >{{ desc }}</text
+      >
     </view>
     <image
       src="/static/icons/arrow-right.png"
-      class="func-button__arrow"
+      class="w-28 h-28 transition ml-16 flex-shrink-0"
+      :style="
+        variant === 'primary' ? { filter: 'brightness(0) invert(1)' } : {}
+      "
     ></image>
   </view>
 </template>
@@ -45,106 +66,81 @@ const handleClick = () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/index.scss";
+@import "@/styles/variables.scss";
 
-.func-button {
-  display: flex;
+/* 页面个性化样式 */
+.items-center {
   align-items: center;
+}
+
+.justify-between {
   justify-content: space-between;
-  padding: $spacing-24;
-  border-radius: $border-radius-xl;
-  background: $bg-white;
-  border: $border-width solid $border-light;
-  transition: all $transition-base;
-  cursor: pointer;
-  box-shadow: $shadow-sm;
-
-  &:active {
-    background: $bg-light;
-    border-color: $primary;
-    transform: translateY(0);
-  }
-
-  &--primary {
-    background: $bg-primary;
-    color: $text-white;
-    border-color: $primary;
-
-    &:active {
-      background: darken($bg-primary, 5%);
-    }
-  }
-
-  &--sm {
-    padding: $spacing-16;
-
-    .func-button__title {
-      font-size: $font-desc;
-    }
-
-    .func-button__desc {
-      font-size: $font-tip;
-    }
-  }
-
-  &--md {
-    padding: $spacing-28;
-
-    .func-button__title {
-      font-size: $font-content;
-    }
-
-    .func-button__desc {
-      font-size: $font-desc;
-    }
-  }
-
-  &--lg {
-    padding: $spacing-32;
-
-    .func-button__title {
-      font-size: $font-xl;
-    }
-
-    .func-button__desc {
-      font-size: $font-content;
-    }
-  }
 }
 
-.func-button__content {
-  flex: 1;
+.border-light {
+  border-color: $border-light;
 }
 
-.func-button__title {
+.bg-primary {
+  background-color: $bg-primary;
+}
+
+.border-main {
+  border-color: $primary;
+}
+
+.text-white {
+  color: $text-white;
+}
+
+.p-16 {
+  padding: $spacing-16;
+}
+
+.p-28 {
+  padding: $spacing-28;
+}
+
+.p-32 {
+  padding: $spacing-32;
+}
+
+.font-medium {
   font-weight: $font-weight-medium;
+}
+
+.mb-8 {
   margin-bottom: $spacing-8;
-  transition: all $transition-base;
 }
 
-.func-button__desc {
+.text-regular {
   color: $text-regular;
-  transition: all $transition-base;
-  line-height: 1.4;
 }
 
-.func-button__arrow {
+.w-28 {
   width: 28rpx;
+}
+
+.h-28 {
   height: 28rpx;
-  transition: all $transition-base;
+}
+
+.ml-16 {
   margin-left: $spacing-16;
-  flex-shrink: 0;
 }
 
-.func-button--primary .func-button__desc {
-  color: rgba(255, 255, 255, 0.85);
+/* 交互样式 */
+:deep(view):active {
+  background-color: $bg-light;
+  border-color: $primary;
+  transform: translateY(0);
 }
 
-.func-button--primary .func-button__arrow {
-  filter: brightness(0) invert(1);
-}
-
-.func-button:active .func-button__arrow {
+:deep(view):active image {
   transform: translateX(8rpx);
+}
+
+:deep(view.bg-primary):active {
+  background-color: #53a8e6;
 }
 </style>

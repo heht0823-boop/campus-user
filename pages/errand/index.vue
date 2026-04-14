@@ -1,27 +1,34 @@
 <template>
-  <view class="page-container">
+  <view class="min-h-screen bg-page">
     <!-- 顶部标签栏（二级切换 强制规范） -->
-    <view class="top-tabs">
+    <view class="flex border-b border-light bg-white sticky top-0 z-10">
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="top-tab"
-        :class="{ active: activeTab === index }"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition"
+        :class="activeTab === index ? 'text-primary font-medium' : ''"
         @click="switchTab(index)"
       >
         {{ item }}
+        <view
+          v-if="activeTab === index"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="errandStore.isLoading" class="loading-container">
+    <view
+      v-if="errandStore.isLoading"
+      class="flex-center h-200 text-secondary pulse"
+    >
       <text>加载中...</text>
     </view>
 
     <!-- 全部订单 -->
-    <view v-else-if="activeTab === 0">
+    <view v-else-if="activeTab === 0" class="px-24 py-16">
       <view
-        class="card item-card"
+        class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow border border-light"
         v-for="item in errandStore.errandList"
         :key="item.id"
         @click="goToErrandDetail(item.id)"
@@ -29,17 +36,20 @@
         <!-- 顶栏：分类标签 + 时间 -->
         <view class="flex-between items-center mb-16">
           <view class="flex items-center">
-            <text class="tag tag-errand mr-16">校园跑腿</text>
-            <text class="text-desc">{{
+            <text
+              class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
+              >校园跑腿</text
+            >
+            <text class="text-sm text-secondary">{{
               formatTime(item.time || item.create_time)
             }}</text>
           </view>
           <text
-            class="tag"
+            class="px-16 py-8 rounded-full text-sm font-medium text-white"
             :class="{
-              'tag-pending': item.status === 'pending',
-              'tag-accepted': item.status === 'accepted',
-              'tag-completed':
+              'bg-warning': item.status === 'pending',
+              'bg-primary': item.status === 'accepted',
+              'bg-success':
                 item.status === 'completed' || item.status === 'cancelled',
             }"
             >{{
@@ -53,16 +63,18 @@
         </view>
 
         <!-- 标题和地址 -->
-        <text class="text-title mb-16">{{ item.title }}</text>
-        <view class="text-desc mb-16">地址：{{ item.address }}</view>
+        <text class="text-base font-medium text-main mb-16">{{
+          item.title
+        }}</text>
+        <view class="text-sm text-secondary mb-16"
+          >地址：{{ item.address }}</view
+        >
 
         <!-- 酬金和箭头 -->
         <view class="flex-between items-center mt-8">
-          <text class="text-main font-weight-bold"
-            >酬金：¥{{ item.price }}</text
-          >
+          <text class="text-primary font-bold">酬金：¥{{ item.price }}</text>
           <image
-            class="icon-arrow"
+            class="w-28 h-28"
             src="/static/icons/arrow-right.png"
             mode="aspectFit"
           ></image>
@@ -77,9 +89,9 @@
     </view>
 
     <!-- 我的发布 -->
-    <view v-else-if="activeTab === 1">
+    <view v-else-if="activeTab === 1" class="px-24 py-16">
       <view
-        class="card item-card"
+        class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow border border-light"
         v-for="item in errandStore.errandList"
         :key="item.id"
         @click="goToErrandDetail(item.id)"
@@ -87,17 +99,20 @@
         <!-- 顶栏：分类标签 + 时间 -->
         <view class="flex-between items-center mb-16">
           <view class="flex items-center">
-            <text class="tag tag-errand mr-16">校园跑腿</text>
-            <text class="text-desc">{{
+            <text
+              class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
+              >校园跑腿</text
+            >
+            <text class="text-sm text-secondary">{{
               formatTime(item.time || item.create_time)
             }}</text>
           </view>
           <text
-            class="tag"
+            class="px-16 py-8 rounded-full text-sm font-medium text-white"
             :class="{
-              'tag-pending': item.status === 'pending',
-              'tag-accepted': item.status === 'accepted',
-              'tag-completed':
+              'bg-warning': item.status === 'pending',
+              'bg-primary': item.status === 'accepted',
+              'bg-success':
                 item.status === 'completed' || item.status === 'cancelled',
             }"
             >{{
@@ -111,16 +126,18 @@
         </view>
 
         <!-- 标题和地址 -->
-        <text class="text-title mb-16">{{ item.title }}</text>
-        <view class="text-desc mb-16">地址：{{ item.address }}</view>
+        <text class="text-base font-medium text-main mb-16">{{
+          item.title
+        }}</text>
+        <view class="text-sm text-secondary mb-16"
+          >地址：{{ item.address }}</view
+        >
 
         <!-- 酬金和箭头 -->
         <view class="flex-between items-center mt-8">
-          <text class="text-main font-weight-bold"
-            >酬金：¥{{ item.price }}</text
-          >
+          <text class="text-primary font-bold">酬金：¥{{ item.price }}</text>
           <image
-            class="icon-arrow"
+            class="w-28 h-28"
             src="/static/icons/arrow-right.png"
             mode="aspectFit"
           ></image>
@@ -135,8 +152,11 @@
 
     <!-- 发布按钮（全局 btn 样式） -->
     <view class="p-30">
-      <view class="btn flex-center" @click="goToPublish">
-        <image src="/static/icons/add.png" class="icon-add mr-20"></image>
+      <view
+        class="bg-primary rounded-xl flex-center py-24 text-white font-medium hover-scale"
+        @click="goToPublish"
+      >
+        <image src="/static/icons/add.png" class="w-32 h-32 mr-20"></image>
         发布跑腿代办
       </view>
     </view>
@@ -232,61 +252,246 @@ const goToErrandDetail = (id) => {
 };
 </script>
 
-<style lang="scss" scoped>
-@import "@/styles/common.scss";
+<style lang="scss">
+/* 全局样式 */
+</style>
+
+<style scoped lang="scss">
 @import "@/styles/variables.scss";
 
-.mr-20 {
-  margin-right: $spacing-16;
+/* 页面个性化样式 */
+.min-h-screen {
+  min-height: 100vh;
 }
 
-/* 卡片样式 */
-.item-card {
-  margin: $spacing-16 $spacing-16;
-  border-radius: $border-radius-lg;
-  overflow: hidden;
-  box-shadow: $shadow-sm;
-  transition: all 0.3s ease;
-  padding: $spacing-24;
-  background: $bg-white;
-  border: $border-width solid $border-color;
-  margin-bottom: $spacing-24;
+.border-b {
+  border-bottom: $border-width solid $border-light;
 }
 
-.item-card--hover {
-  transform: translateY(-4rpx);
-  box-shadow: $shadow-md;
-  border-color: $main-color;
+.border-light {
+  border-color: $border-light;
 }
 
-/* 标签样式 */
-.tag {
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
-  font-size: 24rpx;
-  color: white;
+.bg-white {
+  background-color: $bg-white;
+}
+
+.sticky {
+  position: sticky;
+}
+
+.top-0 {
+  top: 0;
+}
+
+.z-10 {
+  z-index: 10;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.py-20 {
+  padding-top: $spacing-20;
+  padding-bottom: $spacing-20;
+}
+
+.text-base {
+  font-size: $font-size-base;
+}
+
+.text-regular {
+  color: $text-regular;
+}
+
+.relative {
+  position: relative;
+}
+
+.text-primary {
+  color: $text-primary;
+}
+
+.font-medium {
   font-weight: $font-weight-medium;
 }
 
-.tag-errand {
-  background-color: $main-color;
+.absolute {
+  position: absolute;
 }
 
-.tag-pending {
+.bottom-0 {
+  bottom: 0;
+}
+
+.left-1\/2 {
+  left: 50%;
+}
+
+.transform {
+  transform: translateX(-50%);
+}
+
+.-translate-x-1\/2 {
+  transform: translateX(-50%);
+}
+
+.w-40 {
+  width: 40rpx;
+}
+
+.h-4 {
+  height: 4rpx;
+}
+
+.bg-primary {
+  background-color: $primary;
+}
+
+.rounded-full {
+  border-radius: 50%;
+}
+
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.py-16 {
+  padding-top: $spacing-16;
+  padding-bottom: $spacing-16;
+}
+
+.h-200 {
+  height: $spacing-200;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.rounded-lg {
+  border-radius: $border-radius-lg;
+}
+
+.shadow-sm {
+  box-shadow: $shadow-sm;
+}
+
+.p-24 {
+  padding: $spacing-24;
+}
+
+.mb-16 {
+  margin-bottom: $spacing-16;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.px-16 {
+  padding-left: $spacing-16;
+  padding-right: $spacing-16;
+}
+
+.py-8 {
+  padding-top: $spacing-8;
+  padding-bottom: $spacing-8;
+}
+
+.text-sm {
+  font-size: $font-size-sm;
+}
+
+.mr-16 {
+  margin-right: $spacing-16;
+}
+
+.text-main {
+  color: $primary;
+}
+
+.font-bold {
+  font-weight: $font-weight-bold;
+}
+
+.mt-8 {
+  margin-top: $spacing-8;
+}
+
+.w-28 {
+  width: 28rpx;
+}
+
+.h-28 {
+  height: 28rpx;
+}
+
+.rounded-xl {
+  border-radius: $border-radius-xl;
+}
+
+.py-24 {
+  padding-top: $spacing-24;
+  padding-bottom: $spacing-24;
+}
+
+.text-white {
+  color: $text-white;
+}
+
+.p-30 {
+  padding: $spacing-30;
+}
+
+.w-32 {
+  width: 32rpx;
+}
+
+.h-32 {
+  height: 32rpx;
+}
+
+.border {
+  border: $border-width solid $border-light;
+}
+
+.bg-warning {
   background-color: $warning-color;
 }
 
-.tag-accepted {
-  background-color: $main-color;
-}
-
-.tag-completed {
+.bg-success {
   background-color: $success-color;
 }
 
-/* 箭头图标样式 */
-.icon-arrow {
-  width: 28rpx;
-  height: 28rpx;
+/* 动画 */
+.pulse {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
 }
 </style>

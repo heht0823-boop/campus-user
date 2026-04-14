@@ -1,44 +1,62 @@
 <template>
-  <view class="page-container bg-page">
+  <view class="min-h-screen bg-page">
     <!-- 顶部导航栏 -->
-    <view class="top-tabs bg-white shadow-sm">
+    <view
+      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
+    >
       <view
-        class="top-tab flex-center"
-        :class="activeTab === 0 ? 'active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
+        :class="activeTab === 0 ? 'text-primary font-medium' : ''"
         @click="switchTab"
         :data-index="0"
       >
         课表查询
+        <view
+          v-if="activeTab === 0"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
       <view
-        class="top-tab flex-center"
-        :class="activeTab === 1 ? 'active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
+        :class="activeTab === 1 ? 'text-primary font-medium' : ''"
         @click="switchTab"
         :data-index="1"
       >
         成绩查询
+        <view
+          v-if="activeTab === 1"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
       <view
-        class="top-tab flex-center"
-        :class="activeTab === 2 ? 'active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
+        :class="activeTab === 2 ? 'text-primary font-medium' : ''"
         @click="switchTab"
         :data-index="2"
       >
         考试安排
+        <view
+          v-if="activeTab === 2"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
       <view
-        class="top-tab flex-center"
-        :class="activeTab === 3 ? 'active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
+        :class="activeTab === 3 ? 'text-primary font-medium' : ''"
         @click="switchTab"
         :data-index="3"
       >
         教务公告
+        <view
+          v-if="activeTab === 3"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
     </view>
 
     <!-- 今日课表卡片 -->
     <view class="px-24 py-16">
-      <view class="card rounded-xl shadow-sm hover-shadow mb-24">
+      <view class="bg-white rounded-xl shadow-sm hover-shadow mb-24 transition">
         <view class="flex-between items-center mb-20 px-24 py-20">
           <text class="text-xl font-bold text-primary">今日课表</text>
           <text class="text-sm text-regular"
@@ -82,19 +100,23 @@
 
     <!-- 教务工具 -->
     <view class="px-24 pb-16">
-      <view class="card rounded-xl shadow-sm hover-shadow mb-24">
+      <view class="bg-white rounded-xl shadow-sm hover-shadow mb-24 transition">
         <text class="text-xl font-bold text-primary px-24 py-20">教务工具</text>
-        <view class="grid-container px-24 pb-24">
+        <view class="flex flex-wrap justify-between px-24 pb-24">
           <view
-            class="grid-item flex-col-center hover-scale"
+            class="w-48 flex-col-center mb-24 hover-scale"
             v-for="(item, index) in toolList"
             :key="index"
             @click="goPage(item.path)"
           >
             <view
-              class="icon-box rounded-full bg-light flex-center shadow-sm hover-shadow"
+              class="w-128 h-128 rounded-full bg-light flex-center shadow-sm hover-shadow transition"
             >
-              <image :src="item.icon" class="icon-img" mode="aspectFit"></image>
+              <image
+                :src="item.icon"
+                class="w-64 h-64"
+                mode="aspectFit"
+              ></image>
             </view>
             <text class="text-base font-medium mt-12 text-primary">{{
               item.title
@@ -109,9 +131,9 @@
 
     <!-- 常用功能 -->
     <view class="px-24 pb-24">
-      <view class="card rounded-xl shadow-sm hover-shadow">
+      <view class="bg-white rounded-xl shadow-sm hover-shadow transition">
         <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
-        <view class="common-func px-24 pb-24">
+        <view class="px-24 pb-24">
           <func-button
             v-for="(item, index) in funcList"
             :key="index"
@@ -231,88 +253,231 @@ onMounted(() => {
 });
 </script>
 
-/* ================================== 全局样式（不带 scoped，让工具类生效）
-================================== */
 <style lang="scss">
-/* 这里什么都不用写！因为 App.vue 已经引过了 */
+/* 全局样式 */
 </style>
 
-/* ================================== 页面自身样式（带 scoped，自己写）
-================================== */
 <style scoped lang="scss">
-/* 只需要引入变量，不要引入整个 index.scss */
 @import "@/styles/variables.scss";
 
-.page-container {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
 }
 
-.top-tabs {
-  display: flex;
+.border-b {
   border-bottom: $border-width solid $border-light;
-  overflow-x: auto;
-  white-space: nowrap;
+}
+
+.border-light {
+  border-color: $border-light;
+}
+
+.sticky {
   position: sticky;
+}
+
+.top-0 {
   top: 0;
+}
+
+.z-10 {
   z-index: 10;
 }
 
-.top-tab {
-  flex: 1;
-  padding: $spacing-20 0;
-  font-size: $font-base;
+.py-20 {
+  padding-top: $spacing-20;
+  padding-bottom: $spacing-20;
+}
+
+.text-base {
+  font-size: $font-size-base;
+}
+
+.text-regular {
   color: $text-regular;
+}
+
+.relative {
   position: relative;
-  transition: all $transition-base;
+}
+
+.min-w-25 {
   min-width: 25%;
 }
 
-.top-tab.active {
-  color: $primary;
+.text-primary {
+  color: $text-primary;
+}
+
+.font-medium {
   font-weight: $font-weight-medium;
 }
 
-.top-tab.active::after {
-  content: "";
+.absolute {
   position: absolute;
+}
+
+.bottom-0 {
   bottom: 0;
+}
+
+.left-1\/2 {
   left: 50%;
+}
+
+.transform {
   transform: translateX(-50%);
+}
+
+.-translate-x-1\/2 {
+  transform: translateX(-50%);
+}
+
+.w-40 {
   width: 40rpx;
+}
+
+.h-4 {
   height: 4rpx;
+}
+
+.bg-primary {
   background-color: $primary;
-  border-radius: 2rpx;
 }
 
-.card {
-  background: $bg-white;
-  transition: all $transition-base;
+.rounded-full {
+  border-radius: 50%;
 }
 
-.grid-container {
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.py-16 {
+  padding-top: $spacing-16;
+  padding-bottom: $spacing-16;
+}
+
+.mb-24 {
+  margin-bottom: $spacing-24;
+}
+
+.flex-between {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
 }
 
-.grid-item {
+.items-center {
+  align-items: center;
+}
+
+.text-xl {
+  font-size: $font-size-xl;
+}
+
+.font-bold {
+  font-weight: $font-weight-bold;
+}
+
+.text-sm {
+  font-size: $font-size-sm;
+}
+
+.pb-24 {
+  padding-bottom: $spacing-24;
+}
+
+.p-20 {
+  padding: $spacing-20;
+}
+
+.rounded-lg {
+  border-radius: $border-radius-lg;
+}
+
+.bg-light {
+  background-color: $bg-light;
+}
+
+.text-main {
+  color: $primary;
+}
+
+.flex {
+  display: flex;
+}
+
+.mt-12 {
+  margin-top: $spacing-12;
+}
+
+.ml-16 {
+  margin-left: $spacing-16;
+}
+
+.text-xs {
+  font-size: $font-size-xs;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.mb-32 {
+  margin-bottom: $spacing-32;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.w-48 {
   width: 48%;
-  margin-bottom: $spacing-24;
-  transition: all $transition-base;
 }
 
-.icon-box {
+.flex-col-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.w-128 {
   width: 128rpx;
-  height: 128rpx;
-  transition: all $transition-base;
 }
 
-.icon-img {
+.h-128 {
+  height: 128rpx;
+}
+
+.w-64 {
   width: 64rpx;
+}
+
+.h-64 {
   height: 64rpx;
 }
 
-.common-func {
-  width: 100%;
+.mt-8 {
+  margin-top: $spacing-8;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mb-16 {
+  margin-bottom: $spacing-16;
+}
+
+.mb-48 {
+  margin-bottom: $spacing-48;
 }
 </style>

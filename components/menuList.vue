@@ -1,24 +1,31 @@
 <template>
-  <view class="menu-list hover-shadow">
+  <view
+    class="bg-white rounded-xl shadow-sm overflow-hidden transition hover-shadow"
+  >
     <view
-      class="menu-list__item hover-scale"
-      v-for="item in menuItems"
+      class="flex items-center justify-between p-28 border-b border-light transition pointer hover-scale"
+      v-for="(item, index) in menuItems"
       :key="item.id"
+      :class="index === menuItems.length - 1 ? 'border-b-0' : ''"
       @click="handleItemClick(item.path)"
     >
-      <view class="menu-list__left">
-        <view class="menu-list__icon hover-scale">
+      <view class="flex items-center">
+        <view
+          class="w-72 h-72 bg-light rounded-md flex-center mr-20 shadow-sm transition hover-scale"
+        >
           <image
             :src="item.icon"
-            class="menu-list__icon-img"
+            class="w-36 h-36 transition"
             mode="aspectFit"
           ></image>
         </view>
-        <text class="menu-list__text">{{ item.name }}</text>
+        <text class="text-base text-primary font-medium transition">
+          {{ item.name }}
+        </text>
       </view>
       <image
         src="/static/icons/arrow-right.png"
-        class="menu-list__arrow"
+        class="w-28 h-28 transition flex-shrink-0"
       ></image>
     </view>
   </view>
@@ -40,88 +47,50 @@ const handleItemClick = (path) => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/index.scss";
+@import "@/styles/variables.scss";
 
-.menu-list {
-  background: $bg-white;
-  border-radius: $border-radius-xl;
-  box-shadow: $shadow-sm;
-  overflow: hidden;
-  transition: all $transition-base;
-}
-
-.menu-list__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: $spacing-28;
-  border-bottom: $border-width solid $border-light;
-  transition: all $transition-base;
-  cursor: pointer;
-}
-
-.menu-list__item:last-child {
+/* 页面个性化样式 */
+.border-b-0 {
   border-bottom: none;
 }
 
-.menu-list__item:active {
+.w-72 {
+  width: 72rpx;
+}
+
+.h-72 {
+  height: 72rpx;
+}
+
+.w-36 {
+  width: 36rpx;
+}
+
+.h-36 {
+  height: 36rpx;
+}
+
+/* 交互样式 */
+:deep(view):active {
   background-color: $bg-light;
 }
 
-.menu-list__left {
-  display: flex;
-  align-items: center;
-}
-
-.menu-list__icon {
-  width: 72rpx;
-  height: 72rpx;
-  background: $bg-light;
-  border-radius: $border-radius-md;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: $spacing-20;
-  box-shadow: $shadow-sm;
-  transition: all $transition-base;
-}
-
-.menu-list__item:active .menu-list__icon {
+:deep(view):active .bg-light {
   transform: scale(1.05);
   background: $bg-primary;
   box-shadow: $shadow-md;
 }
 
-.menu-list__item:active .menu-list__icon-img {
+:deep(view):active .w-36 {
   filter: brightness(0) invert(1);
   transform: scale(1.1);
 }
 
-.menu-list__icon-img {
-  width: 36rpx;
-  height: 36rpx;
-  transition: all $transition-base;
-}
-
-.menu-list__text {
-  font-size: $font-content;
-  color: $text-primary;
-  font-weight: $font-weight-medium;
-  transition: color $transition-base;
-}
-
-.menu-list__item:active .menu-list__text {
+:deep(view):active .text-primary {
   color: $primary;
 }
 
-.menu-list__arrow {
-  width: 28rpx;
-  height: 28rpx;
-  transition: transform $transition-base;
-  flex-shrink: 0;
-}
-
-.menu-list__item:active .menu-list__arrow {
+:deep(view):active .w-28 {
   transform: translateX(8rpx);
 }
 </style>

@@ -1,11 +1,7 @@
 <template>
-  <view class="empty-box">
-    <image 
-      src="/static/icons/empty.png" 
-      class="empty-img" 
-      mode="aspectFit"
-    />
-    <view class="empty-text">{{ content }}</view>
+  <view class="flex flex-col items-center py-100 text-secondary">
+    <image src="/static/icons/empty.png" class="w-120 h-120" mode="aspectFit" />
+    <view class="text-base mt-20 text-secondary">{{ content }}</view>
   </view>
 </template>
 
@@ -13,27 +9,37 @@
 const props = defineProps({
   content: {
     type: String,
-    default: '暂无数据'
-  }
-})
+    default: "暂无数据",
+  },
+});
 </script>
 
 <style lang="scss" scoped>
+@import "@/styles/variables.scss";
 
-.empty-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 100rpx 0;
-  color: #999;
+/* 页面个性化样式 */
+.py-100 {
+  padding-top: 100rpx;
+  padding-bottom: 100rpx;
 }
-.empty-img {
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.w-120 {
   width: 120rpx;
+}
+
+.h-120 {
   height: 120rpx;
 }
-.empty-text {
-  font-size: 28rpx;
+
+.text-base {
+  font-size: $font-size-base;
+}
+
+.mt-20 {
   margin-top: 20rpx;
-  color: #999;
 }
 </style>

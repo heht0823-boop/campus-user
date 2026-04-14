@@ -1,29 +1,38 @@
 <template>
-  <view class="page-container bg-page">
+  <view class="min-h-screen bg-page pb-96">
     <!-- 顶部标签栏 -->
-    <view class="top-tabs bg-white shadow-sm">
+    <view
+      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
+    >
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="top-tab flex-center"
-        :class="{ active: activeTab === index }"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition"
+        :class="activeTab === index ? 'text-primary font-medium' : ''"
         @click="switchTab(index)"
       >
         {{ item }}
+        <view
+          v-if="activeTab === index"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view
-      v-if="cardStore.isLoading"
-      class="loading-container flex-center py-64"
-    >
+    <view v-if="cardStore.isLoading" class="flex-center py-64">
       <text class="text-secondary">加载中...</text>
     </view>
 
     <!-- 卡片信息 -->
     <view v-else-if="activeTab === 0" class="px-24 py-16">
-      <view class="card-main rounded-xl shadow-md hover-shadow mb-24">
+      <view
+        class="rounded-xl shadow-md hover-shadow mb-24 transition"
+        style="
+          background: linear-gradient(135deg, #64b5f6 0%, #90caf9 100%);
+          color: #fff;
+        "
+      >
         <view class="flex-between px-24 py-20">
           <text class="text-lg font-medium text-white">校园卡余额</text>
           <text class="text-base text-white">{{
@@ -37,7 +46,7 @@
         </view>
         <view class="flex-between px-24 pb-24">
           <view
-            class="btn-small bg-white text-primary rounded-lg px-24 py-12 font-medium hover-scale"
+            class="bg-white text-primary rounded-lg px-24 py-12 font-medium hover-scale transition"
             @click="goRecharge"
           >
             立即充值
@@ -49,9 +58,9 @@
       </view>
 
       <!-- 常用功能 -->
-      <view class="card rounded-xl shadow-sm hover-shadow">
+      <view class="bg-white rounded-xl shadow-sm hover-shadow transition">
         <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
-        <view class="divider mx-24"></view>
+        <view class="h-0.5 bg-border-light mx-24 my-16"></view>
         <view class="flex justify-around px-24 py-24">
           <view
             class="flex-center flex-col items-center hover-scale"
@@ -59,7 +68,7 @@
           >
             <image
               src="/static/icons/functionIcon/交易记录.png"
-              class="icon-add w-16 h-16 mb-8"
+              class="w-32 h-32 mb-8"
               mode="aspectFit"
             ></image>
             <text class="text-sm text-regular">交易记录</text>
@@ -67,7 +76,7 @@
           <view class="flex-center flex-col items-center hover-scale">
             <image
               src="/static/icons/functionIcon/付款码.png"
-              class="icon-add w-16 h-16 mb-8"
+              class="w-32 h-32 mb-8"
               mode="aspectFit"
             ></image>
             <text class="text-sm text-regular">付款码</text>
@@ -78,7 +87,7 @@
           >
             <image
               src="/static/icons/functionIcon/挂失卡.png"
-              class="icon-add w-16 h-16 mb-8"
+              class="w-32 h-32 mb-8"
               mode="aspectFit"
             ></image>
             <text class="text-sm text-regular">挂失卡</text>
@@ -89,23 +98,23 @@
 
     <!-- 消费统计 -->
     <view v-else-if="activeTab === 1" class="px-24 py-16">
-      <view class="card rounded-xl shadow-sm hover-shadow">
+      <view class="bg-white rounded-xl shadow-sm hover-shadow transition">
         <text class="text-xl font-bold text-primary px-24 py-20">本月消费</text>
-        <view class="divider mx-24"></view>
+        <view class="h-0.5 bg-border-light mx-24 my-16"></view>
         <view class="px-24 py-16">
-          <view class="flex-between stat-item py-16 border-bottom border-light">
+          <view class="flex-between py-16 border-b border-light">
             <text class="text-base text-regular">总支出</text>
             <text class="text-xl font-bold text-primary"
               >¥{{ cardStore.monthStatistics?.total || "0.00" }}</text
             >
           </view>
-          <view class="flex-between stat-item py-16 border-bottom border-light">
+          <view class="flex-between py-16 border-b border-light">
             <text class="text-base text-regular">食堂消费</text>
             <text class="text-lg text-regular"
               >¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text
             >
           </view>
-          <view class="flex-between stat-item py-16">
+          <view class="flex-between py-16">
             <text class="text-base text-regular">超市消费</text>
             <text class="text-lg text-regular"
               >¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text
@@ -183,82 +192,209 @@ onMounted(async () => {
 });
 </script>
 
-/* ================================== 全局样式（不带 scoped，让工具类生效）
-================================== */
 <style lang="scss">
-/* 这里什么都不用写！因为 App.vue 已经引过了 */
+/* 全局样式 */
 </style>
 
-/* ================================== 页面自身样式（带 scoped，自己写）
-================================== */
 <style scoped lang="scss">
-/* 只需要引入变量，不要引入整个 index.scss */
 @import "@/styles/variables.scss";
 
-.page-container {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
+}
+
+.pb-96 {
   padding-bottom: $spacing-96;
 }
 
-.top-tabs {
-  display: flex;
+.border-b {
   border-bottom: $border-width solid $border-light;
-  overflow-x: auto;
-  white-space: nowrap;
+}
+
+.border-light {
+  border-color: $border-light;
+}
+
+.sticky {
   position: sticky;
+}
+
+.top-0 {
   top: 0;
+}
+
+.z-10 {
   z-index: 10;
 }
 
-.top-tab {
-  flex: 1;
-  padding: $spacing-20 0;
-  font-size: $font-base;
-  color: $text-regular;
-  position: relative;
-  transition: all $transition-base;
-  min-width: 50%;
+.py-20 {
+  padding-top: $spacing-20;
+  padding-bottom: $spacing-20;
 }
 
-.top-tab.active {
-  color: $primary;
+.text-base {
+  font-size: $font-size-base;
+}
+
+.text-regular {
+  color: $text-regular;
+}
+
+.text-primary {
+  color: $text-primary;
+}
+
+.font-medium {
   font-weight: $font-weight-medium;
 }
 
-.top-tab.active::after {
-  content: "";
+.absolute {
   position: absolute;
+}
+
+.bottom-0 {
   bottom: 0;
+}
+
+.left-1\/2 {
   left: 50%;
+}
+
+.transform {
   transform: translateX(-50%);
+}
+
+.-translate-x-1\/2 {
+  transform: translateX(-50%);
+}
+
+.w-40 {
   width: 40rpx;
+}
+
+.h-4 {
   height: 4rpx;
+}
+
+.bg-primary {
   background-color: $primary;
-  border-radius: 2rpx;
 }
 
-.card-main {
-  background: linear-gradient(135deg, $primary 0%, $accent-blue 100%);
+.rounded-full {
+  border-radius: 50%;
+}
+
+.py-64 {
+  padding-top: $spacing-64;
+  padding-bottom: $spacing-64;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.py-16 {
+  padding-top: $spacing-16;
+  padding-bottom: $spacing-16;
+}
+
+.mb-24 {
+  margin-bottom: $spacing-24;
+}
+
+.text-lg {
+  font-size: $font-size-lg;
+}
+
+.text-white {
   color: $text-white;
-  transition: all $transition-base;
 }
 
-.card {
-  background: $bg-white;
-  transition: all $transition-base;
+.text-3xl {
+  font-size: 3xl;
 }
 
-.divider {
+.font-bold {
+  font-weight: $font-weight-bold;
+}
+
+.pb-24 {
+  padding-bottom: $spacing-24;
+}
+
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.py-12 {
+  padding-top: $spacing-12;
+  padding-bottom: $spacing-12;
+}
+
+.rounded-lg {
+  border-radius: $border-radius-lg;
+}
+
+.text-xl {
+  font-size: $font-size-xl;
+}
+
+.h-0\.5 {
   height: $border-width;
+}
+
+.bg-border-light {
   background-color: $border-light;
-  margin: $spacing-16 0;
 }
 
-.btn-small {
-  transition: all $transition-base;
+.mx-24 {
+  margin-left: $spacing-24;
+  margin-right: $spacing-24;
 }
 
-.btn-small:active {
-  transform: scale(0.98);
+.my-16 {
+  margin-top: $spacing-16;
+  margin-bottom: $spacing-16;
+}
+
+.justify-around {
+  justify-content: space-around;
+}
+
+.py-24 {
+  padding-top: $spacing-24;
+  padding-bottom: $spacing-24;
+}
+
+.w-32 {
+  width: 32rpx;
+}
+
+.h-32 {
+  height: 32rpx;
+}
+
+.mb-8 {
+  margin-bottom: $spacing-8;
+}
+
+.text-sm {
+  font-size: $font-size-sm;
+}
+
+.border-b {
+  border-bottom: $border-width solid $border-light;
+}
+
+.py-32 {
+  padding-top: $spacing-32;
+  padding-bottom: $spacing-32;
 }
 </style>

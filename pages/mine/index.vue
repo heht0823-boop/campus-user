@@ -1,11 +1,14 @@
 <template>
-  <view class="page-container bg-page">
+  <view class="min-h-screen bg-page pb-96">
     <!-- 加载状态 -->
-    <view v-if="userStore.isLoading" class="loading-container flex-center">
-      <text class="text-secondary">加载中...</text>
+    <view
+      v-if="userStore.isLoading"
+      class="flex-center h-200 text-secondary pulse"
+    >
+      <text>加载中...</text>
     </view>
 
-    <view v-else class="content-wrapper px-24 py-16">
+    <view v-else class="px-24 py-16">
       <!-- 用户信息卡片 -->
       <view class="mb-24 hover-shadow">
         <user-card :user-info="userInfo" @auth-click="goToIdentify" />
@@ -18,18 +21,18 @@
 
       <!-- 功能菜单 -->
       <view class="mb-24 hover-shadow">
-        <Menu-list :menu-items="menuList" @item-click="goPage" />
+        <menu-list :menu-items="menuList" @item-click="goPage" />
       </view>
 
       <!-- 帮助客服 -->
       <view class="mb-32 hover-shadow">
-        <Menu-list :menu-items="helpList" @item-click="goPage" />
+        <menu-list :menu-items="helpList" @item-click="goPage" />
       </view>
 
       <!-- 退出登录 -->
-      <view class="logout-box mb-32">
+      <view class="mb-32">
         <view
-          class="btn btn-error rounded-xl text-center py-24 text-lg font-medium hover-scale"
+          class="bg-error rounded-xl text-center py-24 text-lg font-medium hover-scale text-white"
           @click="logout"
         >
           退出登录
@@ -155,26 +158,89 @@ onMounted(async () => {
 });
 </script>
 
-/* ================================== 全局样式（不带 scoped，让工具类生效）
-================================== */
 <style lang="scss">
-/* 这里什么都不用写！因为 App.vue 已经引过了 */
+/* 全局样式 */
 </style>
 
-/* ================================== 页面自身样式（带 scoped，自己写）
-================================== */
 <style scoped lang="scss">
-/* 只需要引入变量，不要引入整个 index.scss */
 @import "@/styles/variables.scss";
 
-.page-container {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
+}
+
+.pb-96 {
   padding-bottom: $spacing-96;
 }
 
-.loading-container {
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.h-200 {
   height: $spacing-200;
+}
+
+.text-secondary {
   color: $text-secondary;
+}
+
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.py-16 {
+  padding-top: $spacing-16;
+  padding-bottom: $spacing-16;
+}
+
+.mb-24 {
+  margin-bottom: $spacing-24;
+}
+
+.mb-32 {
+  margin-bottom: $spacing-32;
+}
+
+.rounded-xl {
+  border-radius: $border-radius-xl;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.py-24 {
+  padding-top: $spacing-24;
+  padding-bottom: $spacing-24;
+}
+
+.text-lg {
+  font-size: $font-size-lg;
+}
+
+.font-medium {
+  font-weight: $font-weight-medium;
+}
+
+.text-white {
+  color: $text-white;
+}
+
+.mb-48 {
+  margin-bottom: $spacing-48;
+}
+
+.bg-error {
+  background-color: $bg-error;
+}
+
+/* 动画 */
+.pulse {
   animation: pulse 1.5s infinite;
 }
 

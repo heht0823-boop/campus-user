@@ -1,14 +1,17 @@
 <template>
-  <view class="card" @click="handleClick" :data-id="item.data.id">
-    <view class="news-header flex-start p-20 pt-30">
+  <view
+    class="bg-white rounded-lg m-20 shadow-sm transition hover-shadow"
+    @click="handleClick"
+    :data-id="item.data.id"
+  >
+    <view class="flex-start p-20 pt-30">
       <view
-        class="news-tag rounded-sm mr-20"
+        class="rounded-sm mr-20 px-12 py-4 text-xs font-medium"
         :class="{
-          tag: true,
-          'tag-info': item.source_type === 'lost_found',
-          'tag-success': item.source_type === 'errand',
-          'tag-warning': item.source_type === 'secondhand',
-          'tag-error':
+          'bg-info text-info': item.source_type === 'lost_found',
+          'bg-success text-success': item.source_type === 'errand',
+          'bg-warning text-warning': item.source_type === 'secondhand',
+          'bg-error text-error':
             item.source_type !== 'lost_found' &&
             item.source_type !== 'errand' &&
             item.source_type !== 'secondhand',
@@ -23,66 +26,76 @@
                 : "其他"
         }}</view
       >
-      <view class="news-time text-secondary">{{
+      <view class="text-secondary text-sm">{{
         item.data.time || item.data.create_time || "刚刚"
       }}</view>
     </view>
-    <view class="news-content flex p-20">
-      <view class="news-left flex-1 mr-20">
-        <view class="news-title text-base">{{
+    <view class="flex p-20">
+      <view class="flex-1 mr-20">
+        <view class="text-base text-primary">{{
           item.data.title || item.data.name
         }}</view>
         <view
-          class="news-info text-secondary mt-20"
+          class="text-secondary text-sm mt-20"
           v-if="item.data.desc_content || item.data.content"
           >{{ item.data.desc_content || item.data.content }}</view
         >
       </view>
       <view
-        class="news-right rounded-md overflow-hidden"
+        class="w-160 h-160 rounded-md overflow-hidden"
         v-if="item.data.images && item.data.images.length > 0"
       >
-        <image :src="item.data.images[0]" class="news-img" mode="aspectFill" />
+        <image
+          :src="item.data.images[0]"
+          class="w-160 h-160"
+          mode="aspectFill"
+        />
       </view>
       <view
-        class="news-right rounded-md overflow-hidden"
+        class="w-160 h-160 rounded-md overflow-hidden"
         v-else-if="item.data.cover"
       >
-        <image :src="item.data.cover" class="news-img" mode="aspectFill" />
+        <image :src="item.data.cover" class="w-160 h-160" mode="aspectFill" />
       </view>
     </view>
     <!-- 统计信息在卡片底部 -->
-    <view class="news-stat flex items-center p-20 pt-0 border-top">
-      <view class="view-comment-box flex-center mr-30">
+    <view class="flex items-center p-20 pt-0 border-top">
+      <view class="flex-center mr-30">
         <image
-          class="icon-eye mr-10"
+          class="w-28 h-28 mr-10"
           src="/static/icons/eye.png"
           mode="aspectFit"
         />
-        <text class="text-secondary">{{ item.data.view_count || 0 }}</text>
+        <text class="text-secondary text-sm">{{
+          item.data.view_count || 0
+        }}</text>
       </view>
       <!-- 只有失物招领和二手交易显示点赞和评论 -->
       <template v-if="item.source_type !== 'errand'">
-        <view class="view-comment-box flex-center mr-30">
+        <view class="flex-center mr-30">
           <image
-            class="icon-comment mr-10"
+            class="w-28 h-28 mr-10"
             src="/static/icons/comment.png"
             mode="aspectFit"
           />
-          <text class="text-secondary">{{ item.data.comment_count || 0 }}</text>
+          <text class="text-secondary text-sm">{{
+            item.data.comment_count || 0
+          }}</text>
         </view>
-        <view class="view-comment-box flex-center">
+        <view class="flex-center">
           <image
-            class="icon-like mr-10"
+            class="w-28 h-28 mr-10"
             src="/static/icons/like.png"
             mode="aspectFit"
           />
-          <text class="text-secondary">{{ item.data.like_count || 0 }}</text>
+          <text class="text-secondary text-sm">{{
+            item.data.like_count || 0
+          }}</text>
         </view>
       </template>
       <!-- 跑腿订单显示价格 -->
-      <view v-else class="price-box ml-auto">
-        <text class="text-primary font-bold"
+      <view v-else class="ml-auto">
+        <text class="text-primary font-bold text-lg"
           >¥{{ item.data.price || 0 }}</text
         >
       </view>
@@ -106,44 +119,44 @@ const handleClick = (e) => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
 @import "@/styles/variables.scss";
 
-.card {
-  background: $bg-card;
-  border-radius: $radius-lg;
+/* 页面个性化样式 */
+.m-20 {
   margin: $spacing-20;
-  box-shadow: $shadow-sm;
-  transition: $transition-base;
 }
 
-.card:hover {
-  transform: translateY(-4rpx);
-  box-shadow: $shadow-md;
+.pt-30 {
+  padding-top: 30rpx;
 }
 
-.news-right {
+.px-12 {
+  padding-left: $spacing-12;
+  padding-right: $spacing-12;
+}
+
+.py-4 {
+  padding-top: 4rpx;
+  padding-bottom: 4rpx;
+}
+
+.w-160 {
   width: $spacing-160;
+}
+
+.h-160 {
   height: $spacing-160;
 }
 
-.news-img {
-  width: 100%;
-  height: 100%;
+.mr-30 {
+  margin-right: 30rpx;
 }
 
-.icon-eye {
-  width: $spacing-28;
-  height: $spacing-28;
+.ml-auto {
+  margin-left: auto;
 }
 
-.icon-comment {
-  width: $spacing-28;
-  height: $spacing-28;
-}
-
-.icon-like {
-  width: $spacing-28;
-  height: $spacing-28;
+.mr-10 {
+  margin-right: 10rpx;
 }
 </style>

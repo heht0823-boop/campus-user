@@ -1,15 +1,13 @@
 <template>
-  <view class="page-container">
+  <view class="min-h-screen bg-page pb-96">
     <!-- 页面头部 -->
-    <view class="page-header flex-between px-24 py-16">
-      <view class="header-title text-2xl text-main font-bold"
-        >校园一站式服务</view
-      >
-      <view class="header-icon hover-scale" @click="goToMessage">
+    <view class="flex-between px-24 py-16 bg-white border-bottom">
+      <view class="text-2xl text-main font-bold">校园一站式服务</view>
+      <view class="w-64 h-64 flex-center hover-scale" @click="goToMessage">
         <image
           src="/static/icons/notice.png"
           mode="aspectFit"
-          class="w-12 h-12"
+          class="w-32 h-32"
         />
       </view>
     </view>
@@ -17,13 +15,13 @@
     <!-- 搜索栏 -->
     <view class="px-24 py-16">
       <view
-        class="search-bar flex-center p-20 rounded-lg bg-light hover-shadow"
+        class="flex-center p-20 rounded-lg bg-light hover-shadow"
         @click="goTosearch"
       >
         <image
           src="/static/icons/search.png"
           mode="aspectFit"
-          class="w-10 h-10 mr-16"
+          class="w-28 h-28 mr-16"
         />
         <text class="text-secondary text-base">搜索校内服务、资讯...</text>
       </view>
@@ -32,7 +30,7 @@
     <!-- 轮播图 -->
     <view class="px-24 pb-16">
       <swiper
-        class="banner-swiper rounded-xl overflow-hidden shadow-md"
+        class="h-160 rounded-xl overflow-hidden shadow-md"
         indicator-dots
         circular
         autoplay
@@ -40,9 +38,9 @@
         indicator-active-color="#fff"
       >
         <swiper-item v-for="item in bannerList" :key="item.id">
-          <image :src="item.imgUrl" class="banner-img" mode="aspectFill" />
+          <image :src="item.imgUrl" class="w-full h-full" mode="aspectFill" />
           <view
-            class="banner-text text-white font-bold text-xl px-24 py-12 bg-gradient-to-t from-black/50 to-transparent"
+            class="absolute bottom-0 left-0 right-0 text-white font-bold text-xl px-24 py-12 bg-gradient-to-t from-black/50 to-transparent"
           >
             {{ item.title }}
           </view>
@@ -52,13 +50,13 @@
 
     <!-- 通知栏 -->
     <view class="px-24 pb-16">
-      <view class="notice-bar flex-center p-20 rounded-lg bg-accent-blue/20">
+      <view class="flex-center p-20 rounded-lg bg-info">
         <image
           src="/static/icons/speaker.png"
           mode="aspectFit"
-          class="w-10 h-10 mr-16 flex-shrink-0"
+          class="w-28 h-28 mr-16 flex-shrink-0"
         />
-        <view class="notice-text text-base flex-1 text-primary">
+        <view class="text-base flex-1 text-primary">
           {{ notice }}
         </view>
       </view>
@@ -66,20 +64,20 @@
 
     <!-- 功能网格 -->
     <view class="px-24 pb-24">
-      <view class="function-grid bg-white rounded-xl p-32 shadow-sm">
+      <view class="bg-white rounded-xl p-32 shadow-sm flex flex-wrap gap-16">
         <view
-          class="function-item hover-scale"
+          class="w-1/4 flex-col items-center mb-24 hover-scale"
           v-for="item in functionList"
           :key="item.id"
           @click="onFunctionTap"
           :data-path="item.path"
         >
           <view
-            class="function-icon-box rounded-lg shadow-sm flex-center bg-light hover-shadow"
+            class="w-96 h-96 rounded-lg shadow-sm flex-center bg-light hover-shadow"
           >
-            <image :src="item.icon" class="function-icon" mode="aspectFit" />
+            <image :src="item.icon" class="w-56 h-56" mode="aspectFit" />
           </view>
-          <view class="function-name text-sm mt-12 text-center text-regular">{{
+          <view class="text-sm mt-12 text-center text-secondary">{{
             item.name
           }}</view>
         </view>
@@ -88,12 +86,12 @@
 
     <!-- 最新动态 -->
     <view class="px-24 pb-16">
-      <view class="section-title flex-between items-center mb-16">
+      <view class="flex-between items-center mb-16">
         <view class="text-xl font-bold text-primary">最新动态</view>
-        <view class="more-box flex-center hover-scale" @click="goToMoreNews">
-          <text class="more-btn text-sm text-secondary mr-8">更多内容</text>
+        <view class="flex-center hover-scale" @click="goToMoreNews">
+          <text class="text-sm text-secondary mr-8">更多内容</text>
           <image
-            class="w-8 h-8"
+            class="w-24 h-24"
             src="/static/icons/arrow-right.png"
             mode="aspectFit"
           />
@@ -102,7 +100,7 @@
     </view>
 
     <!-- 动态列表 -->
-    <view class="news-list px-24 pb-32">
+    <view class="px-24 pb-32">
       <card
         v-for="item in combineList"
         :key="item.id || item.data.id"
@@ -279,99 +277,95 @@ const goToMessage = () => {
 };
 </script>
 
-/* ================================== 全局样式（不带 scoped，让工具类生效）
-================================== */
 <style lang="scss">
-/* 这里什么都不用写！因为 App.vue 已经引过了 */
+/* 全局样式 */
 </style>
 
-/* ================================== 页面自身样式（带 scoped，自己写）
-================================== */
 <style scoped lang="scss">
-/* 只需要引入变量，不要引入整个 index.scss */
 @import "@/styles/variables.scss";
 
-.page-container {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
-  background: $bg-page;
+}
+
+.pb-96 {
   padding-bottom: $spacing-96;
 }
 
-.page-header {
-  background: $bg-card;
-  border-bottom: $border-width solid $border-base;
-}
-
-.header-icon {
+.w-64 {
   width: $spacing-64;
+}
+
+.h-64 {
   height: $spacing-64;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.banner-swiper {
-  height: $spacing-360;
+.h-160 {
+  height: $spacing-160;
 }
 
-.banner-img {
-  width: 100%;
-  height: 100%;
+.w-1\/4 {
+  width: 25%;
 }
 
-.banner-text {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+.mb-24 {
+  margin-bottom: $spacing-24;
 }
 
-.function-grid {
-  display: flex;
-  flex-wrap: wrap;
+.gap-16 {
   gap: $spacing-16;
 }
 
-.function-item {
-  width: 25%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: $spacing-24;
-  transition: transform $transition-base;
-}
-
-.function-icon-box {
+.w-96 {
   width: $spacing-96;
-  height: $spacing-96;
-  transition: all $transition-base;
 }
 
-.function-icon {
+.h-96 {
+  height: $spacing-96;
+}
+
+.w-56 {
   width: $spacing-56;
+}
+
+.h-56 {
   height: $spacing-56;
 }
 
+/* 响应式样式 */
 @media screen and (max-width: $breakpoint-md) {
-  .function-icon-box {
+  .w-96 {
     width: $spacing-80;
+  }
+
+  .h-96 {
     height: $spacing-80;
   }
 
-  .function-icon {
+  .w-56 {
     width: $spacing-48;
+  }
+
+  .h-56 {
     height: $spacing-48;
   }
 }
 
 @media screen and (max-width: $breakpoint-sm) {
-  .function-icon-box {
+  .w-96 {
     width: $spacing-72;
+  }
+
+  .h-96 {
     height: $spacing-72;
   }
 
-  .function-icon {
+  .w-56 {
     width: $spacing-40;
+  }
+
+  .h-56 {
     height: $spacing-40;
   }
 }

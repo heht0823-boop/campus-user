@@ -1,15 +1,21 @@
 <template>
-  <view class="page-container bg-page">
+  <view class="min-h-screen bg-page pb-96">
     <!-- 顶部学期切换标签 -->
-    <view class="top-tabs bg-white shadow-sm">
+    <view
+      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
+    >
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="top-tab flex-center"
-        :class="{ active: activeTab === index }"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-33"
+        :class="activeTab === index ? 'text-primary font-medium' : ''"
         @click="switchTab(index)"
       >
         {{ item }}
+        <view
+          v-if="activeTab === index"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
     </view>
 
@@ -20,7 +26,7 @@
           >本学期课程 ({{ gradeList.length }})</text
         >
         <text
-          class="tag ml-16 px-12 py-4 rounded-full bg-success/20 text-success text-sm font-medium"
+          class="ml-16 px-12 py-4 rounded-full bg-success/20 text-success text-sm font-medium"
           >已公示</text
         >
       </view>
@@ -29,7 +35,7 @@
     <!-- 课程成绩列表 -->
     <view class="px-24" v-if="gradeList.length > 0">
       <view
-        class="card rounded-xl shadow-sm hover-shadow mb-16"
+        class="bg-white rounded-xl shadow-sm hover-shadow mb-16 transition"
         v-for="(item, index) in gradeList"
         :key="index"
       >
@@ -50,12 +56,12 @@
           </view>
         </view>
 
-        <view class="divider mx-24"></view>
+        <view class="h-0.5 bg-border-light mx-24 my-16"></view>
 
         <view class="flex-between px-24 py-16">
           <view class="text-sm text-regular">绩点: {{ item.gpa }}</view>
           <image
-            class="icon-arrow w-8 h-8"
+            class="w-8 h-8 transition"
             src="/static/icons/arrow-right.png"
             mode="aspectFit"
           ></image>
@@ -70,7 +76,7 @@
 
     <!-- 底部统计卡片 -->
     <view class="px-24 pb-32" v-if="gradeList.length > 0">
-      <view class="card rounded-xl shadow-sm hover-shadow p-24">
+      <view class="bg-white rounded-xl shadow-sm hover-shadow p-24 transition">
         <view class="flex-between items-center">
           <view class="flex-center">
             <image
@@ -182,76 +188,243 @@ onMounted(async () => {
 });
 </script>
 
-/* ================================== 全局样式（不带 scoped，让工具类生效）
-================================== */
 <style lang="scss">
-/* 这里什么都不用写！因为 App.vue 已经引过了 */
+/* 全局样式 */
 </style>
 
-/* ================================== 页面自身样式（带 scoped，自己写）
-================================== */
 <style scoped lang="scss">
-/* 只需要引入变量，不要引入整个 index.scss */
 @import "@/styles/variables.scss";
 
-.page-container {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
+}
+
+.pb-96 {
   padding-bottom: $spacing-96;
 }
 
-.top-tabs {
-  display: flex;
+.border-b {
   border-bottom: $border-width solid $border-light;
-  overflow-x: auto;
-  white-space: nowrap;
+}
+
+.border-light {
+  border-color: $border-light;
+}
+
+.sticky {
   position: sticky;
+}
+
+.top-0 {
   top: 0;
+}
+
+.z-10 {
   z-index: 10;
 }
 
-.top-tab {
-  flex: 1;
-  padding: $spacing-20 0;
-  font-size: $font-base;
+.py-20 {
+  padding-top: $spacing-20;
+  padding-bottom: $spacing-20;
+}
+
+.text-base {
+  font-size: $font-size-base;
+}
+
+.text-regular {
   color: $text-regular;
+}
+
+.relative {
   position: relative;
-  transition: all $transition-base;
+}
+
+.min-w-33 {
   min-width: 33.33%;
 }
 
-.top-tab.active {
-  color: $primary;
+.text-primary {
+  color: $text-primary;
+}
+
+.font-medium {
   font-weight: $font-weight-medium;
 }
 
-.top-tab.active::after {
-  content: "";
+.absolute {
   position: absolute;
+}
+
+.bottom-0 {
   bottom: 0;
+}
+
+.left-1\/2 {
   left: 50%;
+}
+
+.transform {
   transform: translateX(-50%);
+}
+
+.-translate-x-1\/2 {
+  transform: translateX(-50%);
+}
+
+.w-40 {
   width: 40rpx;
+}
+
+.h-4 {
   height: 4rpx;
+}
+
+.bg-primary {
   background-color: $primary;
-  border-radius: 2rpx;
 }
 
-.card {
-  background: $bg-white;
-  transition: all $transition-base;
+.rounded-full {
+  border-radius: 50%;
 }
 
-.divider {
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-xl {
+  font-size: $font-size-xl;
+}
+
+.font-bold {
+  font-weight: $font-weight-bold;
+}
+
+.ml-16 {
+  margin-left: $spacing-16;
+}
+
+.px-12 {
+  padding-left: 12rpx;
+  padding-right: 12rpx;
+}
+
+.py-4 {
+  padding-top: 4rpx;
+  padding-bottom: 4rpx;
+}
+
+.bg-success\/20 {
+  background-color: rgba(76, 175, 80, 0.2);
+}
+
+.text-success {
+  color: $text-success;
+}
+
+.text-sm {
+  font-size: $font-size-sm;
+}
+
+.mb-16 {
+  margin-bottom: $spacing-16;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.text-lg {
+  font-size: $font-size-lg;
+}
+
+.mt-12 {
+  margin-top: $spacing-12;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-2xl {
+  font-size: $font-size-2xl;
+}
+
+.text-xs {
+  font-size: $font-size-xs;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.h-0\.5 {
   height: $border-width;
+}
+
+.bg-border-light {
   background-color: $border-light;
-  margin: $spacing-16 0;
 }
 
-.icon-arrow {
-  transition: transform $transition-base;
+.mx-24 {
+  margin-left: $spacing-24;
+  margin-right: $spacing-24;
 }
 
-.card:active .icon-arrow {
+.my-16 {
+  margin-top: $spacing-16;
+  margin-bottom: $spacing-16;
+}
+
+.py-16 {
+  padding-top: $spacing-16;
+  padding-bottom: $spacing-16;
+}
+
+.w-8 {
+  width: 8rpx;
+}
+
+.h-8 {
+  height: 8rpx;
+}
+
+.pb-32 {
+  padding-bottom: $spacing-32;
+}
+
+.p-24 {
+  padding: $spacing-24;
+}
+
+.w-20 {
+  width: 20rpx;
+}
+
+.h-20 {
+  height: 20rpx;
+}
+
+.mr-16 {
+  margin-right: $spacing-16;
+}
+
+/* 交互样式 */
+view:active image {
   transform: translateX(8rpx);
 }
 </style>

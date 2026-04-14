@@ -1,13 +1,19 @@
 <template>
-  <view class="stat-card hover-shadow">
-    <view class="stat-card__content">
+  <view class="bg-white rounded-xl p-32 shadow-sm transition hover-shadow">
+    <view class="flex justify-around items-center">
       <view
-        class="stat-card__item hover-scale"
+        class="flex-1 py-20 relative hover-scale text-center"
         v-for="item in stats"
         :key="item.id"
       >
-        <text class="stat-card__number">{{ item.num }}</text>
-        <text class="stat-card__label">{{ item.name }}</text>
+        <text class="block text-2xl font-bold text-main mb-12">{{
+          item.num
+        }}</text>
+        <text class="text-sm text-regular">{{ item.name }}</text>
+        <view
+          v-if="stats.indexOf(item) < stats.length - 1"
+          class="absolute right-0 top-50 border-l border-light h-32"
+        ></view>
       </view>
     </view>
   </view>
@@ -23,51 +29,31 @@ const props = defineProps({
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/index.scss";
+@import "@/styles/variables.scss";
 
-.stat-card {
-  background: $bg-white;
-  border-radius: $border-radius-xl;
-  padding: $spacing-32;
-  box-shadow: $shadow-sm;
-  transition: all $transition-base;
+/* 页面个性化样式 */
+.block {
+  display: block;
 }
 
-.stat-card__content {
-  display: flex;
+.justify-around {
   justify-content: space-around;
+}
+
+.text-center {
   text-align: center;
 }
 
-.stat-card__item {
-  flex: 1;
-  padding: $spacing-20 0;
-  transition: all $transition-base;
-  position: relative;
-}
-
-.stat-card__item:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  right: 0;
+.top-50 {
   top: 50%;
   transform: translateY(-50%);
-  width: $border-width;
-  height: 60%;
-  background-color: $border-light;
 }
 
-.stat-card__number {
-  display: block;
-  font-size: $font-2xl;
-  font-weight: $font-weight-bold;
-  color: $primary;
-  margin-bottom: $spacing-12;
+.border-l {
+  border-left: $border-width solid $border-light;
 }
 
-.stat-card__label {
-  font-size: $font-desc;
-  color: $text-regular;
-  line-height: 1.4;
+.h-32 {
+  height: 32rpx;
 }
 </style>

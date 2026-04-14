@@ -1,15 +1,13 @@
 <template>
-  <view class="page-container">
-    <view class="top-nav flex items-center bg-white p-30">
-      <view class="nav-left" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-back"></image>
+  <view class="min-h-screen bg-page">
+    <view class="flex items-center bg-white p-30 border-b border-light">
+      <view class="w-60" @click="goBack">
+        <image src="/static/icons/arrow-left.png" class="w-32 h-32"></image>
       </view>
-      <view
-        class="search-box flex items-center flex-1 bg-gray rounded-full p-20 ml-20"
-      >
-        <image src="/static/icons/search.png" class="icon-search mr-16"></image>
+      <view class="flex items-center flex-1 bg-gray rounded-full p-20 ml-20">
+        <image src="/static/icons/search.png" class="w-28 h-28 mr-16"></image>
         <input
-          class="search-input flex-1"
+          class="flex-1"
           v-model="keyword"
           placeholder="搜索校内服务、资讯..."
           @confirm="onSearch"
@@ -18,25 +16,22 @@
     </view>
 
     <!-- 搜索结果展示 -->
-    <view v-if="hasSearched" class="search-results">
+    <view v-if="hasSearched">
       <!-- 服务 -->
       <view
         v-if="resultData.services?.length > 0"
-        class="card m-20 p-20 rounded-lg shadow-sm mt-20"
+        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20 hover-shadow"
       >
-        <text class="text-title">相关服务</text>
-        <view class="service-grid flex flex-wrap justify-between mt-20">
+        <text class="text-xl font-bold text-primary">相关服务</text>
+        <view class="flex flex-wrap justify-between mt-20">
           <view
-            class="service-item w-22 flex flex-column items-center"
+            class="w-22 flex flex-col-center"
             v-for="item in resultData.services"
             :key="item.id"
             @click="goToService(item.path)"
           >
-            <image
-              :src="getServiceIcon(item.icon)"
-              class="service-icon"
-            ></image>
-            <text class="text-desc mt-10">{{ item.name }}</text>
+            <image :src="getServiceIcon(item.icon)" class="w-64 h-64"></image>
+            <text class="text-sm text-secondary mt-10">{{ item.name }}</text>
           </view>
         </view>
       </view>
@@ -44,21 +39,23 @@
       <!-- 公告文章 -->
       <view
         v-if="resultData.articles?.length > 0"
-        class="card m-20 p-20 rounded-lg shadow-sm mt-20"
+        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20 hover-shadow"
       >
         <view class="flex-between items-center">
-          <text class="text-title">相关公告</text>
-          <text class="text-desc" @click="viewMore('articles')">更多内容</text>
+          <text class="text-xl font-bold text-primary">相关公告</text>
+          <text class="text-sm text-secondary" @click="viewMore('articles')"
+            >更多内容</text
+          >
         </view>
-        <view class="article-list flex flex-column mt-20">
+        <view class="flex flex-col mt-20">
           <view
-            class="article-item flex flex-column pb-20 border-bottom"
+            class="flex flex-col pb-20 border-b border-light"
             v-for="item in resultData.articles"
             :key="item.id"
             @click="goToArticle(item.id)"
           >
-            <text class="text-content">{{ item.title }}</text>
-            <text class="text-tip mt-10">{{ item.time }}</text>
+            <text class="text-base text-main">{{ item.title }}</text>
+            <text class="text-xs text-secondary mt-10">{{ item.time }}</text>
           </view>
         </view>
       </view>
@@ -66,23 +63,25 @@
       <!-- 失物招领 -->
       <view
         v-if="resultData.lostFound?.length > 0"
-        class="card m-20 p-20 rounded-lg shadow-sm mt-20"
+        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20 hover-shadow"
       >
         <view class="flex-between items-center">
-          <text class="text-title">失物招领</text>
-          <text class="text-desc" @click="viewMore('lostFound')">更多内容</text>
+          <text class="text-xl font-bold text-primary">失物招领</text>
+          <text class="text-sm text-secondary" @click="viewMore('lostFound')"
+            >更多内容</text
+          >
         </view>
-        <view class="article-list flex flex-column mt-20">
+        <view class="flex flex-col mt-20">
           <view
-            class="article-item flex flex-column pb-20 border-bottom"
+            class="flex flex-col pb-20 border-b border-light"
             v-for="item in resultData.lostFound"
             :key="item.id"
             @click="goToLostFound(item.id)"
           >
-            <text class="text-content">{{ item.title }}</text>
+            <text class="text-base text-main">{{ item.title }}</text>
             <view class="flex mt-10">
-              <text class="text-tip">{{ item.time }}</text>
-              <text class="text-tip ml-20">{{ item.place }}</text>
+              <text class="text-xs text-secondary">{{ item.time }}</text>
+              <text class="text-xs text-secondary ml-20">{{ item.place }}</text>
             </view>
           </view>
         </view>
@@ -91,23 +90,27 @@
       <!-- 跑腿 -->
       <view
         v-if="resultData.errands?.length > 0"
-        class="card m-20 p-20 rounded-lg shadow-sm mt-20"
+        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20 hover-shadow"
       >
         <view class="flex-between items-center">
-          <text class="text-title">跑腿服务</text>
-          <text class="text-desc" @click="viewMore('errands')">更多内容</text>
+          <text class="text-xl font-bold text-primary">跑腿服务</text>
+          <text class="text-sm text-secondary" @click="viewMore('errands')"
+            >更多内容</text
+          >
         </view>
-        <view class="article-list flex flex-column mt-20">
+        <view class="flex flex-col mt-20">
           <view
-            class="article-item flex flex-column pb-20 border-bottom"
+            class="flex flex-col pb-20 border-b border-light"
             v-for="item in resultData.errands"
             :key="item.id"
             @click="goToErrand(item.id)"
           >
-            <text class="text-content">{{ item.title }}</text>
+            <text class="text-base text-main">{{ item.title }}</text>
             <view class="flex-between items-center mt-10">
-              <text class="text-tip">{{ item.time }} · {{ item.address }}</text>
-              <text class="text-price">¥{{ item.price }}</text>
+              <text class="text-xs text-secondary"
+                >{{ item.time }} · {{ item.address }}</text
+              >
+              <text class="text-primary font-medium">¥{{ item.price }}</text>
             </view>
           </view>
         </view>
@@ -116,34 +119,31 @@
       <!-- 二手市场 -->
       <view
         v-if="resultData.secondhand?.length > 0"
-        class="card m-20 p-20 rounded-lg shadow-sm mt-20"
+        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20 hover-shadow"
       >
         <view class="flex-between items-center">
-          <text class="text-title">二手市场</text>
-          <text class="text-desc" @click="viewMore('secondhand')"
+          <text class="text-xl font-bold text-primary">二手市场</text>
+          <text class="text-sm text-secondary" @click="viewMore('secondhand')"
             >更多内容</text
           >
-          >
         </view>
-        <view class="secondhand-list flex flex-column mt-20">
+        <view class="flex flex-col mt-20">
           <view
-            class="secondhand-item flex pb-20 border-bottom"
+            class="flex pb-20 border-b border-light"
             v-for="item in resultData.secondhand"
             :key="item.id"
             @click="goToSecondhand(item.id)"
           >
             <image
               :src="item.cover"
-              class="secondhand-cover rounded-md mr-20"
+              class="w-120 h-120 rounded-md mr-20 shadow-sm"
               mode="aspectFill"
             ></image>
-            <view
-              class="secondhand-info flex-1 flex flex-column justify-between"
-            >
-              <text class="text-content">{{ item.name }}</text>
+            <view class="flex-1 flex flex-col justify-between">
+              <text class="text-base text-main">{{ item.name }}</text>
               <view class="flex-between items-center mt-10">
-                <text class="text-price">¥{{ item.price }}</text>
-                <text class="text-tip">{{ item.time }}</text>
+                <text class="text-primary font-medium">¥{{ item.price }}</text>
+                <text class="text-xs text-secondary">{{ item.time }}</text>
               </view>
             </view>
           </view>
@@ -151,30 +151,29 @@
       </view>
 
       <!-- 无结果提示 -->
-      <view v-if="isEmptyResult" class="empty-result p-50">
+      <view v-if="isEmptyResult" class="p-50">
         <empty content="暂无搜索结果" />
       </view>
     </view>
 
     <!-- 默认展示：搜索历史 + 推荐 -->
     <view v-else>
-      <view class="card m-20 p-20 rounded-lg shadow-sm mt-20">
+      <view
+        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20 hover-shadow"
+      >
         <view class="flex-between items-center">
-          <text class="text-title">搜索历史</text>
+          <text class="text-xl font-bold text-primary">搜索历史</text>
           <text
             v-if="historyList.length > 0"
-            class="text-clear text-error"
+            class="text-sm text-error"
             @click="clearHistory"
             >清空</text
           >
         </view>
 
-        <view
-          class="history-list flex flex-wrap gap-16 mt-20"
-          v-if="historyList.length > 0"
-        >
+        <view class="flex flex-wrap gap-16 mt-20" v-if="historyList.length > 0">
           <text
-            class="history-item px-24 py-12 bg-gray rounded-full text-desc"
+            class="px-24 py-12 bg-gray rounded-full text-sm text-secondary hover:bg-primary hover:text-white transition"
             v-for="(item, index) in historyList"
             :key="index"
             @click="searchByKeyword(item)"
@@ -184,17 +183,19 @@
         <empty v-else content="暂无搜索历史" />
       </view>
 
-      <view class="card m-20 p-20 rounded-lg shadow-sm mt-20">
-        <text class="text-title">服务推荐</text>
-        <view class="service-grid flex flex-wrap justify-between mt-20">
+      <view
+        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20 hover-shadow"
+      >
+        <text class="text-xl font-bold text-primary">服务推荐</text>
+        <view class="flex flex-wrap justify-between mt-20">
           <view
-            class="service-item w-22 flex flex-column items-center"
+            class="w-22 flex flex-col-center"
             v-for="item in recommendServices"
             :key="item.id"
             @click="goToService(item.path)"
           >
-            <image :src="item.icon" class="service-icon"></image>
-            <text class="text-desc mt-10">{{ item.name }}</text>
+            <image :src="item.icon" class="w-64 h-64"></image>
+            <text class="text-sm text-secondary mt-10">{{ item.name }}</text>
           </view>
         </view>
       </view>
@@ -370,63 +371,242 @@ const goToSecondhand = (id) => {
 };
 </script>
 
-<style lang="scss" scoped>
-@import "@/styles/common.scss";
+<style lang="scss">
+/* 全局样式 */
+</style>
+
+<style scoped lang="scss">
 @import "@/styles/variables.scss";
 
-.secondhand-cover {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: $border-radius-md;
+/* 页面个性化样式 */
+.min-h-screen {
+  min-height: 100vh;
+}
+
+.flex {
+  display: flex;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.bg-white {
+  background-color: $bg-white;
+}
+
+.p-30 {
+  padding: $spacing-32;
+}
+
+.border-b {
+  border-bottom: $border-width solid $border-light;
+}
+
+.border-light {
+  border-color: $border-light;
+}
+
+.w-60 {
+  width: 60rpx;
+}
+
+.w-32 {
+  width: 32rpx;
+}
+
+.h-32 {
+  height: 32rpx;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.bg-gray {
+  background-color: $bg-gray;
+}
+
+.rounded-full {
+  border-radius: 50%;
+}
+
+.p-20 {
+  padding: $spacing-20;
+}
+
+.ml-20 {
+  margin-left: $spacing-20;
+}
+
+.w-28 {
+  width: 28rpx;
+}
+
+.h-28 {
+  height: 28rpx;
+}
+
+.mr-16 {
+  margin-right: $spacing-16;
+}
+
+.rounded-lg {
+  border-radius: $border-radius-lg;
+}
+
+.shadow-sm {
   box-shadow: $shadow-sm;
-  transition: transform 0.3s ease;
 }
 
-.secondhand-item:hover .secondhand-cover {
-  transform: scale(1.05);
+.mb-20 {
+  margin-bottom: $spacing-20;
 }
 
-.article-item,
-.secondhand-item {
+.mt-20 {
+  margin-top: $spacing-20;
+}
+
+.mx-20 {
+  margin-left: $spacing-20;
+  margin-right: $spacing-20;
+}
+
+.text-xl {
+  font-size: $font-size-xl;
+}
+
+.font-bold {
+  font-weight: $font-weight-bold;
+}
+
+.text-primary {
+  color: $text-primary;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.w-22 {
+  width: 22%;
+}
+
+.flex-col-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.w-64 {
+  width: 64rpx;
+}
+
+.h-64 {
+  height: 64rpx;
+}
+
+.text-sm {
+  font-size: $font-size-sm;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.mt-10 {
+  margin-top: $spacing-10;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.pb-20 {
+  padding-bottom: $spacing-20;
+}
+
+.text-base {
+  font-size: $font-size-base;
+}
+
+.text-main {
+  color: $primary;
+}
+
+.text-xs {
+  font-size: $font-size-xs;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.font-medium {
+  font-weight: $font-weight-medium;
+}
+
+.w-120 {
+  width: 120rpx;
+}
+
+.h-120 {
+  height: 120rpx;
+}
+
+.rounded-md {
+  border-radius: $border-radius-md;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.p-50 {
+  padding: $spacing-50;
+}
+
+.text-error {
+  color: $error-color;
+}
+
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
+
+.py-12 {
+  padding-top: $spacing-12;
+  padding-bottom: $spacing-12;
+}
+
+.gap-16 {
+  gap: $spacing-16;
+}
+
+.hover\:bg-primary:hover {
+  background-color: $primary;
+}
+
+.hover\:text-white:hover {
+  color: $text-white;
+}
+
+.transition {
   transition: all 0.3s ease;
-  cursor: pointer;
 }
 
-.article-item:hover,
-.secondhand-item:hover {
-  background: rgba(0, 0, 0, 0.02);
-  padding-left: $spacing-8;
-}
-
-.article-item:last-child,
-.secondhand-item:last-child {
-  border-bottom: none;
-}
-
-.history-item {
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.history-item:hover {
-  background: $main-color;
-  color: $bg-white;
+/* 动画 */
+.hover-shadow:hover {
+  box-shadow: $shadow-md;
   transform: translateY(-2rpx);
-}
-
-.text-clear {
-  transition: color 0.3s ease;
-}
-
-.text-clear:hover {
-  color: darken($error-color, 10%);
-}
-
-.text-desc {
-  transition: color 0.3s ease;
-}
-
-.text-desc:hover {
-  color: $main-color;
+  transition: all 0.3s ease;
 }
 </style>

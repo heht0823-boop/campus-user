@@ -1,20 +1,21 @@
 <template>
-  <view class="user-card hover-shadow">
-    <view class="user-card__content">
+  <view class="bg-white rounded-xl p-32 shadow-sm transition hover-shadow">
+    <view class="flex items-center">
       <image
-        class="user-card__avatar hover-scale"
+        class="w-112 h-112 rounded-full shadow-md mr-28 hover-scale"
         :src="userInfo?.avatar || '/static/icons/avatar.png'"
         mode="aspectFill"
       ></image>
-      <view class="user-card__info">
-        <text class="user-card__name">{{ userInfo?.nickname || "用户" }}</text>
-        <text class="user-card__detail"
-          >学号：{{ userInfo?.stuId || "加载中" }} |
-          {{ userInfo?.college || "加载中" }}</text
-        >
+      <view class="flex-1 flex-col">
+        <text class="text-xl font-bold text-primary mb-12">{{
+          userInfo?.nickname || "用户"
+        }}</text>
+        <text class="text-sm text-regular mb-12">{{
+          `学号：${userInfo?.stuId || "加载中"} | ${userInfo?.college || "加载中"}`
+        }}</text>
         <text
-          class="user-card__auth hover-scale"
-          :class="{ 'user-card__auth--verified': userInfo?.is_verified }"
+          class="text-xs px-16 py-6 rounded-md bg-light text-primary inline-block pointer font-medium hover-scale"
+          :class="userInfo?.is_verified ? 'bg-success text-success' : ''"
           @click="handleAuthClick"
         >
           {{ userInfo?.is_verified ? "已实名" : "未实名" }}
@@ -40,63 +41,32 @@ const handleAuthClick = () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/index.scss";
+@import "@/styles/variables.scss";
 
-.user-card {
-  background: $bg-white;
-  border-radius: $border-radius-xl;
-  padding: $spacing-32;
-  box-shadow: $shadow-sm;
-  transition: all $transition-base;
-}
-
-.user-card__content {
-  display: flex;
-  align-items: center;
-}
-
-.user-card__avatar {
+/* 页面个性化样式 */
+.w-112 {
   width: 112rpx;
+}
+
+.h-112 {
   height: 112rpx;
-  border-radius: $border-radius-full;
-  box-shadow: $shadow-md;
-  margin-right: $spacing-28;
 }
 
-.user-card__info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.text-xl {
+  font-size: $font-size-xl;
 }
 
-.user-card__name {
-  font-size: $font-xl;
-  font-weight: $font-weight-bold;
-  color: $text-primary;
-  margin-bottom: $spacing-12;
+.px-16 {
+  padding-left: $spacing-16;
+  padding-right: $spacing-16;
 }
 
-.user-card__detail {
-  font-size: $font-desc;
-  color: $text-regular;
-  margin-bottom: $spacing-12;
-  line-height: 1.4;
+.py-6 {
+  padding-top: 6rpx;
+  padding-bottom: 6rpx;
 }
 
-.user-card__auth {
-  font-size: $font-tip;
-  padding: 6rpx 16rpx;
-  border-radius: $border-radius-md;
-  background: $bg-light;
-  color: $primary;
+.inline-block {
   display: inline-block;
-  cursor: pointer;
-  width: fit-content;
-  font-weight: $font-weight-medium;
-
-  &--verified {
-    background: $bg-success;
-    color: $success-color;
-  }
 }
 </style>
