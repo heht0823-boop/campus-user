@@ -1,48 +1,40 @@
 <template>
-  <view class="min-h-screen bg-page pb-96">
+  <view class="mine-page">
     <!-- 加载状态 -->
-    <view
-      v-if="userStore.isLoading"
-      class="flex-center h-200 text-secondary pulse"
-    >
-      <text>加载中...</text>
+    <view v-if="userStore.isLoading" class="mine-page__loading-wrap">
+      <text class="mine-page__loading-text">加载中...</text>
     </view>
 
-    <view v-else class="px-24 py-16">
+    <view v-else class="mine-page__content-wrap">
       <!-- 用户信息卡片 -->
-      <view class="mb-24 hover-shadow">
+      <view class="mine-page__card-wrap">
         <user-card :user-info="userInfo" @auth-click="goToIdentify" />
       </view>
 
       <!-- 数据统计 -->
-      <view class="mb-24 hover-shadow">
+      <view class="mine-page__card-wrap">
         <stat-card :stats="statList" />
       </view>
 
       <!-- 功能菜单 -->
-      <view class="mb-24 hover-shadow">
+      <view class="mine-page__card-wrap">
         <menu-list :menu-items="menuList" @item-click="goPage" />
       </view>
 
       <!-- 帮助客服 -->
-      <view class="mb-32 hover-shadow">
+      <view class="mine-page__card-wrap">
         <menu-list :menu-items="helpList" @item-click="goPage" />
       </view>
 
       <!-- 退出登录 -->
-      <view class="mb-32">
-        <view
-          class="bg-error rounded-xl text-center py-24 text-lg font-medium hover-scale text-white"
-          @click="logout"
-        >
+      <view class="mine-page__logout-wrap">
+        <view class="mine-page__logout-btn" @click="logout">
           退出登录
         </view>
       </view>
 
       <!-- 版本 -->
-      <view class="text-secondary text-center mb-48">
-        加里敦大学 · Version 1.0.0
-      </view>
+      <view class="mine-page__version-text">加里敦大学 · Version 1.0.0</view>
     </view>
   </view>
 </template>
@@ -59,7 +51,7 @@ import MenuList from "@/components/menuList.vue";
 const userStore = useUserStore();
 const authStore = useAuthStore();
 
-// 计算属性获取用户信息，兼容模板中的userInfo引用
+// 计算属性获取用户信息
 const userInfo = computed(() => userStore.profile);
 
 // 响应式数据
@@ -157,101 +149,62 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss">
-/* 全局样式 */
-</style>
-
 <style scoped lang="scss">
-@import "@/styles/variables.scss";
+@import '@/styles/variables.scss';
 
-/* 页面个性化样式 */
-.min-h-screen {
+.mine-page {
   min-height: 100vh;
-}
+  background-color: $bg-page;
+  padding-bottom: 96rpx;
 
-.pb-96 {
-  padding-bottom: $spacing-96;
-}
-
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.h-200 {
-  height: $spacing-160;
-}
-
-.text-secondary {
-  color: $text-secondary;
-}
-
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
-
-.py-16 {
-  padding-top: $spacing-16;
-  padding-bottom: $spacing-16;
-}
-
-.mb-24 {
-  margin-bottom: $spacing-24;
-}
-
-.mb-32 {
-  margin-bottom: $spacing-32;
-}
-
-.rounded-xl {
-  border-radius: $border-radius-xl;
-}
-
-.text-center {
-  text-align: center;
-}
-
-.py-24 {
-  padding-top: $spacing-24;
-  padding-bottom: $spacing-24;
-}
-
-.text-lg {
-  font-size: $font-size-lg;
-}
-
-.font-medium {
-  font-weight: $font-weight-medium;
-}
-
-.text-white {
-  color: $text-white;
-}
-
-.mb-48 {
-  margin-bottom: $spacing-48;
-}
-
-.bg-error {
-  background-color: $bg-error;
-}
-
-/* 动画 */
-.pulse {
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 0.6;
+  &__loading-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 400rpx;
+    color: $text-tertiary;
   }
-  50% {
-    opacity: 1;
+
+  &__loading-text {
+    font-size: $font-size-sm;
   }
-  100% {
-    opacity: 0.6;
+
+  &__content-wrap {
+    padding: $spacing-16 $spacing-24;
+  }
+
+  &__card-wrap {
+    margin-bottom: $spacing-24;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    box-shadow: $shadow-sm;
+  }
+
+  &__logout-wrap {
+    margin-bottom: $spacing-32;
+  }
+
+  &__logout-btn {
+    background-color: #d74258;
+    border-radius: $border-radius-lg;
+    text-align: center;
+    padding: $spacing-24;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-medium;
+    color: $text-white;
+    transition: opacity $transition-base;
+
+    &:active {
+      opacity: 0.9;
+    }
+  }
+
+  &__version-text {
+    color: $text-tertiary;
+    text-align: center;
+    padding: $spacing-24;
+    margin-bottom: $spacing-48;
+    font-size: $font-size-xs;
   }
 }
 </style>

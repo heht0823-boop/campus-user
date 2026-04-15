@@ -1,20 +1,20 @@
 <template>
-  <view class="page-container">
+  <view class="timetable-publish-page">
     <!-- 基础信息 -->
-    <view class="card">
-      <view class="section-title">基础信息</view>
-      <view class="form-item">
-        <view class="label text-content">课程名</view>
+    <view class="timetable-publish-page__card">
+      <view class="timetable-publish-page__section-title">基础信息</view>
+      <view class="timetable-publish-page__form-item">
+        <view class="timetable-publish-page__label">课程名</view>
         <input
-          class="input mt-20"
+          class="timetable-publish-page__input"
           v-model="formData.courseName"
           placeholder="请输入课程名称"
         />
       </view>
-      <view class="form-item mt-30">
-        <view class="label text-content">授课老师</view>
+      <view class="timetable-publish-page__form-item">
+        <view class="timetable-publish-page__label">授课老师</view>
         <input
-          class="input mt-20"
+          class="timetable-publish-page__input"
           v-model="formData.teacherName"
           placeholder="请输入老师姓名"
         />
@@ -22,124 +22,124 @@
     </view>
 
     <!-- 时间地点 -->
-    <view class="card mt-20">
-      <view class="section-title">时间地点</view>
-      <view class="row">
+    <view class="timetable-publish-page__card">
+      <view class="timetable-publish-page__section-title">时间地点</view>
+      <view class="timetable-publish-page__row">
         <!-- 星期选择 -->
-        <view class="form-item half">
-          <view class="label text-content">上课星期</view>
+        <view class="timetable-publish-page__form-item timetable-publish-page__form-item--half">
+          <view class="timetable-publish-page__label">上课星期</view>
           <picker
             mode="selector"
             :range="weekOptions"
             :value="selectedWeekIndex"
             @change="onWeekChange"
-            class="input select-box mt-20"
+            class="timetable-publish-page__select-box"
           >
-            <view class="select-inner">
-              <text class="select-text">{{ selectedWeekText }}</text>
-              <image class="icon-arrow" src="/static/icons/arrow-down.png" />
+            <view class="timetable-publish-page__select-inner">
+              <text class="timetable-publish-page__select-text">{{ selectedWeekText }}</text>
+              <image class="timetable-publish-page__icon-arrow" src="/static/icons/arrow-down.png" />
             </view>
           </picker>
         </view>
 
         <!-- 节次选择 -->
-        <view class="form-item half ml-20">
-          <view class="label text-content">上课节次</view>
+        <view class="timetable-publish-page__form-item timetable-publish-page__form-item--half">
+          <view class="timetable-publish-page__label">上课节次</view>
           <picker
             mode="selector"
             :range="sectionOptions"
             :value="selectedSectionIndex"
             @change="onSectionChange"
-            class="input select-box mt-20"
+            class="timetable-publish-page__select-box"
           >
-            <view class="select-inner">
-              <text class="select-text">{{ selectedSectionText }}节</text>
-              <image class="icon-arrow" src="/static/icons/arrow-down.png" />
+            <view class="timetable-publish-page__select-inner">
+              <text class="timetable-publish-page__select-text">{{ selectedSectionText }}节</text>
+              <image class="timetable-publish-page__icon-arrow" src="/static/icons/arrow-down.png" />
             </view>
           </picker>
         </view>
       </view>
 
-      <view class="row mt-30">
+      <view class="timetable-publish-page__row">
         <!-- 开始时间 -->
-        <view class="form-item half">
-          <view class="label text-content">开始时间</view>
+        <view class="timetable-publish-page__form-item timetable-publish-page__form-item--half">
+          <view class="timetable-publish-page__label">开始时间</view>
           <input
-            class="input mt-20"
+            class="timetable-publish-page__input"
             v-model="formData.startTime"
             placeholder="如：08:00"
           />
         </view>
 
         <!-- 结束时间 -->
-        <view class="form-item half ml-20">
-          <view class="label text-content">结束时间</view>
+        <view class="timetable-publish-page__form-item timetable-publish-page__form-item--half">
+          <view class="timetable-publish-page__label">结束时间</view>
           <input
-            class="input mt-20"
+            class="timetable-publish-page__input"
             v-model="formData.endTime"
             placeholder="如：09:35"
           />
         </view>
       </view>
 
-      <view class="form-item mt-30">
-        <view class="label text-content">上课地点</view>
+      <view class="timetable-publish-page__form-item">
+        <view class="timetable-publish-page__label">上课地点</view>
         <input
-          class="input mt-20"
+          class="timetable-publish-page__input"
           v-model="formData.classroom"
           placeholder="如：10-501"
         />
       </view>
 
-      <view class="form-item mt-30">
-        <view class="label text-content">学期</view>
+      <view class="timetable-publish-page__form-item">
+        <view class="timetable-publish-page__label">学期</view>
         <picker
           mode="selector"
           :range="semesterOptions"
           :value="semesterIndex"
           @change="onSemesterChange"
-          class="input select-box mt-20"
+          class="timetable-publish-page__select-box"
         >
-          <view class="select-inner">
-            <text class="select-text">{{
+          <view class="timetable-publish-page__select-inner">
+            <text class="timetable-publish-page__select-text">{{
               timetableStore.currentSemester || "选择学期"
             }}</text>
-            <image class="icon-arrow" src="/static/icons/arrow-down.png" />
+            <image class="timetable-publish-page__icon-arrow" src="/static/icons/arrow-down.png" />
           </view>
         </picker>
       </view>
     </view>
 
     <!-- 周次选择 -->
-    <view class="card mt-20">
-      <view class="section-header">
-        <view class="section-title">周次选择（多选）</view>
-        <view class="quick-btn" @click="toggleSelectAll">
-          <text class="text-tip">快速全选</text>
+    <view class="timetable-publish-page__card">
+      <view class="timetable-publish-page__section-header">
+        <view class="timetable-publish-page__section-title">周次选择（多选）</view>
+        <view class="timetable-publish-page__quick-btn" @click="toggleSelectAll">
+          <text class="timetable-publish-page__text-tip">快速全选</text>
         </view>
       </view>
-      <view class="week-grid mt-30">
+      <view class="timetable-publish-page__week-grid">
         <view
           v-for="week in weekList"
           :key="week"
-          class="week-item"
-          :class="{ active: selectedWeeks.includes(week) }"
+          class="timetable-publish-page__week-item"
+          :class="{ 'timetable-publish-page__week-item--active': selectedWeeks.includes(week) }"
           @click="toggleWeek(week)"
         >
-          <text class="week-num">{{ week }}</text>
-          <text class="week-text">周</text>
+          <text class="timetable-publish-page__week-num">{{ week }}</text>
+          <text class="timetable-publish-page__week-text">周</text>
         </view>
       </view>
-      <view class="tip-box mt-30">
-        <text class="text-tip"
+      <view class="timetable-publish-page__tip-box">
+        <text class="timetable-publish-page__text-tip"
           >提示：选中的周次将自动生成到您的个人课表中，请核对排课安排。</text
         >
       </view>
     </view>
 
     <!-- 提交按钮 -->
-    <view class="submit-box">
-      <view class="btn" @click="handleSubmit">立即提交并同步</view>
+    <view class="timetable-publish-page__submit-box">
+      <view class="timetable-publish-page__btn" @click="handleSubmit">立即提交并同步</view>
     </view>
   </view>
 </template>
@@ -327,101 +327,182 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss" scoped>
-@import "@/styles/variables.scss";
-@import "@/styles/common.scss";
+<style scoped lang="scss">
+@import '@/styles/variables.scss';
 
-.section-title {
-  font-size: $font-content;
-  font-weight: bold;
-  color: $text-title;
-  position: relative;
-  padding-left: 20rpx;
-  margin-bottom: 20rpx;
+.timetable-publish-page {
+  min-height: 100vh;
+  background-color: $bg-page;
+  padding: $spacing-20;
 
-  &::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 6rpx;
-    height: 32rpx;
-    background: $main-color;
-    border-radius: 3rpx;
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    margin-bottom: $spacing-20;
   }
-}
 
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+  &__section-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    position: relative;
+    padding-left: $spacing-20;
+    margin-bottom: $spacing-20;
 
-.quick-btn {
-  background: rgba($main-color, 0.1);
-  padding: 10rpx 20rpx;
-  border-radius: 30rpx;
-}
-
-.row {
-  display: flex;
-  gap: 20rpx;
-}
-
-.form-item {
-  flex: 1;
-}
-
-/* 选择器内部布局 */
-.select-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-}
-picker.input {
-  display: block;
-  min-height: 92rpx;
-  padding: 20rpx;
-  box-sizing: border-box;
-}
-
-.select-text {
-  color: $text-title;
-  font-size: $font-content;
-}
-
-.week-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20rpx;
-}
-
-.week-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: $bg-gray;
-  border-radius: 20rpx;
-  height: 120rpx;
-  color: $text-title;
-
-  &.active {
-    background: $main-color;
-    color: #fff;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6rpx;
+      height: 32rpx;
+      background: $primary;
+      border-radius: 3rpx;
+    }
   }
-}
 
-.tip-box {
-  background: $bg-gray;
-  border-radius: 20rpx;
-  padding: 20rpx;
-}
+  &__section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-.submit-box {
-  padding: 30rpx;
+  &__quick-btn {
+    background: rgba($primary, 0.1);
+    padding: $spacing-10 $spacing-20;
+    border-radius: 30rpx;
+  }
+
+  &__row {
+    display: flex;
+    gap: $spacing-20;
+  }
+
+  &__form-item {
+    flex: 1;
+    margin-bottom: $spacing-30;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &--half {
+      flex: 1;
+    }
+  }
+
+  &__label {
+    font-size: $font-size-base;
+    color: $text-primary;
+    margin-bottom: $spacing-20;
+    display: block;
+  }
+
+  &__input {
+    width: 100%;
+    height: 92rpx;
+    background-color: $bg-light;
+    border-radius: $border-radius-md;
+    padding: 0 $spacing-20;
+    font-size: $font-size-base;
+    color: $text-primary;
+    border: $border-width solid $border-light;
+    box-sizing: border-box;
+  }
+
+  &__select-box {
+    width: 100%;
+    height: 92rpx;
+    background-color: $bg-light;
+    border-radius: $border-radius-md;
+    padding: 0 $spacing-20;
+    border: $border-width solid $border-light;
+    box-sizing: border-box;
+    display: block;
+  }
+
+  &__select-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__select-text {
+    color: $text-primary;
+    font-size: $font-size-base;
+  }
+
+  &__icon-arrow {
+    width: 8rpx;
+    height: 8rpx;
+  }
+
+  &__week-grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -$spacing-10;
+  }
+
+  &__week-item {
+    width: calc(20% - #{$spacing-20});
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: $bg-light;
+    border-radius: $border-radius-lg;
+    height: 120rpx;
+    color: $text-primary;
+    margin: $spacing-10;
+
+    &--active {
+      background: $primary;
+      color: $text-white;
+    }
+  }
+
+  &__week-num {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+  }
+
+  &__week-text {
+    font-size: $font-size-sm;
+    margin-top: $spacing-4;
+  }
+
+  &__tip-box {
+    background: $bg-light;
+    border-radius: $border-radius-lg;
+    padding: $spacing-20;
+  }
+
+  &__text-tip {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
+
+  &__submit-box {
+    padding: $spacing-30;
+  }
+
+  &__btn {
+    background-color: $primary;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    color: $text-white;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    text-align: center;
+    transition: opacity $transition-base;
+
+    &:active {
+      opacity: 0.9;
+    }
+  }
 }
 </style>

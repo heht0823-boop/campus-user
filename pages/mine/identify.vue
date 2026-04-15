@@ -1,63 +1,63 @@
 <template>
-  <view class="page-container">
+  <view class="mine-identify-page">
     <!-- 顶部图标与标题 -->
-    <view class="header-card">
-      <image src="/static/icons/实名认证.png" class="shield-icon"></image>
-      <view class="text-title mt-20">学生身份验证</view>
-      <view class="text-tip mt-10">
+    <view class="mine-identify-page__header-card">
+      <image src="/static/icons/实名认证.png" class="mine-identify-page__shield-icon"></image>
+      <view class="mine-identify-page__text-title">学生身份验证</view>
+      <view class="mine-identify-page__text-tip">
         请填写您的真实学籍信息，验证成功后即可解锁校园专属服务。
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="userStore.isLoading" class="loading-container">
+    <view v-if="userStore.isLoading" class="mine-identify-page__loading-container">
       <text>加载中...</text>
     </view>
 
     <view v-else>
       <!-- 表单卡片 -->
-      <view class="card">
+      <view class="mine-identify-page__card">
         <input
-          class="input"
+          class="mine-identify-page__input"
           v-model="form.studentId"
           placeholder="请输入学号"
         />
 
         <input
-          class="input mt-20"
+          class="mine-identify-page__input mine-identify-page__input--mt-20"
           v-model="form.realName"
           placeholder="请输入真实姓名"
         />
 
         <!-- 院系选择 -->
-        <view class="input flex-between" @click="openDeptPicker">
-          <text :class="form.dept ? 'text-content' : 'text-tip'">
+        <view class="mine-identify-page__input mine-identify-page__input--flex-between" @click="openDeptPicker">
+          <text :class="form.dept ? 'mine-identify-page__text-content' : 'mine-identify-page__text-tip'">
             {{ form.dept || "请选择所属院系" }}
           </text>
-          <image src="/static/icons/arrow-down.png" class="icon-arrow"></image>
+          <image src="/static/icons/arrow-down.png" class="mine-identify-page__icon-arrow"></image>
         </view>
 
         <!-- 专业选择 -->
-        <view class="input flex-between mt-20" @click="openMajorPicker">
-          <text :class="form.major ? 'text-content' : 'text-tip'">
+        <view class="mine-identify-page__input mine-identify-page__input--flex-between mine-identify-page__input--mt-20" @click="openMajorPicker">
+          <text :class="form.major ? 'mine-identify-page__text-content' : 'mine-identify-page__text-tip'">
             {{ form.major || "请选择所学专业" }}
           </text>
-          <image src="/static/icons/arrow-down.png" class="icon-arrow"></image>
+          <image src="/static/icons/arrow-down.png" class="mine-identify-page__icon-arrow"></image>
         </view>
       </view>
 
       <!-- 提示文本 -->
-      <view class="info-tip text-tip mt-20 ml-20 mr-20">
-        <image src="/static/icons/info.png" class="info-icon"></image>
-        <text class="ml-10">
+      <view class="mine-identify-page__info-tip mine-identify-page__text-tip">
+        <image src="/static/icons/info.png" class="mine-identify-page__info-icon"></image>
+        <text class="mine-identify-page__info-text">
           您的信息将仅用于校内身份校验，我们严格遵守《隐私保护政策》保护您的个人隐私安全。
         </text>
       </view>
 
       <!-- 底部按钮 -->
-      <view class="footer-btn">
+      <view class="mine-identify-page__footer-btn">
         <button
-          class="btn"
+          class="mine-identify-page__btn"
           @click="handleSubmit"
           :disabled="userStore.isLoading"
         >
@@ -66,7 +66,7 @@
       </view>
 
       <!-- 底部版权文字 -->
-      <view class="copyright text-tip"> JINJIANG COLLEGE ECOSYSTEM </view>
+      <view class="mine-identify-page__copyright mine-identify-page__text-tip"> JINJIANG COLLEGE ECOSYSTEM </view>
     </view>
   </view>
 </template>
@@ -169,47 +169,136 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+@import '@/styles/variables.scss';
 
-.header-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 60rpx $spacing-32 $spacing-16;
-}
+.mine-identify-page {
+  min-height: 100vh;
+  background-color: $bg-page;
 
-.shield-icon {
-  width: 120rpx;
-  height: 120rpx;
-  background: $main-color;
-  border-radius: $border-radius-full;
-  padding: $spacing-16;
-  color: $text-white;
-}
+  &__header-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60rpx $spacing-32 $spacing-16;
+  }
 
-.info-tip {
-  display: flex;
-  align-items: flex-start;
-  line-height: 1.5;
-}
+  &__shield-icon {
+    width: 120rpx;
+    height: 120rpx;
+    background: $primary;
+    border-radius: $border-radius-full;
+    padding: $spacing-16;
+  }
 
-.info-icon {
-  width: 32rpx;
-  height: 32rpx;
-  margin-top: 4rpx;
-}
+  &__text-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    margin-top: $spacing-20;
+  }
 
-.footer-btn {
-  position: fixed;
-  bottom: 80rpx;
-  left: $spacing-16;
-  right: $spacing-16;
-}
+  &__text-tip {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    margin-top: $spacing-10;
+  }
 
-.copyright {
-  text-align: center;
-  font-size: $font-tip;
-  margin-bottom: $spacing-32;
+  &__loading-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 400rpx;
+    color: $text-tertiary;
+  }
+
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    margin: $spacing-20 $spacing-24;
+    box-shadow: $shadow-sm;
+  }
+
+  &__input {
+    width: 100%;
+    padding: $spacing-16;
+    border: $border-width solid $border-light;
+    border-radius: $border-radius-md;
+    font-size: $font-size-base;
+    color: $text-primary;
+    background-color: $bg-light;
+
+    &--mt-20 {
+      margin-top: $spacing-20;
+    }
+
+    &--flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  &__text-content {
+    font-size: $font-size-base;
+    color: $text-primary;
+  }
+
+  &__icon-arrow {
+    width: 24rpx;
+    height: 24rpx;
+    opacity: 0.6;
+  }
+
+  &__info-tip {
+    display: flex;
+    align-items: flex-start;
+    line-height: 1.5;
+    margin: $spacing-20 $spacing-24;
+  }
+
+  &__info-icon {
+    width: 32rpx;
+    height: 32rpx;
+    margin-top: 4rpx;
+  }
+
+  &__info-text {
+    flex: 1;
+    margin-left: $spacing-10;
+  }
+
+  &__footer-btn {
+    position: fixed;
+    bottom: 80rpx;
+    left: $spacing-24;
+    right: $spacing-24;
+  }
+
+  &__btn {
+    background-color: $primary;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    color: $text-white;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    text-align: center;
+    border: none;
+    transition: opacity $transition-base;
+
+    &:active {
+      opacity: 0.9;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+
+  &__copyright {
+    text-align: center;
+    font-size: $font-size-xs;
+    margin-bottom: $spacing-32;
+  }
 }
 </style>

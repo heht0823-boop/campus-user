@@ -1,84 +1,74 @@
 <template>
-  <view class="page-container">
+  <view class="errand-detail-page">
     <!-- 顶部状态卡片 -->
-    <view class="card">
-      <view class="flex-between">
-        <text class="text-title">订单状态</text>
-        <text class="tag">{{ orderInfo.status }}</text>
+    <view class="errand-detail-page__card">
+      <view class="errand-detail-page__card-header">
+        <text class="errand-detail-page__card-title">订单状态</text>
+        <text class="errand-detail-page__status-tag">{{ orderInfo.status }}</text>
       </view>
-      <view class="divider"></view>
-      <view class="mt-20">
-        <text class="text-main" style="font-size: 40rpx; font-weight: bold"
-          >¥{{ orderInfo.price }}</text
-        >
-        <text class="text-desc ml-20">预计酬金</text>
+      <view class="errand-detail-page__divider"></view>
+      <view class="errand-detail-page__price-section">
+        <text class="errand-detail-page__price">¥{{ orderInfo.price }}</text>
+        <text class="errand-detail-page__price-label">预计酬金</text>
       </view>
     </view>
 
     <!-- 任务详情卡片 -->
-    <view class="card">
-      <text class="text-title">任务详情</text>
-      <view class="divider mt-20"></view>
+    <view class="errand-detail-page__card">
+      <text class="errand-detail-page__card-title">任务详情</text>
+      <view class="errand-detail-page__divider"></view>
 
-      <view class="mt-30">
-        <view class="flex-between mb-20">
-          <text class="text-desc">任务标题</text>
-          <text
-            class="text-content"
-            style="text-align: right; flex: 1; margin-left: 20rpx"
-            >{{ orderInfo.title }}</text
-          >
+      <view class="errand-detail-page__detail-section">
+        <view class="errand-detail-page__detail-item">
+          <text class="errand-detail-page__detail-label">任务标题</text>
+          <text class="errand-detail-page__detail-value">{{ orderInfo.title }}</text>
         </view>
-        <view class="flex-between mb-20">
-          <text class="text-desc">下单时间</text>
-          <text class="text-content">{{ orderInfo.time }}</text>
+        <view class="errand-detail-page__detail-item">
+          <text class="errand-detail-page__detail-label">下单时间</text>
+          <text class="errand-detail-page__detail-value">{{ orderInfo.time }}</text>
         </view>
-        <view class="flex-between mb-20">
-          <text class="text-desc">取/送地址</text>
-          <text
-            class="text-content"
-            style="text-align: right; flex: 1; margin-left: 20rpx"
-            >{{ orderInfo.address }}</text
-          >
+        <view class="errand-detail-page__detail-item">
+          <text class="errand-detail-page__detail-label">取/送地址</text>
+          <text class="errand-detail-page__detail-value">{{ orderInfo.address }}</text>
         </view>
       </view>
     </view>
 
     <!-- 需求描述卡片 -->
-    <view class="card">
-      <text class="text-title">需求备注</text>
-      <view class="divider mt-20"></view>
-      <text class="text-content mt-20">{{
+    <view class="errand-detail-page__card">
+      <text class="errand-detail-page__card-title">需求备注</text>
+      <view class="errand-detail-page__divider"></view>
+      <text class="errand-detail-page__remark">{{
         orderInfo.remark || "暂无额外备注"
       }}</text>
     </view>
 
     <!-- 发布人信息卡片 -->
-    <view class="card">
-      <text class="text-title">发布人信息</text>
-      <view class="divider mt-20"></view>
-      <view class="flex mt-30">
+    <view class="errand-detail-page__card">
+      <text class="errand-detail-page__card-title">发布人信息</text>
+      <view class="errand-detail-page__divider"></view>
+      <view class="errand-detail-page__user-info">
         <image
           :src="
             errandStore.errandDetail?.User?.avatar ||
             errandStore.errandDetail?.user_info?.avatar ||
             '/static/icons/avatar.png'
           "
-          class="user-avatar"
+          class="errand-detail-page__user-avatar"
         ></image>
-        <view class="ml-30 flex-1">
-          <text class="text-content">{{ orderInfo.nickName }}</text>
-          <view class="text-desc mt-10">校园实名认证用户</view>
+        <view class="errand-detail-page__user-info-content">
+          <text class="errand-detail-page__user-name">{{ orderInfo.nickName }}</text>
+          <view class="errand-detail-page__user-verified">校园实名认证用户</view>
         </view>
       </view>
     </view>
 
     <!-- 底部操作按钮区（根据状态显示不同按钮） -->
-    <view class="p-30">
+    <view class="errand-detail-page__action">
       <!-- 待接单 -->
       <view
         v-if="orderInfo.status === '待接单'"
-        class="btn"
+        class="errand-detail-page__btn errand-detail-page__btn--primary"
         @click="acceptOrder"
       >
         立即接单
@@ -86,8 +76,7 @@
       <!-- 进行中 -->
       <view
         v-if="orderInfo.status === '进行中'"
-        class="btn"
-        style="background: #666"
+        class="errand-detail-page__btn errand-detail-page__btn--secondary"
         @click="finishOrder"
       >
         确认完成
@@ -95,8 +84,7 @@
       <!-- 已完成/已关闭 无操作按钮 -->
       <view
         v-if="orderInfo.status === '已完成' || orderInfo.status === '已关闭'"
-        class="btn"
-        style="background: #999"
+        class="errand-detail-page__btn errand-detail-page__btn--disabled"
       >
         订单已结束
       </view>
@@ -219,8 +207,164 @@ const finishOrder = async () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/styles/common.scss";
 @import "@/styles/variables.scss";
 
+.errand-detail-page {
+  min-height: 100vh;
+  background-color: $bg-page;
+  padding-bottom: 96rpx;
 
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $spacing-24;
+    margin-bottom: $spacing-16;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-20;
+  }
+
+  &__card-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    color: $text-primary;
+  }
+
+  &__status-tag {
+    font-size: $font-size-sm;
+    padding: $spacing-8 $spacing-16;
+    border-radius: $border-radius-full;
+    background-color: rgba($primary, 0.1);
+    color: $primary;
+  }
+
+  &__divider {
+    height: $border-width;
+    background-color: $border-light;
+    margin: $spacing-20 0;
+  }
+
+  &__price-section {
+    display: flex;
+    align-items: baseline;
+  }
+
+  &__price {
+    font-size: 40rpx;
+    font-weight: $font-weight-bold;
+    color: $text-main;
+    margin-right: $spacing-20;
+  }
+
+  &__price-label {
+    font-size: $font-size-sm;
+    color: $text-desc;
+  }
+
+  &__detail-section {
+    margin-top: $spacing-30;
+  }
+
+  &__detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-20;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__detail-label {
+    font-size: $font-size-sm;
+    color: $text-desc;
+    flex: 0 0 auto;
+  }
+
+  &__detail-value {
+    font-size: $font-size-sm;
+    color: $text-content;
+    flex: 1;
+    text-align: right;
+    margin-left: $spacing-20;
+  }
+
+  &__remark {
+    font-size: $font-size-sm;
+    color: $text-content;
+    margin-top: $spacing-20;
+    line-height: $line-height-base;
+  }
+
+  &__user-info {
+    display: flex;
+    align-items: center;
+    margin-top: $spacing-30;
+  }
+
+  &__user-avatar {
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__user-info-content {
+    margin-left: $spacing-30;
+    flex: 1;
+  }
+
+  &__user-name {
+    font-size: $font-size-base;
+    color: $text-content;
+    margin-bottom: $spacing-10;
+  }
+
+  &__user-verified {
+    font-size: $font-size-sm;
+    color: $text-desc;
+  }
+
+  &__action {
+    padding: $spacing-30;
+  }
+
+  &__btn {
+    border-radius: $border-radius-lg;
+    padding: $spacing-20;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    text-align: center;
+    transition: $transition-base;
+
+    &:active {
+      opacity: 0.9;
+    }
+
+    &--primary {
+      background-color: $primary;
+      color: $text-white;
+    }
+
+    &--secondary {
+      background-color: $text-tertiary;
+      color: $text-white;
+    }
+
+    &--disabled {
+      background-color: $bg-gray;
+      color: $text-tertiary;
+    }
+  }
+}
 </style>

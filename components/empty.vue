@@ -1,7 +1,7 @@
 <template>
-  <view class="flex flex-col-center py-120 text-secondary">
-    <image src="/static/icons/empty.png" class="w-120 h-120" mode="aspectFit" />
-    <view class="text-base mt-20 text-secondary">{{ content }}</view>
+  <view class="empty">
+    <image src="/static/icons/empty.png" class="empty__icon" mode="aspectFit" />
+    <view class="empty__text">{{ content }}</view>
   </view>
 </template>
 
@@ -17,13 +17,23 @@ const props = defineProps({
 <style lang="scss" scoped>
 @import "@/styles/variables.scss";
 
-/* 页面个性化样式 */
-/* 页面个性化样式 */
-.py-120 {
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding-top: $spacing-120;
-}
+  color: $text-secondary;
 
-.h-120 {
-  height: $spacing-120;
+  &__icon {
+    width: $spacing-120;
+    height: $spacing-120;
+    margin-bottom: $spacing-20;
+  }
+
+  &__text {
+    font-size: $font-size-base;
+    color: $text-secondary;
+  }
 }
 </style>

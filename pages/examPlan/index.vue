@@ -1,84 +1,69 @@
 <template>
   <!-- 全局页面容器 -->
-  <view class="min-h-screen bg-page">
+  <view class="exam-plan-page">
     <!-- 页面标题 -->
-    <view class="p-30">
-      <text class="text-2xl font-bold text-primary">考试安排</text>
+    <view class="exam-plan-page__header">
+      <text class="exam-plan-page__title">考试安排</text>
     </view>
 
-    <!-- 顶部标签栏（二级切换规范） -->
-    <view class="flex border-b border-light bg-white sticky top-0 z-10">
+    <!-- 顶部标签栏 -->
+    <view class="exam-plan-page__tab-header">
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition"
-        :class="activeTab === 0 ? 'text-primary font-medium' : ''"
+        class="exam-plan-page__tab-item"
+        :class="{ 'exam-plan-page__tab-item--active': activeTab === 0 }"
         @click="activeTab = 0"
       >
-        即将考试
-        <view
-          v-if="activeTab === 0"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
-        ></view>
+        <text class="exam-plan-page__tab-text">即将考试</text>
+        <view v-if="activeTab === 0" class="exam-plan-page__tab-indicator"></view>
       </view>
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition"
-        :class="activeTab === 1 ? 'text-primary font-medium' : ''"
+        class="exam-plan-page__tab-item"
+        :class="{ 'exam-plan-page__tab-item--active': activeTab === 1 }"
         @click="activeTab = 1"
       >
-        已结束
-        <view
-          v-if="activeTab === 1"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
-        ></view>
+        <text class="exam-plan-page__tab-text">已结束</text>
+        <view v-if="activeTab === 1" class="exam-plan-page__tab-indicator"></view>
       </view>
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition"
-        :class="activeTab === 2 ? 'text-primary font-medium' : ''"
+        class="exam-plan-page__tab-item"
+        :class="{ 'exam-plan-page__tab-item--active': activeTab === 2 }"
         @click="activeTab = 2"
       >
-        全部考试
-        <view
-          v-if="activeTab === 2"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
-        ></view>
+        <text class="exam-plan-page__tab-text">全部考试</text>
+        <view v-if="activeTab === 2" class="exam-plan-page__tab-indicator"></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view
-      v-if="examStore.isLoading"
-      class="flex-center h-200 text-secondary pulse"
-    >
-      <text>加载中...</text>
+    <view v-if="examStore.isLoading" class="exam-plan-page__loading">
+      <text class="exam-plan-page__loading-text">加载中...</text>
     </view>
 
     <!-- 内容区域 -->
-    <view v-else class="mt-20 px-24">
+    <view v-else class="exam-plan-page__content">
       <!-- 即将考试 -->
       <view v-if="activeTab === 0">
         <view
           v-for="(item, index) in upcomingList"
           :key="item.id || index"
-          class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow"
+          class="exam-plan-page__exam-item"
           @click="goDetail(item.id)"
         >
-          <view class="flex-between border-b border-light pb-30 mb-30">
-            <text class="text-base font-medium text-main">{{
+          <view class="exam-plan-page__exam-header">
+            <text class="exam-plan-page__exam-title">{{
               item.course_name || item.courseName
             }}</text>
-            <text
-              class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full"
-              >{{ item.exam_type || item.examType }}</text
-            >
+            <text class="exam-plan-page__exam-type">{{ item.exam_type || item.examType }}</text>
           </view>
-          <view class="text-sm text-secondary mb-20"
-            >考试时间：{{ item.exam_time || item.examTime }}</view
-          >
-          <view class="text-sm text-secondary mb-20"
-            >考试地点：{{ item.exam_place || item.examAddress }}</view
-          >
-          <view class="text-sm text-secondary"
-            >监考老师：{{ item.teacher || item.teacherName }}</view
-          >
+          <view class="exam-plan-page__exam-info">
+            <text class="exam-plan-page__info-text">考试时间：{{ item.exam_time || item.examTime }}</text>
+          </view>
+          <view class="exam-plan-page__exam-info">
+            <text class="exam-plan-page__info-text">考试地点：{{ item.exam_place || item.examAddress }}</text>
+          </view>
+          <view class="exam-plan-page__exam-info">
+            <text class="exam-plan-page__info-text">监考老师：{{ item.teacher || item.teacherName }}</text>
+          </view>
         </view>
 
         <!-- 空数据组件 -->
@@ -90,26 +75,24 @@
         <view
           v-for="(item, index) in endedList"
           :key="item.id || index"
-          class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow"
+          class="exam-plan-page__exam-item"
           @click="goDetail(item.id)"
         >
-          <view class="flex-between border-b border-light pb-30 mb-30">
-            <text class="text-base font-medium text-main">{{
+          <view class="exam-plan-page__exam-header">
+            <text class="exam-plan-page__exam-title">{{
               item.course_name || item.courseName
             }}</text>
-            <text class="px-16 py-8 bg-gray text-regular text-sm rounded-full"
-              >已结束</text
-            >
+            <text class="exam-plan-page__exam-status--ended">已结束</text>
           </view>
-          <view class="text-sm text-secondary mb-20"
-            >考试时间：{{ item.exam_time || item.examTime }}</view
-          >
-          <view class="text-sm text-secondary mb-20"
-            >考试地点：{{ item.exam_place || item.examAddress }}</view
-          >
-          <view class="text-sm text-secondary"
-            >成绩：{{ item.score || "未公布" }}</view
-          >
+          <view class="exam-plan-page__exam-info">
+            <text class="exam-plan-page__info-text">考试时间：{{ item.exam_time || item.examTime }}</text>
+          </view>
+          <view class="exam-plan-page__exam-info">
+            <text class="exam-plan-page__info-text">考试地点：{{ item.exam_place || item.examAddress }}</text>
+          </view>
+          <view class="exam-plan-page__exam-info">
+            <text class="exam-plan-page__info-text">成绩：{{ item.score || "未公布" }}</text>
+          </view>
         </view>
 
         <empty v-if="endedList.length === 0" text="暂无已结束考试" />
@@ -120,30 +103,25 @@
         <view
           v-for="(item, index) in examStore.examList"
           :key="item.id || index"
-          class="bg-white rounded-lg shadow-sm p-24 mb-16 hover-shadow"
+          class="exam-plan-page__exam-item"
           @click="goDetail(item.id)"
         >
-          <view class="flex-between border-b border-light pb-30 mb-30">
-            <text class="text-base font-medium text-main">{{
+          <view class="exam-plan-page__exam-header">
+            <text class="exam-plan-page__exam-title">{{
               item.course_name || item.courseName
             }}</text>
-            <text
-              class="px-16 py-8 text-sm rounded-full"
-              :class="
-                item.status === 1
-                  ? 'bg-gray text-regular'
-                  : 'bg-primary/10 text-primary'
-              "
+            <text 
+              :class="item.status === 1 ? 'exam-plan-page__exam-status--ended' : 'exam-plan-page__exam-type'"
             >
               {{ item.status === 1 ? "已结束" : "待考试" }}
             </text>
           </view>
-          <view class="text-sm text-secondary mb-20"
-            >考试时间：{{ item.exam_time || item.examTime }}</view
-          >
-          <view class="text-sm text-secondary mb-20"
-            >考试地点：{{ item.exam_place || item.examAddress }}</view
-          >
+          <view class="exam-plan-page__exam-info">
+            <text class="exam-plan-page__info-text">考试时间：{{ item.exam_time || item.examTime }}</text>
+          </view>
+          <view class="exam-plan-page__exam-info">
+            <text class="exam-plan-page__info-text">考试地点：{{ item.exam_place || item.examAddress }}</text>
+          </view>
         </view>
 
         <empty
@@ -193,44 +171,138 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss">
-/* 全局样式 */
-</style>
-
 <style scoped lang="scss">
 @import "@/styles/variables.scss";
 
-/* 页面个性化样式 */
-.min-h-screen {
+.exam-plan-page {
   min-height: 100vh;
-}
+  background-color: $bg-page;
 
-.w-40 {
-  width: 40rpx;
-}
-
-.h-4 {
-  height: 4rpx;
-}
-
-.h-200 {
-  height: $spacing-160;
-}
-
-/* 动画 */
-.pulse {
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 0.6;
+  &__header {
+    padding: $spacing-30;
   }
-  50% {
-    opacity: 1;
+
+  &__title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
   }
-  100% {
-    opacity: 0.6;
+
+  &__tab-header {
+    display: flex;
+    border-bottom: $border-width solid $border-light;
+    background-color: $bg-white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  &__tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: $spacing-20 0;
+    position: relative;
+    transition: $transition-base;
+
+    &--active {
+      .exam-plan-page__tab-text {
+        color: $primary;
+        font-weight: $font-weight-medium;
+      }
+    }
+  }
+
+  &__tab-text {
+    font-size: $font-size-base;
+    color: $text-secondary;
+    transition: $transition-base;
+  }
+
+  &__tab-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40rpx;
+    height: 4rpx;
+    background-color: $primary;
+    border-radius: $border-radius-full;
+  }
+
+  &__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: $spacing-160;
+    color: $text-secondary;
+  }
+
+  &__loading-text {
+    font-size: $font-size-base;
+  }
+
+  &__content {
+    margin-top: $spacing-20;
+    padding: 0 $spacing-24;
+  }
+
+  &__exam-item {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $spacing-24;
+    margin-bottom: $spacing-16;
+    transition: $transition-base;
+
+    &:active {
+      box-shadow: $shadow-md;
+    }
+  }
+
+  &__exam-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: $border-width solid $border-light;
+    padding-bottom: $spacing-30;
+    margin-bottom: $spacing-30;
+  }
+
+  &__exam-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    color: $text-main;
+  }
+
+  &__exam-type {
+    font-size: $font-size-sm;
+    padding: $spacing-8 $spacing-16;
+    background-color: rgba($primary, 0.1);
+    color: $primary;
+    border-radius: $border-radius-full;
+  }
+
+  &__exam-status--ended {
+    font-size: $font-size-sm;
+    padding: $spacing-8 $spacing-16;
+    background-color: $bg-gray;
+    color: $text-secondary;
+    border-radius: $border-radius-full;
+  }
+
+  &__exam-info {
+    margin-bottom: $spacing-20;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__info-text {
+    font-size: $font-size-sm;
+    color: $text-secondary;
   }
 }
 </style>

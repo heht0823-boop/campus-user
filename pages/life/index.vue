@@ -1,74 +1,57 @@
 <template>
-  <view class="min-h-screen bg-page">
+  <view class="life-page">
     <!-- 顶部导航栏 -->
-    <view
-      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
-    >
+    <view class="life-page__tab-header">
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
-        :class="activeTab === 0 ? 'text-primary font-medium' : ''"
+        class="life-page__tab-item"
+        :class="activeTab === 0 ? 'life-page__tab-item--active' : ''"
         @click="switchTab"
         :data-index="0"
       >
-        全部
-        <view
-          v-if="activeTab === 0"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
-        ></view>
+        <text class="life-page__tab-text">全部</text>
+        <view v-if="activeTab === 0" class="life-page__tab-indicator"></view>
       </view>
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
-        :class="activeTab === 1 ? 'text-primary font-medium' : ''"
+        class="life-page__tab-item"
+        :class="activeTab === 1 ? 'life-page__tab-item--active' : ''"
         @click="switchTab"
         :data-index="1"
       >
-        失物招领
-        <view
-          v-if="activeTab === 1"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
-        ></view>
+        <text class="life-page__tab-text">失物招领</text>
+        <view v-if="activeTab === 1" class="life-page__tab-indicator"></view>
       </view>
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
-        :class="activeTab === 2 ? 'text-primary font-medium' : ''"
+        class="life-page__tab-item"
+        :class="activeTab === 2 ? 'life-page__tab-item--active' : ''"
         @click="switchTab"
         :data-index="2"
       >
-        校园跑腿
-        <view
-          v-if="activeTab === 2"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
-        ></view>
+        <text class="life-page__tab-text">校园跑腿</text>
+        <view v-if="activeTab === 2" class="life-page__tab-indicator"></view>
       </view>
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
-        :class="activeTab === 3 ? 'text-primary font-medium' : ''"
+        class="life-page__tab-item"
+        :class="activeTab === 3 ? 'life-page__tab-item--active' : ''"
         @click="switchTab"
         :data-index="3"
       >
-        二手交易
-        <view
-          v-if="activeTab === 3"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
-        ></view>
+        <text class="life-page__tab-text">二手交易</text>
+        <view v-if="activeTab === 3" class="life-page__tab-indicator"></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view class="px-24 py-32" v-if="isLoading">
-      <view class="flex-center py-100">
-        <text class="text-secondary">加载中...</text>
-      </view>
+    <view class="life-page__loading-wrap" v-if="isLoading">
+      <text class="life-page__loading-text">加载中...</text>
     </view>
 
     <!-- 内容区域 -->
-    <view class="px-24 py-16" v-else>
+    <view class="life-page__content-wrap" v-else>
       <view v-if="combineList.length === 0">
         <empty content="暂未更多内容推荐" />
       </view>
 
       <view v-else>
-        <!-- 统一渲染所有数据，通过条件判断显示 -->
         <view
           v-for="(item, index) in combineList"
           :key="item.id || index"
@@ -78,29 +61,26 @@
             (activeTab === 2 && item.source_type === 'errand') ||
             (activeTab === 3 && item.source_type === 'secondhand')
           "
-          class="mb-20 hover-shadow"
+          class="life-page__card-wrap"
         >
-          <card :item="item" @click="goDetail" class="rounded-xl shadow-sm" />
+          <card :item="item" @click="goDetail" class="life-page__card-item" />
         </view>
       </view>
     </view>
 
     <!-- 发布按钮 -->
-    <view
-      class="fixed right-24 bottom-160 w-100 h-100 bg-primary rounded-full z-999 shadow-lg transition hover-scale flex-center"
-    >
+    <view class="life-page__publish-btn" @click="goPublish">
       <image
         src="/static/icons/add.png"
-        class="w-48 h-48"
+        class="life-page__publish-icon"
         mode="aspectFit"
-        style="filter: brightness(0) invert(1)"
       ></image>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, onMounted } from "vue";
 import empty from "@/components/empty.vue";
 import card from "@/components/card.vue";
 import { useHomeStore } from "@/store/home";
@@ -134,7 +114,6 @@ const goDetail = (e) => {
       uni.navigateTo({ url: `/pages/secondhand/detail?id=${id}` });
       break;
     default:
-      // 尝试判断类型并跳转
       const item = combineList.value.find((item) => item.data.id === id);
       if (item) {
         if (item.source_type === "lost_found") {
@@ -154,183 +133,103 @@ const goPublish = () => {
     url: "/pages/life/publish",
   });
 };
-
-// 页面加载时不需要再次获取数据，直接使用首页已经加载的数据
-onMounted(() => {
-  // 直接使用首页已经加载的数据，无需再次调用接口
-});
 </script>
 
-<style lang="scss">
-/* 全局样式 */
-</style>
-
 <style scoped lang="scss">
-@import "@/styles/variables.scss";
+@import '@/styles/variables.scss';
 
-/* 页面个性化样式 */
-.min-h-screen {
+.life-page {
   min-height: 100vh;
-}
+  background-color: $bg-page;
 
-.border-b {
-  border-bottom: $border-width solid $border-light;
-}
+  &__tab-header {
+    display: flex;
+    background-color: $bg-white;
+    border-bottom: $border-width solid $border-light;
+  }
 
-.border-light {
-  border-color: $border-light;
-}
+  &__tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: $spacing-20 0;
+    position: relative;
 
-.sticky {
-  position: sticky;
-}
+    &--active {
+      .life-page__tab-text {
+        color: $primary;
+        font-weight: $font-weight-medium;
+      }
+    }
+  }
 
-.top-0 {
-  top: 0;
-}
+  &__tab-text {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
 
-.z-10 {
-  z-index: 10;
-}
+  &__tab-indicator {
+    width: 40rpx;
+    height: 6rpx;
+    background-color: $primary;
+    border-radius: 3rpx;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
 
-.py-20 {
-  padding-top: $spacing-20;
-  padding-bottom: $spacing-20;
-}
+  &__loading-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100rpx;
+  }
 
-.text-base {
-  font-size: $font-size-base;
-}
+  &__loading-text {
+    color: $text-tertiary;
+    font-size: $font-size-sm;
+  }
 
-.text-regular {
-  color: $text-regular;
-}
+  &__content-wrap {
+    padding: $spacing-24;
+  }
 
-.relative {
-  position: relative;
-}
+  &__card-wrap {
+    margin-bottom: $spacing-20;
+  }
 
-.min-w-25 {
-  min-width: 25%;
-}
+  &__card-item {
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+  }
 
-.text-primary {
-  color: $text-primary;
-}
+  &__publish-btn {
+    position: fixed;
+    right: $spacing-24;
+    bottom: 160rpx;
+    width: 100rpx;
+    height: 100rpx;
+    background-color: $primary;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: $shadow-md;
+    z-index: 999;
+    transition: $transition-base;
 
-.font-medium {
-  font-weight: $font-weight-medium;
-}
+    &:active {
+      opacity: 0.9;
+      transform: scale(0.95);
+    }
+  }
 
-.absolute {
-  position: absolute;
-}
-
-.bottom-0 {
-  bottom: 0;
-}
-
-.left-half {
-  left: 50%;
-}
-
-.transform {
-  transform: translateX(-50%);
-}
-
-.translate-x-negative-half {
-  transform: translateX(-50%);
-}
-
-.w-40 {
-  width: 40rpx;
-}
-
-.h-4 {
-  height: 4rpx;
-}
-
-.bg-primary {
-  background-color: $primary;
-}
-
-.rounded-full {
-  border-radius: 50%;
-}
-
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
-
-.py-32 {
-  padding-top: $spacing-32;
-  padding-bottom: $spacing-32;
-}
-
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.py-100 {
-  padding-top: $spacing-96;
-  padding-bottom: $spacing-96;
-}
-
-.text-secondary {
-  color: $text-secondary;
-}
-
-.py-16 {
-  padding-top: $spacing-16;
-  padding-bottom: $spacing-16;
-}
-
-.mb-20 {
-  margin-bottom: $spacing-20;
-}
-
-.fixed {
-  position: fixed;
-}
-
-.right-24 {
-  right: $spacing-24;
-}
-
-.bottom-160 {
-  bottom: $spacing-160;
-}
-
-.w-100 {
-  width: 100rpx;
-}
-
-.h-100 {
-  height: 100rpx;
-}
-
-.z-999 {
-  z-index: 999;
-}
-
-.shadow-lg {
-  box-shadow: $shadow-lg;
-}
-
-.w-48 {
-  width: 48rpx;
-}
-
-.h-48 {
-  height: 48rpx;
-}
-
-/* 交互样式 */
-.fixed:active {
-  transform: scale(0.95);
-  box-shadow: $shadow-md;
+  &__publish-icon {
+    width: 48rpx;
+    height: 48rpx;
+    filter: brightness(0) invert(1);
+  }
 }
 </style>

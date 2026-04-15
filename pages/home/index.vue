@@ -1,33 +1,33 @@
 <template>
-  <view class="min-h-screen bg-page">
+  <view class="home-page">
     <!-- 页面头部 -->
-    <view class="flex-between px-24 py-16 bg-white border-bottom">
-      <view class="text-2xl text-main font-bold">校园一站式服务</view>
-      <view class="w-64 h-64 flex-center" @click="goToMessage">
+    <view class="home-page__header">
+      <view class="home-page__header-title">校园一站式服务</view>
+      <view class="home-page__header-icon" @click="goToMessage">
         <image
           src="/static/icons/notice.png"
           mode="aspectFit"
-          class="icon-size"
+          class="home-page__icon"
         />
       </view>
     </view>
 
     <!-- 搜索栏 -->
-    <view class="px-24 py-16">
-      <view class="flex-center p-20 rounded-lg bg-light" @click="goTosearch">
+    <view class="home-page__search-wrap">
+      <view class="home-page__search-bar" @click="goTosearch">
         <image
           src="/static/icons/search.png"
           mode="aspectFit"
-          class="mr-16 icon-size"
+          class="home-page__search-icon"
         />
-        <text class="text-secondary text-base">搜索校内服务、资讯...</text>
+        <text class="home-page__search-placeholder">搜索校内服务、资讯...</text>
       </view>
     </view>
 
     <!-- 轮播图 -->
-    <view class="px-24 mb-16">
+    <view class="home-page__banner-wrap">
       <swiper
-        class="h-200 rounded-xl overflow-hidden shadow-md"
+        class="home-page__banner-swiper"
         indicator-dots
         circular
         autoplay
@@ -35,71 +35,63 @@
         indicator-active-color="#fff"
       >
         <swiper-item v-for="item in bannerList" :key="item.id">
-          <image :src="item.imgUrl" mode="aspectFill" />
-          <view class="text-white font-bold text-xl px-24 py-12">
-            {{ item.title }}
-          </view>
+          <image :src="item.imgUrl" mode="aspectFill" class="home-page__banner-image" />
+          <view class="home-page__banner-title">{{ item.title }}</view>
         </swiper-item>
       </swiper>
     </view>
 
     <!-- 通知栏 -->
-    <view class="px-24">
-      <view class="flex-center p-20">
+    <view class="home-page__notice-wrap">
+      <view class="home-page__notice-bar">
         <image
           src="/static/icons/speaker.png"
           mode="aspectFit"
-          class="mr-16 icon-size"
+          class="home-page__notice-icon"
         />
-        <view class="text-base flex-1 text-primary">
-          {{ notice }}
-        </view>
+        <text class="home-page__notice-text">{{ notice }}</text>
       </view>
     </view>
 
     <!-- 功能网格 -->
-    <view class="px-12">
-      <view class="bg-white rounded-xl p-32 shadow-sm flex flex-wrap gap-12">
+    <view class="home-page__func-wrap">
+      <view class="home-page__func-card">
         <view
-          class="w-quarter flex-col-center mb-24"
+          class="home-page__func-item"
           v-for="item in functionList"
           :key="item.id"
           @click="onFunctionTap"
           :data-path="item.path"
         >
-          <view class="w-96 h-96 rounded-lg shadow-sm flex-center bg-light">
-            <image :src="item.icon" class="w-56 h-56" mode="aspectFit" />
+          <view class="home-page__func-icon-wrap">
+            <image :src="item.icon" class="home-page__func-icon" mode="aspectFit" />
           </view>
-          <view class="text-sm mt-12 text-center text-secondary">{{
-            item.name
-          }}</view>
+          <text class="home-page__func-name">{{ item.name }}</text>
         </view>
       </view>
     </view>
 
     <!-- 最新动态 -->
-    <view class="px-24 mt-12">
-      <view class="flex-between mb-16">
-        <view class="text-xl font-bold text-primary">最新动态</view>
-        <view class="flex-center" @click="goToMoreNews">
-          <text class="text-sm text-secondary mr-8">更多内容</text>
-          <image
-            src="/static/icons/arrow-right.png"
-            mode="aspectFit"
-            class="icon-arrow"
-          />
-        </view>
+    <view class="home-page__news-header">
+      <view class="home-page__news-title">最新动态</view>
+      <view class="home-page__more-btn" @click="goToMoreNews">
+        <text class="home-page__more-text">更多内容</text>
+        <image
+          src="/static/icons/arrow-right.png"
+          mode="aspectFit"
+          class="home-page__arrow-icon"
+        />
       </view>
     </view>
 
     <!-- 动态列表 -->
-    <view class="px-24">
+    <view class="home-page__news-wrap">
       <card
         v-for="item in combineList"
         :key="item.id || item.data.id"
         :item="item"
         @click="onNewsTap"
-        class="mb-16"
+        class="home-page__news-card"
       />
       <empty v-if="combineList.length === 0" content="暂无动态消息" />
     </view>
@@ -178,7 +170,6 @@ const functionList = ref([
 const bannerList = computed(() => {
   const data = homeStore.banners;
   if (!data || data.length === 0) {
-    // 兜底默认数据
     return [
       {
         id: 1,
@@ -194,7 +185,6 @@ const bannerList = computed(() => {
 const notice = computed(() => {
   const data = homeStore.noticeBar;
   if (!data || !data.content) {
-    // 兜底默认数据
     return "欢迎使用校园一站式服务平台，祝您生活愉快！";
   }
   return data.content;
@@ -202,8 +192,7 @@ const notice = computed(() => {
 
 // 计算属性获取综合流数据
 const combineList = computed(() => {
-  const data = homeStore.combineList;
-  return data;
+  return homeStore.combineList;
 });
 
 // 页面加载时获取数据
@@ -212,7 +201,6 @@ onMounted(async () => {
     await homeStore.fetchHomeData();
   } catch (error) {
     console.error("获取首页数据失败:", error);
-    // 错误处理：使用兜底数据，页面不会白屏
   }
 });
 
@@ -270,31 +258,198 @@ const goToMessage = () => {
 };
 </script>
 
-<style lang="scss">
-/* 全局样式 */
-</style>
-
 <style scoped lang="scss">
-@import "@/styles/variables.scss";
+@import '@/styles/variables.scss';
 
-/* 页面个性化样式 */
-.min-h-screen {
+.home-page {
   min-height: 100vh;
-}
+  background-color: $bg-page;
 
-.w-64 {
-  width: $spacing-64;
-}
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $spacing-16 $spacing-24;
+    background-color: $bg-white;
+    border-bottom: $border-width solid $border-light;
+  }
 
-.h-64 {
-  height: $spacing-64;
-}
+  &__header-title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $primary;
+  }
 
-.h-160 {
-  height: $spacing-160;
-}
+  &__header-icon {
+    width: 64rpx;
+    height: 64rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-.gap-16 {
-  gap: $spacing-16;
+  &__icon {
+    width: 40rpx;
+    height: 40rpx;
+  }
+
+  &__search-wrap {
+    padding: $spacing-16 $spacing-24;
+  }
+
+  &__search-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-20;
+    background-color: rgba($primary, 0.1);
+    border-radius: $border-radius-lg;
+  }
+
+  &__search-icon {
+    width: 40rpx;
+    height: 40rpx;
+    margin-right: $spacing-16;
+  }
+
+  &__search-placeholder {
+    font-size: $font-size-sm;
+    color: $text-tertiary;
+  }
+
+  &__banner-wrap {
+    padding: 0 $spacing-24;
+    margin-bottom: $spacing-16;
+  }
+
+  &__banner-swiper {
+    height: 200rpx;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    box-shadow: $shadow-sm;
+  }
+
+  &__banner-image {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__banner-title {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: $spacing-12 $spacing-24;
+    color: $text-white;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-lg;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.5));
+  }
+
+  &__notice-wrap {
+    padding: 0 $spacing-24;
+  }
+
+  &__notice-bar {
+    display: flex;
+    align-items: center;
+    padding: $spacing-20;
+  }
+
+  &__notice-icon {
+    width: 40rpx;
+    height: 40rpx;
+    margin-right: $spacing-16;
+  }
+
+  &__notice-text {
+    flex: 1;
+    font-size: $font-size-sm;
+    color: $primary;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__func-wrap {
+    padding: 0 $spacing-24;
+  }
+
+  &__func-card {
+    background-color: $bg-white;
+    border-radius: $border-radius-xl;
+    padding: $spacing-32 $spacing-16;
+    box-shadow: $shadow-sm;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  &__func-item {
+    width: 25%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: $spacing-24;
+  }
+
+  &__func-icon-wrap {
+    width: 96rpx;
+    height: 96rpx;
+    background-color: rgba($primary, 0.1);
+    border-radius: $border-radius-md;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: $shadow-sm;
+  }
+
+  &__func-icon {
+    width: 56rpx;
+    height: 56rpx;
+  }
+
+  &__func-name {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+    margin-top: $spacing-12;
+    text-align: center;
+  }
+
+  &__news-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $spacing-24 $spacing-24 $spacing-16;
+  }
+
+  &__news-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $primary;
+  }
+
+  &__more-btn {
+    display: flex;
+    align-items: center;
+  }
+
+  &__more-text {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    margin-right: $spacing-8;
+  }
+
+  &__arrow-icon {
+    width: 24rpx;
+    height: 24rpx;
+  }
+
+  &__news-wrap {
+    padding: 0 $spacing-24 $spacing-24;
+  }
+
+  &__news-card {
+    margin-bottom: $spacing-16;
+  }
 }
 </style>

@@ -1,62 +1,62 @@
 <template>
-  <view class="page-container">
+  <view class="secondhand-detail-page">
     <!-- 加载状态 -->
-    <view v-if="secondhandStore.isLoading" class="loading-container">
+    <view v-if="secondhandStore.isLoading" class="secondhand-detail-page__loading-container">
       <text>加载中...</text>
     </view>
 
     <view v-else>
       <!-- 商品图片 -->
-      <view class="card p-0">
+      <view class="secondhand-detail-page__card secondhand-detail-page__card--no-padding">
         <image
-          class="detail-banner"
+          class="secondhand-detail-page__detail-banner"
           :src="info.cover"
           mode="aspectFill"
         ></image>
       </view>
 
       <!-- 商品信息 -->
-      <view class="card">
-        <text class="text-main" style="font-size: 44rpx; font-weight: bold"
+      <view class="secondhand-detail-page__card">
+        <text class="secondhand-detail-page__price-text"
           >¥{{ info.price }}</text
         >
-        <text class="text-title mt-20">{{ info.name }}</text>
-        <view class="text-desc mt-20"
+        <text class="secondhand-detail-page__title-text">{{ info.name }}</text>
+        <view class="secondhand-detail-page__desc-text"
           >{{ info.time }} · {{ info.statusText }}</view
         >
       </view>
 
       <!-- 商品描述 -->
-      <view class="card">
-        <text class="text-title">商品描述</text>
-        <view class="divider mt-20"></view>
-        <text class="text-content mt-20">{{ info.desc_content }}</text>
+      <view class="secondhand-detail-page__card">
+        <text class="secondhand-detail-page__section-title">商品描述</text>
+        <view class="secondhand-detail-page__divider"></view>
+        <text class="secondhand-detail-page__content-text">{{ info.desc_content }}</text>
       </view>
 
       <!-- 卖家信息 -->
-      <view class="card">
-        <text class="text-title">卖家信息</text>
-        <view class="divider mt-20"></view>
-        <view class="flex mt-20">
+      <view class="secondhand-detail-page__card">
+        <text class="secondhand-detail-page__section-title">卖家信息</text>
+        <view class="secondhand-detail-page__divider"></view>
+        <view class="secondhand-detail-page__user-row">
           <image
             :src="info.User?.avatar || '/static/avatar/default.png'"
-            class="user-avatar"
+            class="secondhand-detail-page__user-avatar"
           ></image>
-          <view class="ml-30 flex-1">
-            <text class="text-content">{{
+          <view class="secondhand-detail-page__user-info">
+            <text class="secondhand-detail-page__content-text">{{
               info.User?.nickname || "匿名用户"
             }}</text>
-            <view class="text-desc mt-10">实名认证用户</view>
+            <view class="secondhand-detail-page__user-status">实名认证用户</view>
           </view>
         </view>
       </view>
 
       <!-- 底部按钮 -->
-      <view class="p-30">
-        <view class="btn" v-if="info.status === 'on_sale'" @click="contact">
+      <view class="secondhand-detail-page__btn-wrap">
+        <view class="secondhand-detail-page__btn" v-if="info.status === 'on_sale'" @click="contact">
           立即联系
         </view>
-        <view class="btn" v-else style="background: #999"> 已售出 </view>
+        <view class="secondhand-detail-page__btn secondhand-detail-page__btn--disabled" v-else> 已售出 </view>
       </view>
     </view>
   </view>
@@ -137,12 +137,127 @@ const contact = () => {
 };
 </script>
 
-<style lang="scss" scoped>
-@import "@/styles/common.scss";
-@import "@/styles/variables.scss";
+<style scoped lang="scss">
+@import '@/styles/variables.scss';
 
-.detail-banner {
-  width: 100%;
-  height: 400rpx;
+.secondhand-detail-page {
+  min-height: 100vh;
+  background-color: $bg-page;
+
+  &__loading-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 400rpx;
+    color: $text-secondary;
+  }
+
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    margin: $spacing-20;
+
+    &--no-padding {
+      padding: 0;
+      margin: $spacing-20;
+    }
+  }
+
+  &__detail-banner {
+    width: 100%;
+    height: 400rpx;
+    border-radius: $border-radius-lg;
+  }
+
+  &__price-text {
+    font-size: 44rpx;
+    font-weight: $font-weight-bold;
+    color: $primary;
+    display: block;
+  }
+
+  &__title-text {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    display: block;
+    margin-top: $spacing-20;
+  }
+
+  &__desc-text {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+    margin-top: $spacing-20;
+  }
+
+  &__section-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    display: block;
+  }
+
+  &__divider {
+    height: $border-width;
+    background-color: $border-light;
+    margin-top: $spacing-20;
+  }
+
+  &__content-text {
+    font-size: $font-size-base;
+    color: $text-primary;
+    display: block;
+    margin-top: $spacing-20;
+    line-height: 1.6;
+  }
+
+  &__user-row {
+    display: flex;
+    align-items: center;
+    margin-top: $spacing-20;
+  }
+
+  &__user-avatar {
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: 50%;
+    margin-right: $spacing-30;
+  }
+
+  &__user-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__user-status {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+    margin-top: $spacing-10;
+  }
+
+  &__btn-wrap {
+    padding: $spacing-30;
+  }
+
+  &__btn {
+    background-color: $primary;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    color: $text-white;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    text-align: center;
+    transition: opacity $transition-base;
+
+    &:active {
+      opacity: 0.9;
+    }
+
+    &--disabled {
+      background-color: $text-tertiary;
+    }
+  }
 }
 </style>

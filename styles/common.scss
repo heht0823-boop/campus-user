@@ -139,12 +139,20 @@ page {
   padding: $spacing-28;
 }
 
+.p-30 {
+  padding: 30rpx;
+}
+
 .p-32 {
   padding: $spacing-32;
 }
 
 .p-40 {
   padding: $spacing-40;
+}
+
+.p-48 {
+  padding: $spacing-48;
 }
 
 /* 上下内边距 py-* */
@@ -207,6 +215,19 @@ page {
 .px-32 {
   padding-left: $spacing-32;
   padding-right: $spacing-32;
+}
+
+/* 上下内边距 pb-* */
+.pb-12 {
+  padding-bottom: $spacing-12;
+}
+
+.pb-16 {
+  padding-bottom: $spacing-16;
+}
+
+.pb-20 {
+  padding-bottom: $spacing-20;
 }
 
 /* 外边距 m-* */
@@ -285,6 +306,11 @@ page {
 .mx-24 {
   margin-left: $spacing-24;
   margin-right: $spacing-24;
+}
+
+.mx-32 {
+  margin-left: $spacing-32;
+  margin-right: $spacing-32;
 }
 
 /* 单向外边距 */
@@ -378,6 +404,10 @@ page {
 
 .mt-40 {
   margin-top: $spacing-40;
+}
+
+.mt-48 {
+  margin-top: $spacing-48;
 }
 
 .mb-4 {
@@ -713,10 +743,12 @@ page {
   width: 40rpx;
   height: 40rpx;
 }
+
 .icon-card {
   width: 32rpx;
   height: 32rpx;
 }
+
 .icon-arrow {
   width: 24rpx;
   height: 24rpx;
@@ -755,38 +787,22 @@ page {
 .w-full {
   width: 100%;
 }
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+
+/* 小程序兼容的flex-wrap间距替代gap */
+.flex-wrap {
+  flex-wrap: wrap;
 }
 
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+.justify-between {
+  justify-content: space-between;
 }
 
-@keyframes slideIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.items-center {
+  align-items: center;
 }
 
-@keyframes slideOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+/* 高度全屏 */
+.min-h-screen {
+  min-height: 100vh;
+  height: 100%;
 }

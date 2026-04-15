@@ -1,42 +1,42 @@
 <template>
-  <view class="min-h-screen bg-page px-24 py-16">
+  <view class="query-score-page">
     <!-- 加载状态 -->
     <view
       v-if="scoreStore.isLoading"
-      class="flex-center h-200 text-secondary pulse"
+      class="query-score-page__loading-container"
     >
       <text>加载中...</text>
     </view>
 
     <view v-else>
       <!-- 统计卡片 -->
-      <view class="bg-white rounded-lg shadow-sm p-24 mb-16">
-        <view class="text-base text-regular">加权平均分</view>
-        <view class="text-2xl font-bold text-primary mt-20">{{
+      <view class="query-score-page__card">
+        <view class="query-score-page__card-label">加权平均分</view>
+        <view class="query-score-page__score-value">{{
           scoreStore.scoreSummary?.average || "0.0"
         }}</view>
-        <view class="text-sm text-secondary mt-20"
+        <view class="query-score-page__course-count"
           >已修课程 {{ scoreStore.scoreSummary?.course_count || 0 }} 门</view
         >
       </view>
 
       <!-- 成绩列表 -->
-      <view class="mt-20">
+      <view class="query-score-page__score-list">
         <view
-          class="bg-white rounded-lg shadow-sm p-24 mb-16"
+          class="query-score-page__score-item"
           v-for="(item, index) in scoreStore.scoreList"
           :key="item.id || index"
         >
-          <view class="flex-between">
-            <view>
-              <view class="text-base text-main">{{
+          <view class="query-score-page__score-row">
+            <view class="query-score-page__score-info">
+              <view class="query-score-page__course-name">{{
                 item.course_name || item.name
               }}</view>
-              <view class="text-sm text-secondary mt-20"
+              <view class="query-score-page__course-credit"
                 >{{ item.credit || 0 }} 学分</view
               >
             </view>
-            <view class="text-xl font-bold text-primary">{{
+            <view class="query-score-page__score-number">{{
               item.score || 0
             }}</view>
           </view>
@@ -67,36 +67,85 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss">
-/* 全局样式 */
-</style>
-
 <style scoped lang="scss">
-@import "@/styles/variables.scss";
+@import '@/styles/variables.scss';
 
-/* 页面个性化样式 */
-.min-h-screen {
+.query-score-page {
   min-height: 100vh;
-}
+  background-color: $bg-page;
+  padding: $spacing-24 $spacing-24 $spacing-16;
 
-.h-200 {
-  height: $spacing-160;
-}
-
-/* 动画 */
-.pulse {
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 0.6;
+  &__loading-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: $spacing-160;
+    color: $text-secondary;
   }
-  50% {
-    opacity: 1;
+
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $spacing-24;
+    margin-bottom: $spacing-16;
   }
-  100% {
-    opacity: 0.6;
+
+  &__card-label {
+    font-size: $font-size-base;
+    color: $text-primary;
+  }
+
+  &__score-value {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $primary;
+    margin-top: $spacing-20;
+  }
+
+  &__course-count {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+    margin-top: $spacing-20;
+  }
+
+  &__score-list {
+    margin-top: $spacing-20;
+  }
+
+  &__score-item {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $spacing-24;
+    margin-bottom: $spacing-16;
+  }
+
+  &__score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__score-info {
+    flex: 1;
+  }
+
+  &__course-name {
+    font-size: $font-size-base;
+    color: $text-primary;
+  }
+
+  &__course-credit {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+    margin-top: $spacing-20;
+  }
+
+  &__score-number {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $primary;
   }
 }
 </style>

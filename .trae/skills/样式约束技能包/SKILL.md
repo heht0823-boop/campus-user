@@ -11,12 +11,12 @@ App.vue 全局导入 common.scss
 组件 / 页面按需导入变量或组件样式
 二、全局样式规范
 必须使用 SCSS 变量，禁止颜色、字号、间距、圆角硬编码
-统一使用主色、文字色、背景色、功能色、字体、间距、阴影、断点变量
+统一使用主色、文字色、背景色、功能色、字体、间距、阴影变量
 单位优先使用 rpx，适配多端
 三、组件样式规范
 组件必须使用 scoped 做样式隔离
-遵循 BEM 命名：block\_\_element--modifier
-统一状态样式：正常 /hover/active /disabled
+遵循 BEM 命名：block__element--modifier
+统一状态样式：正常 /active/disabled
 组件样式优先级：全局变量 > 组件默认样式 > 私有样式
 四、页面样式规范
 页面固定结构：.page-container > .page-header + .page-body + .page-footer
@@ -24,24 +24,30 @@ App.vue 全局导入 common.scss
 页面样式只做页面专属调整，不污染全局
 五、响应式规则
 UniApp 小程序使用 rpx 自动响应式，无需编写 @media 媒体查询
-布局优先 flex 布局
+布局优先 flex 布局，避免使用 grid 布局
 图片使用自适应模式
 六、工具类优先使用
 布局工具：flex、flex-center、flex-between、flex-start、flex-end、flex-col、flex-col-center
 间距工具：mt/mb/ml/mr/p/py/px 系列（基于 8px 栅格系统）
 文本工具：text-xs/sm/base/lg/xl/2xl、font-normal/medium/bold
-视觉工具：bg-_、rounded-_、shadow-\* 系列
+视觉工具：bg-_、rounded-_、shadow-* 系列
 图标工具：icon-size（40rpx x 40rpx 统一尺寸）、icon-card（32rpx x 32rpx）、icon-arrow（24rpx x 24rpx）
 功能图标尺寸：w-96 h-96（容器）、w-56 h-56（图标）
 宽度比例：w-quarter（25%）、w-half（50%）、w-three-quarters（75%）、w-full（100%）
-七、命名与文件规范
+七、微信小程序兼容性
+禁止使用 gap、aspect-ratio、@keyframes 等微信小程序不兼容的 CSS 语法
+使用 flex 布局替代 grid 布局
+使用 padding-bottom 实现宽高比替代 aspect-ratio
+使用 CSS 动画替代 @keyframes
+避免使用 CSS 变量（--var）
+八、命名与文件规范
 类名：BEM 规范
 文件 / 变量：小写 + 连字符 / 驼峰
 组件样式放 styles/components/，页面样式放 pages/
-八、性能优化
+九、性能优化
 减少选择器层级，避免冗余代码
 使用工具类减少重复样式
 动画优先使用 transform /opacity
 构建压缩样式，移除无用代码
-九、开发流程
-提取设计变量 → 定义全局变量 → 编写工具类 → 开发组件 / 页面样式 → 响应式适配 → 测试多端表现
+十、开发流程
+提取设计变量 → 定义全局变量 → 编写工具类 → 开发组件 / 页面样式 → 多端适配测试 → 规范审查

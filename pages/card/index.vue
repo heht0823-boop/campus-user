@@ -1,133 +1,87 @@
 <template>
-  <view class="min-h-screen bg-page pb-96">
+  <view class="card-page">
     <!-- 顶部标签栏 -->
-    <view
-      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
-    >
+    <view class="card-page__tab-header">
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="flex-1 flex-center py-20 text-base text-regular relative transition"
-        :class="activeTab === index ? 'text-primary font-medium' : ''"
+        class="card-page__tab-item"
+        :class="{ 'card-page__tab-item--active': activeTab === index }"
         @click="switchTab(index)"
       >
-        {{ item }}
-        <view
-          v-if="activeTab === index"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
-        ></view>
+        <text class="card-page__tab-text">{{ item }}</text>
+        <view v-if="activeTab === index" class="card-page__tab-indicator"></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="cardStore.isLoading" class="flex-center py-64">
-      <text class="text-secondary">加载中...</text>
+    <view v-if="cardStore.isLoading" class="card-page__loading">
+      <text class="card-page__loading-text">加载中...</text>
     </view>
 
     <!-- 卡片信息 -->
-    <view v-else-if="activeTab === 0" class="px-24 py-16">
-      <view
-        class="rounded-xl shadow-md hover-shadow mb-24 transition"
-        style="
-          background: linear-gradient(135deg, #64b5f6 0%, #90caf9 100%);
-          color: #fff;
-        "
-      >
-        <view class="flex-between px-24 py-20">
-          <text class="text-lg font-medium text-white">校园卡余额</text>
-          <text class="text-base text-white">{{
-            cardStore.cardInfo?.card_no || "加载中"
-          }}</text>
+    <view v-else-if="activeTab === 0" class="card-page__content">
+      <view class="card-page__balance-card">
+        <view class="card-page__balance-header">
+          <text class="card-page__balance-label">校园卡余额</text>
+          <text class="card-page__card-no">{{ cardStore.cardInfo?.card_no || "加载中" }}</text>
         </view>
-        <view class="px-24 py-16">
-          <text class="text-3xl font-bold text-white"
-            >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
-          >
+        <view class="card-page__balance-amount">
+          <text class="card-page__amount-text">¥{{ cardStore.cardInfo?.balance || "0.00" }}</text>
         </view>
-        <view class="flex-between px-24 pb-24">
-          <view
-            class="bg-white text-primary rounded-lg px-24 py-12 font-medium hover-scale transition"
-            @click="goRecharge"
-          >
+        <view class="card-page__balance-footer">
+          <view class="card-page__recharge-btn" @click="goRecharge">
             立即充值
           </view>
-          <text class="text-base text-white">{{
-            cardStore.cardInfo?.status_text || "加载中"
-          }}</text>
+          <text class="card-page__status-text">{{ cardStore.cardInfo?.status_text || "加载中" }}</text>
         </view>
       </view>
 
       <!-- 常用功能 -->
-      <view class="bg-white rounded-xl shadow-sm hover-shadow transition">
-        <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
-        <view class="h-border bg-border-light mx-24 my-16"></view>
-        <view class="flex justify-around px-24 py-24">
-          <view
-            class="flex-center flex-col items-center hover-scale"
-            @click="goRecord"
-          >
-            <image
-              src="/static/icons/functionIcon/交易记录.png"
-              class="w-32 h-32 mb-8"
-              mode="aspectFit"
-            ></image>
-            <text class="text-sm text-regular">交易记录</text>
+      <view class="card-page__func-card">
+        <text class="card-page__func-title">常用功能</text>
+        <view class="card-page__func-divider"></view>
+        <view class="card-page__func-list">
+          <view class="card-page__func-item" @click="goRecord">
+            <image src="/static/icons/functionIcon/交易记录.png" class="card-page__func-icon" mode="aspectFit"></image>
+            <text class="card-page__func-name">交易记录</text>
           </view>
-          <view class="flex-center flex-col items-center hover-scale">
-            <image
-              src="/static/icons/functionIcon/付款码.png"
-              class="w-32 h-32 mb-8"
-              mode="aspectFit"
-            ></image>
-            <text class="text-sm text-regular">付款码</text>
+          <view class="card-page__func-item">
+            <image src="/static/icons/functionIcon/付款码.png" class="card-page__func-icon" mode="aspectFit"></image>
+            <text class="card-page__func-name">付款码</text>
           </view>
-          <view
-            class="flex-center flex-col items-center hover-scale"
-            @click="handleReportLoss"
-          >
-            <image
-              src="/static/icons/functionIcon/挂失卡.png"
-              class="w-32 h-32 mb-8"
-              mode="aspectFit"
-            ></image>
-            <text class="text-sm text-regular">挂失卡</text>
+          <view class="card-page__func-item" @click="handleReportLoss">
+            <image src="/static/icons/functionIcon/挂失卡.png" class="card-page__func-icon" mode="aspectFit"></image>
+            <text class="card-page__func-name">挂失卡</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- 消费统计 -->
-    <view v-else-if="activeTab === 1" class="px-24 py-16">
-      <view class="bg-white rounded-xl shadow-sm hover-shadow transition">
-        <text class="text-xl font-bold text-primary px-24 py-20">本月消费</text>
-        <view class="h-border bg-border-light mx-24 my-16"></view>
-        <view class="px-24 py-16">
-          <view class="flex-between py-16 border-b border-light">
-            <text class="text-base text-regular">总支出</text>
-            <text class="text-xl font-bold text-primary"
-              >¥{{ cardStore.monthStatistics?.total || "0.00" }}</text
-            >
+    <view v-else-if="activeTab === 1" class="card-page__content">
+      <view class="card-page__stat-card">
+        <text class="card-page__stat-title">本月消费</text>
+        <view class="card-page__stat-divider"></view>
+        <view class="card-page__stat-list">
+          <view class="card-page__stat-row">
+            <text class="card-page__stat-label">总支出</text>
+            <text class="card-page__stat-value">¥{{ cardStore.monthStatistics?.total || "0.00" }}</text>
           </view>
-          <view class="flex-between py-16 border-b border-light">
-            <text class="text-base text-regular">食堂消费</text>
-            <text class="text-lg text-regular"
-              >¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text
-            >
+          <view class="card-page__stat-row">
+            <text class="card-page__stat-label">食堂消费</text>
+            <text class="card-page__stat-label-value">¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text>
           </view>
-          <view class="flex-between py-16">
-            <text class="text-base text-regular">超市消费</text>
-            <text class="text-lg text-regular"
-              >¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text
-            >
+          <view class="card-page__stat-row">
+            <text class="card-page__stat-label">超市消费</text>
+            <text class="card-page__stat-label-value">¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text>
           </view>
         </view>
 
         <empty
-          v-if="
-            !cardStore.monthStatistics || cardStore.monthStatistics.total == 0
-          "
+          v-if="!cardStore.monthStatistics || cardStore.monthStatistics.total == 0"
           content="本月暂无消费"
-          class="py-32"
+          class="card-page__empty"
         />
       </view>
     </view>
@@ -139,49 +93,32 @@ import { ref, onMounted } from "vue";
 import empty from "@/components/empty.vue";
 import { useCardStore } from "@/store/card";
 
-// 标签
 const tabs = ref(["卡片信息", "消费统计"]);
 const activeTab = ref(0);
 
-// 校园卡 store
 const cardStore = useCardStore();
 
-// 切换
 const switchTab = (index) => {
   activeTab.value = index;
 };
 
-// 跳转充值
 const goRecharge = () => {
-  uni.navigateTo({
-    url: "/pages/card/recharge",
-  });
+  uni.navigateTo({ url: "/pages/card/recharge" });
 };
 
-// 跳转记录
 const goRecord = () => {
-  uni.navigateTo({
-    url: "/pages/card/record",
-  });
+  uni.navigateTo({ url: "/pages/card/record" });
 };
 
-// 挂失卡
 const handleReportLoss = async () => {
   try {
     await cardStore.reportLoss();
-    uni.showToast({
-      title: "挂失成功",
-      icon: "success",
-    });
+    uni.showToast({ title: "挂失成功", icon: "success" });
   } catch (error) {
-    uni.showToast({
-      title: "挂失失败",
-      icon: "none",
-    });
+    uni.showToast({ title: "挂失失败", icon: "none" });
   }
 };
 
-// 页面加载时获取数据
 onMounted(async () => {
   try {
     await cardStore.fetchCardInfo();
@@ -192,209 +129,233 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss">
-/* 全局样式 */
-</style>
-
-<style scoped lang="scss">
+<style lang="scss" scoped>
 @import "@/styles/variables.scss";
 
-/* 页面个性化样式 */
-.min-h-screen {
+.card-page {
   min-height: 100vh;
-}
+  background-color: $bg-page;
+  padding-bottom: 96rpx;
 
-.pb-96 {
-  padding-bottom: $spacing-96;
-}
+  &__tab-header {
+    display: flex;
+    background-color: $bg-white;
+    border-bottom: $border-width solid $border-light;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
 
-.border-b {
-  border-bottom: $border-width solid $border-light;
-}
+  &__tab-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: $spacing-20 0;
+    position: relative;
 
-.border-light {
-  border-color: $border-light;
-}
+    &--active {
+      .card-page__tab-text {
+        color: $primary;
+        font-weight: $font-weight-medium;
+      }
+    }
+  }
 
-.sticky {
-  position: sticky;
-}
+  &__tab-text {
+    font-size: $font-size-base;
+    color: $text-regular;
+  }
 
-.top-0 {
-  top: 0;
-}
+  &__tab-indicator {
+    width: 40rpx;
+    height: 6rpx;
+    background-color: $primary;
+    border-radius: 3rpx;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    margin-left: -20rpx;
+  }
 
-.z-10 {
-  z-index: 10;
-}
+  &__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100rpx;
 
-.py-20 {
-  padding-top: $spacing-20;
-  padding-bottom: $spacing-20;
-}
+    &-text {
+      color: $text-secondary;
+      font-size: $font-size-base;
+    }
+  }
 
-.text-base {
-  font-size: $font-size-base;
-}
+  &__content {
+    padding: $spacing-24;
+  }
 
-.text-regular {
-  color: $text-regular;
-}
+  &__balance-card {
+    background: linear-gradient(135deg, $primary 0%, $accent-blue 100%);
+    border-radius: $border-radius-lg;
+    padding: $spacing-20 $spacing-24;
+    margin-bottom: $spacing-24;
+    color: $text-white;
 
-.text-primary {
-  color: $text-primary;
-}
+    &-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 0 $spacing-16;
+    }
 
-.font-medium {
-  font-weight: $font-weight-medium;
-}
+    &-label {
+      font-size: $font-size-base;
+      font-weight: $font-weight-medium;
+      color: $text-white;
+    }
 
-.absolute {
-  position: absolute;
-}
+    &-amount {
+      padding: $spacing-16 0;
 
-.bottom-0 {
-  bottom: 0;
-}
+      &-text {
+        font-size: 60rpx;
+        font-weight: $font-weight-bold;
+        color: $text-white;
+      }
+    }
 
-.left-half {
-  left: 50%;
-}
+    &-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: $spacing-16;
+    }
+  }
 
-.transform {
-  transform: translateX(-50%);
-}
+  &__card-no {
+    font-size: $font-size-sm;
+    color: $text-white;
+  }
 
-.translate-x-negative-half {
-  transform: translateX(-50%);
-}
+  &__recharge-btn {
+    background-color: $bg-white;
+    color: $primary;
+    border-radius: $border-radius-sm;
+    padding: $spacing-12 $spacing-24;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
 
-.w-40 {
-  width: 40rpx;
-}
+    &:active {
+      opacity: 0.9;
+    }
+  }
 
-.h-4 {
-  height: 4rpx;
-}
+  &__status-text {
+    font-size: $font-size-sm;
+    color: $text-white;
+  }
 
-.bg-primary {
-  background-color: $primary;
-}
+  &__func-card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
 
-.rounded-full {
-  border-radius: 50%;
-}
+    &-title {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-bold;
+      color: $primary;
+      padding: $spacing-20 $spacing-24;
+      display: block;
+    }
 
-.py-64 {
-  padding-top: $spacing-64;
-  padding-bottom: $spacing-64;
-}
+    &-divider {
+      height: $border-width;
+      background-color: $border-light;
+      margin: 0 $spacing-24;
+    }
 
-.text-secondary {
-  color: $text-secondary;
-}
+    &-list {
+      display: flex;
+      justify-content: space-around;
+      padding: $spacing-24;
+    }
 
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
+    &-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
 
-.py-16 {
-  padding-top: $spacing-16;
-  padding-bottom: $spacing-16;
-}
+      &:active {
+        opacity: 0.7;
+      }
+    }
 
-.mb-24 {
-  margin-bottom: $spacing-24;
-}
+    &-icon {
+      width: 64rpx;
+      height: 64rpx;
+      margin-bottom: $spacing-8;
+    }
 
-.text-lg {
-  font-size: $font-size-lg;
-}
+    &-name {
+      font-size: $font-size-sm;
+      color: $text-regular;
+    }
+  }
 
-.text-white {
-  color: $text-white;
-}
+  &__stat-card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
 
-.text-3xl {
-  font-size: $font-size-2xl;
-}
+    &-title {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-bold;
+      color: $primary;
+      padding: $spacing-20 $spacing-24;
+      display: block;
+    }
 
-.font-bold {
-  font-weight: $font-weight-bold;
-}
+    &-divider {
+      height: $border-width;
+      background-color: $border-light;
+      margin: 0 $spacing-24;
+    }
 
-.pb-24 {
-  padding-bottom: $spacing-24;
-}
+    &-list {
+      padding: 0 $spacing-24;
+    }
 
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
+    &-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: $spacing-16 0;
+      border-bottom: $border-width solid $border-light;
 
-.py-12 {
-  padding-top: $spacing-12;
-  padding-bottom: $spacing-12;
-}
+      &:last-child {
+        border-bottom: none;
+      }
+    }
 
-.rounded-lg {
-  border-radius: $border-radius-lg;
-}
+    &-label {
+      font-size: $font-size-base;
+      color: $text-regular;
+    }
 
-.text-xl {
-  font-size: $font-size-xl;
-}
+    &-value {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-bold;
+      color: $primary;
+    }
 
-.h-border {
-  height: $border-width;
-}
+    &-label-value {
+      font-size: $font-size-base;
+      color: $text-regular;
+    }
+  }
 
-.bg-border-light {
-  background-color: $border-light;
-}
-
-.mx-24 {
-  margin-left: $spacing-24;
-  margin-right: $spacing-24;
-}
-
-.my-16 {
-  margin-top: $spacing-16;
-  margin-bottom: $spacing-16;
-}
-
-.justify-around {
-  justify-content: space-around;
-}
-
-.py-24 {
-  padding-top: $spacing-24;
-  padding-bottom: $spacing-24;
-}
-
-.w-32 {
-  width: 32rpx;
-}
-
-.h-32 {
-  height: 32rpx;
-}
-
-.mb-8 {
-  margin-bottom: $spacing-8;
-}
-
-.text-sm {
-  font-size: $font-size-sm;
-}
-
-.border-b {
-  border-bottom: $border-width solid $border-light;
-}
-
-.py-32 {
-  padding-top: $spacing-32;
-  padding-bottom: $spacing-32;
+  &__empty {
+    padding: $spacing-32;
+  }
 }
 </style>

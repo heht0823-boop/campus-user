@@ -1,31 +1,31 @@
 <template>
-  <view class="min-h-screen bg-page px-24 py-16">
+  <view class="course-help-page">
     <!-- 冲突检测卡片 -->
-    <view class="bg-white rounded-lg shadow-sm p-24 mb-16">
-      <view class="text-xl font-bold text-primary mb-30">冲突检测</view>
-      <view class="text-base text-regular">当前已选课程无时间冲突</view>
+    <view class="course-help-page__card">
+      <view class="course-help-page__card-title">冲突检测</view>
+      <view class="course-help-page__card-text">当前已选课程无时间冲突</view>
     </view>
 
     <!-- 名额刷新卡片 -->
-    <view class="bg-white rounded-lg shadow-sm p-24 mb-16">
-      <view class="text-xl font-bold text-primary mb-30">名额刷新</view>
-      <view class="text-base text-regular">待抢课程</view>
-      <view class="mt-20">
+    <view class="course-help-page__card">
+      <view class="course-help-page__card-title">名额刷新</view>
+      <view class="course-help-page__card-text">待抢课程</view>
+      <view class="course-help-page__course-list">
         <view
-          class="border-b border-light pb-20 mb-20"
+          class="course-help-page__course-item"
           v-for="item in waitList"
           :key="item.id"
         >
-          <view class="flex-between">
-            <view>
-              <view class="text-base text-main">{{ item.name }}</view>
-              <view class="text-sm text-secondary mt-20"
+          <view class="course-help-page__course-row">
+            <view class="course-help-page__course-info">
+              <view class="course-help-page__course-name">{{ item.name }}</view>
+              <view class="course-help-page__course-quota"
                 >剩余名额 {{ item.quota }}</view
               >
             </view>
             <view
-              class="px-20 py-12 bg-primary text-white rounded-lg text-sm font-medium"
-              >刷新</view
+              class="course-help-page__refresh-btn"
+            >刷新</view
             >
           </view>
         </view>
@@ -47,19 +47,82 @@ const waitList = ref([
 ]);
 </script>
 
-<style lang="scss">
-/* 全局样式 */
-</style>
-
 <style scoped lang="scss">
-@import "@/styles/variables.scss";
+@import '@/styles/variables.scss';
 
-/* 页面个性化样式 */
-.min-h-screen {
+.course-help-page {
   min-height: 100vh;
-}
+  background-color: $bg-page;
+  padding: $spacing-24 $spacing-24 $spacing-16;
 
-.mb-30 {
-  margin-bottom: $spacing-32;
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $spacing-24;
+    margin-bottom: $spacing-16;
+  }
+
+  &__card-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $primary;
+    margin-bottom: $spacing-32;
+  }
+
+  &__card-text {
+    font-size: $font-size-base;
+    color: $text-primary;
+  }
+
+  &__course-list {
+    margin-top: $spacing-20;
+  }
+
+  &__course-item {
+    border-bottom: $border-width solid $border-light;
+    padding-bottom: $spacing-20;
+    margin-bottom: $spacing-20;
+
+    &:last-child {
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+  }
+
+  &__course-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__course-info {
+    flex: 1;
+  }
+
+  &__course-name {
+    font-size: $font-size-base;
+    color: $text-primary;
+  }
+
+  &__course-quota {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+    margin-top: $spacing-20;
+  }
+
+  &__refresh-btn {
+    padding: $spacing-12 $spacing-20;
+    background-color: $primary;
+    color: $text-white;
+    border-radius: $border-radius-lg;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    transition: opacity $transition-base;
+
+    &:active {
+      opacity: 0.9;
+    }
+  }
 }
 </style>

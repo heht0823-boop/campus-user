@@ -1,35 +1,35 @@
 <template>
-  <view class="page-container">
-    <view class="card mt-30">
+  <view class="secondhand-publish-page">
+    <view class="secondhand-publish-page__card">
       <!-- 商品名称 -->
-      <view class="mb-30">
-        <text class="text-title">商品名称</text>
-        <input class="input mt-20" v-model="form.name" placeholder="请输入商品名称" />
+      <view class="secondhand-publish-page__form-item">
+        <text class="secondhand-publish-page__form-label">商品名称</text>
+        <input class="secondhand-publish-page__form-input" v-model="form.name" placeholder="请输入商品名称" />
       </view>
 
       <!-- 价格 -->
-      <view class="mb-30">
-        <text class="text-title">出售价格</text>
-        <input class="input mt-20" v-model="form.price" type="digit" placeholder="请输入价格" />
+      <view class="secondhand-publish-page__form-item">
+        <text class="secondhand-publish-page__form-label">出售价格</text>
+        <input class="secondhand-publish-page__form-input" v-model="form.price" type="digit" placeholder="请输入价格" />
       </view>
 
       <!-- 商品描述 -->
-      <view class="mb-30">
-        <text class="text-title">商品描述</text>
-        <textarea class="input mt-20" v-model="form.desc" placeholder="成色/使用情况/配件等" auto-height></textarea>
+      <view class="secondhand-publish-page__form-item">
+        <text class="secondhand-publish-page__form-label">商品描述</text>
+        <textarea class="secondhand-publish-page__form-textarea" v-model="form.desc" placeholder="成色/使用情况/配件等" auto-height></textarea>
       </view>
 
       <!-- 上传图片 -->
-      <view class="mb-30">
-        <text class="text-title">上传图片</text>
-        <view class="upload-box flex-center mt-20">
-          <image src="/static/icons/add.png" class="icon-add"></image>
+      <view class="secondhand-publish-page__form-item">
+        <text class="secondhand-publish-page__form-label">上传图片</text>
+        <view class="secondhand-publish-page__upload-box">
+          <image src="/static/icons/add.png" class="secondhand-publish-page__icon-add"></image>
         </view>
       </view>
     </view>
 
-    <view class="p-30">
-      <view class="btn" @click="submit">发布商品</view>
+    <view class="secondhand-publish-page__btn-wrap">
+      <view class="secondhand-publish-page__btn" @click="submit">发布商品</view>
     </view>
   </view>
 </template>
@@ -55,15 +55,94 @@ const submit = () => {
 }
 </script>
 
-<style lang="scss" scoped>
-@import '@/styles/common.scss';
+<style scoped lang="scss">
 @import '@/styles/variables.scss';
 
-.upload-box {
-  width: 160rpx;
-  height: 160rpx;
-  background: $bg-gray;
-  border-radius: 16rpx;
-  border: 1rpx dashed #999;
+.secondhand-publish-page {
+  min-height: 100vh;
+  background-color: $bg-page;
+  padding: $spacing-30 $spacing-30 0;
+
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+  }
+
+  &__form-item {
+    margin-bottom: $spacing-30;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__form-label {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    display: block;
+  }
+
+  &__form-input {
+    width: 100%;
+    height: 80rpx;
+    background-color: $bg-light;
+    border-radius: $border-radius-md;
+    padding: 0 $spacing-20;
+    font-size: $font-size-base;
+    color: $text-primary;
+    margin-top: $spacing-20;
+    border: $border-width solid $border-light;
+  }
+
+  &__form-textarea {
+    width: 100%;
+    min-height: 160rpx;
+    background-color: $bg-light;
+    border-radius: $border-radius-md;
+    padding: $spacing-20;
+    font-size: $font-size-base;
+    color: $text-primary;
+    margin-top: $spacing-20;
+    border: $border-width solid $border-light;
+    line-height: 1.6;
+  }
+
+  &__upload-box {
+    width: 160rpx;
+    height: 160rpx;
+    background-color: $bg-light;
+    border-radius: $border-radius-lg;
+    border: $border-width dashed $text-tertiary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: $spacing-20;
+  }
+
+  &__icon-add {
+    width: 48rpx;
+    height: 48rpx;
+  }
+
+  &__btn-wrap {
+    padding: $spacing-30;
+  }
+
+  &__btn {
+    background-color: $primary;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    color: $text-white;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    text-align: center;
+    transition: opacity $transition-base;
+
+    &:active {
+      opacity: 0.9;
+    }
+  }
 }
 </style>

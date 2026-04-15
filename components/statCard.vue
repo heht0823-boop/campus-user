@@ -1,17 +1,15 @@
 <template>
-  <view class="bg-white rounded-xl p-32 shadow-sm transition hover-shadow">
-    <view class="flex">
+  <view class="stat-card">
+    <view class="stat-card__content">
       <view
-        class="flex-1 py-20 hover-scale text-center"
-        v-for="item in stats"
+        class="stat-card__item"
+        v-for="(item, index) in stats"
         :key="item.id"
+        :class="{ 'stat-card__item--last': index === stats.length - 1 }"
       >
-        <text class="text-2xl font-bold text-main mb-12">{{ item.num }}</text>
-        <text class="text-sm text-regular">{{ item.name }}</text>
-        <view
-          v-if="stats.indexOf(item) < stats.length - 1"
-          class="border-l border-light h-32"
-        ></view>
+        <text class="stat-card__item-num">{{ item.num }}</text>
+        <text class="stat-card__item-name">{{ item.name }}</text>
+        <view v-if="index < stats.length - 1" class="stat-card__divider"></view>
       </view>
     </view>
   </view>
@@ -26,9 +24,55 @@ const props = defineProps({
 });
 </script>
 
-<style scoped>
-/* 页面个性化样式 */
-.h-32 {
-  height: 32rpx;
+<style lang="scss" scoped>
+@import "@/styles/variables.scss";
+
+.stat-card {
+  background: $bg-white;
+  border-radius: $border-radius-xl;
+  padding: $spacing-32;
+  box-shadow: $shadow-sm;
+  transition: $transition-base;
+
+  &__content {
+    display: flex;
+  }
+
+  &__item {
+    flex: 1;
+    padding: $spacing-20 0;
+    text-align: center;
+    position: relative;
+
+    &--last {
+      border-right: none;
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
+  &__item-num {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $text-main;
+    margin-bottom: $spacing-12;
+  }
+
+  &__item-name {
+    font-size: $font-size-sm;
+    color: $text-regular;
+  }
+
+  &__divider {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: $border-width;
+    height: 32rpx;
+    background: $border-light;
+  }
 }
 </style>

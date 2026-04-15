@@ -1,40 +1,40 @@
 <template>
-  <view class="page-container">
+  <view class="life-publish-page">
     <!-- 1. 发布类型选择 -->
-    <view class="card">
-      <view class="text-title mb-20">选择发布类型</view>
-      <view class="type-tabs flex">
+    <view class="life-publish-page__card">
+      <view class="life-publish-page__title">选择发布类型</view>
+      <view class="life-publish-page__type-tabs">
         <view 
           v-for="(type, index) in typeList" 
           :key="index"
-          class="type-tab flex-center"
-          :class="{ active: activeType === index }"
+          class="life-publish-page__type-tab"
+          :class="{ 'life-publish-page__type-tab--active': activeType === index }"
           @click="activeType = index"
         >
           <!-- 图标占位，去 iconfont 替换 -->
-          <image :src="type.icon" class="tab-icon"></image>
-          <text class="tab-text">{{ type.name }}</text>
+          <image :src="type.icon" class="life-publish-page__tab-icon"></image>
+          <text class="life-publish-page__tab-text">{{ type.name }}</text>
         </view>
       </view>
     </view>
 
     <!-- 2. 表单卡片 -->
-    <view class="card">
+    <view class="life-publish-page__card">
       <!-- 标题 -->
-      <view class="form-item">
-        <view class="text-title mb-20">标题</view>
+      <view class="life-publish-page__form-item">
+        <view class="life-publish-page__title">标题</view>
         <input 
-          class="input" 
+          class="life-publish-page__input" 
           v-model="form.title" 
           placeholder="请输入标题..."
         />
       </view>
 
       <!-- 描述 -->
-      <view class="form-item mt-30">
-        <view class="text-title mb-20">详情描述</view>
+      <view class="life-publish-page__form-item">
+        <view class="life-publish-page__title">详情描述</view>
         <textarea 
-          class="input" 
+          class="life-publish-page__textarea" 
           v-model="form.desc" 
           placeholder="请详细描述..."
           auto-height
@@ -42,50 +42,50 @@
       </view>
 
       <!-- 地点 → 改为输入框 -->
-      <view class="form-item mt-30">
-        <view class="text-title mb-20">地点</view>
+      <view class="life-publish-page__form-item">
+        <view class="life-publish-page__title">地点</view>
         <input 
-          class="input" 
+          class="life-publish-page__input" 
           v-model="form.location" 
           placeholder="请输入地点，例如：一教、宿舍、食堂..."
         />
       </view>
 
       <!-- 图片上传 -->
-      <view class="form-item mt-30">
-        <view class="flex-between mb-20">
-          <text class="text-title">上传图片 (最多3张)</text>
-          <text class="text-tip">{{ form.images.length }}/3</text>
+      <view class="life-publish-page__form-item">
+        <view class="life-publish-page__flex-between">
+          <text class="life-publish-page__title">上传图片 (最多3张)</text>
+          <text class="life-publish-page__tip">{{ form.images.length }}/3</text>
         </view>
-        <view class="image-list flex">
+        <view class="life-publish-page__image-list">
           <view 
             v-for="(img, index) in form.images" 
             :key="index"
-            class="image-item"
+            class="life-publish-page__image-item"
           >
-            <image :src="img" class="upload-img"></image>
-            <view class="delete-btn" @click="removeImage(index)">×</view>
+            <image :src="img" class="life-publish-page__upload-img"></image>
+            <view class="life-publish-page__delete-btn" @click="removeImage(index)">×</view>
           </view>
 
           <view 
             v-if="form.images.length < 3" 
-            class="image-item add-btn flex-center"
+            class="life-publish-page__image-item life-publish-page__add-btn"
             @click="chooseImage"
           >
-            <image src="/static/icons/addDark.png" class="add-icon"></image>
+            <image src="/static/icons/addDark.png" class="life-publish-page__add-icon"></image>
           </view>
         </view>
       </view>
     </view>
 
     <!-- 协议 -->
-    <view class="agreement-tip text-tip mt-30">
+    <view class="life-publish-page__agreement-tip">
       发布即代表您已阅读并同意《校园社区文明公约》，请确保信息真实有效。
     </view>
 
     <!-- 发布按钮 -->
-    <view class="publish-btn mt-30">
-      <button class="btn" @click="handlePublish">立即发布</button>
+    <view class="life-publish-page__publish-btn">
+      <button class="life-publish-page__btn" @click="handlePublish">立即发布</button>
     </view>
   </view>
 </template>
@@ -140,16 +140,16 @@ const handlePublish = () => {
   // }
   if(typeList.value[activeType.value].name==='校园跑腿'){
 	   uni.navigateTo({
-	  	url:'/pages/life/runConfirm'
+	   	url:'/pages/life/runConfirm'
 	  })
   }
   if(typeList.value[activeType.value].name==='二手交易'){
 	  uni.navigateTo({
-	  	url:'/pages/life/goosdConfirm'
+	   	url:'/pages/life/goodsConfirm'
 	  })
   }
  uni.showToast({
- 	title:'发布成功',
+  	title:'发布成功',
 	icon:'none',
 	duration:1500
  })
@@ -157,82 +157,188 @@ const handlePublish = () => {
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/common.scss';
 @import '@/styles/variables.scss';
 
-.type-tabs {
-  gap: 20rpx;
-}
-.type-tab {
-  flex: 1;
-  height: 120rpx;
-  background: $bg-light;
-  border-radius: 16rpx;
-  flex-direction: column;
-  gap: 10rpx;
-  color: $text-desc;
+.life-publish-page {
+  min-height: 100vh;
+  background-color: $bg-page;
+  padding-bottom: $spacing-40;
 
-  &.active {
-    background: $main-color;
-    color: #fff;
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    margin: $spacing-16 $spacing-24;
+    box-shadow: $shadow-sm;
   }
-}
-.tab-icon {
-  width: 40rpx;
-  height: 40rpx;
-}
 
-.form-item {
-  width: 100%;
-}
+  &__title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    color: $text-primary;
+    margin-bottom: $spacing-20;
+  }
 
-.image-list {
-  gap: 20rpx;
-  flex-wrap: wrap;
-}
-.image-item {
-  width: 180rpx;
-  height: 180rpx;
-  border-radius: 12rpx;
-  overflow: hidden;
-  position: relative;
-}
-.upload-img {
-  width: 100%;
-  height: 100%;
-}
-.delete-btn {
-  position: absolute;
-  top: -10rpx;
-  right: -10rpx;
-  width: 36rpx;
-  height: 36rpx;
-  background: rgba(0,0,0,0.6);
-  border-radius: 50%;
-  color: #fff;
-  text-align: center;
-  line-height: 36rpx;
-}
-.add-btn {
-  background: $bg-gray;
-  border: 2rpx dashed #ddd;
-  flex-direction: column;
-  gap: 10rpx;
-}
-.add-icon {
-  width: 48rpx;
-  height: 48rpx;
-  opacity: 0.5;
-}
+  &__type-tabs {
+    display: flex;
+    justify-content: space-between;
+  }
 
-.agreement-tip {
-  text-align: center;
-  line-height: 1.5;
-  padding: 0 $spacing-24;
-}
+  &__type-tab {
+    flex: 1;
+    height: 120rpx;
+    background: $bg-light;
+    border-radius: $border-radius-md;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-right: $spacing-10;
+    color: $text-secondary;
+    transition: $transition-base;
 
-.publish-btn {
-  padding: 0 $spacing-24;
-  margin-bottom: 40rpx;
+    &:last-child {
+      margin-right: 0;
+    }
+
+    &--active {
+      background: $primary;
+      color: $text-white;
+    }
+  }
+
+  &__tab-icon {
+    width: 40rpx;
+    height: 40rpx;
+    margin-bottom: $spacing-10;
+  }
+
+  &__tab-text {
+    font-size: $font-size-xs;
+  }
+
+  &__form-item {
+    width: 100%;
+    margin-top: $spacing-30;
+  }
+
+  &__input {
+    width: 100%;
+    padding: $spacing-16;
+    border: $border-width solid $border-light;
+    border-radius: $border-radius-md;
+    font-size: $font-size-base;
+    color: $text-primary;
+    background-color: $bg-page;
+  }
+
+  &__textarea {
+    width: 100%;
+    padding: $spacing-16;
+    border: $border-width solid $border-light;
+    border-radius: $border-radius-md;
+    font-size: $font-size-base;
+    color: $text-primary;
+    background-color: $bg-page;
+    min-height: 120rpx;
+  }
+
+  &__flex-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $spacing-20;
+  }
+
+  &__tip {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+  }
+
+  &__image-list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  &__image-item {
+    width: 180rpx;
+    height: 180rpx;
+    border-radius: $border-radius-md;
+    overflow: hidden;
+    position: relative;
+    margin-right: $spacing-20;
+    margin-bottom: $spacing-20;
+
+    &:nth-child(3n) {
+      margin-right: 0;
+    }
+  }
+
+  &__upload-img {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__delete-btn {
+    position: absolute;
+    top: -10rpx;
+    right: -10rpx;
+    width: 36rpx;
+    height: 36rpx;
+    background: rgba(0,0,0,0.6);
+    border-radius: 50%;
+    color: $text-white;
+    text-align: center;
+    line-height: 36rpx;
+    font-size: $font-size-lg;
+  }
+
+  &__add-btn {
+    background: $bg-light;
+    border: 2rpx dashed $border-light;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__add-icon {
+    width: 48rpx;
+    height: 48rpx;
+    opacity: 0.5;
+  }
+
+  &__agreement-tip {
+    text-align: center;
+    line-height: 1.5;
+    padding: 0 $spacing-24;
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    margin-top: $spacing-30;
+  }
+
+  &__publish-btn {
+    padding: 0 $spacing-24;
+    margin-top: $spacing-30;
+  }
+
+  &__btn {
+    width: 100%;
+    background-color: $primary;
+    color: $text-white;
+    border-radius: $border-radius-lg;
+    padding: $spacing-20;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    border: none;
+    transition: $transition-base;
+
+    &:active {
+      opacity: 0.9;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
 }
 </style>

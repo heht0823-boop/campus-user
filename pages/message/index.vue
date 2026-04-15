@@ -1,59 +1,45 @@
 <template>
-  <view class="min-h-screen bg-page">
+  <view class="message-page">
     <!-- 顶部导航栏 -->
-    <view
-      class="flex-between px-24 py-20 border-b border-light bg-white sticky top-0 z-10"
-    >
-      <view class="w-60" @click="goBack">
-    >
-      <view class="w-60" @click="goBack">
-      <text class="text-xl font-bold text-primary">消息通知</text>
-      <view class="w-60 text-right" @click="markReadAll">
-        <text class="text-sm text-secondary">全部已读</text>
-      <view class="w-60 text-right" @click="markReadAll">
-        <text class="text-sm text-secondary">全部已读</text>
+    <view class="message-page__navbar">
+      <view class="message-page__back-btn" @click="goBack">
+        <image src="/static/icons/arrow-left.png" class="message-page__icon-size"></image>
+      </view>
+      <text class="message-page__navbar-title">消息通知</text>
+      <view class="message-page__read-all-btn" @click="markReadAll">
+        <text class="message-page__read-all-text">全部已读</text>
       </view>
     </view>
-    <view
-      v-if="messageStore.isLoading"
-      class="flex-center h-200 text-secondary pulse"
-    >
+
     <!-- 加载状态 -->
-    <view
-      v-if="messageStore.isLoading"
-    <view class="mt-20 px-24">
-    >
+    <view v-if="messageStore.isLoading" class="message-page__loading-container">
       <text>加载中...</text>
     </view>
 
-    <view class="mt-20 px-24">
+    <view class="message-page__content">
       <view v-if="messageStore.messageList.length === 0">
-          class="bg-white rounded-lg shadow-sm p-30 mb-20 flex"
+        <empty content="暂未更多消息" />
       </view>
 
-          class="bg-white rounded-lg shadow-sm p-30 mb-20 flex"
+      <view v-else>
+        <view
+          class="message-page__message-item"
           v-for="(item, index) in messageStore.messageList"
-          <view class="mr-20">
+          :key="item.id || index"
           @click="goDetail(item.id)"
         >
-              class="w-100 h-100 rounded-lg bg-white"
-            <image
-              :src="iconMap[item.type]"
-              class="w-16 h-16 bg-error rounded-full absolute top-30 left-36"
-            ></image>
-            <view
-              class="w-16 h-16 bg-error rounded-full absolute top-30 left-36"
-          <view class="flex-1">
-            <view class="flex-between">
-              <text class="text-primary">{{ item.title }}</text>
-              <text class="text-sm text-secondary">{{
-            <view class="flex-between">
-              <text class="text-primary">{{ item.title }}</text>
-              <text class="text-sm text-secondary">{{
-            <text class="text-sm text-secondary mt-10">{{ item.content }}</text>
+          <view class="message-page__message-icon">
+            <image :src="iconMap[item.type]" class="message-page__icon"></image>
+            <view class="message-page__unread-dot" v-if="item.is_read === 0"></view>
+          </view>
+          <view class="message-page__message-content">
+            <view class="message-page__message-header">
+              <text class="message-page__message-title">{{ item.title }}</text>
+              <text class="message-page__message-time">{{
+                item.created_at || item.time
               }}</text>
             </view>
-            <text class="text-sm text-secondary mt-10">{{ item.content }}</text>
+            <text class="message-page__message-text">{{ item.content }}</text>
           </view>
         </view>
       </view>
@@ -72,7 +58,13 @@ const iconMap = ref({
   like: "/static/icons/functionIcon/点赞.png",
   system: "/static/icons/functionIcon/系统维护.png",
 });
+
+// 消息 store
 const messageStore = useMessageStore();
+
+onMounted(() => {
+  getMessageList();
+});
 
 // 获取消息列表
 const getMessageList = async () => {
@@ -82,10 +74,6 @@ const getMessageList = async () => {
     console.error("获取消息列表失败:", error);
   }
 };
-
-onMounted(() => {
-  getMessageList();
-});
 
 const goBack = () => {
   uni.navigateBack();
@@ -122,37 +110,152 @@ const goDetail = async (id) => {
   }
 };
 </script>
-<style lang="scss">
-/* 全局样式 */
-</style>
 
 <style scoped lang="scss">
-@import "@/styles/variables.scss";
+@import '@/styles/variables.scss';
 
-/* 页面个性化样式 */
-.min-h-screen {
+.message-page {
+  min-height: 100vh;
+  background-color: $bg-page;
+
+  &__navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $spacing-20 $spacing-24;
+    border-bottom: $border-width solid $border-light;
+    background-color: $bg-white;
+  }
+
+  &__back-btn {
+    width: 60rpx;
+    height: 60rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity $transition-base;
+
+    &:active {
+      opacity: 0.7;
+    }
+  }
+
+  &__icon-size {
+    width: 32rpx;
+    height: 32rpx;
+  }
+
+  &__navbar-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+  }
+
+  &__read-all-btn {
+    width: 120rpx;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    transition: opacity $transition-base;
+
+    &:active {
+      opacity: 0.7;
+    }
+  }
+
+  &__read-all-text {
+    font-size: $font-size-xs;
+    color: $text-secondary;
+  }
+
+  &__loading-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 160rpx;
+    color: $text-secondary;
+  }
+
+  &__content {
+    margin-top: $spacing-20;
+    padding: 0 $spacing-24;
+  }
+
+  &__message-item {
+    display: flex;
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $spacing-30;
+    margin-bottom: $spacing-20;
+    transition: background-color $transition-base;
+
+    &:active {
+      background-color: $bg-light;
+    }
+  }
+
+  &__message-icon {
+    margin-right: $spacing-20;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  &__icon {
+    width: 100rpx;
+    height: 100rpx;
+    border-radius: $border-radius-md;
+    background-color: $bg-white;
+  }
+
+  &__unread-dot {
+    width: 16rpx;
+    height: 16rpx;
+    background-color: #ff4d4f;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  &__message-content {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  &__message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-10;
+  }
+
+  &__message-title {
+    font-size: $font-size-sm;
+    color: $text-primary;
+    font-weight: $font-weight-medium;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__message-time {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    flex-shrink: 0;
+    margin-left: $spacing-16;
+  }
+
+  &__message-text {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+    line-height: $line-height-base;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
 </style>
-<style scoped lang="scss">
-@import "@/styles/variables.scss";
-.w-60 {
-.pulse {
-}
-
-@keyframes pulse {
-  0% {
-    opacity: 0.6;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.6;
-  }
-}
-</style>
-}
-
-.h-100 {
-}
-
-.h-16 {

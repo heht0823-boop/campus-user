@@ -1,13 +1,13 @@
 <template>
-  <view class="min-h-screen bg-page">
-    <view class="flex bg-white p-30 border-b border-light">
-      <view class="w-60" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-size"></image>
+  <view class="search-page">
+    <view class="search-page__header">
+      <view class="search-page__back-btn" @click="goBack">
+        <image src="/static/icons/arrow-left.png" class="search-page__icon-size"></image>
       </view>
-      <view class="flex flex-1 bg-gray rounded-full p-20 ml-20">
-        <image src="/static/icons/search.png" class="icon-size mr-16"></image>
+      <view class="search-page__input-wrap">
+        <image src="/static/icons/search.png" class="search-page__search-icon"></image>
         <input
-          class="flex-1"
+          class="search-page__search-input"
           v-model="keyword"
           placeholder="搜索校内服务、资讯..."
           @confirm="onSearch"
@@ -19,191 +19,167 @@
     <view v-if="hasSearched">
       <!-- 服务 -->
       <view
-        v-if="resultData.services?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+        v-if="resultData.services && resultData.services.length > 0"
+        class="search-page__result-card"
       >
-        <text class="text-xl font-bold text-primary">相关服务</text>
-        <view class="flex flex-wrap justify-between mt-20">
+        <text class="search-page__section-title">相关服务</text>
+        <view class="search-page__service-grid">
           <view
-            class="w-22 flex flex-col"
+            class="search-page__service-item"
             v-for="item in resultData.services"
             :key="item.id"
             @click="goToService(item.path)"
           >
-            <image :src="getServiceIcon(item.icon)" class="w-64 h-64"></image>
-            <text class="text-sm text-secondary mt-10">{{ item.name }}</text>
+            <image :src="getServiceIcon(item.icon)" class="search-page__service-icon"></image>
+            <text class="search-page__service-name">{{ item.name }}</text>
           </view>
         </view>
       </view>
 
       <!-- 公告文章 -->
       <view
-        v-if="resultData.articles?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+        v-if="resultData.articles && resultData.articles.length > 0"
+        class="search-page__result-card"
       >
-        <view class="flex-between">
-          <text class="text-xl font-bold text-primary">相关公告</text>
-          <text class="text-sm text-secondary" @click="viewMore('articles')"
-            >更多内容</text
-          >
-            >更多内容</text
-          >
+        <view class="search-page__section-header">
+          <text class="search-page__section-title">相关公告</text>
+          <text class="search-page__more-btn" @click="viewMore('articles')">更多内容</text>
         </view>
-        <view class="flex flex-col mt-20">
+        <view class="search-page__article-list">
           <view
-            class="flex flex-col pb-20 border-b border-light"
+            class="search-page__article-item"
             v-for="item in resultData.articles"
             :key="item.id"
             @click="goToArticle(item.id)"
-            <text class="text-xs text-secondary mt-10">{{ item.time }}</text>
-            <text class="text-base text-main">{{ item.title }}</text>
-            <text class="text-xs text-secondary mt-10">{{ item.time }}</text>
+          >
+            <text class="search-page__article-title">{{ item.title }}</text>
+            <text class="search-page__article-time">{{ item.time }}</text>
           </view>
         </view>
       </view>
 
       <!-- 失物招领 -->
       <view
-        v-if="resultData.lostFound?.length > 0"
-        <view class="flex-between">
+        v-if="resultData.lostFound && resultData.lostFound.length > 0"
+        class="search-page__result-card"
       >
-          <text class="text-sm text-secondary" @click="viewMore('lostFound')"
-            >更多内容</text
-          >
-          <text class="text-xl font-bold text-primary">失物招领</text>
-          <text class="text-sm text-secondary" @click="viewMore('lostFound')"
-            >更多内容</text
-          >
+        <view class="search-page__section-header">
+          <text class="search-page__section-title">失物招领</text>
+          <text class="search-page__more-btn" @click="viewMore('lostFound')">更多内容</text>
         </view>
-        <view class="flex flex-col mt-20">
+        <view class="search-page__article-list">
           <view
-            class="flex flex-col pb-20 border-b border-light"
+            class="search-page__article-item"
             v-for="item in resultData.lostFound"
-            <view class="flex mt-10">
+            :key="item.id"
             @click="goToLostFound(item.id)"
           >
-            <text class="text-base text-main">{{ item.title }}</text>
-            <view class="flex mt-10">
-              <text class="text-xs text-secondary">{{ item.time }}</text>
-              <text class="text-xs text-secondary ml-20">{{ item.place }}</text>
+            <text class="search-page__article-title">{{ item.title }}</text>
+            <view class="search-page__article-meta">
+              <text class="search-page__article-time">{{ item.time }}</text>
+              <text class="search-page__article-place">{{ item.place }}</text>
             </view>
           </view>
         </view>
       </view>
 
       <!-- 跑腿 -->
-        <view class="flex-between">
-        v-if="resultData.errands?.length > 0"
-          <text class="text-sm text-secondary" @click="viewMore('errands')"
-            >更多内容</text
-          >
+      <view
+        v-if="resultData.errands && resultData.errands.length > 0"
+        class="search-page__result-card"
       >
-        <view class="flex-between">
-          <text class="text-xl font-bold text-primary">跑腿服务</text>
-          <text class="text-sm text-secondary" @click="viewMore('errands')"
-            >更多内容</text
-          >
+        <view class="search-page__section-header">
+          <text class="search-page__section-title">跑腿服务</text>
+          <text class="search-page__more-btn" @click="viewMore('errands')">更多内容</text>
         </view>
-        <view class="flex flex-col mt-20">
+        <view class="search-page__article-list">
           <view
-            <view class="flex-between mt-10">
-              <text class="text-xs text-secondary"
-                >{{ item.time }} · {{ item.address }}</text
-              >
+            class="search-page__article-item"
+            v-for="item in resultData.errands"
             :key="item.id"
             @click="goToErrand(item.id)"
           >
-            <text class="text-base text-main">{{ item.title }}</text>
-            <view class="flex-between mt-10">
-              <text class="text-xs text-secondary"
-                >{{ item.time }} · {{ item.address }}</text
-              >
-              <text class="text-primary font-medium">¥{{ item.price }}</text>
+            <text class="search-page__article-title">{{ item.title }}</text>
+            <view class="search-page__article-meta">
+              <text class="search-page__article-time">{{ item.time }} · {{ item.address }}</text>
+              <text class="search-page__article-price">¥{{ item.price }}</text>
             </view>
           </view>
-        <view class="flex-between">
+        </view>
       </view>
-          <text class="text-sm text-secondary" @click="viewMore('secondhand')"
-            >更多内容</text
-          >
+
       <!-- 二手市场 -->
       <view
-        v-if="resultData.secondhand?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+        v-if="resultData.secondhand && resultData.secondhand.length > 0"
+        class="search-page__result-card"
       >
-        <view class="flex-between">
-          <text class="text-xl font-bold text-primary">二手市场</text>
-          <text class="text-sm text-secondary" @click="viewMore('secondhand')"
-            >更多内容</text
-          >
+        <view class="search-page__section-header">
+          <text class="search-page__section-title">二手市场</text>
+          <text class="search-page__more-btn" @click="viewMore('secondhand')">更多内容</text>
         </view>
-        <view class="flex flex-col mt-20">
+        <view class="search-page__goods-list">
           <view
-            class="flex pb-20 border-b border-light"
+            class="search-page__goods-item"
             v-for="item in resultData.secondhand"
-              <view class="flex-between mt-10">
+            :key="item.id"
             @click="goToSecondhand(item.id)"
           >
             <image
               :src="item.cover"
-              class="w-120 h-120 rounded-md mr-20 shadow-sm"
+              class="search-page__goods-cover"
               mode="aspectFill"
             ></image>
-            <view class="flex-1">
-              <text class="text-base text-main">{{ item.name }}</text>
-      <view v-if="isEmptyResult" class="p-50">
-                <text class="text-primary font-medium">¥{{ item.price }}</text>
-                <text class="text-xs text-secondary">{{ item.time }}</text>
+            <view class="search-page__goods-info">
+              <text class="search-page__goods-name">{{ item.name }}</text>
+              <view class="search-page__goods-meta">
+                <text class="search-page__goods-price">¥{{ item.price }}</text>
+                <text class="search-page__goods-time">{{ item.time }}</text>
               </view>
             </view>
           </view>
         </view>
       </view>
-        <view class="flex-between">
+
       <!-- 无结果提示 -->
-      <view v-if="isEmptyResult" class="p-50">
+      <view v-if="isEmptyResult" class="search-page__empty-wrap">
         <empty content="暂无搜索结果" />
       </view>
     </view>
-            >清空</text
-          >
+
     <!-- 默认展示：搜索历史 + 推荐 -->
     <view v-else>
-      <view class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20">
-        <view class="flex-between">
-          <text class="text-xl font-bold text-primary">搜索历史</text>
+      <view class="search-page__result-card">
+        <view class="search-page__section-header">
+          <text class="search-page__section-title">搜索历史</text>
           <text
             v-if="historyList.length > 0"
-            class="text-sm text-error"
-            >{{ item }}</text
-          >
-            >清空</text
-          >
+            class="search-page__clear-btn"
+            @click="clearHistory"
+          >清空</text>
         </view>
 
-        <view class="flex flex-wrap gap-16 mt-20" v-if="historyList.length > 0">
+        <view class="search-page__history-wrap" v-if="historyList.length > 0">
           <text
-            class="px-24 py-12 bg-gray rounded-full text-sm text-secondary"
+            class="search-page__history-item"
             v-for="(item, index) in historyList"
             :key="index"
             @click="searchByKeyword(item)"
-            >{{ item }}</text
-          >
+          >{{ item }}</text>
         </view>
         <empty v-else content="暂无搜索历史" />
-            <text class="text-sm text-secondary mt-10">{{ item.name }}</text>
+      </view>
 
-      <view class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20">
-        <text class="text-xl font-bold text-primary">服务推荐</text>
-        <view class="flex flex-wrap justify-between mt-20">
+      <view class="search-page__result-card">
+        <text class="search-page__section-title">服务推荐</text>
+        <view class="search-page__service-grid">
           <view
-            class="w-22 flex flex-col"
+            class="search-page__service-item"
             v-for="item in recommendServices"
             :key="item.id"
             @click="goToService(item.path)"
           >
-            <image :src="item.icon" class="w-64 h-64"></image>
-            <text class="text-sm text-secondary mt-10">{{ item.name }}</text>
+            <image :src="item.icon" class="search-page__service-icon"></image>
+            <text class="search-page__service-name">{{ item.name }}</text>
           </view>
         </view>
       </view>
@@ -367,14 +343,9 @@ const goToArticle = (id) => {
 };
 
 const goToLostFound = (id) => {
-<style lang="scss">
-/* 全局样式 */
-</style>
-
   uni.navigateTo({ url: `/pages/lost/detail?id=${id}` });
 };
 
-/* 页面个性化样式 */
 const goToErrand = (id) => {
   uni.navigateTo({ url: `/pages/errand/detail?id=${id}` });
 };
@@ -384,51 +355,241 @@ const goToSecondhand = (id) => {
 };
 </script>
 
-<style lang="scss">
-/* 全局样式 */
-</style>
-
 <style scoped lang="scss">
-@import "@/styles/variables.scss";
+@import '@/styles/variables.scss';
 
-/* 页面个性化样式 */
-.min-h-screen {
+.search-page {
   min-height: 100vh;
-}
+  background-color: $bg-page;
 
-.w-60 {
-  width: 60rpx;
-}
+  &__header {
+    display: flex;
+    align-items: center;
+    padding: $spacing-20 $spacing-24;
+    background-color: $bg-white;
+    border-bottom: $border-width solid $border-light;
+  }
 
-.w-64 {
-  width: 64rpx;
-}
-.mt-10 {
-  margin-top: $spacing-8;
-}
+  &__back-btn {
+    width: 60rpx;
+    height: 60rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
 
-.p-50 {
-.h-64 {
-  height: 64rpx;
-}
+  &__input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background-color: $bg-light;
+    border-radius: 32rpx;
+    padding: $spacing-16 $spacing-24;
+    margin-left: $spacing-20;
+  }
 
-.w-120 {
-  width: $spacing-120;
-}
+  &__search-icon {
+    width: 32rpx;
+    height: 32rpx;
+    margin-right: $spacing-16;
+    flex-shrink: 0;
+  }
 
-.h-120 {
-  height: $spacing-120;
-}
+  &__search-input {
+    flex: 1;
+    font-size: $font-size-sm;
+    color: $text-primary;
+  }
 
-.w-22 {
-  width: 22%;
-}
+  &__result-card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    padding: $spacing-24;
+    margin: $spacing-20;
+    box-shadow: $shadow-sm;
+  }
 
-.mt-10 {
-  margin-top: $spacing-8;
-}
+  &__section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $spacing-20;
+  }
 
-.p-50 {
-  padding: $spacing-48;
+  &__section-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $primary;
+  }
+
+  &__more-btn {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+  }
+
+  &__clear-btn {
+    font-size: $font-size-xs;
+    color: $danger;
+  }
+
+  &__service-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-top: $spacing-20;
+  }
+
+  &__service-item {
+    width: 25%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: $spacing-24;
+  }
+
+  &__service-icon {
+    width: 64rpx;
+    height: 64rpx;
+  }
+
+  &__service-name {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    margin-top: $spacing-8;
+  }
+
+  &__article-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__article-item {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: $spacing-24;
+    margin-bottom: $spacing-24;
+    border-bottom: $border-width solid $border-light;
+
+    &:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  &__article-title {
+    font-size: $font-size-sm;
+    color: $primary;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__article-time {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    margin-top: $spacing-8;
+  }
+
+  &__article-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: $spacing-8;
+  }
+
+  &__article-place {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    margin-left: $spacing-20;
+  }
+
+  &__article-price {
+    font-size: $font-size-sm;
+    color: $primary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__goods-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__goods-item {
+    display: flex;
+    padding-bottom: $spacing-24;
+    margin-bottom: $spacing-24;
+    border-bottom: $border-width solid $border-light;
+
+    &:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  &__goods-cover {
+    width: 120rpx;
+    height: 120rpx;
+    border-radius: $border-radius-sm;
+    margin-right: $spacing-20;
+    flex-shrink: 0;
+    box-shadow: $shadow-sm;
+  }
+
+  &__goods-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  &__goods-name {
+    font-size: $font-size-sm;
+    color: $primary;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__goods-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: $spacing-8;
+  }
+
+  &__goods-price {
+    font-size: $font-size-sm;
+    color: $primary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__goods-time {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+  }
+
+  &__history-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: $spacing-20;
+  }
+
+  &__history-item {
+    font-size: $font-size-xs;
+    color: $text-tertiary;
+    background-color: $bg-light;
+    border-radius: 32rpx;
+    padding: $spacing-12 $spacing-24;
+    margin-right: $spacing-16;
+    margin-bottom: $spacing-16;
+  }
+
+  &__empty-wrap {
+    padding: $spacing-48;
+  }
 }
 </style>
