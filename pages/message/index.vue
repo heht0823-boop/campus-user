@@ -1,45 +1,57 @@
 <template>
-  <view class="message-page">
+  <view class="message-container">
     <!-- 顶部导航栏 -->
-    <view class="message-page__navbar">
-      <view class="message-page__back-btn" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="message-page__icon-size"></image>
+    <view class="navbar">
+      <view
+        class="back-btn"
+        @touchstart="isPressed = true"
+        @touchend="isPressed = false"
+        @click="goBack"
+      >
+        <image src="/static/icons/arrow-left.png" class="icon-size"></image>
       </view>
-      <text class="message-page__navbar-title">消息通知</text>
-      <view class="message-page__read-all-btn" @click="markReadAll">
-        <text class="message-page__read-all-text">全部已读</text>
+      <text class="navbar-title">消息通知</text>
+      <view
+        class="read-all-btn"
+        @touchstart="isPressed = true"
+        @touchend="isPressed = false"
+        @click="markReadAll"
+      >
+        <text class="read-all-text">全部已读</text>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="messageStore.isLoading" class="message-page__loading-container">
+    <view v-if="messageStore.isLoading" class="loading-container">
       <text>加载中...</text>
     </view>
 
-    <view class="message-page__content">
+    <view class="content">
       <view v-if="messageStore.messageList.length === 0">
         <empty content="暂未更多消息" />
       </view>
 
       <view v-else>
         <view
-          class="message-page__message-item"
+          class="message-item"
           v-for="(item, index) in messageStore.messageList"
           :key="item.id || index"
+          @touchstart="pressIndex = index"
+          @touchend="pressIndex = -1"
           @click="goDetail(item.id)"
         >
-          <view class="message-page__message-icon">
-            <image :src="iconMap[item.type]" class="message-page__icon"></image>
-            <view class="message-page__unread-dot" v-if="item.is_read === 0"></view>
+          <view class="message-icon">
+            <image :src="iconMap[item.type]" class="icon"></image>
+            <view class="unread-dot" v-if="item.is_read === 0"></view>
           </view>
-          <view class="message-page__message-content">
-            <view class="message-page__message-header">
-              <text class="message-page__message-title">{{ item.title }}</text>
-              <text class="message-page__message-time">{{
+          <view class="message-content">
+            <view class="message-header">
+              <text class="message-title">{{ item.title }}</text>
+              <text class="message-time">{{
                 item.created_at || item.time
               }}</text>
             </view>
-            <text class="message-page__message-text">{{ item.content }}</text>
+            <text class="message-text">{{ item.content }}</text>
           </view>
         </view>
       </view>
@@ -61,10 +73,8 @@ const iconMap = ref({
 
 // 消息 store
 const messageStore = useMessageStore();
-
-onMounted(() => {
-  getMessageList();
-});
+const isPressed = ref(false);
+const pressIndex = ref(-1);
 
 // 获取消息列表
 const getMessageList = async () => {
@@ -74,6 +84,10 @@ const getMessageList = async () => {
     console.error("获取消息列表失败:", error);
   }
 };
+
+onMounted(() => {
+  getMessageList();
+});
 
 const goBack = () => {
   uni.navigateBack();
@@ -111,151 +125,248 @@ const goDetail = async (id) => {
 };
 </script>
 
-<style scoped lang="scss">
-@import '@/styles/variables.scss';
-
-.message-page {
+<style scoped>
+/* 消息页面样式 */
+.message-container {
   min-height: 100vh;
-  background-color: $bg-page;
+  background-color: #f5f5f5;
+}
 
-  &__navbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $spacing-20 $spacing-24;
-    border-bottom: $border-width solid $border-light;
-    background-color: $bg-white;
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #e0e0e0;
+  background-color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-btn:active {
+  opacity: 0.7;
+}
+
+.navbar-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.read-all-btn {
+  width: 60rpx;
+  text-align: right;
+}
+
+.read-all-btn:active {
+  opacity: 0.7;
+}
+
+.read-all-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160rpx;
+  color: #666;
+  animation: pulse 1.5s infinite;
+}
+
+.content {
+  margin-top: 20rpx;
+  padding: 0 24rpx;
+}
+
+.message-item {
+  display: flex;
+  background-color: white;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  transition: all 0.3s ease;
+}
+
+.message-item:active {
+  background-color: #f5f5f5;
+  transform: scale(0.98);
+}
+
+.message-icon {
+  margin-right: 20rpx;
+  position: relative;
+}
+
+.icon {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 16rpx;
+  background-color: white;
+}
+
+.unread-dot {
+  width: 16rpx;
+  height: 16rpx;
+  background-color: #ff4d4f;
+  border-radius: 50%;
+  position: absolute;
+  top: 30rpx;
+  left: 36rpx;
+}
+
+.message-content {
+  flex: 1;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.message-title {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.message-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.message-text {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 36rpx;
+}
+.back-btn:active {
+  opacity: 0.7;
+}
+
+.navbar-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.read-all-btn {
+  width: 60rpx;
+  text-align: right;
+}
+
+.read-all-btn:active {
+  opacity: 0.7;
+}
+
+.read-all-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160rpx;
+  color: #666;
+  animation: pulse 1.5s infinite;
+}
+
+.content {
+  margin-top: 20rpx;
+  padding: 0 24rpx;
+}
+
+.message-item {
+  display: flex;
+  background-color: white;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  transition: all 0.3s ease;
+}
+
+.message-item:active {
+  background-color: #f5f5f5;
+  transform: scale(0.98);
+}
+
+.message-icon {
+  margin-right: 20rpx;
+  position: relative;
+}
+
+.icon {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 16rpx;
+  background-color: white;
+}
+
+.unread-dot {
+  width: 16rpx;
+  height: 16rpx;
+  background-color: #ff4d4f;
+  border-radius: 50%;
+  position: absolute;
+  top: 30rpx;
+  left: 36rpx;
+}
+
+.message-content {
+  flex: 1;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.message-title {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.message-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.message-text {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 36rpx;
+}
+
+/* 动画效果 */
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
   }
-
-  &__back-btn {
-    width: 60rpx;
-    height: 60rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity $transition-base;
-
-    &:active {
-      opacity: 0.7;
-    }
+  50% {
+    opacity: 1;
   }
-
-  &__icon-size {
-    width: 32rpx;
-    height: 32rpx;
-  }
-
-  &__navbar-title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-  }
-
-  &__read-all-btn {
-    width: 120rpx;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    transition: opacity $transition-base;
-
-    &:active {
-      opacity: 0.7;
-    }
-  }
-
-  &__read-all-text {
-    font-size: $font-size-xs;
-    color: $text-secondary;
-  }
-
-  &__loading-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 160rpx;
-    color: $text-secondary;
-  }
-
-  &__content {
-    margin-top: $spacing-20;
-    padding: 0 $spacing-24;
-  }
-
-  &__message-item {
-    display: flex;
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
-    padding: $spacing-30;
-    margin-bottom: $spacing-20;
-    transition: background-color $transition-base;
-
-    &:active {
-      background-color: $bg-light;
-    }
-  }
-
-  &__message-icon {
-    margin-right: $spacing-20;
-    position: relative;
-    flex-shrink: 0;
-  }
-
-  &__icon {
-    width: 100rpx;
-    height: 100rpx;
-    border-radius: $border-radius-md;
-    background-color: $bg-white;
-  }
-
-  &__unread-dot {
-    width: 16rpx;
-    height: 16rpx;
-    background-color: #ff4d4f;
-    border-radius: 50%;
-    position: absolute;
-    top: 0;
-    right: 0;
-  }
-
-  &__message-content {
-    flex: 1;
-    overflow: hidden;
-  }
-
-  &__message-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: $spacing-10;
-  }
-
-  &__message-title {
-    font-size: $font-size-sm;
-    color: $text-primary;
-    font-weight: $font-weight-medium;
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__message-time {
-    font-size: $font-size-xs;
-    color: $text-tertiary;
-    flex-shrink: 0;
-    margin-left: $spacing-16;
-  }
-
-  &__message-text {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-    line-height: $line-height-base;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+  100% {
+    opacity: 0.6;
   }
 }
 </style>

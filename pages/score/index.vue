@@ -1,73 +1,101 @@
 <template>
-  <view class="score-page">
+  <view class="min-h-screen bg-page pb-96">
     <!-- 顶部学期切换标签 -->
-    <view class="score-page__tab-header">
+    <view
+      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
+    >
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="score-page__tab-item"
-        :class="activeTab === index ? 'score-page__tab-item--active' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-33"
+        :class="activeTab === index ? 'text-primary font-medium' : ''"
         @click="switchTab(index)"
       >
-        <text class="score-page__tab-text">{{ item }}</text>
-        <view v-if="activeTab === index" class="score-page__tab-indicator"></view>
+        {{ item }}
+        <view
+          v-if="activeTab === index"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
+        ></view>
       </view>
     </view>
 
     <!-- 学期标题 -->
-    <view class="score-page__semester-title">
-      <view class="score-page__title-wrap">
-        <text class="score-page__title-text">本学期课程 ({{ gradeList.length }})</text>
-        <text class="score-page__status-tag">已公示</text>
+    <view class="px-24 py-20">
+      <view class="flex-center">
+        <text class="text-xl font-bold text-primary"
+          >本学期课程 ({{ gradeList.length }})</text
+        >
+        <text
+          class="ml-16 px-12 py-4 rounded-full bg-success-light text-success text-sm font-medium"
+          >已公示</text
+        >
       </view>
     </view>
 
     <!-- 课程成绩列表 -->
-    <view class="score-page__list-wrap" v-if="gradeList.length > 0">
+    <view class="px-24" v-if="gradeList.length > 0">
       <view
-        class="score-page__grade-card"
+        class="bg-white rounded-xl shadow-sm hover-shadow mb-16 transition"
         v-for="(item, index) in gradeList"
         :key="index"
       >
-        <view class="score-page__card-main">
-          <view class="score-page__card-left">
-            <text class="score-page__course-name">{{ item.courseName }}</text>
-            <text class="score-page__course-info">{{ item.courseType }} · {{ item.credit }} 学分</text>
+        <view class="flex-between px-24 py-20">
+          <view class="flex-1">
+            <text class="text-lg font-bold text-primary">{{
+              item.courseName
+            }}</text>
+            <view class="text-sm text-regular mt-12">
+              {{ item.courseType }} · {{ item.credit }} 学分
+            </view>
           </view>
-          <view class="score-page__card-right">
-            <text class="score-page__score-text">{{ item.score }}</text>
-            <text class="score-page__score-label">SCORE</text>
+          <view class="text-right">
+            <text class="text-2xl font-bold text-primary">{{
+              item.score
+            }}</text>
+            <view class="text-xs text-secondary">SCORE</view>
           </view>
         </view>
 
-        <view class="score-page__card-divider"></view>
+        <view class="h-border bg-border-light mx-24 my-16"></view>
 
-        <view class="score-page__card-footer">
-          <text class="score-page__gpa-text">绩点: {{ item.gpa }}</text>
-          <image class="score-page__arrow-icon" src="/static/icons/arrow-right.png" mode="aspectFit"></image>
+        <view class="flex-between px-24 py-16">
+          <view class="text-sm text-regular">绩点: {{ item.gpa }}</view>
+          <image
+            class="w-8 h-8 transition"
+            src="/static/icons/arrow-right.png"
+            mode="aspectFit"
+          ></image>
         </view>
       </view>
     </view>
 
     <!-- 空数据 -->
-    <view class="score-page__empty-wrap" v-else>
+    <view class="px-24" v-else>
       <empty content="暂无成绩" />
     </view>
 
     <!-- 底部统计卡片 -->
-    <view class="score-page__stat-wrap" v-if="gradeList.length > 0">
-      <view class="score-page__stat-card">
-        <view class="score-page__stat-main">
-          <view class="score-page__stat-left">
-            <image src="/static/icons/star.png" class="score-page__star-icon" mode="aspectFit"></image>
-            <view class="score-page__stat-info">
-              <text class="score-page__stat-label">TOTAL GPA</text>
-              <text class="score-page__stat-value">{{ totalGpa }}</text>
+    <view class="px-24 pb-32" v-if="gradeList.length > 0">
+      <view class="bg-white rounded-xl shadow-sm hover-shadow p-24 transition">
+        <view class="flex-between items-center">
+          <view class="flex-center">
+            <image
+              src="/static/icons/star.png"
+              class="w-20 h-20 mr-16"
+              mode="aspectFit"
+            ></image>
+            <view>
+              <view class="text-xs text-secondary">TOTAL GPA</view>
+              <view class="text-2xl font-bold text-primary">{{
+                totalGpa
+              }}</view>
             </view>
           </view>
-          <view class="score-page__stat-right">
-            <text class="score-page__stat-label">CREDITS</text>
-            <text class="score-page__stat-credits">{{ totalCredits }} / {{ requiredCredits }}</text>
+          <view class="text-right">
+            <view class="text-xs text-secondary">CREDITS</view>
+            <view class="text-xl font-bold text-primary"
+              >{{ totalCredits }} / {{ requiredCredits }}</view
+            >
           </view>
         </view>
       </view>
@@ -84,6 +112,7 @@ import { useTimetableStore } from "@/store/timetable";
 const scoreStore = useScoreStore();
 const timetableStore = useTimetableStore();
 
+// 响应数据
 const scoreData = ref({
   semesterList: ["全部学期"],
   activeSemester: "",
@@ -94,15 +123,18 @@ const scoreData = ref({
   requiredCredits: 0,
 });
 
+// 学期标签数据
 const tabs = computed(() => {
   return scoreData.value.semesterList || ["全部学期"];
 });
 const activeTab = ref(0);
 
+// 计算属性获取成绩列表
 const gradeList = computed(() => {
   return scoreData.value.list || [];
 });
 
+// 计算属性获取统计数据
 const totalGpa = computed(() => {
   return scoreData.value.totalGpa || 0;
 });
@@ -115,16 +147,20 @@ const requiredCredits = computed(() => {
   return scoreData.value.requiredCredits || 0;
 });
 
+// 切换学期标签
 const switchTab = async (index) => {
   activeTab.value = index;
+  // 根据 index 获取对应学期的成绩数据
   const semesterList = scoreData.value.semesterList || [];
   let semester = "";
   if (index > 0 && semesterList[index]) {
     semester = semesterList[index];
   }
+
   await fetchScoreData(semester);
 };
 
+// 获取成绩数据
 const fetchScoreData = async (semester) => {
   try {
     const res = await scoreStore.fetchScoreList();
@@ -143,228 +179,252 @@ const fetchScoreData = async (semester) => {
 };
 
 onMounted(async () => {
+  // 获取学期列表
   if (timetableStore.semesters.length === 0) {
     await timetableStore.fetchSemesterList();
   }
+  // 获取成绩数据
   await fetchScoreData();
 });
 </script>
 
+<style lang="scss">
+/* 全局样式 */
+</style>
+
 <style scoped lang="scss">
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
-.score-page {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
-  background-color: $bg-page;
-  padding-bottom: 96rpx;
+}
 
-  &__tab-header {
-    display: flex;
-    background-color: $bg-white;
-    border-bottom: $border-width solid $border-light;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
+.pb-96 {
+  padding-bottom: $spacing-96;
+}
 
-  &__tab-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: $spacing-20 0;
-    position: relative;
+.border-b {
+  border-bottom: $border-width solid $border-light;
+}
 
-    &--active {
-      .score-page__tab-text {
-        color: $primary;
-        font-weight: $font-weight-medium;
-      }
-    }
-  }
+.border-light {
+  border-color: $border-light;
+}
 
-  &__tab-text {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-  }
+.sticky {
+  position: sticky;
+}
 
-  &__tab-indicator {
-    width: 40rpx;
-    height: 6rpx;
-    background-color: $primary;
-    border-radius: 3rpx;
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-  }
+.top-0 {
+  top: 0;
+}
 
-  &__semester-title {
-    padding: $spacing-20 $spacing-24;
-  }
+.z-10 {
+  z-index: 10;
+}
 
-  &__title-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+.py-20 {
+  padding-top: $spacing-20;
+  padding-bottom: $spacing-20;
+}
 
-  &__title-text {
-    font-size: $font-size-xl;
-    font-weight: $font-weight-bold;
-    color: $primary;
-  }
+.text-base {
+  font-size: $font-size-base;
+}
 
-  &__status-tag {
-    font-size: $font-size-xs;
-    padding: $spacing-4 $spacing-12;
-    border-radius: 20rpx;
-    background-color: rgba(76, 175, 80, 0.2);
-    color: #4caf50;
-    font-weight: $font-weight-medium;
-    margin-left: $spacing-16;
-  }
+.text-regular {
+  color: $text-regular;
+}
 
-  &__list-wrap {
-    padding: 0 $spacing-24;
-  }
+.relative {
+  position: relative;
+}
 
-  &__grade-card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: 0 $spacing-24;
-    margin-bottom: $spacing-16;
-    box-shadow: $shadow-sm;
-    transition: background-color $transition-base;
+.min-w-33 {
+  min-width: 33.33%;
+}
 
-    &:active {
-      background-color: $bg-light;
-    }
-  }
+.text-primary {
+  color: $text-primary;
+}
 
-  &__card-main {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: $spacing-20 0;
-  }
+.font-medium {
+  font-weight: $font-weight-medium;
+}
 
-  &__card-left {
-    flex: 1;
-  }
+.absolute {
+  position: absolute;
+}
 
-  &__course-name {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $primary;
-    display: block;
-    margin-bottom: $spacing-12;
-  }
+.bottom-0 {
+  bottom: 0;
+}
 
-  &__course-info {
-    font-size: $font-size-xs;
-    color: $text-secondary;
-    display: block;
-  }
+.left-half {
+  left: 50%;
+}
 
-  &__card-right {
-    text-align: right;
-  }
+.transform {
+  transform: translateX(-50%);
+}
 
-  &__score-text {
-    font-size: 40rpx;
-    font-weight: $font-weight-bold;
-    color: $primary;
-    display: block;
-  }
+.translate-x-negative-half {
+  transform: translateX(-50%);
+}
 
-  &__score-label {
-    font-size: $font-size-xs;
-    color: $text-tertiary;
-    display: block;
-  }
+.w-40 {
+  width: 40rpx;
+}
 
-  &__card-divider {
-    height: $border-width;
-    background-color: $border-light;
-    margin: 0 -$spacing-24;
-  }
+.h-4 {
+  height: 4rpx;
+}
 
-  &__card-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: $spacing-16 0;
-  }
+.bg-primary {
+  background-color: $primary;
+}
 
-  &__gpa-text {
-    font-size: $font-size-xs;
-    color: $text-secondary;
-  }
+.rounded-full {
+  border-radius: 50%;
+}
 
-  &__arrow-icon {
-    width: 8rpx;
-    height: 8rpx;
-  }
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
 
-  &__empty-wrap {
-    padding: $spacing-24;
-  }
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-  &__stat-wrap {
-    padding: 0 $spacing-24 $spacing-32;
-  }
+.text-xl {
+  font-size: $font-size-xl;
+}
 
-  &__stat-card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-    box-shadow: $shadow-sm;
-  }
+.font-bold {
+  font-weight: $font-weight-bold;
+}
 
-  &__stat-main {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+.ml-16 {
+  margin-left: $spacing-16;
+}
 
-  &__stat-left {
-    display: flex;
-    align-items: center;
-  }
+.px-12 {
+  padding-left: $spacing-12;
+  padding-right: $spacing-12;
+}
 
-  &__star-icon {
-    width: 20rpx;
-    height: 20rpx;
-    margin-right: $spacing-16;
-  }
+.py-4 {
+  padding-top: $spacing-4;
+  padding-bottom: $spacing-4;
+}
 
-  &__stat-info {
-    display: flex;
-    flex-direction: column;
-  }
+.bg-success-light {
+  background-color: rgba(76, 175, 80, 0.2);
+}
 
-  &__stat-label {
-    font-size: $font-size-xs;
-    color: $text-tertiary;
-    display: block;
-  }
+.text-success {
+  color: $text-success;
+}
 
-  &__stat-value {
-    font-size: 40rpx;
-    font-weight: $font-weight-bold;
-    color: $primary;
-    display: block;
-  }
+.text-sm {
+  font-size: $font-size-sm;
+}
 
-  &__stat-right {
-    text-align: right;
-  }
+.mb-16 {
+  margin-bottom: $spacing-16;
+}
 
-  &__stat-credits {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $primary;
-  }
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.text-lg {
+  font-size: $font-size-lg;
+}
+
+.mt-12 {
+  margin-top: $spacing-12;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-2xl {
+  font-size: $font-size-2xl;
+}
+
+.text-xs {
+  font-size: $font-size-xs;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.h-border {
+  height: $border-width;
+}
+
+.bg-border-light {
+  background-color: $border-light;
+}
+
+.mx-24 {
+  margin-left: $spacing-24;
+  margin-right: $spacing-24;
+}
+
+.my-16 {
+  margin-top: $spacing-16;
+  margin-bottom: $spacing-16;
+}
+
+.py-16 {
+  padding-top: $spacing-16;
+  padding-bottom: $spacing-16;
+}
+
+.w-8 {
+  width: 8rpx;
+}
+
+.h-8 {
+  height: 8rpx;
+}
+
+.pb-32 {
+  padding-bottom: $spacing-32;
+}
+
+.p-24 {
+  padding: $spacing-24;
+}
+
+.w-20 {
+  width: 20rpx;
+}
+
+.h-20 {
+  height: 20rpx;
+}
+
+.mr-16 {
+  margin-right: $spacing-16;
+}
+
+/* 交互样式 */
+view:active image {
+  transform: translateX(8rpx);
 }
 </style>
