@@ -7,8 +7,14 @@
   padding: $spacing-24;
   margin: $spacing-16;
   box-shadow: $shadow-sm;
+  transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+
+  &:hover {
+    transform: translateY(-4rpx);
+    box-shadow: $shadow-md;
+  }
 
   /* 卡片头部 */
   &__header {
@@ -73,6 +79,40 @@
     border: $border-width solid $border-color;
   }
 
+  /* 卡片状态 */
+  &--loading {
+    position: relative;
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40rpx;
+      height: 40rpx;
+      border: 3rpx solid $border-color;
+      border-top: 3rpx solid $main-color;
+      border-radius: $border-radius-full;
+      animation: spin 1s linear infinite;
+      z-index: 1;
+    }
+  }
+
   /* 卡片特殊样式 */
   &--rounded {
     border-radius: $border-radius-full;
@@ -97,6 +137,15 @@
 
   &--shadow-lg {
     box-shadow: $shadow-lg;
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 

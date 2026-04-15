@@ -18,13 +18,9 @@ const props = defineProps({
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
+/* 页面个性化样式 */
 .py-120 {
   padding-top: $spacing-120;
-  padding-bottom: $spacing-120;
-}
-
-.w-120 {
-  width: $spacing-120;
 }
 
 .h-120 {

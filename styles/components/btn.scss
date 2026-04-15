@@ -10,17 +10,23 @@
   text-align: center;
   font-size: $font-content;
   font-weight: $font-weight-medium;
+  transition: all 0.3s ease;
   display: block;
   border: none;
+  outline: none;
 
   /* 小程序点击态 */
   &.active {
     opacity: 0.8;
+    transform: translateY(0);
+    box-shadow: $shadow-sm;
   }
 
   &:disabled {
     background: $bg-gray;
     color: $text-tip;
+    transform: none;
+    box-shadow: none;
   }
 
   /* 按钮尺寸 */
@@ -89,6 +95,35 @@
 
   &--square {
     border-radius: $border-radius-sm;
+  }
+
+  /* 加载状态 */
+  &--loading {
+    position: relative;
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 32rpx;
+      height: 32rpx;
+      border: 2rpx solid $text-white;
+      border-top: 2rpx solid transparent;
+      border-radius: $border-radius-full;
+      animation: spin 1s linear infinite;
+    }
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 

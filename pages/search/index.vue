@@ -46,6 +46,8 @@
           <text class="text-sm text-secondary" @click="viewMore('articles')"
             >更多内容</text
           >
+            >更多内容</text
+          >
         </view>
         <view class="flex flex-col mt-20">
           <view
@@ -53,7 +55,7 @@
             v-for="item in resultData.articles"
             :key="item.id"
             @click="goToArticle(item.id)"
-          >
+            <text class="text-xs text-secondary mt-10">{{ item.time }}</text>
             <text class="text-base text-main">{{ item.title }}</text>
             <text class="text-xs text-secondary mt-10">{{ item.time }}</text>
           </view>
@@ -63,9 +65,11 @@
       <!-- 失物招领 -->
       <view
         v-if="resultData.lostFound?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
-      >
         <view class="flex-between">
+      >
+          <text class="text-sm text-secondary" @click="viewMore('lostFound')"
+            >更多内容</text
+          >
           <text class="text-xl font-bold text-primary">失物招领</text>
           <text class="text-sm text-secondary" @click="viewMore('lostFound')"
             >更多内容</text
@@ -75,7 +79,7 @@
           <view
             class="flex flex-col pb-20 border-b border-light"
             v-for="item in resultData.lostFound"
-            :key="item.id"
+            <view class="flex mt-10">
             @click="goToLostFound(item.id)"
           >
             <text class="text-base text-main">{{ item.title }}</text>
@@ -88,9 +92,11 @@
       </view>
 
       <!-- 跑腿 -->
-      <view
+        <view class="flex-between">
         v-if="resultData.errands?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+          <text class="text-sm text-secondary" @click="viewMore('errands')"
+            >更多内容</text
+          >
       >
         <view class="flex-between">
           <text class="text-xl font-bold text-primary">跑腿服务</text>
@@ -100,8 +106,10 @@
         </view>
         <view class="flex flex-col mt-20">
           <view
-            class="flex flex-col pb-20 border-b border-light"
-            v-for="item in resultData.errands"
+            <view class="flex-between mt-10">
+              <text class="text-xs text-secondary"
+                >{{ item.time }} · {{ item.address }}</text
+              >
             :key="item.id"
             @click="goToErrand(item.id)"
           >
@@ -113,9 +121,11 @@
               <text class="text-primary font-medium">¥{{ item.price }}</text>
             </view>
           </view>
-        </view>
+        <view class="flex-between">
       </view>
-
+          <text class="text-sm text-secondary" @click="viewMore('secondhand')"
+            >更多内容</text
+          >
       <!-- 二手市场 -->
       <view
         v-if="resultData.secondhand?.length > 0"
@@ -131,7 +141,7 @@
           <view
             class="flex pb-20 border-b border-light"
             v-for="item in resultData.secondhand"
-            :key="item.id"
+              <view class="flex-between mt-10">
             @click="goToSecondhand(item.id)"
           >
             <image
@@ -141,7 +151,7 @@
             ></image>
             <view class="flex-1">
               <text class="text-base text-main">{{ item.name }}</text>
-              <view class="flex-between mt-10">
+      <view v-if="isEmptyResult" class="p-50">
                 <text class="text-primary font-medium">¥{{ item.price }}</text>
                 <text class="text-xs text-secondary">{{ item.time }}</text>
               </view>
@@ -149,13 +159,14 @@
           </view>
         </view>
       </view>
-
+        <view class="flex-between">
       <!-- 无结果提示 -->
       <view v-if="isEmptyResult" class="p-50">
         <empty content="暂无搜索结果" />
       </view>
     </view>
-
+            >清空</text
+          >
     <!-- 默认展示：搜索历史 + 推荐 -->
     <view v-else>
       <view class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20">
@@ -164,7 +175,8 @@
           <text
             v-if="historyList.length > 0"
             class="text-sm text-error"
-            @click="clearHistory"
+            >{{ item }}</text
+          >
             >清空</text
           >
         </view>
@@ -179,7 +191,7 @@
           >
         </view>
         <empty v-else content="暂无搜索历史" />
-      </view>
+            <text class="text-sm text-secondary mt-10">{{ item.name }}</text>
 
       <view class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20">
         <text class="text-xl font-bold text-primary">服务推荐</text>
@@ -355,9 +367,14 @@ const goToArticle = (id) => {
 };
 
 const goToLostFound = (id) => {
+<style lang="scss">
+/* 全局样式 */
+</style>
+
   uni.navigateTo({ url: `/pages/lost/detail?id=${id}` });
 };
 
+/* 页面个性化样式 */
 const goToErrand = (id) => {
   uni.navigateTo({ url: `/pages/errand/detail?id=${id}` });
 };
@@ -386,7 +403,11 @@ const goToSecondhand = (id) => {
 .w-64 {
   width: 64rpx;
 }
+.mt-10 {
+  margin-top: $spacing-8;
+}
 
+.p-50 {
 .h-64 {
   height: 64rpx;
 }

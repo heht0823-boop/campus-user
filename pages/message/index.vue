@@ -5,49 +5,52 @@
       class="flex-between px-24 py-20 border-b border-light bg-white sticky top-0 z-10"
     >
       <view class="w-60" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-size"></image>
-      </view>
+    >
+      <view class="w-60" @click="goBack">
       <text class="text-xl font-bold text-primary">消息通知</text>
+      <view class="w-60 text-right" @click="markReadAll">
+        <text class="text-sm text-secondary">全部已读</text>
       <view class="w-60 text-right" @click="markReadAll">
         <text class="text-sm text-secondary">全部已读</text>
       </view>
     </view>
-
-    <!-- 加载状态 -->
     <view
       v-if="messageStore.isLoading"
       class="flex-center h-200 text-secondary pulse"
+    >
+    <!-- 加载状态 -->
+    <view
+      v-if="messageStore.isLoading"
+    <view class="mt-20 px-24">
     >
       <text>加载中...</text>
     </view>
 
     <view class="mt-20 px-24">
       <view v-if="messageStore.messageList.length === 0">
-        <empty content="暂未更多消息" />
+          class="bg-white rounded-lg shadow-sm p-30 mb-20 flex"
       </view>
 
-      <view v-else>
-        <view
           class="bg-white rounded-lg shadow-sm p-30 mb-20 flex"
           v-for="(item, index) in messageStore.messageList"
-          :key="item.id || index"
+          <view class="mr-20">
           @click="goDetail(item.id)"
         >
-          <view class="mr-20">
+              class="w-100 h-100 rounded-lg bg-white"
             <image
               :src="iconMap[item.type]"
-              class="w-100 h-100 rounded-lg bg-white"
+              class="w-16 h-16 bg-error rounded-full absolute top-30 left-36"
             ></image>
             <view
               class="w-16 h-16 bg-error rounded-full absolute top-30 left-36"
-              v-if="item.is_read === 0"
-            ></view>
-          </view>
           <view class="flex-1">
             <view class="flex-between">
               <text class="text-primary">{{ item.title }}</text>
               <text class="text-sm text-secondary">{{
-                item.created_at || item.time
+            <view class="flex-between">
+              <text class="text-primary">{{ item.title }}</text>
+              <text class="text-sm text-secondary">{{
+            <text class="text-sm text-secondary mt-10">{{ item.content }}</text>
               }}</text>
             </view>
             <text class="text-sm text-secondary mt-10">{{ item.content }}</text>
@@ -69,8 +72,6 @@ const iconMap = ref({
   like: "/static/icons/functionIcon/点赞.png",
   system: "/static/icons/functionIcon/系统维护.png",
 });
-
-// 消息 store
 const messageStore = useMessageStore();
 
 // 获取消息列表
@@ -121,7 +122,6 @@ const goDetail = async (id) => {
   }
 };
 </script>
-
 <style lang="scss">
 /* 全局样式 */
 </style>
@@ -131,36 +131,11 @@ const goDetail = async (id) => {
 
 /* 页面个性化样式 */
 .min-h-screen {
-  min-height: 100vh;
-}
-
+</style>
+<style scoped lang="scss">
+@import "@/styles/variables.scss";
 .w-60 {
-  width: 60rpx;
-}
-
-.w-100 {
-  width: 100rpx;
-}
-
-.h-100 {
-  height: 100rpx;
-}
-
-.w-16 {
-  width: 16rpx;
-}
-
-.h-16 {
-  height: 16rpx;
-}
-
-.h-200 {
-  height: $spacing-160;
-}
-
-/* 动画 */
 .pulse {
-  animation: pulse 1.5s infinite;
 }
 
 @keyframes pulse {
@@ -175,3 +150,9 @@ const goDetail = async (id) => {
   }
 }
 </style>
+}
+
+.h-100 {
+}
+
+.h-16 {
