@@ -195,7 +195,7 @@ onMounted(async () => {
   &__notice-content {
     font-size: $font-size-sm;
     color: $text-tip;
-    line-height: $line-height-base;
+    line-height: $line-height;
     white-space: pre-line;
   }
 

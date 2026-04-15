@@ -7,12 +7,20 @@
     </view>
 
     <!-- 评教题目列表 -->
-    <view class="evaluate-page__card evaluate-page__card--question" v-for="(item, index) in questionList" :key="index">
-      <view class="evaluate-page__question-title">{{ index + 1 }}. {{ item.title }}</view>
+    <view
+      class="evaluate-page__card evaluate-page__card--question"
+      v-for="(item, index) in questionList"
+      :key="index"
+    >
+      <view class="evaluate-page__question-title"
+        >{{ index + 1 }}. {{ item.title }}</view
+      >
       <view class="evaluate-page__options">
-        <view 
-          class="evaluate-page__option-item" 
-          :class="{ 'evaluate-page__option-item--selected': item.score === score }"
+        <view
+          class="evaluate-page__option-item"
+          :class="{
+            'evaluate-page__option-item--selected': item.score === score,
+          }"
           v-for="score in item.options"
           :key="score"
           @click="selectScore(item.id, score)"
@@ -30,38 +38,58 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref } from "vue";
 // 课程信息
 const info = ref({
-  courseName: '大学物理',
-  teacher: '张教授'
-})
+  courseName: "大学物理",
+  teacher: "张教授",
+});
 
 // 评教题目 + 选项
 const questionList = ref([
-  { id: 1, title: '教学态度认真负责', options: ['好', '良好', '一般', '不好'], score: '' },
-  { id: 2, title: '授课内容清晰易懂', options: ['好', '良好', '一般', '不好'], score: '' },
-  { id: 3, title: '课堂氛围积极良好', options: ['好', '良好', '一般', '不好'], score: '' },
-  { id: 4, title: '按时上下课、不迟到早退', options: ['好', '良好', '一般', '不好'], score: '' }
-])
+  {
+    id: 1,
+    title: "教学态度认真负责",
+    options: ["好", "良好", "一般", "不好"],
+    score: "",
+  },
+  {
+    id: 2,
+    title: "授课内容清晰易懂",
+    options: ["好", "良好", "一般", "不好"],
+    score: "",
+  },
+  {
+    id: 3,
+    title: "课堂氛围积极良好",
+    options: ["好", "良好", "一般", "不好"],
+    score: "",
+  },
+  {
+    id: 4,
+    title: "按时上下课、不迟到早退",
+    options: ["好", "良好", "一般", "不好"],
+    score: "",
+  },
+]);
 
 // 选中评分
 const selectScore = (qid, score) => {
-  const target = questionList.value.find(item => item.id === qid);
+  const target = questionList.value.find((item) => item.id === qid);
   if (target) target.score = score;
 };
 
 // 提交评教
 const submitEvaluate = () => {
   uni.showToast({
-    title: '暂未开通',
-    icon: 'none'
+    title: "暂未开通",
+    icon: "none",
   });
 };
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .evaluate-page {
   min-height: 100vh;
@@ -78,7 +106,7 @@ const submitEvaluate = () => {
 
     &--question {
       .evaluate-page__question-title {
-        margin-bottom: $spacing-30;
+        margin-bottom: $spacing-32;
       }
     }
   }
@@ -98,7 +126,7 @@ const submitEvaluate = () => {
   &__question-title {
     font-size: $font-size-base;
     color: $text-primary;
-    margin-bottom: $spacing-30;
+    margin-bottom: $spacing-32;
   }
 
   &__options {
@@ -129,7 +157,7 @@ const submitEvaluate = () => {
   }
 
   &__action {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__btn {

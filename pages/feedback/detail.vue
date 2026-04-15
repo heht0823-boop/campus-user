@@ -171,8 +171,8 @@ onMounted(async () => {
 
   &__content-text {
     font-size: $font-size-base;
-    color: $text-content;
-    line-height: $line-height-base;
+    color: $text-primary;
+    line-height: $line-height;
     margin-bottom: $spacing-32;
   }
 

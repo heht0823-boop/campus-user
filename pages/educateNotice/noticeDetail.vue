@@ -37,7 +37,7 @@ const info = ref({
 
     &--content {
       .notice-detail-page__content {
-        line-height: $line-height-lg;
+        line-height: $line-height;
         white-space: pre-wrap;
       }
     }
@@ -58,7 +58,7 @@ const info = ref({
   &__content {
     font-size: $font-size-base;
     color: $text-primary;
-    line-height: $line-height-lg;
+    line-height: $line-height;
   }
 }
 </style>

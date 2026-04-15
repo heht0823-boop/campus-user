@@ -79,7 +79,7 @@ const info = ref({
   }
 
   &__action {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__btn {

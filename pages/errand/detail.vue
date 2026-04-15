@@ -271,7 +271,7 @@ const finishOrder = async () => {
   }
 
   &__detail-section {
-    margin-top: $spacing-30;
+    margin-top: $spacing-32;
   }
 
   &__detail-item {
@@ -303,13 +303,13 @@ const finishOrder = async () => {
     font-size: $font-size-sm;
     color: $text-content;
     margin-top: $spacing-20;
-    line-height: $line-height-base;
+    line-height: $line-height;
   }
 
   &__user-info {
     display: flex;
     align-items: center;
-    margin-top: $spacing-30;
+    margin-top: $spacing-32;
   }
 
   &__user-avatar {
@@ -320,7 +320,7 @@ const finishOrder = async () => {
   }
 
   &__user-info-content {
-    margin-left: $spacing-30;
+    margin-left: $spacing-32;
     flex: 1;
   }
 
@@ -336,7 +336,7 @@ const finishOrder = async () => {
   }
 
   &__action {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__btn {
@@ -357,13 +357,13 @@ const finishOrder = async () => {
     }
 
     &--secondary {
-      background-color: $text-tertiary;
+      background-color: $text-placeholder;
       color: $text-white;
     }
 
     &--disabled {
       background-color: $bg-gray;
-      color: $text-tertiary;
+      color: $text-placeholder;
     }
   }
 }
