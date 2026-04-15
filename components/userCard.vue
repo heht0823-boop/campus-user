@@ -6,15 +6,15 @@
         :src="userInfo?.avatar || '/static/icons/avatar.png'"
         mode="aspectFill"
       ></image>
-      <view class="flex-1 flex-col">
+      <view class="flex-1 flex-col ml-12 text-center">
         <text class="text-xl font-bold text-primary mb-12">{{
           userInfo?.nickname || "用户"
         }}</text>
         <text class="text-sm text-regular mb-12">{{
-          `学号：${userInfo?.stuId || "加载中"} | ${userInfo?.college || "加载中"}`
+          `学号：${userInfo?.stuId || "暂未信息"} | 学院：${userInfo?.college || "暂未信息"}`
         }}</text>
         <text
-          class="text-xs px-16 py-8 rounded-md bg-light text-primary inline-block pointer font-medium hover-scale"
+          class="text-xs px-16 py-8 rounded-md bg-light text-primary font-medium hover-scale"
           :class="userInfo?.is_verified ? 'bg-success text-success' : ''"
           @click="handleAuthClick"
         >

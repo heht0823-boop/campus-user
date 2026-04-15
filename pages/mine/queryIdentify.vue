@@ -2,12 +2,12 @@
   <view class="page-container flex-center">
     <view class="success-card">
       <!-- 成功图标 -->
-      <image src="/static/icons/success.png" class="success-icon"></image>
+      <image src="/static/icons/成功.png" class="success-icon"></image>
 
       <view class="text-title mt-30">身份认证成功</view>
 
       <view class="text-desc mt-20">
-        恭喜你已完成身份验证，现已解锁全部校园专属服务。
+        恭喜你已完成身份验证，现已解锁全部校园专属服务
       </view>
 
       <!-- 信息展示卡片 -->
@@ -36,9 +36,7 @@
       </view>
 
       <!-- 底部按钮 -->
-      <view class="mt-40">
-        <button class="btn" @click="goHome">返回首页</button>
-      </view>
+      <view class="mt-40 btn" @click="goHome"> 返回首页 </view>
     </view>
   </view>
 </template>
@@ -48,7 +46,7 @@ import { ref } from "vue";
 
 const goHome = () => {
   // 跳转到底部tab的首页
-  uni.switchTab({ url: "/pages/index/index" });
+  uni.switchTab({ url: "/pages/mine/index.vue" });
 };
 </script>
 

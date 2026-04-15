@@ -9,24 +9,12 @@
   line-height: 32rpx;
   min-height: 92rpx;
   padding: 20rpx;
-  transition: all 0.3s ease;
   width: 100%;
-  outline: none;
   font-family: $font-family;
-
-  &:focus {
-    border-color: $main-color;
-    box-shadow: 0 0 0 2rpx rgba(18, 150, 219, 0.1);
-  }
-
-  &:hover {
-    border-color: $main-color;
-  }
 
   &:disabled {
     background: $bg-gray;
     color: $text-tip;
-    cursor: not-allowed;
     border-color: $border-color;
   }
 
@@ -77,23 +65,14 @@
   /* 输入框状态 */
   &--focused {
     border-color: $main-color;
-    box-shadow: 0 0 0 2rpx rgba(18, 150, 219, 0.1);
   }
 
   &--error {
     border-color: $error-color;
-
-    &:focus {
-      box-shadow: 0 0 0 2rpx rgba(255, 82, 82, 0.1);
-    }
   }
 
   &--success {
     border-color: $success-color;
-
-    &:focus {
-      box-shadow: 0 0 0 2rpx rgba(76, 175, 80, 0.1);
-    }
   }
 }
 
@@ -154,26 +133,13 @@
   font-size: $font-content;
   line-height: 1.5;
   padding: $spacing-16;
-  transition: all 0.3s ease;
   width: 100%;
   min-height: 200rpx;
-  resize: vertical;
-  outline: none;
   font-family: $font-family;
-
-  &:focus {
-    border-color: $main-color;
-    box-shadow: 0 0 0 2rpx rgba(18, 150, 219, 0.1);
-  }
-
-  &:hover {
-    border-color: $main-color;
-  }
 
   &:disabled {
     background: $bg-gray;
     color: $text-tip;
-    cursor: not-allowed;
     border-color: $border-color;
   }
 

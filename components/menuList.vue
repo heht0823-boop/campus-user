@@ -25,7 +25,7 @@
       </view>
       <image
         src="/static/icons/arrow-right.png"
-        class="transition ml-16 icon-card mt-16"
+        class="transition ml-32 icon-card mt-16"
       ></image>
     </view>
   </view>

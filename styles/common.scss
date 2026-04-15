@@ -653,22 +653,7 @@ page {
 }
 
 /* ==============================
-  8. 过渡类（引用 variables 变量）
-============================== */
-.transition {
-  transition: $transition-base;
-}
-
-.transition-fast {
-  transition: $transition-fast;
-}
-
-.transition-slow {
-  transition: $transition-slow;
-}
-
-/* ==============================
-  9. 其他工具类
+  8. 其他工具类
 ============================== */
 .overflow-hidden {
   overflow: hidden;
@@ -676,14 +661,6 @@ page {
 
 .overflow-auto {
   overflow: auto;
-}
-
-.pointer {
-  cursor: pointer;
-}
-
-.no-select {
-  user-select: none;
 }
 
 .hidden {
@@ -729,40 +706,6 @@ page {
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-/* 动画 */
-.fade-in {
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-.fade-out {
-  animation: fadeOut 0.3s ease-in-out;
-}
-
-.slide-in {
-  animation: slideIn 0.3s ease-in-out;
-}
-
-.slide-out {
-  animation: slideOut 0.3s ease-in-out;
-}
-
-/* 微动画效果 */
-.hover-scale {
-  transition: transform 0.2s ease;
-}
-
-.hover-scale:hover {
-  transform: scale(1.02);
-}
-
-.hover-shadow {
-  transition: box-shadow 0.3s ease;
-}
-
-.hover-shadow:hover {
-  box-shadow: $shadow-md;
 }
 
 /* 图标尺寸统一约束 */
@@ -832,22 +775,18 @@ page {
 
 @keyframes slideIn {
   from {
-    transform: translateY(100%);
     opacity: 0;
   }
   to {
-    transform: translateY(0);
     opacity: 1;
   }
 }
 
 @keyframes slideOut {
   from {
-    transform: translateY(0);
     opacity: 1;
   }
   to {
-    transform: translateY(100%);
     opacity: 0;
   }
 }

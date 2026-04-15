@@ -48,7 +48,6 @@
 </template>
 
 <script setup>
-// Vue3 组合式API 写法
 import { ref, computed, onMounted } from "vue";
 import { useUserStore } from "@/store/user";
 import { useAuthStore } from "@/store/auth";
