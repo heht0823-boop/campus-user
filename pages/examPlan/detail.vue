@@ -14,34 +14,48 @@
       <view class="exam-detail-page__card">
         <!-- 课程名称 -->
         <view class="exam-detail-page__course-header">
-          <text class="exam-detail-page__course-name">{{ examStore.examDetail?.course_name || '加载中' }}</text>
-          <view class="exam-detail-page__exam-type">{{ examStore.examDetail?.exam_type || '加载中' }}</view>
+          <text class="exam-detail-page__course-name">{{
+            examStore.examDetail?.course_name || "加载中"
+          }}</text>
+          <view class="exam-detail-page__exam-type">{{
+            examStore.examDetail?.exam_type || "加载中"
+          }}</view>
         </view>
 
         <!-- 详情列表 -->
         <view class="exam-detail-page__info-list">
           <view class="exam-detail-page__info-item">
             <text class="exam-detail-page__info-label">考试时间</text>
-            <text class="exam-detail-page__info-value">{{ examStore.examDetail?.exam_time || '加载中' }}</text>
+            <text class="exam-detail-page__info-value">{{
+              examStore.examDetail?.exam_time || "加载中"
+            }}</text>
           </view>
           <view class="exam-detail-page__info-item">
             <text class="exam-detail-page__info-label">考试地点</text>
-            <text class="exam-detail-page__info-value">{{ examStore.examDetail?.exam_place || '加载中' }}</text>
+            <text class="exam-detail-page__info-value">{{
+              examStore.examDetail?.exam_place || "加载中"
+            }}</text>
           </view>
           <view class="exam-detail-page__info-item">
             <text class="exam-detail-page__info-label">监考老师</text>
-            <text class="exam-detail-page__info-value">{{ examStore.examDetail?.teacher || '加载中' }}</text>
+            <text class="exam-detail-page__info-value">{{
+              examStore.examDetail?.teacher || "加载中"
+            }}</text>
           </view>
           <view class="exam-detail-page__info-item">
             <text class="exam-detail-page__info-label">考试时长</text>
-            <text class="exam-detail-page__info-value">{{ examStore.examDetail?.duration || '加载中' }}</text>
+            <text class="exam-detail-page__info-value">{{
+              examStore.examDetail?.duration || "加载中"
+            }}</text>
           </view>
         </view>
 
         <!-- 考试须知 -->
         <view class="exam-detail-page__notice">
           <text class="exam-detail-page__notice-title">考试须知</text>
-          <text class="exam-detail-page__notice-content">{{ examStore.examDetail?.exam_notice || '加载中' }}</text>
+          <text class="exam-detail-page__notice-content">{{
+            examStore.examDetail?.exam_notice || "加载中"
+          }}</text>
         </view>
       </view>
 
@@ -54,34 +68,35 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
-import { useExamStore } from '@/store/exam'
+import { onMounted, ref } from "vue";
+import { useExamStore } from "@/store/exam";
 
 // 考试 store
-const examStore = useExamStore()
+const examStore = useExamStore();
 
 // 页面加载时获取数据
 onMounted(async () => {
   try {
-    const examId = uni.getStorageSync('examId') || uni.getLaunchOptionsSync().query.id
+    const examId =
+      uni.getStorageSync("examId") || uni.getLaunchOptionsSync().query.id;
     if (examId) {
-      await examStore.fetchExamDetail(examId)
+      await examStore.fetchExamDetail(examId);
     }
   } catch (error) {
-    console.error('获取考试详情失败:', error)
+    console.error("获取考试详情失败:", error);
   }
-})
+});
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .exam-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
 
   &__header {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__title {
@@ -115,8 +130,8 @@ onMounted(async () => {
   }
 
   &__course-header {
-    padding-bottom: $spacing-30;
-    margin-bottom: $spacing-30;
+    padding-bottom: $spacing-32;
+    margin-bottom: $spacing-32;
     border-bottom: $border-width solid $border-light;
   }
 
@@ -165,7 +180,7 @@ onMounted(async () => {
   &__notice {
     background-color: $bg-light;
     border-radius: $border-radius-lg;
-    padding: $spacing-30;
+    padding: $spacing-32;
     margin-top: $spacing-20;
   }
 
@@ -185,8 +200,8 @@ onMounted(async () => {
   }
 
   &__action {
-    padding: $spacing-30;
-    margin-top: $spacing-30;
+    padding: $spacing-32;
+    margin-top: $spacing-32;
   }
 
   &__btn {

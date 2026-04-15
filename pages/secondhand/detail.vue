@@ -1,13 +1,18 @@
 <template>
   <view class="secondhand-detail-page">
     <!-- 加载状态 -->
-    <view v-if="secondhandStore.isLoading" class="secondhand-detail-page__loading-container">
+    <view
+      v-if="secondhandStore.isLoading"
+      class="secondhand-detail-page__loading-container"
+    >
       <text>加载中...</text>
     </view>
 
     <view v-else>
       <!-- 商品图片 -->
-      <view class="secondhand-detail-page__card secondhand-detail-page__card--no-padding">
+      <view
+        class="secondhand-detail-page__card secondhand-detail-page__card--no-padding"
+      >
         <image
           class="secondhand-detail-page__detail-banner"
           :src="info.cover"
@@ -30,7 +35,9 @@
       <view class="secondhand-detail-page__card">
         <text class="secondhand-detail-page__section-title">商品描述</text>
         <view class="secondhand-detail-page__divider"></view>
-        <text class="secondhand-detail-page__content-text">{{ info.desc_content }}</text>
+        <text class="secondhand-detail-page__content-text">{{
+          info.desc_content
+        }}</text>
       </view>
 
       <!-- 卖家信息 -->
@@ -46,17 +53,28 @@
             <text class="secondhand-detail-page__content-text">{{
               info.User?.nickname || "匿名用户"
             }}</text>
-            <view class="secondhand-detail-page__user-status">实名认证用户</view>
+            <view class="secondhand-detail-page__user-status"
+              >实名认证用户</view
+            >
           </view>
         </view>
       </view>
 
       <!-- 底部按钮 -->
       <view class="secondhand-detail-page__btn-wrap">
-        <view class="secondhand-detail-page__btn" v-if="info.status === 'on_sale'" @click="contact">
+        <view
+          class="secondhand-detail-page__btn"
+          v-if="info.status === 'on_sale'"
+          @click="contact"
+        >
           立即联系
         </view>
-        <view class="secondhand-detail-page__btn secondhand-detail-page__btn--disabled" v-else> 已售出 </view>
+        <view
+          class="secondhand-detail-page__btn secondhand-detail-page__btn--disabled"
+          v-else
+        >
+          已售出
+        </view>
       </view>
     </view>
   </view>
@@ -138,7 +156,7 @@ const contact = () => {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .secondhand-detail-page {
   min-height: 100vh;
@@ -222,7 +240,7 @@ const contact = () => {
     width: 80rpx;
     height: 80rpx;
     border-radius: 50%;
-    margin-right: $spacing-30;
+    margin-right: $spacing-32;
   }
 
   &__user-info {
@@ -238,7 +256,7 @@ const contact = () => {
   }
 
   &__btn-wrap {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__btn {
@@ -256,7 +274,7 @@ const contact = () => {
     }
 
     &--disabled {
-      background-color: $text-tertiary;
+      background-color: $text-placeholder;
     }
   }
 }

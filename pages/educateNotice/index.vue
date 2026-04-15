@@ -49,7 +49,11 @@
       >
         <view class="course-content">
           <text class="course-name">{{ item.course_name || item.name }}</text>
-          <text class="course-info">{{ item.teacher }}｜{{ item.course_time || item.time }}｜{{ item.credit }}学分</text>
+          <text class="course-info"
+            >{{ item.teacher }}｜{{ item.course_time || item.time }}｜{{
+              item.credit
+            }}学分</text
+          >
         </view>
         <view
           class="course-btn"
@@ -74,7 +78,9 @@
         :key="item.id || index"
       >
         <view class="evaluate-content">
-          <text class="evaluate-course">{{ item.course_name || item.courseName }}</text>
+          <text class="evaluate-course">{{
+            item.course_name || item.courseName
+          }}</text>
           <text class="evaluate-teacher">{{ item.teacher }}</text>
         </view>
         <view
@@ -85,7 +91,11 @@
           {{ item.is_evaluated ? "已评教" : "去评教" }}
         </view>
       </view>
-      <empty v-if="(evaluateList || []).length === 0" content="暂无评教任务" class="empty-wrap" />
+      <empty
+        v-if="(evaluateList || []).length === 0"
+        content="暂无评教任务"
+        class="empty-wrap"
+      />
     </view>
 
     <!-- 通知 -->
@@ -98,7 +108,11 @@
         <text class="notify-title">{{ item.title }}</text>
         <text class="notify-time">{{ item.created_at || item.date }}</text>
       </view>
-      <empty v-if="(notifyList || []).length === 0" content="暂无通知" class="empty-wrap" />
+      <empty
+        v-if="(notifyList || []).length === 0"
+        content="暂无通知"
+        class="empty-wrap"
+      />
     </view>
   </view>
 </template>
@@ -157,17 +171,19 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@import "@/styles/variables.scss";
+
 .page-container {
   min-height: 100vh;
-  background-color: #f8fafc;
-  padding-bottom: 96rpx;
+  background-color: $bg-page;
+  padding-bottom: $spacing-96;
 }
 
 .tab-header {
   display: flex;
-  background-color: #fff;
-  border-bottom: 1rpx solid #f0f9ff;
+  background-color: $bg-white;
+  border-bottom: $border-width solid $border-light;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -178,30 +194,30 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20rpx 0;
+  padding: $spacing-20 0;
   position: relative;
   min-width: 25%;
 }
 
 .tab-item.active {
-  color: #333;
-  font-weight: 500;
+  color: $text-primary;
+  font-weight: $font-weight-medium;
 }
 
 .tab-text {
-  font-size: 28rpx;
-  color: #666;
+  font-size: $font-size-base;
+  color: $text-regular;
 }
 
 .tab-item.active .tab-text {
-  color: #64b5f6;
-  font-weight: 500;
+  color: $primary;
+  font-weight: $font-weight-medium;
 }
 
 .tab-indicator {
   width: 40rpx;
   height: 6rpx;
-  background-color: #64b5f6;
+  background-color: $primary;
   border-radius: 3rpx;
   position: absolute;
   bottom: 0;
@@ -214,24 +230,24 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   height: 400rpx;
-  color: #999;
+  color: $text-secondary;
   opacity: 0.8;
 }
 
 .loading-text {
-  font-size: 28rpx;
+  font-size: $font-size-base;
 }
 
 .content-wrap {
-  padding: 20rpx 24rpx;
+  padding: $spacing-20 $spacing-24;
 }
 
 .notice-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24rpx;
-  border-bottom: 1rpx solid #f0f9ff;
+  padding: $spacing-24;
+  border-bottom: $border-width solid $border-light;
 }
 
 .notice-item:active {
@@ -243,36 +259,36 @@ onMounted(async () => {
 }
 
 .notice-title {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #64b5f6;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $primary;
   display: block;
-  margin-bottom: 12rpx;
+  margin-bottom: $spacing-12;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .notice-time {
-  font-size: 24rpx;
-  color: #999;
+  font-size: $font-size-sm;
+  color: $text-secondary;
   display: block;
 }
 
 .notice-badge {
-  padding: 8rpx 16rpx;
-  background-color: rgba(100, 181, 246, 0.1);
-  color: #64b5f6;
-  font-size: 24rpx;
+  padding: $spacing-8 $spacing-16;
+  background-color: rgba($primary, 0.1);
+  color: $primary;
+  font-size: $font-size-sm;
   border-radius: 32rpx;
 }
 
 .course-item {
-  background-color: #fff;
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 8rpx rgba(100, 181, 246, 0.1);
-  padding: 24rpx;
-  margin-bottom: 16rpx;
+  background-color: $bg-white;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-sm;
+  padding: $spacing-24;
+  margin-bottom: $spacing-16;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -283,24 +299,24 @@ onMounted(async () => {
 }
 
 .course-name {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #64b5f6;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $primary;
   display: block;
-  margin-bottom: 12rpx;
+  margin-bottom: $spacing-12;
 }
 
 .course-info {
-  font-size: 24rpx;
-  color: #999;
+  font-size: $font-size-sm;
+  color: $text-secondary;
   display: block;
 }
 
 .course-btn {
-  padding: 12rpx 20rpx;
-  border-radius: 12rpx;
-  font-size: 24rpx;
-  font-weight: 500;
+  padding: $spacing-12 $spacing-20;
+  border-radius: $border-radius-sm;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
 }
 
 .course-btn:active {
@@ -308,21 +324,21 @@ onMounted(async () => {
 }
 
 .btn-selected {
-  background-color: #f5f5f5;
-  color: #666;
+  background-color: $bg-gray;
+  color: $text-regular;
 }
 
 .btn-select {
-  background-color: #64b5f6;
-  color: #fff;
+  background-color: $primary;
+  color: $text-white;
 }
 
 .evaluate-item {
-  background-color: #fff;
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 8rpx rgba(100, 181, 246, 0.1);
-  padding: 24rpx;
-  margin-bottom: 16rpx;
+  background-color: $bg-white;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-sm;
+  padding: $spacing-24;
+  margin-bottom: $spacing-16;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -333,24 +349,24 @@ onMounted(async () => {
 }
 
 .evaluate-course {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #64b5f6;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $primary;
   display: block;
-  margin-bottom: 12rpx;
+  margin-bottom: $spacing-12;
 }
 
 .evaluate-teacher {
-  font-size: 24rpx;
-  color: #999;
+  font-size: $font-size-sm;
+  color: $text-secondary;
   display: block;
 }
 
 .evaluate-btn {
-  padding: 12rpx 20rpx;
-  border-radius: 12rpx;
-  font-size: 24rpx;
-  font-weight: 500;
+  padding: $spacing-12 $spacing-20;
+  border-radius: $border-radius-sm;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
 }
 
 .evaluate-btn:active {
@@ -358,18 +374,18 @@ onMounted(async () => {
 }
 
 .btn-evaluated {
-  background-color: #f5f5f5;
-  color: #666;
+  background-color: $bg-gray;
+  color: $text-regular;
 }
 
 .btn-evaluate {
-  background-color: #64b5f6;
-  color: #fff;
+  background-color: $primary;
+  color: $text-white;
 }
 
 .notify-item {
-  padding: 24rpx;
-  border-bottom: 1rpx solid #f0f9ff;
+  padding: $spacing-24;
+  border-bottom: $border-width solid $border-light;
 }
 
 .notify-item:active {
@@ -377,20 +393,20 @@ onMounted(async () => {
 }
 
 .notify-title {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #64b5f6;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  color: $primary;
   display: block;
-  margin-bottom: 12rpx;
+  margin-bottom: $spacing-12;
 }
 
 .notify-time {
-  font-size: 24rpx;
-  color: #999;
+  font-size: $font-size-sm;
+  color: $text-secondary;
   display: block;
 }
 
 .empty-wrap {
-  padding: 60rpx;
+  padding: $spacing-64;
 }
 </style>

@@ -133,7 +133,7 @@ const goHome = () => {
   }
 
   &__mt-30 {
-    margin-top: $spacing-30;
+    margin-top: $spacing-32;
   }
 
   &__mt-40 {

@@ -11,11 +11,13 @@
         <view class="errand-publish-page__form-item">
           <text class="errand-publish-page__label">服务类型</text>
           <view class="errand-publish-page__type-tabs">
-            <view 
-              v-for="(item, index) in types" 
+            <view
+              v-for="(item, index) in types"
               :key="index"
               class="errand-publish-page__type-tab"
-              :class="{ 'errand-publish-page__type-tab--active': form.type === index }"
+              :class="{
+                'errand-publish-page__type-tab--active': form.type === index,
+              }"
               @click="form.type = index"
             >
               {{ item }}
@@ -26,7 +28,7 @@
         <!-- 任务描述 -->
         <view class="errand-publish-page__form-item">
           <text class="errand-publish-page__label">任务描述</text>
-          <textarea 
+          <textarea
             class="errand-publish-page__textarea"
             v-model="form.content"
             placeholder="请详细描述需求（物品/时间/要求）"
@@ -37,7 +39,7 @@
         <!-- 服务地址 -->
         <view class="errand-publish-page__form-item">
           <text class="errand-publish-page__label">服务地址</text>
-          <input 
+          <input
             class="errand-publish-page__input"
             v-model="form.address"
             placeholder="请输入详细地点"
@@ -47,7 +49,7 @@
         <!-- 酬金 -->
         <view class="errand-publish-page__form-item">
           <text class="errand-publish-page__label">酬金（元）</text>
-          <input 
+          <input
             class="errand-publish-page__input"
             v-model="form.price"
             type="digit"
@@ -58,8 +60,12 @@
 
       <!-- 提交 -->
       <view class="errand-publish-page__action">
-        <view class="errand-publish-page__btn" @click="submit" :disabled="errandStore.isLoading">
-          {{ errandStore.isLoading ? '发布中...' : '立即发布' }}
+        <view
+          class="errand-publish-page__btn"
+          @click="submit"
+          :disabled="errandStore.isLoading"
+        >
+          {{ errandStore.isLoading ? "发布中..." : "立即发布" }}
         </view>
       </view>
     </view>
@@ -67,44 +73,44 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useErrandStore } from '@/store/errand'
+import { ref } from "vue";
+import { useErrandStore } from "@/store/errand";
 
-const types = ref(['代取', '代买', '代办', '其他'])
+const types = ref(["代取", "代买", "代办", "其他"]);
 const form = ref({
   type: 0,
-  content: '',
-  address: '',
-  price: ''
-})
+  content: "",
+  address: "",
+  price: "",
+});
 
 // 跑腿 store
-const errandStore = useErrandStore()
+const errandStore = useErrandStore();
 
 const submit = async () => {
-  if(!form.value.content || !form.value.address || !form.value.price){
-    uni.showToast({ title: '请完善信息', icon: 'none' })
-    return
+  if (!form.value.content || !form.value.address || !form.value.price) {
+    uni.showToast({ title: "请完善信息", icon: "none" });
+    return;
   }
-  
+
   try {
     await errandStore.createErrand({
       title: types.value[form.value.type],
       content: form.value.content,
       address: form.value.address,
-      price: parseFloat(form.value.price)
-    })
-    uni.showToast({ title: '发布成功' })
-    setTimeout(() => uni.navigateBack(), 1500)
+      price: parseFloat(form.value.price),
+    });
+    uni.showToast({ title: "发布成功" });
+    setTimeout(() => uni.navigateBack(), 1500);
   } catch (error) {
-    console.error('发布失败:', error)
-    uni.showToast({ title: error.message || '发布失败', icon: 'none' })
+    console.error("发布失败:", error);
+    uni.showToast({ title: error.message || "发布失败", icon: "none" });
   }
-}
+};
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .errand-publish-page {
   min-height: 100vh;
@@ -189,7 +195,7 @@ const submit = async () => {
     resize: none;
 
     &::placeholder {
-      color: $text-tertiary;
+      color: $text-placeholder;
     }
   }
 
@@ -203,12 +209,12 @@ const submit = async () => {
     background-color: $bg-white;
 
     &::placeholder {
-      color: $text-tertiary;
+      color: $text-placeholder;
     }
   }
 
   &__action {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__btn {

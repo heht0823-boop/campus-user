@@ -14,7 +14,10 @@
         @click="activeTab = 0"
       >
         <text class="exam-plan-page__tab-text">即将考试</text>
-        <view v-if="activeTab === 0" class="exam-plan-page__tab-indicator"></view>
+        <view
+          v-if="activeTab === 0"
+          class="exam-plan-page__tab-indicator"
+        ></view>
       </view>
       <view
         class="exam-plan-page__tab-item"
@@ -22,7 +25,10 @@
         @click="activeTab = 1"
       >
         <text class="exam-plan-page__tab-text">已结束</text>
-        <view v-if="activeTab === 1" class="exam-plan-page__tab-indicator"></view>
+        <view
+          v-if="activeTab === 1"
+          class="exam-plan-page__tab-indicator"
+        ></view>
       </view>
       <view
         class="exam-plan-page__tab-item"
@@ -30,7 +36,10 @@
         @click="activeTab = 2"
       >
         <text class="exam-plan-page__tab-text">全部考试</text>
-        <view v-if="activeTab === 2" class="exam-plan-page__tab-indicator"></view>
+        <view
+          v-if="activeTab === 2"
+          class="exam-plan-page__tab-indicator"
+        ></view>
       </view>
     </view>
 
@@ -53,16 +62,24 @@
             <text class="exam-plan-page__exam-title">{{
               item.course_name || item.courseName
             }}</text>
-            <text class="exam-plan-page__exam-type">{{ item.exam_type || item.examType }}</text>
+            <text class="exam-plan-page__exam-type">{{
+              item.exam_type || item.examType
+            }}</text>
           </view>
           <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text">考试时间：{{ item.exam_time || item.examTime }}</text>
+            <text class="exam-plan-page__info-text"
+              >考试时间：{{ item.exam_time || item.examTime }}</text
+            >
           </view>
           <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text">考试地点：{{ item.exam_place || item.examAddress }}</text>
+            <text class="exam-plan-page__info-text"
+              >考试地点：{{ item.exam_place || item.examAddress }}</text
+            >
           </view>
           <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text">监考老师：{{ item.teacher || item.teacherName }}</text>
+            <text class="exam-plan-page__info-text"
+              >监考老师：{{ item.teacher || item.teacherName }}</text
+            >
           </view>
         </view>
 
@@ -85,13 +102,19 @@
             <text class="exam-plan-page__exam-status--ended">已结束</text>
           </view>
           <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text">考试时间：{{ item.exam_time || item.examTime }}</text>
+            <text class="exam-plan-page__info-text"
+              >考试时间：{{ item.exam_time || item.examTime }}</text
+            >
           </view>
           <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text">考试地点：{{ item.exam_place || item.examAddress }}</text>
+            <text class="exam-plan-page__info-text"
+              >考试地点：{{ item.exam_place || item.examAddress }}</text
+            >
           </view>
           <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text">成绩：{{ item.score || "未公布" }}</text>
+            <text class="exam-plan-page__info-text"
+              >成绩：{{ item.score || "未公布" }}</text
+            >
           </view>
         </view>
 
@@ -110,17 +133,25 @@
             <text class="exam-plan-page__exam-title">{{
               item.course_name || item.courseName
             }}</text>
-            <text 
-              :class="item.status === 1 ? 'exam-plan-page__exam-status--ended' : 'exam-plan-page__exam-type'"
+            <text
+              :class="
+                item.status === 1
+                  ? 'exam-plan-page__exam-status--ended'
+                  : 'exam-plan-page__exam-type'
+              "
             >
               {{ item.status === 1 ? "已结束" : "待考试" }}
             </text>
           </view>
           <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text">考试时间：{{ item.exam_time || item.examTime }}</text>
+            <text class="exam-plan-page__info-text"
+              >考试时间：{{ item.exam_time || item.examTime }}</text
+            >
           </view>
           <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text">考试地点：{{ item.exam_place || item.examAddress }}</text>
+            <text class="exam-plan-page__info-text"
+              >考试地点：{{ item.exam_place || item.examAddress }}</text
+            >
           </view>
         </view>
 
@@ -179,7 +210,7 @@ onMounted(async () => {
   background-color: $bg-page;
 
   &__header {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__title {
@@ -266,8 +297,8 @@ onMounted(async () => {
     justify-content: space-between;
     align-items: center;
     border-bottom: $border-width solid $border-light;
-    padding-bottom: $spacing-30;
-    margin-bottom: $spacing-30;
+    padding-bottom: $spacing-32;
+    margin-bottom: $spacing-32;
   }
 
   &__exam-title {

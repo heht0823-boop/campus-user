@@ -2,7 +2,10 @@
   <view class="mine-identify-page">
     <!-- 顶部图标与标题 -->
     <view class="mine-identify-page__header-card">
-      <image src="/static/icons/实名认证.png" class="mine-identify-page__shield-icon"></image>
+      <image
+        src="/static/icons/实名认证.png"
+        class="mine-identify-page__shield-icon"
+      ></image>
       <view class="mine-identify-page__text-title">学生身份验证</view>
       <view class="mine-identify-page__text-tip">
         请填写您的真实学籍信息，验证成功后即可解锁校园专属服务。
@@ -10,7 +13,10 @@
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="userStore.isLoading" class="mine-identify-page__loading-container">
+    <view
+      v-if="userStore.isLoading"
+      class="mine-identify-page__loading-container"
+    >
       <text>加载中...</text>
     </view>
 
@@ -30,25 +36,52 @@
         />
 
         <!-- 院系选择 -->
-        <view class="mine-identify-page__input mine-identify-page__input--flex-between" @click="openDeptPicker">
-          <text :class="form.dept ? 'mine-identify-page__text-content' : 'mine-identify-page__text-tip'">
+        <view
+          class="mine-identify-page__input mine-identify-page__input--flex-between"
+          @click="openDeptPicker"
+        >
+          <text
+            :class="
+              form.dept
+                ? 'mine-identify-page__text-content'
+                : 'mine-identify-page__text-tip'
+            "
+          >
             {{ form.dept || "请选择所属院系" }}
           </text>
-          <image src="/static/icons/arrow-down.png" class="mine-identify-page__icon-arrow"></image>
+          <image
+            src="/static/icons/arrow-down.png"
+            class="mine-identify-page__icon-arrow"
+          ></image>
         </view>
 
         <!-- 专业选择 -->
-        <view class="mine-identify-page__input mine-identify-page__input--flex-between mine-identify-page__input--mt-20" @click="openMajorPicker">
-          <text :class="form.major ? 'mine-identify-page__text-content' : 'mine-identify-page__text-tip'">
+        <view
+          class="mine-identify-page__input mine-identify-page__input--flex-between mine-identify-page__input--mt-20"
+          @click="openMajorPicker"
+        >
+          <text
+            :class="
+              form.major
+                ? 'mine-identify-page__text-content'
+                : 'mine-identify-page__text-tip'
+            "
+          >
             {{ form.major || "请选择所学专业" }}
           </text>
-          <image src="/static/icons/arrow-down.png" class="mine-identify-page__icon-arrow"></image>
+          <image
+            src="/static/icons/arrow-down.png"
+            class="mine-identify-page__icon-arrow"
+          ></image>
         </view>
       </view>
 
       <!-- 提示文本 -->
       <view class="mine-identify-page__info-tip mine-identify-page__text-tip">
-        <image src="/static/icons/info.png" class="mine-identify-page__info-icon"></image>
+        <image
+          src="/static/icons/info.png"
+          class="mine-identify-page__info-icon"
+        ></image>
         <text class="mine-identify-page__info-text">
           您的信息将仅用于校内身份校验，我们严格遵守《隐私保护政策》保护您的个人隐私安全。
         </text>
@@ -66,7 +99,9 @@
       </view>
 
       <!-- 底部版权文字 -->
-      <view class="mine-identify-page__copyright mine-identify-page__text-tip"> JINJIANG COLLEGE ECOSYSTEM </view>
+      <view class="mine-identify-page__copyright mine-identify-page__text-tip">
+        JINJIANG COLLEGE ECOSYSTEM
+      </view>
     </view>
   </view>
 </template>
@@ -169,7 +204,7 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .mine-identify-page {
   min-height: 100vh;
@@ -199,7 +234,7 @@ onMounted(async () => {
 
   &__text-tip {
     font-size: $font-size-xs;
-    color: $text-tertiary;
+    color: $text-placeholder;
     margin-top: $spacing-10;
   }
 
@@ -208,7 +243,7 @@ onMounted(async () => {
     align-items: center;
     justify-content: center;
     height: 400rpx;
-    color: $text-tertiary;
+    color: $text-placeholder;
   }
 
   &__card {

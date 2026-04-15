@@ -1,7 +1,10 @@
 <template>
   <view class="lost-detail-page">
     <!-- 加载状态 -->
-    <view v-if="lostFoundStore.isLoading" class="lost-detail-page__loading-container">
+    <view
+      v-if="lostFoundStore.isLoading"
+      class="lost-detail-page__loading-container"
+    >
       <text>加载中...</text>
     </view>
 
@@ -10,29 +13,37 @@
       <!-- 物品信息 -->
       <view class="lost-detail-page__card">
         <view class="lost-detail-page__flex-between">
-          <text
-            class="lost-detail-page__title"
-            >{{ detail.title }}</text
-          >
+          <text class="lost-detail-page__title">{{ detail.title }}</text>
           <text class="lost-detail-page__tag">{{ detail.statusText }}</text>
         </view>
         <view class="lost-detail-page__divider"></view>
         <view class="lost-detail-page__info-container">
-          <view class="lost-detail-page__flex-between lost-detail-page__info-item">
+          <view
+            class="lost-detail-page__flex-between lost-detail-page__info-item"
+          >
             <text class="lost-detail-page__desc">丢失/捡到时间</text>
             <text class="lost-detail-page__content">{{ detail.time }}</text>
           </view>
-          <view class="lost-detail-page__flex-between lost-detail-page__info-item">
+          <view
+            class="lost-detail-page__flex-between lost-detail-page__info-item"
+          >
             <text class="lost-detail-page__desc">地点</text>
             <text class="lost-detail-page__content">{{ detail.place }}</text>
           </view>
-          <view class="lost-detail-page__flex-between lost-detail-page__info-item">
+          <view
+            class="lost-detail-page__flex-between lost-detail-page__info-item"
+          >
             <text class="lost-detail-page__desc">类型</text>
             <text class="lost-detail-page__content">{{ detail.typeText }}</text>
           </view>
-          <view class="lost-detail-page__flex-between lost-detail-page__info-item" v-if="detail.reward_price">
+          <view
+            class="lost-detail-page__flex-between lost-detail-page__info-item"
+            v-if="detail.reward_price"
+          >
             <text class="lost-detail-page__desc">酬金</text>
-            <text class="lost-detail-page__main-text">¥{{ detail.reward_price }}</text>
+            <text class="lost-detail-page__main-text"
+              >¥{{ detail.reward_price }}</text
+            >
           </view>
         </view>
       </view>
@@ -41,9 +52,10 @@
       <view class="lost-detail-page__card">
         <text class="lost-detail-page__section-title">物品描述</text>
         <view class="lost-detail-page__divider"></view>
-        <text class="lost-detail-page__content lost-detail-page__desc-content">{{
-          detail.desc_content
-        }}</text>
+        <text
+          class="lost-detail-page__content lost-detail-page__desc-content"
+          >{{ detail.desc_content }}</text
+        >
       </view>
 
       <!-- 物品图片 -->
@@ -66,7 +78,9 @@
       <view class="lost-detail-page__card">
         <text class="lost-detail-page__section-title">联系人信息</text>
         <view class="lost-detail-page__divider"></view>
-        <view class="lost-detail-page__flex lost-detail-page__contact-container">
+        <view
+          class="lost-detail-page__flex lost-detail-page__contact-container"
+        >
           <image
             :src="detail.User?.avatar || '/static/icons/avatar.png'"
             class="lost-detail-page__user-avatar"
@@ -75,12 +89,18 @@
             <text class="lost-detail-page__content">{{
               detail.User?.nickname || "匿名用户"
             }}</text>
-            <view class="lost-detail-page__desc lost-detail-page__contact-item">{{
-              detail.contact
-                ? "联系方式：" + detail.contact
-                : "联系方式：请通过平台联系"
-            }}</view>
-            <view class="lost-detail-page__desc lost-detail-page__contact-item" v-if="detail.contact_type">
+            <view
+              class="lost-detail-page__desc lost-detail-page__contact-item"
+              >{{
+                detail.contact
+                  ? "联系方式：" + detail.contact
+                  : "联系方式：请通过平台联系"
+              }}</view
+            >
+            <view
+              class="lost-detail-page__desc lost-detail-page__contact-item"
+              v-if="detail.contact_type"
+            >
               联系类型：{{
                 detail.contact_type === "phone"
                   ? "电话"
@@ -95,7 +115,9 @@
 
       <!-- 底部操作按钮 -->
       <view class="lost-detail-page__btn-container">
-        <view class="lost-detail-page__btn" @click="contactOwner">联系发布者</view>
+        <view class="lost-detail-page__btn" @click="contactOwner"
+          >联系发布者</view
+        >
       </view>
     </view>
   </view>
@@ -192,7 +214,7 @@ const contactOwner = () => {
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .lost-detail-page {
   min-height: 100vh;
@@ -204,7 +226,7 @@ const contactOwner = () => {
     align-items: center;
     justify-content: center;
     height: 400rpx;
-    color: $text-tertiary;
+    color: $text-placeholder;
   }
 
   &__card {
@@ -318,7 +340,7 @@ const contactOwner = () => {
   }
 
   &__btn-container {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__btn {

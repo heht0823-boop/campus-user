@@ -4,26 +4,43 @@
       <!-- 商品名称 -->
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">商品名称</text>
-        <input class="secondhand-publish-page__form-input" v-model="form.name" placeholder="请输入商品名称" />
+        <input
+          class="secondhand-publish-page__form-input"
+          v-model="form.name"
+          placeholder="请输入商品名称"
+        />
       </view>
 
       <!-- 价格 -->
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">出售价格</text>
-        <input class="secondhand-publish-page__form-input" v-model="form.price" type="digit" placeholder="请输入价格" />
+        <input
+          class="secondhand-publish-page__form-input"
+          v-model="form.price"
+          type="digit"
+          placeholder="请输入价格"
+        />
       </view>
 
       <!-- 商品描述 -->
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">商品描述</text>
-        <textarea class="secondhand-publish-page__form-textarea" v-model="form.desc" placeholder="成色/使用情况/配件等" auto-height></textarea>
+        <textarea
+          class="secondhand-publish-page__form-textarea"
+          v-model="form.desc"
+          placeholder="成色/使用情况/配件等"
+          auto-height
+        ></textarea>
       </view>
 
       <!-- 上传图片 -->
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">上传图片</text>
         <view class="secondhand-publish-page__upload-box">
-          <image src="/static/icons/add.png" class="secondhand-publish-page__icon-add"></image>
+          <image
+            src="/static/icons/add.png"
+            class="secondhand-publish-page__icon-add"
+          ></image>
         </view>
       </view>
     </view>
@@ -35,33 +52,33 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref } from "vue";
 
 const form = ref({
-  name: '',
-  price: '',
-  desc: '',
-  cover: '/static/goods/default.png'
-})
+  name: "",
+  price: "",
+  desc: "",
+  cover: "/static/goods/default.png",
+});
 
 const submit = () => {
   if (!form.value.name || !form.value.price || !form.value.desc) {
-    uni.showToast({ title: '请完善信息', icon: 'none' })
-    return
+    uni.showToast({ title: "请完善信息", icon: "none" });
+    return;
   }
-  console.log('发布：', form.value)
-  uni.showToast({ title: '发布成功' })
-  setTimeout(() => uni.navigateBack(), 1500)
-}
+  console.log("发布：", form.value);
+  uni.showToast({ title: "发布成功" });
+  setTimeout(() => uni.navigateBack(), 1500);
+};
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .secondhand-publish-page {
   min-height: 100vh;
   background-color: $bg-page;
-  padding: $spacing-30 $spacing-30 0;
+  padding: $spacing-32 $spacing-32 0;
 
   &__card {
     background-color: $bg-white;
@@ -70,7 +87,7 @@ const submit = () => {
   }
 
   &__form-item {
-    margin-bottom: $spacing-30;
+    margin-bottom: $spacing-32;
 
     &:last-child {
       margin-bottom: 0;
@@ -114,7 +131,7 @@ const submit = () => {
     height: 160rpx;
     background-color: $bg-light;
     border-radius: $border-radius-lg;
-    border: $border-width dashed $text-tertiary;
+    border: $border-width dashed $text-placeholder;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -127,7 +144,7 @@ const submit = () => {
   }
 
   &__btn-wrap {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__btn {

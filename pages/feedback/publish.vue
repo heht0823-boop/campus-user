@@ -3,9 +3,9 @@
     <!-- 标题卡片 -->
     <view class="feedback-publish-page__card">
       <text class="feedback-publish-page__label">反馈标题</text>
-      <input 
-        v-model="form.title" 
-        class="feedback-publish-page__input" 
+      <input
+        v-model="form.title"
+        class="feedback-publish-page__input"
         placeholder="请输入反馈标题（1-20字）"
       />
     </view>
@@ -13,8 +13,8 @@
     <!-- 内容卡片 -->
     <view class="feedback-publish-page__card">
       <text class="feedback-publish-page__label">反馈内容</text>
-      <textarea 
-        v-model="form.content" 
+      <textarea
+        v-model="form.content"
         class="feedback-publish-page__textarea"
         placeholder="请详细描述问题或建议，我们会尽快处理"
       ></textarea>
@@ -25,61 +25,71 @@
       <text class="feedback-publish-page__label">上传图片（选填）</text>
       <view class="feedback-publish-page__upload-area">
         <view class="feedback-publish-page__upload-btn">
-          <image class="feedback-publish-page__upload-icon" src="/static/icons/addDark.png" mode="aspectFit"></image>
+          <image
+            class="feedback-publish-page__upload-icon"
+            src="/static/icons/addDark.png"
+            mode="aspectFit"
+          ></image>
         </view>
       </view>
-      <text class="feedback-publish-page__upload-hint">最多上传3张，支持jpg/png格式</text>
+      <text class="feedback-publish-page__upload-hint"
+        >最多上传3张，支持jpg/png格式</text
+      >
     </view>
 
     <!-- 提交按钮 -->
     <view class="feedback-publish-page__action">
-      <view class="feedback-publish-page__btn" @click="submitFeedback" :disabled="feedbackStore.isLoading">
-        {{ feedbackStore.isLoading ? '提交中...' : '确认提交' }}
+      <view
+        class="feedback-publish-page__btn"
+        @click="submitFeedback"
+        :disabled="feedbackStore.isLoading"
+      >
+        {{ feedbackStore.isLoading ? "提交中..." : "确认提交" }}
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useFeedbackStore } from '@/store/feedback'
+import { ref } from "vue";
+import { useFeedbackStore } from "@/store/feedback";
 
 // 表单数据
 const form = ref({
-  title: '',
-  content: '',
-  images: [] // 图片数组占位
-})
+  title: "",
+  content: "",
+  images: [], // 图片数组占位
+});
 
 // 反馈 store
-const feedbackStore = useFeedbackStore()
+const feedbackStore = useFeedbackStore();
 
 // 提交反馈
 const submitFeedback = async () => {
   if (!form.value.title.trim()) {
-    return uni.showToast({ title: '请输入反馈标题', icon: 'none' })
+    return uni.showToast({ title: "请输入反馈标题", icon: "none" });
   }
   if (!form.value.content.trim()) {
-    return uni.showToast({ title: '请输入反馈内容', icon: 'none' })
+    return uni.showToast({ title: "请输入反馈内容", icon: "none" });
   }
 
   try {
     await feedbackStore.createFeedback({
       title: form.value.title,
       content: form.value.content,
-      images: form.value.images
-    })
-    uni.showToast({ title: '提交成功' })
-    uni.navigateBack()
+      images: form.value.images,
+    });
+    uni.showToast({ title: "提交成功" });
+    uni.navigateBack();
   } catch (error) {
-    console.error('提交反馈失败:', error)
-    uni.showToast({ title: '提交失败', icon: 'none' })
+    console.error("提交反馈失败:", error);
+    uni.showToast({ title: "提交失败", icon: "none" });
   }
-}
+};
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .feedback-publish-page {
   min-height: 100vh;
@@ -113,7 +123,7 @@ const submitFeedback = async () => {
     background-color: $bg-white;
 
     &::placeholder {
-      color: $text-tertiary;
+      color: $text-placeholder;
     }
   }
 
@@ -129,7 +139,7 @@ const submitFeedback = async () => {
     resize: none;
 
     &::placeholder {
-      color: $text-tertiary;
+      color: $text-placeholder;
     }
   }
 
@@ -166,7 +176,7 @@ const submitFeedback = async () => {
   }
 
   &__action {
-    padding: $spacing-30 0;
+    padding: $spacing-32 0;
   }
 
   &__btn {

@@ -26,7 +26,9 @@
       <view class="timetable-publish-page__section-title">时间地点</view>
       <view class="timetable-publish-page__row">
         <!-- 星期选择 -->
-        <view class="timetable-publish-page__form-item timetable-publish-page__form-item--half">
+        <view
+          class="timetable-publish-page__form-item timetable-publish-page__form-item--half"
+        >
           <view class="timetable-publish-page__label">上课星期</view>
           <picker
             mode="selector"
@@ -36,14 +38,21 @@
             class="timetable-publish-page__select-box"
           >
             <view class="timetable-publish-page__select-inner">
-              <text class="timetable-publish-page__select-text">{{ selectedWeekText }}</text>
-              <image class="timetable-publish-page__icon-arrow" src="/static/icons/arrow-down.png" />
+              <text class="timetable-publish-page__select-text">{{
+                selectedWeekText
+              }}</text>
+              <image
+                class="timetable-publish-page__icon-arrow"
+                src="/static/icons/arrow-down.png"
+              />
             </view>
           </picker>
         </view>
 
         <!-- 节次选择 -->
-        <view class="timetable-publish-page__form-item timetable-publish-page__form-item--half">
+        <view
+          class="timetable-publish-page__form-item timetable-publish-page__form-item--half"
+        >
           <view class="timetable-publish-page__label">上课节次</view>
           <picker
             mode="selector"
@@ -53,8 +62,13 @@
             class="timetable-publish-page__select-box"
           >
             <view class="timetable-publish-page__select-inner">
-              <text class="timetable-publish-page__select-text">{{ selectedSectionText }}节</text>
-              <image class="timetable-publish-page__icon-arrow" src="/static/icons/arrow-down.png" />
+              <text class="timetable-publish-page__select-text"
+                >{{ selectedSectionText }}节</text
+              >
+              <image
+                class="timetable-publish-page__icon-arrow"
+                src="/static/icons/arrow-down.png"
+              />
             </view>
           </picker>
         </view>
@@ -62,7 +76,9 @@
 
       <view class="timetable-publish-page__row">
         <!-- 开始时间 -->
-        <view class="timetable-publish-page__form-item timetable-publish-page__form-item--half">
+        <view
+          class="timetable-publish-page__form-item timetable-publish-page__form-item--half"
+        >
           <view class="timetable-publish-page__label">开始时间</view>
           <input
             class="timetable-publish-page__input"
@@ -72,7 +88,9 @@
         </view>
 
         <!-- 结束时间 -->
-        <view class="timetable-publish-page__form-item timetable-publish-page__form-item--half">
+        <view
+          class="timetable-publish-page__form-item timetable-publish-page__form-item--half"
+        >
           <view class="timetable-publish-page__label">结束时间</view>
           <input
             class="timetable-publish-page__input"
@@ -104,7 +122,10 @@
             <text class="timetable-publish-page__select-text">{{
               timetableStore.currentSemester || "选择学期"
             }}</text>
-            <image class="timetable-publish-page__icon-arrow" src="/static/icons/arrow-down.png" />
+            <image
+              class="timetable-publish-page__icon-arrow"
+              src="/static/icons/arrow-down.png"
+            />
           </view>
         </picker>
       </view>
@@ -113,8 +134,13 @@
     <!-- 周次选择 -->
     <view class="timetable-publish-page__card">
       <view class="timetable-publish-page__section-header">
-        <view class="timetable-publish-page__section-title">周次选择（多选）</view>
-        <view class="timetable-publish-page__quick-btn" @click="toggleSelectAll">
+        <view class="timetable-publish-page__section-title"
+          >周次选择（多选）</view
+        >
+        <view
+          class="timetable-publish-page__quick-btn"
+          @click="toggleSelectAll"
+        >
           <text class="timetable-publish-page__text-tip">快速全选</text>
         </view>
       </view>
@@ -123,7 +149,10 @@
           v-for="week in weekList"
           :key="week"
           class="timetable-publish-page__week-item"
-          :class="{ 'timetable-publish-page__week-item--active': selectedWeeks.includes(week) }"
+          :class="{
+            'timetable-publish-page__week-item--active':
+              selectedWeeks.includes(week),
+          }"
           @click="toggleWeek(week)"
         >
           <text class="timetable-publish-page__week-num">{{ week }}</text>
@@ -139,7 +168,9 @@
 
     <!-- 提交按钮 -->
     <view class="timetable-publish-page__submit-box">
-      <view class="timetable-publish-page__btn" @click="handleSubmit">立即提交并同步</view>
+      <view class="timetable-publish-page__btn" @click="handleSubmit"
+        >立即提交并同步</view
+      >
     </view>
   </view>
 </template>
@@ -328,7 +359,7 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .timetable-publish-page {
   min-height: 100vh;
@@ -348,7 +379,7 @@ onMounted(async () => {
     color: $text-primary;
     position: relative;
     padding-left: $spacing-20;
-    margin-bottom: $spacing-20;
+    margin-bottom: $spacing-32;
 
     &::before {
       content: "";
@@ -371,7 +402,7 @@ onMounted(async () => {
 
   &__quick-btn {
     background: rgba($primary, 0.1);
-    padding: $spacing-10 $spacing-20;
+    padding: $spacing-12 $spacing-20;
     border-radius: 30rpx;
   }
 
@@ -382,7 +413,7 @@ onMounted(async () => {
 
   &__form-item {
     flex: 1;
-    margin-bottom: $spacing-30;
+    margin-bottom: $spacing-32;
 
     &:last-child {
       margin-bottom: 0;
@@ -444,7 +475,7 @@ onMounted(async () => {
   &__week-grid {
     display: flex;
     flex-wrap: wrap;
-    margin: 0 -$spacing-10;
+    margin: 0 -$spacing-12;
   }
 
   &__week-item {
@@ -457,7 +488,7 @@ onMounted(async () => {
     border-radius: $border-radius-lg;
     height: 120rpx;
     color: $text-primary;
-    margin: $spacing-10;
+    margin: $spacing-12;
 
     &--active {
       background: $primary;
@@ -487,7 +518,7 @@ onMounted(async () => {
   }
 
   &__submit-box {
-    padding: $spacing-30;
+    padding: $spacing-32;
   }
 
   &__btn {

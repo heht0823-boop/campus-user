@@ -102,7 +102,7 @@ const fetchDetail = async (id) => {
   &__card {
     background-color: $bg-white;
     border-radius: $border-radius-lg;
-    padding: $spacing-30;
+    padding: $spacing-32;
     margin-bottom: $spacing-20;
 
     &:last-child {

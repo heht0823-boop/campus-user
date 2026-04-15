@@ -4,11 +4,13 @@
     <view class="life-publish-page__card">
       <view class="life-publish-page__title">选择发布类型</view>
       <view class="life-publish-page__type-tabs">
-        <view 
-          v-for="(type, index) in typeList" 
+        <view
+          v-for="(type, index) in typeList"
           :key="index"
           class="life-publish-page__type-tab"
-          :class="{ 'life-publish-page__type-tab--active': activeType === index }"
+          :class="{
+            'life-publish-page__type-tab--active': activeType === index,
+          }"
           @click="activeType = index"
         >
           <!-- 图标占位，去 iconfont 替换 -->
@@ -23,9 +25,9 @@
       <!-- 标题 -->
       <view class="life-publish-page__form-item">
         <view class="life-publish-page__title">标题</view>
-        <input 
-          class="life-publish-page__input" 
-          v-model="form.title" 
+        <input
+          class="life-publish-page__input"
+          v-model="form.title"
           placeholder="请输入标题..."
         />
       </view>
@@ -33,9 +35,9 @@
       <!-- 描述 -->
       <view class="life-publish-page__form-item">
         <view class="life-publish-page__title">详情描述</view>
-        <textarea 
-          class="life-publish-page__textarea" 
-          v-model="form.desc" 
+        <textarea
+          class="life-publish-page__textarea"
+          v-model="form.desc"
           placeholder="请详细描述..."
           auto-height
         ></textarea>
@@ -44,9 +46,9 @@
       <!-- 地点 → 改为输入框 -->
       <view class="life-publish-page__form-item">
         <view class="life-publish-page__title">地点</view>
-        <input 
-          class="life-publish-page__input" 
-          v-model="form.location" 
+        <input
+          class="life-publish-page__input"
+          v-model="form.location"
           placeholder="请输入地点，例如：一教、宿舍、食堂..."
         />
       </view>
@@ -58,21 +60,28 @@
           <text class="life-publish-page__tip">{{ form.images.length }}/3</text>
         </view>
         <view class="life-publish-page__image-list">
-          <view 
-            v-for="(img, index) in form.images" 
+          <view
+            v-for="(img, index) in form.images"
             :key="index"
             class="life-publish-page__image-item"
           >
             <image :src="img" class="life-publish-page__upload-img"></image>
-            <view class="life-publish-page__delete-btn" @click="removeImage(index)">×</view>
+            <view
+              class="life-publish-page__delete-btn"
+              @click="removeImage(index)"
+              >×</view
+            >
           </view>
 
-          <view 
-            v-if="form.images.length < 3" 
+          <view
+            v-if="form.images.length < 3"
             class="life-publish-page__image-item life-publish-page__add-btn"
             @click="chooseImage"
           >
-            <image src="/static/icons/addDark.png" class="life-publish-page__add-icon"></image>
+            <image
+              src="/static/icons/addDark.png"
+              class="life-publish-page__add-icon"
+            ></image>
           </view>
         </view>
       </view>
@@ -85,48 +94,50 @@
 
     <!-- 发布按钮 -->
     <view class="life-publish-page__publish-btn">
-      <button class="life-publish-page__btn" @click="handlePublish">立即发布</button>
+      <button class="life-publish-page__btn" @click="handlePublish">
+        立即发布
+      </button>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref } from "vue";
 
 // 发布类型（你要的 4 个）
 const typeList = ref([
-  { name: '失物招领', icon: '/static/icons/functionIcon/失物招领.png' },
-  { name: '校园跑腿', icon: '/static/icons/functionIcon/跑腿代办.png' },
-  { name: '二手交易', icon: '/static/icons/functionIcon/二手交易.png' },
-  { name: '其他', icon: '/static/icons/functionIcon/其他.png' }
-])
-const activeType = ref(0)
+  { name: "失物招领", icon: "/static/icons/functionIcon/失物招领.png" },
+  { name: "校园跑腿", icon: "/static/icons/functionIcon/跑腿代办.png" },
+  { name: "二手交易", icon: "/static/icons/functionIcon/二手交易.png" },
+  { name: "其他", icon: "/static/icons/functionIcon/其他.png" },
+]);
+const activeType = ref(0);
 
 // 表单数据
 const form = ref({
-  title: '',
-  desc: '',
-  location: '',
+  title: "",
+  desc: "",
+  location: "",
   images: [],
-  contact: '',
-  price: ''
-})
+  contact: "",
+  price: "",
+});
 
 // 选择图片
 const chooseImage = () => {
   uni.chooseImage({
     count: 3 - form.value.images.length,
-    sizeType: ['compressed'],
+    sizeType: ["compressed"],
     success: (res) => {
-      form.value.images.push(...res.tempFilePaths)
-    }
-  })
-}
+      form.value.images.push(...res.tempFilePaths);
+    },
+  });
+};
 
 // 删除图片
 const removeImage = (index) => {
-  form.value.images.splice(index, 1)
-}
+  form.value.images.splice(index, 1);
+};
 
 // 发布
 const handlePublish = () => {
@@ -138,26 +149,26 @@ const handlePublish = () => {
   //   uni.showToast({ title: '请输入详情', icon: 'none' })
   //   return
   // }
-  if(typeList.value[activeType.value].name==='校园跑腿'){
-	   uni.navigateTo({
-	   	url:'/pages/life/runConfirm'
-	  })
+  if (typeList.value[activeType.value].name === "校园跑腿") {
+    uni.navigateTo({
+      url: "/pages/life/runConfirm",
+    });
   }
-  if(typeList.value[activeType.value].name==='二手交易'){
-	  uni.navigateTo({
-	   	url:'/pages/life/goodsConfirm'
-	  })
+  if (typeList.value[activeType.value].name === "二手交易") {
+    uni.navigateTo({
+      url: "/pages/life/goodsConfirm",
+    });
   }
- uni.showToast({
-  	title:'发布成功',
-	icon:'none',
-	duration:1500
- })
-}
+  uni.showToast({
+    title: "发布成功",
+    icon: "none",
+    duration: 1500,
+  });
+};
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .life-publish-page {
   min-height: 100vh;
@@ -219,7 +230,7 @@ const handlePublish = () => {
 
   &__form-item {
     width: 100%;
-    margin-top: $spacing-30;
+    margin-top: $spacing-32;
   }
 
   &__input {
@@ -252,7 +263,7 @@ const handlePublish = () => {
 
   &__tip {
     font-size: $font-size-xs;
-    color: $text-tertiary;
+    color: $text-placeholder;
   }
 
   &__image-list {
@@ -285,7 +296,7 @@ const handlePublish = () => {
     right: -10rpx;
     width: 36rpx;
     height: 36rpx;
-    background: rgba(0,0,0,0.6);
+    background: rgba(0, 0, 0, 0.6);
     border-radius: 50%;
     color: $text-white;
     text-align: center;
@@ -312,13 +323,13 @@ const handlePublish = () => {
     line-height: 1.5;
     padding: 0 $spacing-24;
     font-size: $font-size-xs;
-    color: $text-tertiary;
-    margin-top: $spacing-30;
+    color: $text-placeholder;
+    margin-top: $spacing-32;
   }
 
   &__publish-btn {
     padding: 0 $spacing-24;
-    margin-top: $spacing-30;
+    margin-top: $spacing-32;
   }
 
   &__btn {
