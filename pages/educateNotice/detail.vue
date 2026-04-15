@@ -1,33 +1,41 @@
 <template>
-  <view class="page-container">
+  <view class="educate-notice-detail-page">
     <!-- 公告标题 -->
-    <view class="card">
-      <text class="text-title" style="font-size: 36rpx; font-weight: bold">{{
-        detail.title
-      }}</text>
-      <view class="flex mt-20">
-        <text class="text-tip">发布时间：{{ detail.time }}</text>
+    <view class="educate-notice-detail-page__card">
+      <text class="educate-notice-detail-page__title">{{ detail.title }}</text>
+      <view class="educate-notice-detail-page__time">
+        <text class="educate-notice-detail-page__time-text"
+          >发布时间：{{ detail.time }}</text
+        >
       </view>
     </view>
 
     <!-- 公告内容 -->
-    <view class="card mt-20">
-      <text class="text-content" style="line-height: 1.8">{{
+    <view class="educate-notice-detail-page__card">
+      <text class="educate-notice-detail-page__content">{{
         detail.content
       }}</text>
     </view>
 
     <!-- 附件（如果有） -->
-    <view class="card mt-20" v-if="detail.attachments?.length > 0">
-      <text class="text-title">附件</text>
-      <view class="divider mt-20"></view>
+    <view
+      class="educate-notice-detail-page__card"
+      v-if="detail.attachments?.length > 0"
+    >
+      <text class="educate-notice-detail-page__section-title">附件</text>
+      <view class="educate-notice-detail-page__divider"></view>
       <view
         v-for="(item, index) in detail.attachments"
         :key="index"
-        class="attachment-item mt-20"
+        class="educate-notice-detail-page__attachment-item"
       >
-        <image src="/static/icons/file.png" class="file-icon"></image>
-        <text class="text-desc ml-20">{{ item.name }}</text>
+        <image
+          src="/static/icons/file.png"
+          class="educate-notice-detail-page__file-icon"
+        ></image>
+        <text class="educate-notice-detail-page__file-name">{{
+          item.name
+        }}</text>
       </view>
     </view>
   </view>
@@ -83,66 +91,81 @@ const fetchDetail = async (id) => {
 };
 </script>
 
-<style lang="scss" scoped>
-.page-container {
-  padding: 20rpx;
-}
+<style scoped lang="scss">
+@import "@/styles/variables.scss";
 
-.card {
-  background: #fff;
-  border-radius: 12rpx;
-  padding: 30rpx;
-}
+.educate-notice-detail-page {
+  min-height: 100vh;
+  background-color: $bg-page;
+  padding: $spacing-20;
 
-.mt-20 {
-  margin-top: 20rpx;
-}
+  &__card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    padding: $spacing-30;
+    margin-bottom: $spacing-20;
 
-.flex {
-  display: flex;
-}
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
 
-.text-title {
-  font-size: 32rpx;
-  color: #333;
-}
+  &__title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    display: block;
+  }
 
-.text-content {
-  font-size: 28rpx;
-  color: #333;
-  line-height: 1.6;
-}
+  &__time {
+    margin-top: $spacing-20;
+  }
 
-.text-tip {
-  font-size: 24rpx;
-  color: #999;
-}
+  &__time-text {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
 
-.text-desc {
-  font-size: 28rpx;
-  color: #666;
-}
+  &__content {
+    font-size: $font-size-base;
+    color: $text-primary;
+    line-height: 1.8;
+    display: block;
+  }
 
-.divider {
-  height: 1rpx;
-  background: #f0f0f0;
-  margin: 20rpx 0;
-}
+  &__section-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    color: $text-primary;
+    display: block;
+  }
 
-.attachment-item {
-  display: flex;
-  align-items: center;
-  padding: 20rpx;
-  background: #f5f5f5;
-  border-radius: 8rpx;
-}
+  &__divider {
+    height: $border-width;
+    background-color: $border-light;
+    margin: $spacing-20 0;
+  }
 
-.file-icon {
-  width: 40rpx;
-  height: 40rpx;
-}
+  &__attachment-item {
+    display: flex;
+    align-items: center;
+    padding: $spacing-20;
+    background-color: $bg-light;
+    border-radius: $border-radius-md;
+    margin-top: $spacing-20;
+  }
 
-.ml-20 {
-  margin-left: 20rpx;
+  &__file-icon {
+    width: 40rpx;
+    height: 40rpx;
+    flex-shrink: 0;
+  }
+
+  &__file-name {
+    font-size: $font-size-base;
+    color: $text-secondary;
+    margin-left: $spacing-20;
+    flex: 1;
+  }
 }
 </style>

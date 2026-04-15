@@ -8,7 +8,10 @@
         @click="switchTab(0)"
       >
         <text class="feedback-page__tab-text">全部反馈</text>
-        <view v-if="activeTab === 0" class="feedback-page__tab-indicator"></view>
+        <view
+          v-if="activeTab === 0"
+          class="feedback-page__tab-indicator"
+        ></view>
       </view>
       <view
         class="feedback-page__tab-item"
@@ -16,7 +19,10 @@
         @click="switchTab(1)"
       >
         <text class="feedback-page__tab-text">我的反馈</text>
-        <view v-if="activeTab === 1" class="feedback-page__tab-indicator"></view>
+        <view
+          v-if="activeTab === 1"
+          class="feedback-page__tab-indicator"
+        ></view>
       </view>
     </view>
 
@@ -33,22 +39,30 @@
         class="feedback-page__feedback-item"
         @click="goDetail(item.id)"
       >
-        <view class="feedback-page__feedback-header">
-          <text class="feedback-page__feedback-title">{{ item.title }}</text>
-          <text 
-            :class="item.status === 'replied' ? 'feedback-page__status--replied' : 'feedback-page__status--pending'"
+        <view class="feedback-page__item-header">
+          <text class="feedback-page__item-title">{{ item.title }}</text>
+          <text
+            :class="
+              item.status === 'replied'
+                ? 'feedback-page__status-replied'
+                : 'feedback-page__status-pending'
+            "
           >
             {{ item.status === "replied" ? "已回复" : "待处理" }}
           </text>
         </view>
-        <text class="feedback-page__feedback-content">{{ item.content }}</text>
-        <view class="feedback-page__feedback-footer">
-          <text class="feedback-page__feedback-time">{{ item.created_at || item.time }}</text>
-          <text class="feedback-page__feedback-action">点击查看详情</text>
+        <text class="feedback-page__item-content">{{ item.content }}</text>
+        <view class="feedback-page__item-footer">
+          <text class="feedback-page__item-time">{{
+            item.created_at || item.time
+          }}</text>
+          <text class="feedback-page__item-action">点击查看详情</text>
         </view>
       </view>
-      <!-- 空数据 -->
-      <empty v-if="feedbackStore.feedbackList.length === 0" text="暂无公开反馈" />
+      <empty
+        v-if="feedbackStore.feedbackList.length === 0"
+        content="暂无公开反馈"
+      />
     </view>
 
     <!-- 我的反馈列表 -->
@@ -59,27 +73,35 @@
         class="feedback-page__feedback-item"
         @click="goDetail(item.id)"
       >
-        <view class="feedback-page__feedback-header">
-          <text class="feedback-page__feedback-title">{{ item.title }}</text>
-          <text 
-            :class="item.status === 'replied' ? 'feedback-page__status--replied' : 'feedback-page__status--pending'"
+        <view class="feedback-page__item-header">
+          <text class="feedback-page__item-title">{{ item.title }}</text>
+          <text
+            :class="
+              item.status === 'replied'
+                ? 'feedback-page__status-replied'
+                : 'feedback-page__status-pending'
+            "
           >
             {{ item.status === "replied" ? "已回复" : "待处理" }}
           </text>
         </view>
-        <text class="feedback-page__feedback-content">{{ item.content }}</text>
-        <view class="feedback-page__feedback-footer">
-          <text class="feedback-page__feedback-time">{{ item.created_at || item.time }}</text>
-          <text class="feedback-page__feedback-action">点击查看详情</text>
+        <text class="feedback-page__item-content">{{ item.content }}</text>
+        <view class="feedback-page__item-footer">
+          <text class="feedback-page__item-time">{{
+            item.created_at || item.time
+          }}</text>
+          <text class="feedback-page__item-action">点击查看详情</text>
         </view>
       </view>
-      <!-- 空数据 -->
-      <empty v-if="feedbackStore.myFeedbackList.length === 0" text="你还未提交任何反馈" />
+      <empty
+        v-if="feedbackStore.myFeedbackList.length === 0"
+        content="你还未提交任何反馈"
+      />
     </view>
 
-    <!-- 固定提交按钮（悬浮底部） -->
+    <!-- 固定提交按钮 -->
     <view class="feedback-page__action">
-      <view class="feedback-page__btn" @click="goPublish">
+      <view class="feedback-page__submit-btn" @click="goPublish">
         <text>提交反馈</text>
       </view>
     </view>
@@ -91,13 +113,9 @@ import { ref, onMounted } from "vue";
 import empty from "@/components/empty.vue";
 import { useFeedbackStore } from "@/store/feedback";
 
-// 顶部标签激活状态
 const activeTab = ref(0);
-
-// 反馈 store
 const feedbackStore = useFeedbackStore();
 
-// 切换标签
 const switchTab = async (tab) => {
   activeTab.value = tab;
   if (tab === 0) {
@@ -107,17 +125,14 @@ const switchTab = async (tab) => {
   }
 };
 
-// 跳转详情页
 const goDetail = (id) => {
   uni.navigateTo({ url: `/pages/feedback/detail?id=${id}` });
 };
 
-// 跳转提交页
 const goPublish = () => {
   uni.navigateTo({ url: "/pages/feedback/publish" });
 };
 
-// 页面加载时获取数据
 onMounted(async () => {
   try {
     await feedbackStore.fetchFeedbackList();
@@ -151,20 +166,18 @@ onMounted(async () => {
     align-items: center;
     padding: $spacing-20 0;
     position: relative;
-    transition: $transition-base;
-
-    &--active {
-      .feedback-page__tab-text {
-        color: $primary;
-        font-weight: $font-weight-medium;
-      }
-    }
   }
 
   &__tab-text {
-    font-size: $font-size-base;
+    font-size: $font-size-sm;
     color: $text-secondary;
-    transition: $transition-base;
+  }
+
+  &__tab-item--active {
+    .feedback-page__tab-text {
+      color: $primary;
+      font-weight: $font-weight-medium;
+    }
   }
 
   &__tab-indicator {
@@ -173,21 +186,21 @@ onMounted(async () => {
     left: 50%;
     transform: translateX(-50%);
     width: 40rpx;
-    height: 4rpx;
+    height: 6rpx;
     background-color: $primary;
-    border-radius: $border-radius-full;
+    border-radius: 3rpx;
   }
 
   &__loading {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: $spacing-160;
+    height: 400rpx;
     color: $text-secondary;
   }
 
   &__loading-text {
-    font-size: $font-size-base;
+    font-size: $font-size-sm;
   }
 
   &__content {
@@ -207,56 +220,64 @@ onMounted(async () => {
     }
   }
 
-  &__feedback-header {
+  &__item-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     margin-bottom: $spacing-20;
   }
 
-  &__feedback-title {
-    font-size: $font-size-base;
+  &__item-title {
+    font-size: $font-size-sm;
     font-weight: $font-weight-medium;
     color: $primary;
     flex: 1;
     margin-right: $spacing-16;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  &__status--replied {
-    font-size: $font-size-sm;
+  &__status-replied {
+    font-size: $font-size-xs;
     padding: $spacing-8 $spacing-16;
     background-color: rgba($primary, 0.1);
     color: $primary;
     border-radius: $border-radius-full;
   }
 
-  &__status--pending {
-    font-size: $font-size-sm;
+  &__status-pending {
+    font-size: $font-size-xs;
     padding: $spacing-8 $spacing-16;
-    background-color: $bg-gray;
+    background-color: $bg-light;
     color: $text-secondary;
     border-radius: $border-radius-full;
   }
 
-  &__feedback-content {
-    font-size: $font-size-sm;
+  &__item-content {
+    font-size: $font-size-xs;
     color: $text-secondary;
     margin-bottom: $spacing-20;
-    line-height: $line-height-base;
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 
-  &__feedback-footer {
+  &__item-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
 
-  &__feedback-time {
+  &__item-time {
     font-size: $font-size-xs;
     color: $text-secondary;
   }
 
-  &__feedback-action {
+  &__item-action {
     font-size: $font-size-xs;
     color: $text-secondary;
   }
@@ -266,16 +287,16 @@ onMounted(async () => {
     bottom: 120rpx;
     left: 0;
     right: 0;
-    padding: $spacing-30;
-    background-color: $bg-gray;
+    padding: $spacing-24;
+    background-color: $bg-light;
   }
 
-  &__btn {
+  &__submit-btn {
     background-color: $primary;
     color: $text-white;
-    border-radius: $border-radius-xl;
+    border-radius: $border-radius-lg;
     padding: $spacing-24;
-    font-size: $font-size-base;
+    font-size: $font-size-sm;
     font-weight: $font-weight-medium;
     text-align: center;
     transition: $transition-base;

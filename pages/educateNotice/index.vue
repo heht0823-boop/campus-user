@@ -1,82 +1,59 @@
 <template>
-  <view class="educate-notice-page">
+  <view class="page-container">
     <!-- 顶部标签栏 -->
-    <view class="educate-notice-page__tab-header">
+    <view class="tab-header">
       <view
-        class="educate-notice-page__tab-item"
-        :class="{ 'educate-notice-page__tab-item--active': activeTab === item.key }"
+        class="tab-item"
+        :class="activeTab === item.key ? 'active' : ''"
         v-for="item in tabs"
         :key="item.key"
         @click="switchTab(item.key)"
       >
-        {{ item.label }}
-        <view
-          v-if="activeTab === item.key"
-          class="educate-notice-page__tab-indicator"
-        ></view>
+        <text class="tab-text">{{ item.label }}</text>
+        <view v-if="activeTab === item.key" class="tab-indicator"></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view
-      v-if="eduStore.isLoading"
-      class="educate-notice-page__loading"
-    >
-      <text class="educate-notice-page__loading-text">加载中...</text>
+    <view v-if="eduStore.isLoading" class="loading-wrap">
+      <text class="loading-text">加载中...</text>
     </view>
 
     <!-- 公告列表 -->
-    <view v-else-if="activeTab === 'notice'" class="educate-notice-page__content">
+    <view v-else-if="activeTab === 'notice'" class="content-wrap">
       <view
-        class="educate-notice-page__notice-item"
+        class="notice-item"
         v-for="(item, index) in eduStore.noticeList"
         :key="item.id || index"
         @click="toDetail(item.id)"
       >
-        <view class="educate-notice-page__notice-content">
-          <view class="educate-notice-page__notice-title">{{
-            item.title
-          }}</view>
-          <view class="educate-notice-page__notice-time">{{
-            item.created_at || item.date
-          }}</view>
+        <view class="notice-content">
+          <text class="notice-title">{{ item.title }}</text>
+          <text class="notice-time">{{ item.created_at || item.date }}</text>
         </view>
-        <view
-          class="educate-notice-page__notice-badge"
-          v-if="item.is_read === 0"
-        >未读</view>
+        <text class="notice-badge" v-if="item.is_read === 0">未读</text>
       </view>
       <empty
         v-if="(eduStore.noticeList || []).length === 0"
         content="暂无公告"
-        class="educate-notice-page__empty"
+        class="empty-wrap"
       />
     </view>
 
     <!-- 选课 -->
-    <view v-else-if="activeTab === 'course'" class="educate-notice-page__content">
+    <view v-else-if="activeTab === 'course'" class="content-wrap">
       <view
-        class="educate-notice-page__course-item"
+        class="course-item"
         v-for="(item, index) in eduStore.courseList || []"
         :key="item.id || index"
       >
-        <view class="educate-notice-page__course-content">
-          <view class="educate-notice-page__course-name">{{
-            item.course_name || item.name
-          }}</view>
-          <view class="educate-notice-page__course-info"
-            >{{ item.teacher }}｜{{ item.course_time || item.time }}｜{{
-              item.credit
-            }}学分</view
-          >
+        <view class="course-content">
+          <text class="course-name">{{ item.course_name || item.name }}</text>
+          <text class="course-info">{{ item.teacher }}｜{{ item.course_time || item.time }}｜{{ item.credit }}学分</text>
         </view>
         <view
-          class="educate-notice-page__course-btn"
-          :class="
-            item.is_selected
-              ? 'educate-notice-page__course-btn--selected'
-              : 'educate-notice-page__course-btn--select'
-          "
+          class="course-btn"
+          :class="item.is_selected ? 'btn-selected' : 'btn-select'"
           @click="selectCourse(item.id)"
         >
           {{ item.is_selected ? "已选" : "选课" }}
@@ -85,51 +62,43 @@
       <empty
         v-if="(eduStore.courseList || []).length === 0"
         content="暂无课程"
-        class="educate-notice-page__empty"
+        class="empty-wrap"
       />
     </view>
 
     <!-- 评教 -->
-    <view v-else-if="activeTab === 'evaluate'" class="educate-notice-page__content">
+    <view v-else-if="activeTab === 'evaluate'" class="content-wrap">
       <view
-        class="educate-notice-page__evaluate-item"
+        class="evaluate-item"
         v-for="(item, index) in evaluateList || []"
         :key="item.id || index"
       >
-        <view class="educate-notice-page__evaluate-content">
-          <view class="educate-notice-page__evaluate-course">{{
-            item.course_name || item.courseName
-          }}</view>
-          <view class="educate-notice-page__evaluate-teacher">{{ item.teacher }}</view>
+        <view class="evaluate-content">
+          <text class="evaluate-course">{{ item.course_name || item.courseName }}</text>
+          <text class="evaluate-teacher">{{ item.teacher }}</text>
         </view>
         <view
-          class="educate-notice-page__evaluate-btn"
-          :class="
-            item.is_evaluated
-              ? 'educate-notice-page__evaluate-btn--evaluated'
-              : 'educate-notice-page__evaluate-btn--evaluate'
-          "
+          class="evaluate-btn"
+          :class="item.is_evaluated ? 'btn-evaluated' : 'btn-evaluate'"
           @click="toEvaluate(item.id)"
         >
           {{ item.is_evaluated ? "已评教" : "去评教" }}
         </view>
       </view>
-      <empty v-if="(evaluateList || []).length === 0" content="暂无评教任务" class="educate-notice-page__empty" />
+      <empty v-if="(evaluateList || []).length === 0" content="暂无评教任务" class="empty-wrap" />
     </view>
 
     <!-- 通知 -->
-    <view v-else-if="activeTab === 'notify'" class="educate-notice-page__content">
+    <view v-else-if="activeTab === 'notify'" class="content-wrap">
       <view
-        class="educate-notice-page__notify-item"
+        class="notify-item"
         v-for="(item, index) in notifyList || []"
         :key="item.id || index"
       >
-        <view class="educate-notice-page__notify-title">{{ item.title }}</view>
-        <view class="educate-notice-page__notify-time">{{
-          item.created_at || item.date
-        }}</view>
+        <text class="notify-title">{{ item.title }}</text>
+        <text class="notify-time">{{ item.created_at || item.date }}</text>
       </view>
-      <empty v-if="(notifyList || []).length === 0" content="暂无通知" class="educate-notice-page__empty" />
+      <empty v-if="(notifyList || []).length === 0" content="暂无通知" class="empty-wrap" />
     </view>
   </view>
 </template>
@@ -147,14 +116,11 @@ const tabs = ref([
 ]);
 const activeTab = ref("notice");
 
-// 教育 store
 const eduStore = useEduStore();
 
-// 评教和通知列表（暂时使用模拟数据，后续可添加对应接口）
 const evaluateList = ref([]);
 const notifyList = ref([]);
 
-// 切换标签
 const switchTab = async (key) => {
   activeTab.value = key;
   if (key === "notice") {
@@ -164,28 +130,24 @@ const switchTab = async (key) => {
   }
 };
 
-// 跳转公告详情
 const toDetail = (id) => {
   uni.navigateTo({
     url: `/pages/educateNotice/noticeDetail?id=${id}`,
   });
 };
 
-// 跳转课程详情
 const selectCourse = (id) => {
   uni.navigateTo({
     url: `/pages/educateNotice/courseDetail?id=${id}`,
   });
 };
 
-// 跳转评教页面
 const toEvaluate = (id) => {
   uni.navigateTo({
     url: `/pages/educateNotice/evaluate?id=${id}`,
   });
 };
 
-// 页面加载时获取数据
 onMounted(async () => {
   try {
     await eduStore.fetchNoticeList();
@@ -195,226 +157,240 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss" scoped>
-@import "@/styles/variables.scss";
-
-.educate-notice-page {
+<style scoped>
+.page-container {
   min-height: 100vh;
-  background-color: $bg-page;
+  background-color: #f8fafc;
   padding-bottom: 96rpx;
+}
 
-  &__tab-header {
-    display: flex;
-    background-color: $bg-white;
-    border-bottom: $border-width solid $border-light;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
+.tab-header {
+  display: flex;
+  background-color: #fff;
+  border-bottom: 1rpx solid #f0f9ff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
 
-  &__tab-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: $spacing-20 0;
-    position: relative;
-    min-width: 25%;
-    transition: $transition-base;
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 0;
+  position: relative;
+  min-width: 25%;
+}
 
-    &--active {
-      color: $text-primary;
-      font-weight: $font-weight-medium;
-    }
-  }
+.tab-item.active {
+  color: #333;
+  font-weight: 500;
+}
 
-  &__tab-indicator {
-    width: 40rpx;
-    height: 4rpx;
-    background-color: $primary;
-    border-radius: 2rpx;
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-  }
+.tab-text {
+  font-size: 28rpx;
+  color: #666;
+}
 
-  &__loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: $spacing-160;
-    color: $text-secondary;
-    opacity: 0.8;
-  }
+.tab-item.active .tab-text {
+  color: #64b5f6;
+  font-weight: 500;
+}
 
-  &__loading-text {
-    font-size: $font-size-base;
-  }
+.tab-indicator {
+  width: 40rpx;
+  height: 6rpx;
+  background-color: #64b5f6;
+  border-radius: 3rpx;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  margin-left: -20rpx;
+}
 
-  &__content {
-    padding: $spacing-20 $spacing-24;
-  }
+.loading-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+  color: #999;
+  opacity: 0.8;
+}
 
-  &__notice-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: $spacing-24;
-    border-bottom: $border-width solid $border-light;
-    transition: $transition-base;
+.loading-text {
+  font-size: 28rpx;
+}
 
-    &:active {
-      opacity: 0.7;
-    }
-  }
+.content-wrap {
+  padding: 20rpx 24rpx;
+}
 
-  &__notice-content {
-    flex: 1;
-  }
+.notice-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1rpx solid #f0f9ff;
+}
 
-  &__notice-title {
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    color: $primary;
-    margin-bottom: $spacing-12;
-  }
+.notice-item:active {
+  opacity: 0.7;
+}
 
-  &__notice-time {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-  }
+.notice-content {
+  flex: 1;
+}
 
-  &__notice-badge {
-    padding: $spacing-8 $spacing-16;
-    background-color: rgba($primary, 0.1);
-    color: $primary;
-    font-size: $font-size-sm;
-    border-radius: $border-radius-full;
-  }
+.notice-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #64b5f6;
+  display: block;
+  margin-bottom: 12rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  &__course-item {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
-    padding: $spacing-24;
-    margin-bottom: $spacing-16;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+.notice-time {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+}
 
-  &__course-content {
-    flex: 1;
-  }
+.notice-badge {
+  padding: 8rpx 16rpx;
+  background-color: rgba(100, 181, 246, 0.1);
+  color: #64b5f6;
+  font-size: 24rpx;
+  border-radius: 32rpx;
+}
 
-  &__course-name {
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    color: $primary;
-    margin-bottom: $spacing-12;
-  }
+.course-item {
+  background-color: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(100, 181, 246, 0.1);
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-  &__course-info {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-  }
+.course-content {
+  flex: 1;
+}
 
-  &__course-btn {
-    padding: $spacing-12 $spacing-20;
-    border-radius: $border-radius-lg;
-    font-size: $font-size-sm;
-    font-weight: $font-weight-medium;
-    transition: $transition-base;
+.course-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #64b5f6;
+  display: block;
+  margin-bottom: 12rpx;
+}
 
-    &:active {
-      opacity: 0.8;
-    }
+.course-info {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+}
 
-    &--selected {
-      background-color: $bg-gray;
-      color: $text-regular;
-    }
+.course-btn {
+  padding: 12rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
 
-    &--select {
-      background-color: $primary;
-      color: $text-white;
-    }
-  }
+.course-btn:active {
+  opacity: 0.8;
+}
 
-  &__evaluate-item {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
-    padding: $spacing-24;
-    margin-bottom: $spacing-16;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+.btn-selected {
+  background-color: #f5f5f5;
+  color: #666;
+}
 
-  &__evaluate-content {
-    flex: 1;
-  }
+.btn-select {
+  background-color: #64b5f6;
+  color: #fff;
+}
 
-  &__evaluate-course {
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    color: $primary;
-    margin-bottom: $spacing-12;
-  }
+.evaluate-item {
+  background-color: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(100, 181, 246, 0.1);
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-  &__evaluate-teacher {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-  }
+.evaluate-content {
+  flex: 1;
+}
 
-  &__evaluate-btn {
-    padding: $spacing-12 $spacing-20;
-    border-radius: $border-radius-lg;
-    font-size: $font-size-sm;
-    font-weight: $font-weight-medium;
-    transition: $transition-base;
+.evaluate-course {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #64b5f6;
+  display: block;
+  margin-bottom: 12rpx;
+}
 
-    &:active {
-      opacity: 0.8;
-    }
+.evaluate-teacher {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+}
 
-    &--evaluated {
-      background-color: $bg-gray;
-      color: $text-regular;
-    }
+.evaluate-btn {
+  padding: 12rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+}
 
-    &--evaluate {
-      background-color: $primary;
-      color: $text-white;
-    }
-  }
+.evaluate-btn:active {
+  opacity: 0.8;
+}
 
-  &__notify-item {
-    padding: $spacing-24;
-    border-bottom: $border-width solid $border-light;
-    transition: $transition-base;
+.btn-evaluated {
+  background-color: #f5f5f5;
+  color: #666;
+}
 
-    &:active {
-      opacity: 0.7;
-    }
-  }
+.btn-evaluate {
+  background-color: #64b5f6;
+  color: #fff;
+}
 
-  &__notify-title {
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    color: $primary;
-    margin-bottom: $spacing-12;
-  }
+.notify-item {
+  padding: 24rpx;
+  border-bottom: 1rpx solid #f0f9ff;
+}
 
-  &__notify-time {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-  }
+.notify-item:active {
+  opacity: 0.7;
+}
 
-  &__empty {
-    padding: $spacing-40;
-  }
+.notify-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #64b5f6;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.notify-time {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+}
+
+.empty-wrap {
+  padding: 60rpx;
 }
 </style>
