@@ -204,7 +204,7 @@ const handlePublish = () => {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin-right: $spacing-10;
+    margin-right: $spacing-12;
     color: $text-secondary;
     transition: $transition-base;
 
@@ -221,7 +221,7 @@ const handlePublish = () => {
   &__tab-icon {
     width: 40rpx;
     height: 40rpx;
-    margin-bottom: $spacing-10;
+    margin-bottom: $spacing-12;
   }
 
   &__tab-text {

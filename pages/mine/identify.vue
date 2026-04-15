@@ -235,7 +235,7 @@ onMounted(async () => {
   &__text-tip {
     font-size: $font-size-xs;
     color: $text-placeholder;
-    margin-top: $spacing-10;
+    margin-top: $spacing-12;
   }
 
   &__loading-container {
@@ -300,7 +300,7 @@ onMounted(async () => {
 
   &__info-text {
     flex: 1;
-    margin-left: $spacing-10;
+    margin-left: $spacing-12;
   }
 
   &__footer-btn {

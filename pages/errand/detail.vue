@@ -4,7 +4,9 @@
     <view class="errand-detail-page__card">
       <view class="errand-detail-page__card-header">
         <text class="errand-detail-page__card-title">订单状态</text>
-        <text class="errand-detail-page__status-tag">{{ orderInfo.status }}</text>
+        <text class="errand-detail-page__status-tag">{{
+          orderInfo.status
+        }}</text>
       </view>
       <view class="errand-detail-page__divider"></view>
       <view class="errand-detail-page__price-section">
@@ -21,15 +23,21 @@
       <view class="errand-detail-page__detail-section">
         <view class="errand-detail-page__detail-item">
           <text class="errand-detail-page__detail-label">任务标题</text>
-          <text class="errand-detail-page__detail-value">{{ orderInfo.title }}</text>
+          <text class="errand-detail-page__detail-value">{{
+            orderInfo.title
+          }}</text>
         </view>
         <view class="errand-detail-page__detail-item">
           <text class="errand-detail-page__detail-label">下单时间</text>
-          <text class="errand-detail-page__detail-value">{{ orderInfo.time }}</text>
+          <text class="errand-detail-page__detail-value">{{
+            orderInfo.time
+          }}</text>
         </view>
         <view class="errand-detail-page__detail-item">
           <text class="errand-detail-page__detail-label">取/送地址</text>
-          <text class="errand-detail-page__detail-value">{{ orderInfo.address }}</text>
+          <text class="errand-detail-page__detail-value">{{
+            orderInfo.address
+          }}</text>
         </view>
       </view>
     </view>
@@ -57,8 +65,12 @@
           class="errand-detail-page__user-avatar"
         ></image>
         <view class="errand-detail-page__user-info-content">
-          <text class="errand-detail-page__user-name">{{ orderInfo.nickName }}</text>
-          <view class="errand-detail-page__user-verified">校园实名认证用户</view>
+          <text class="errand-detail-page__user-name">{{
+            orderInfo.nickName
+          }}</text>
+          <view class="errand-detail-page__user-verified"
+            >校园实名认证用户</view
+          >
         </view>
       </view>
     </view>
@@ -293,7 +305,7 @@ const finishOrder = async () => {
 
   &__detail-value {
     font-size: $font-size-sm;
-    color: $text-content;
+    color: $text-primary;
     flex: 1;
     text-align: right;
     margin-left: $spacing-20;
@@ -301,7 +313,7 @@ const finishOrder = async () => {
 
   &__remark {
     font-size: $font-size-sm;
-    color: $text-content;
+    color: $text-primary;
     margin-top: $spacing-20;
     line-height: $line-height;
   }
@@ -326,8 +338,8 @@ const finishOrder = async () => {
 
   &__user-name {
     font-size: $font-size-base;
-    color: $text-content;
-    margin-bottom: $spacing-10;
+    color: $text-primary;
+    margin-bottom: $spacing-12;
   }
 
   &__user-verified {

@@ -2,7 +2,9 @@
   <view class="life-run-confirm-page">
     <view class="life-run-confirm-page__card">
       <view class="life-run-confirm-page__title">确认接单</view>
-      <view class="life-run-confirm-page__desc">请确认接单信息，提交后将联系发布人</view>
+      <view class="life-run-confirm-page__desc"
+        >请确认接单信息，提交后将联系发布人</view
+      >
     </view>
 
     <view class="life-run-confirm-page__card">
@@ -14,32 +16,38 @@
 
     <view class="life-run-confirm-page__card">
       <view class="life-run-confirm-page__title">我的联系方式</view>
-      <input class="life-run-confirm-page__input" v-model="myContact" placeholder="请输入手机号" />
+      <input
+        class="life-run-confirm-page__input"
+        v-model="myContact"
+        placeholder="请输入手机号"
+      />
     </view>
 
     <view class="life-run-confirm-page__fixed-bottom">
-      <button class="life-run-confirm-page__btn" @click="submit">确认提交接单</button>
+      <button class="life-run-confirm-page__btn" @click="submit">
+        确认提交接单
+      </button>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref } from "vue";
 const data = ref({
   title: "代取快递",
   type: "校园跑腿",
   price: 5,
-  location: "西门驿站"
-})
-const myContact = ref('13800001111')
+  location: "西门驿站",
+});
+const myContact = ref("13800001111");
 const submit = () => {
-  uni.showToast({ title: "接单成功", icon: "success" })
-  setTimeout(() => uni.navigateBack(), 1500)
-}
+  uni.showToast({ title: "接单成功", icon: "success" });
+  setTimeout(() => uni.navigateBack(), 1500);
+};
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .life-run-confirm-page {
   min-height: 100vh;
@@ -64,7 +72,7 @@ const submit = () => {
   &__desc {
     font-size: $font-size-sm;
     color: $text-secondary;
-    margin-top: $spacing-10;
+    margin-top: $spacing-12;
   }
 
   &__content {

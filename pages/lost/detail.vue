@@ -336,7 +336,7 @@ const contactOwner = () => {
   }
 
   &__contact-item {
-    margin-top: $spacing-10;
+    margin-top: $spacing-12;
   }
 
   &__btn-container {

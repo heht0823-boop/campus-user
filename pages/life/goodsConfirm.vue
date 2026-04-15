@@ -2,44 +2,56 @@
   <view class="life-goods-confirm-page">
     <view class="life-goods-confirm-page__card">
       <view class="life-goods-confirm-page__title">确认购买</view>
-      <view class="life-goods-confirm-page__desc">请确认订单信息，提交后联系卖家交易</view>
+      <view class="life-goods-confirm-page__desc"
+        >请确认订单信息，提交后联系卖家交易</view
+      >
     </view>
 
     <view class="life-goods-confirm-page__card">
-      <view class="life-goods-confirm-page__content">商品：{{ data.title }}</view>
+      <view class="life-goods-confirm-page__content"
+        >商品：{{ data.title }}</view
+      >
       <view class="life-goods-confirm-page__desc">类型：{{ data.type }}</view>
       <view class="life-goods-confirm-page__desc">价格：¥{{ data.price }}</view>
-      <view class="life-goods-confirm-page__desc">地点：{{ data.location }}</view>
+      <view class="life-goods-confirm-page__desc"
+        >地点：{{ data.location }}</view
+      >
     </view>
 
     <view class="life-goods-confirm-page__card">
       <view class="life-goods-confirm-page__title">我的联系方式</view>
-      <input class="life-goods-confirm-page__input" v-model="myContact" placeholder="请输入手机号" />
+      <input
+        class="life-goods-confirm-page__input"
+        v-model="myContact"
+        placeholder="请输入手机号"
+      />
     </view>
 
     <view class="life-goods-confirm-page__fixed-bottom">
-      <button class="life-goods-confirm-page__btn" @click="submit">确认购买</button>
+      <button class="life-goods-confirm-page__btn" @click="submit">
+        确认购买
+      </button>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref } from "vue";
 const data = ref({
   title: "出专业课本",
   type: "二手交易",
   price: 80,
-  location: "宿舍区"
-})
-const myContact = ref('13899998888')
+  location: "宿舍区",
+});
+const myContact = ref("13899998888");
 const submit = () => {
-  uni.showToast({ title: "购买成功", icon: "success" })
-  setTimeout(() => uni.navigateBack(), 1500)
-}
+  uni.showToast({ title: "购买成功", icon: "success" });
+  setTimeout(() => uni.navigateBack(), 1500);
+};
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .life-goods-confirm-page {
   min-height: 100vh;
@@ -64,7 +76,7 @@ const submit = () => {
   &__desc {
     font-size: $font-size-sm;
     color: $text-secondary;
-    margin-top: $spacing-10;
+    margin-top: $spacing-12;
   }
 
   &__content {

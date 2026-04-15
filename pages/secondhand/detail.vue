@@ -252,7 +252,7 @@ const contact = () => {
   &__user-status {
     font-size: $font-size-sm;
     color: $text-secondary;
-    margin-top: $spacing-10;
+    margin-top: $spacing-12;
   }
 
   &__btn-wrap {
