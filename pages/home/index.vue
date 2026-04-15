@@ -294,27 +294,7 @@ const goToMessage = () => {
   height: $spacing-160;
 }
 
-.w-quarter {
-  width: 25%;
-}
-
 .gap-16 {
   gap: $spacing-16;
-}
-
-.w-96 {
-  width: $spacing-96;
-}
-
-.h-96 {
-  height: $spacing-96;
-}
-
-.w-56 {
-  width: $spacing-56;
-}
-
-.h-56 {
-  height: $spacing-56;
 }
 </style>

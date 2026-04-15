@@ -15,7 +15,7 @@ App.vue 全局导入 common.scss
 单位优先使用 rpx，适配多端
 三、组件样式规范
 组件必须使用 scoped 做样式隔离
-遵循 BEM 命名：block__element--modifier
+遵循 BEM 命名：block\_\_element--modifier
 统一状态样式：正常 /hover/active /disabled
 组件样式优先级：全局变量 > 组件默认样式 > 私有样式
 四、页面样式规范
@@ -30,8 +30,10 @@ UniApp 小程序使用 rpx 自动响应式，无需编写 @media 媒体查询
 布局工具：flex、flex-center、flex-between、flex-start、flex-end、flex-col、flex-col-center
 间距工具：mt/mb/ml/mr/p/py/px 系列（基于 8px 栅格系统）
 文本工具：text-xs/sm/base/lg/xl/2xl、font-normal/medium/bold
-视觉工具：bg-*、rounded-*、shadow-* 系列
-图标工具：icon-size（40rpx x 40rpx 统一尺寸）
+视觉工具：bg-_、rounded-_、shadow-\* 系列
+图标工具：icon-size（40rpx x 40rpx 统一尺寸）、icon-card（32rpx x 32rpx）、icon-arrow（24rpx x 24rpx）
+功能图标尺寸：w-96 h-96（容器）、w-56 h-56（图标）
+宽度比例：w-quarter（25%）、w-half（50%）、w-three-quarters（75%）、w-full（100%）
 七、命名与文件规范
 类名：BEM 规范
 文件 / 变量：小写 + 连字符 / 驼峰

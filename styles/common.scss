@@ -778,6 +778,40 @@ page {
   width: 24rpx;
   height: 24rpx;
 }
+
+/* 功能图标尺寸 */
+.w-96 {
+  width: 96rpx;
+}
+
+.h-96 {
+  height: 96rpx;
+}
+
+.w-56 {
+  width: 56rpx;
+}
+
+.h-56 {
+  height: 56rpx;
+}
+
+/* 宽度比例 */
+.w-quarter {
+  width: 25%;
+}
+
+.w-half {
+  width: 50%;
+}
+
+.w-three-quarters {
+  width: 75%;
+}
+
+.w-full {
+  width: 100%;
+}
 @keyframes fadeIn {
   from {
     opacity: 0;
