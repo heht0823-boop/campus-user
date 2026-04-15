@@ -1,5 +1,5 @@
 <template>
-  <view class="flex flex-col py-120 text-secondary">
+  <view class="flex flex-col-center py-120 text-secondary">
     <image src="/static/icons/empty.png" class="w-120 h-120" mode="aspectFit" />
     <view class="text-base mt-20 text-secondary">{{ content }}</view>
   </view>

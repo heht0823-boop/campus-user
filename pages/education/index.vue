@@ -56,94 +56,77 @@
 
     <!-- 今日课表卡片 -->
     <view class="px-24 py-16">
-      <view class="bg-white rounded-xl shadow-sm hover-shadow mb-24 transition">
-        <view class="flex-between items-center mb-20 px-24 py-20">
-          <text class="text-xl font-bold text-primary">今日课表</text>
-          <text class="text-sm text-regular"
+      <view class="today-class-card mb-24">
+        <view class="card-header">
+          <text class="title">今日课表</text>
+          <text class="date-info"
             >{{ todayInfo.weekText }} · {{ todayInfo.weekNum }}</text
           >
         </view>
 
-        <view class="px-24 pb-24">
-          <view class="mb-32 p-20 rounded-lg bg-light">
-            <text class="text-main text-base font-medium">正在上课</text>
-            <view class="flex items-center mt-12">
-              <text class="text-base font-bold text-primary">{{
-                currentCourse.name
-              }}</text>
-              <text class="text-sm text-regular ml-16">{{
-                currentCourse.room
-              }}</text>
+        <view class="card-body">
+          <view class="current-course">
+            <text class="course-label">正在上课</text>
+            <view class="course-info">
+              <text class="course-name">{{ currentCourse.name }}</text>
+              <text class="course-room">{{ currentCourse.room }}</text>
             </view>
-            <text class="text-xs text-secondary mt-12">{{
-              currentCourse.time
-            }}</text>
+            <text class="course-time">{{ currentCourse.time }}</text>
           </view>
 
-          <view class="p-20 rounded-lg bg-accent-blue/10">
-            <text class="text-main text-base font-medium">下一节课</text>
-            <view class="flex items-center mt-12">
-              <text class="text-base font-bold text-primary">{{
-                nextCourse.name
-              }}</text>
-              <text class="text-sm text-regular ml-16">{{
-                nextCourse.room
-              }}</text>
+          <view class="next-course">
+            <text class="course-label">下一节课</text>
+            <view class="course-info">
+              <text class="course-name">{{ nextCourse.name }}</text>
+              <text class="course-room">{{ nextCourse.room }}</text>
             </view>
-            <text class="text-xs text-secondary mt-12">{{
-              nextCourse.time
-            }}</text>
+            <text class="course-time">{{ nextCourse.time }}</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- 教务工具 -->
-    <view class="px-24 pb-16">
-      <view class="bg-white rounded-xl shadow-sm hover-shadow mb-24 transition">
-        <text class="text-xl font-bold text-primary px-24 py-20">教务工具</text>
-        <view class="flex flex-wrap justify-between px-24 pb-24">
-          <view
-            class="w-48 flex-col-center mb-24 hover-scale"
-            v-for="(item, index) in toolList"
-            :key="index"
-            @click="goPage(item.path)"
-          >
-            <view
-              class="w-128 h-128 rounded-full bg-light flex-center shadow-sm hover-shadow transition"
-            >
-              <image
-                :src="item.icon"
-                class="w-64 h-64"
-                mode="aspectFit"
-              ></image>
-            </view>
-            <text class="text-base font-medium mt-12 text-primary">{{
-              item.title
-            }}</text>
-            <text class="text-xs text-secondary mt-8 text-center">{{
-              item.desc
-            }}</text>
+    <view class="px-12">
+      <view class="bg-white rounded-xl p-32 shadow-sm flex flex-wrap gap-12">
+        <view
+          class="w-quarter flex-col-center mb-24"
+          v-for="item in toolList"
+          :key="item.id"
+          @click="goPage(item.path)"
+          :data-path="item.path"
+        >
+          <view class="w-96 h-96 rounded-lg shadow-sm flex-center bg-light">
+            <image :src="item.icon" class="w-56 h-56" mode="aspectFit" />
           </view>
+          <view class="text-sm mt-12 text-center text-secondary">{{
+            item.name
+          }}</view>
         </view>
       </view>
     </view>
 
     <!-- 常用功能 -->
-    <view class="px-24 pb-24">
-      <view class="bg-white rounded-xl shadow-sm hover-shadow transition">
+    <view class="px-24">
+      <view class="bg-white rounded-xl shadow-sm hover-shadow transition h-200">
         <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
-        <view class="px-24 pb-24">
-          <func-button
+        <view class="px-24">
+          <view
             v-for="(item, index) in funcList"
             :key="index"
-            :title="item.title"
-            :desc="item.desc"
-            :variant="item.type === 'main' ? 'primary' : 'default'"
-            size="md"
+            class="notice-button hover-scale"
+            :class="item.type === 'main' ? 'main' : ''"
             @click="goPage(item.path)"
-            class="mb-16 hover-scale"
-          />
+          >
+            <view class="button-content">
+              <text class="button-title">{{ item.title }}</text>
+              <text class="button-desc">{{ item.desc }}</text>
+            </view>
+            <image
+              src="/static/icons/arrow-right.png"
+              class="button-arrow"
+            ></image>
+          </view>
         </view>
       </view>
     </view>
@@ -157,7 +140,6 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import funcButton from "@/components/funcButton.vue";
 
 const activeTab = ref(0);
 
@@ -180,26 +162,22 @@ const nextCourse = ref({
 
 const toolList = ref([
   {
-    title: "课表查询",
-    desc: "全学期课程安排",
+    name: "课表查询",
     icon: "/static/icons/functionIcon/课表查询.png",
     path: "/pages/timetable/index",
   },
   {
-    title: "成绩查询",
-    desc: "各科成绩及学分",
+    name: "成绩查询",
     icon: "/static/icons/functionIcon/成绩查询.png",
     path: "/pages/score/index",
   },
   {
-    title: "考试安排",
-    desc: "期中/期末考场号",
+    name: "考试安排",
     icon: "/static/icons/functionIcon/考试安排.png",
     path: "/pages/examPlan/index",
   },
   {
-    title: "教务公告",
-    desc: "选课、评教通知",
+    name: "教务公告",
     icon: "/static/icons/functionIcon/教务公告.png",
     path: "/pages/educateNotice/index",
   },
@@ -260,224 +238,194 @@ onMounted(() => {
 <style scoped lang="scss">
 @import "@/styles/variables.scss";
 
-/* 页面个性化样式 */
-.min-h-screen {
-  min-height: 100vh;
+/* 今日课表样式 */
+.today-class-card {
+  background-color: $bg-white;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-sm;
+  transition: $transition-base;
+
+  &:hover {
+    box-shadow: $shadow-md;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $spacing-20;
+    margin-bottom: $spacing-20;
+
+    .title {
+      font-size: $font-size-xl;
+      font-weight: $font-weight-bold;
+      color: $text-primary;
+    }
+
+    .date-info {
+      font-size: $font-size-sm;
+      color: $text-regular;
+    }
+  }
+
+  .card-body {
+    padding: 0 $spacing-24 $spacing-24;
+
+    .current-course {
+      padding: $spacing-20;
+      background-color: $bg-light;
+      border-radius: $radius-lg;
+      margin-bottom: $spacing-32;
+
+      .course-label {
+        font-size: $font-size-base;
+        font-weight: $font-weight-medium;
+        color: $primary;
+        margin-bottom: $spacing-12;
+      }
+
+      .course-info {
+        display: flex;
+        align-items: center;
+        margin-bottom: $spacing-12;
+
+        .course-name {
+          font-size: $font-size-base;
+          font-weight: $font-weight-bold;
+          color: $text-primary;
+          margin-right: $spacing-16;
+        }
+
+        .course-room {
+          font-size: $font-size-sm;
+          color: $text-regular;
+        }
+      }
+
+      .course-time {
+        font-size: $font-size-xs;
+        color: $text-secondary;
+      }
+    }
+
+    .next-course {
+      padding: $spacing-20;
+      background-color: rgba($accent-blue, 0.1);
+      border-radius: $radius-lg;
+
+      .course-label {
+        font-size: $font-size-base;
+        font-weight: $font-weight-medium;
+        color: $primary;
+        margin-bottom: $spacing-12;
+      }
+
+      .course-info {
+        display: flex;
+        align-items: center;
+        margin-bottom: $spacing-12;
+
+        .course-name {
+          font-size: $font-size-base;
+          font-weight: $font-weight-bold;
+          color: $text-primary;
+          margin-right: $spacing-16;
+        }
+
+        .course-room {
+          font-size: $font-size-sm;
+          color: $text-regular;
+        }
+      }
+
+      .course-time {
+        font-size: $font-size-xs;
+        color: $text-secondary;
+      }
+    }
+  }
 }
 
-.border-b {
-  border-bottom: $border-width solid $border-light;
-}
-
-.border-light {
-  border-color: $border-light;
-}
-
-.sticky {
-  position: sticky;
-}
-
-.top-0 {
-  top: 0;
-}
-
-.z-10 {
-  z-index: 10;
-}
-
-.py-20 {
-  padding-top: $spacing-20;
-  padding-bottom: $spacing-20;
-}
-
-.text-base {
-  font-size: $font-size-base;
-}
-
-.text-regular {
-  color: $text-regular;
-}
-
-.relative {
-  position: relative;
-}
-
-.min-w-25 {
-  min-width: 25%;
-}
-
-.text-primary {
+/* 公告样式 */
+.notice-button {
+  background-color: $bg-white;
+  border: 1rpx solid $border-light;
   color: $text-primary;
-}
-
-.font-medium {
-  font-weight: $font-weight-medium;
-}
-
-.absolute {
-  position: absolute;
-}
-
-.bottom-0 {
-  bottom: 0;
-}
-
-.left-half {
-  left: 50%;
-}
-
-.transform {
-  transform: translateX(-50%);
-}
-
-.translate-x-negative-half {
-  transform: translateX(-50%);
-}
-
-.w-40 {
-  width: 40rpx;
-}
-
-.h-4 {
-  height: 4rpx;
-}
-
-.bg-primary {
-  background-color: $primary;
-}
-
-.rounded-full {
-  border-radius: 50%;
-}
-
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
-
-.py-16 {
-  padding-top: $spacing-16;
-  padding-bottom: $spacing-16;
-}
-
-.mb-24 {
-  margin-bottom: $spacing-24;
-}
-
-.flex-between {
+  transition: $transition-base;
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.items-center {
-  align-items: center;
-}
-
-.text-xl {
-  font-size: $font-size-xl;
-}
-
-.font-bold {
-  font-weight: $font-weight-bold;
-}
-
-.text-sm {
-  font-size: $font-size-sm;
-}
-
-.pb-24 {
-  padding-bottom: $spacing-24;
-}
-
-.p-20 {
-  padding: $spacing-20;
-}
-
-.rounded-lg {
-  border-radius: $border-radius-lg;
-}
-
-.bg-light {
-  background-color: $bg-light;
-}
-
-.text-main {
-  color: $primary;
-}
-
-.flex {
-  display: flex;
-}
-
-.mt-12 {
-  margin-top: $spacing-12;
-}
-
-.ml-16 {
-  margin-left: $spacing-16;
-}
-
-.text-xs {
-  font-size: $font-size-xs;
-}
-
-.text-secondary {
-  color: $text-secondary;
-}
-
-.mb-32 {
-  margin-bottom: $spacing-32;
-}
-
-.flex-wrap {
-  flex-wrap: wrap;
-}
-
-.justify-between {
-  justify-content: space-between;
-}
-
-.w-48 {
-  width: 48%;
-}
-
-.flex-col-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.w-128 {
-  width: 128rpx;
-}
-
-.h-128 {
-  height: 128rpx;
-}
-
-.w-64 {
-  width: 64rpx;
-}
-
-.h-64 {
-  height: 64rpx;
-}
-
-.mt-8 {
-  margin-top: $spacing-8;
-}
-
-.text-center {
-  text-align: center;
-}
-
-.mb-16 {
+  padding: $spacing-28;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-sm;
   margin-bottom: $spacing-16;
+  cursor: pointer;
+
+  .button-content {
+    flex: 1;
+  }
+
+  .button-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    color: $text-primary;
+    margin-bottom: $spacing-8;
+    transition: $transition-base;
+  }
+
+  .button-desc {
+    font-size: $font-size-sm;
+    color: $text-regular;
+    transition: $transition-base;
+  }
+
+  .button-arrow {
+    width: 32rpx;
+    height: 32rpx;
+    margin-left: $spacing-16;
+    transition: $transition-base;
+  }
+
+  &:hover,
+  &:active {
+    background-color: $bg-primary;
+    border-color: $primary;
+
+    .button-title {
+      color: $text-white;
+    }
+
+    .button-desc {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .button-arrow {
+      filter: brightness(0) invert(1);
+    }
+  }
 }
 
-.mb-48 {
-  margin-bottom: $spacing-48;
+/* 主要公告样式 */
+.notice-button.main {
+  background-color: $bg-primary;
+  border-color: $primary;
+
+  .button-title {
+    color: $text-white;
+  }
+
+  .button-desc {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .button-arrow {
+    filter: brightness(0) invert(1);
+  }
+
+  &:hover,
+  &:active {
+    background-color: darken($bg-primary, 10%);
+    border-color: darken($primary, 10%);
+  }
 }
 </style>

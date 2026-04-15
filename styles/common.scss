@@ -770,7 +770,14 @@ page {
   width: 40rpx;
   height: 40rpx;
 }
-
+.icon-card {
+  width: 32rpx;
+  height: 32rpx;
+}
+.icon-arrow {
+  width: 24rpx;
+  height: 24rpx;
+}
 @keyframes fadeIn {
   from {
     opacity: 0;

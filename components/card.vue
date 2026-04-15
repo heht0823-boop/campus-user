@@ -61,7 +61,11 @@
     <!-- 统计信息在卡片底部 -->
     <view class="flex p-20 pt-0 border-top">
       <view class="flex-center mr-32">
-        <image class="mr-12" src="/static/icons/eye.png" mode="aspectFit" />
+        <image
+          class="mr-12 icon-card"
+          src="/static/icons/eye.png"
+          mode="aspectFit"
+        />
         <text class="text-secondary text-sm">{{
           item.data.view_count || 0
         }}</text>
@@ -70,7 +74,7 @@
       <template v-if="item.source_type !== 'errand'">
         <view class="flex-center mr-32">
           <image
-            class="mr-12"
+            class="mr-12 icon-card"
             src="/static/icons/comment.png"
             mode="aspectFit"
           />
@@ -79,7 +83,11 @@
           }}</text>
         </view>
         <view class="flex-center">
-          <image class="mr-12" src="/static/icons/like.png" mode="aspectFit" />
+          <image
+            class="mr-12 icon-card"
+            src="/static/icons/like.png"
+            mode="aspectFit"
+          />
           <text class="text-secondary text-sm">{{
             item.data.like_count || 0
           }}</text>

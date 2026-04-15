@@ -26,9 +26,7 @@ const props = defineProps({
 });
 </script>
 
-<style scss scoped>
-@import "@/styles/variables.scss";
-
+<style scoped>
 /* 页面个性化样式 */
 .h-32 {
   height: 32rpx;
