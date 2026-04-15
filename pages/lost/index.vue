@@ -6,13 +6,18 @@
         v-for="(item, index) in tabs"
         :key="index"
         class="flex-1 flex-center py-20 text-base text-regular relative transition"
-        :class="activeTab === index ? 'text-primary font-medium' : ''"
+        :class="{
+          'text-primary font-medium': activeTab === index,
+          'found-tab': index === 0,
+          'lost-tab': index === 1,
+        }"
         @click="switchTab(index)"
       >
         {{ item }}
         <view
           v-if="activeTab === index"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 rounded-full"
+          :class="index === 0 ? 'bg-primary' : 'bg-success'"
         ></view>
       </view>
     </view>
@@ -28,103 +33,15 @@
       </view>
       <!-- 列表有数据 -->
       <view
-        class="bg-white rounded-lg shadow-sm p-24 mb-16 border border-light"
         v-for="item in lostFoundStore.lostFoundList"
         :key="item.id"
-        @click="goToDetail(item.id)"
+        class="mb-20"
       >
-        <view class="flex">
-          <!-- 图片预览 -->
-          <view
-            v-if="item.images && item.images.length > 0"
-            class="w-120 h-120 rounded-md overflow-hidden shadow-sm mr-24"
-          >
-            <image :src="item.images[0]" mode="aspectFill"></image>
-          </view>
-
-          <!-- 内容区域 -->
-          <view class="flex-1">
-            <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
-            <view class="flex-between mb-16">
-              <view class="flex">
-                <text
-                  class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
-                  >失物招领</text
-                >
-                <text class="text-sm text-secondary">{{
-                  formatTime(item.time || item.create_time)
-                }}</text>
-              </view>
-              <view class="flex">
-                <view class="flex mr-16">
-                  <image
-                    class="w-28 h-28 mr-8"
-                    :src="'/static/icons/eye.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.view_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.view_count || 0 }}</text
-                  >
-                </view>
-                <view class="flex mr-16">
-                  <image
-                    class="w-28 h-28 mr-8"
-                    :src="'/static/icons/comment.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.comment_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.comment_count || 0 }}</text
-                  >
-                </view>
-                <view class="flex">
-                  <image
-                    class="w-28 h-28 mr-8"
-                    :src="'/static/icons/like.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.like_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.like_count || 0 }}</text
-                  >
-                </view>
-              </view>
-            </view>
-
-            <!-- 标题和状态 -->
-            <view class="flex-between mb-16">
-              <text class="text-base font-medium text-main">{{
-                item.title
-              }}</text>
-              <text
-                class="px-16 py-8 rounded-full text-sm font-medium text-white"
-                :class="item.status === 1 ? 'bg-success' : 'bg-primary'"
-                >{{ item.status === 0 ? "待认领" : "已认领" }}</text
-              >
-            </view>
-
-            <!-- 地点和描述 -->
-            <view class="text-sm text-secondary mb-16"
-              >地点：{{ item.place }}</view
-            >
-            <view class="text-sm text-regular mb-16">
-              {{ item.desc_content || item.desc }}
-            </view>
-          </view>
-        </view>
+        <card
+          :item="{ data: item, source_type: 'lost_found' }"
+          @click="goToDetail(item.id)"
+          class="rounded-xl shadow-sm"
+        />
       </view>
 
       <!-- 空数据组件 -->
@@ -146,103 +63,15 @@
         <text>加载中...</text>
       </view>
       <view
-        class="bg-white rounded-lg shadow-sm p-24 mb-16 border border-light"
         v-for="item in lostFoundStore.lostFoundList"
         :key="item.id"
-        @click="goToDetail(item.id)"
+        class="mb-20"
       >
-        <view class="flex">
-          <!-- 图片预览 -->
-          <view
-            v-if="item.images && item.images.length > 0"
-            class="w-120 h-120 rounded-md overflow-hidden shadow-sm mr-24"
-          >
-            <image :src="item.images[0]" mode="aspectFill"></image>
-          </view>
-
-          <!-- 内容区域 -->
-          <view class="flex-1">
-            <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
-            <view class="flex-between mb-16">
-              <view class="flex">
-                <text
-                  class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
-                  >失物招领</text
-                >
-                <text class="text-sm text-secondary">{{
-                  formatTime(item.time || item.create_time)
-                }}</text>
-              </view>
-              <view class="flex">
-                <view class="flex mr-16">
-                  <image
-                    class="w-28 h-28 mr-8"
-                    :src="'/static/icons/eye.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.view_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.view_count || 0 }}</text
-                  >
-                </view>
-                <view class="flex mr-16">
-                  <image
-                    class="w-28 h-28 mr-8"
-                    :src="'/static/icons/comment.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.comment_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.comment_count || 0 }}</text
-                  >
-                </view>
-                <view class="flex">
-                  <image
-                    class="w-28 h-28 mr-8"
-                    :src="'/static/icons/like.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.like_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.like_count || 0 }}</text
-                  >
-                </view>
-              </view>
-            </view>
-
-            <!-- 标题和状态 -->
-            <view class="flex-between mb-16">
-              <text class="text-base font-medium text-main">{{
-                item.title
-              }}</text>
-              <text
-                class="px-16 py-8 rounded-full text-sm font-medium text-white"
-                :class="item.status === 1 ? 'bg-success' : 'bg-primary'"
-                >{{ item.status === 0 ? "待认领" : "已认领" }}</text
-              >
-            </view>
-
-            <!-- 地点和描述 -->
-            <view class="text-sm text-secondary mb-16"
-              >地点：{{ item.place }}</view
-            >
-            <view class="text-sm text-regular mb-16">
-              {{ item.desc_content || item.desc }}
-            </view>
-          </view>
-        </view>
+        <card
+          :item="{ data: item, source_type: 'lost_found' }"
+          @click="goToDetail(item.id)"
+          class="rounded-xl shadow-sm"
+        />
       </view>
 
       <empty
@@ -268,6 +97,7 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import empty from "@/components/empty.vue"; // 你的空组件
+import card from "@/components/card.vue";
 import { useLostFoundStore } from "@/store/lostFound";
 import { requireLogin } from "@/utils/auth";
 
@@ -351,8 +181,9 @@ const goToCreateLost = () => {
 };
 
 // 跳转到详情页面
-const goToDetail = (id) => {
+const goToDetail = (e) => {
   if (!requireLogin()) return;
+  const id = e.currentTarget.dataset.id;
   uni.navigateTo({
     url: `/pages/lost/detail?id=${id}`,
   });
@@ -419,5 +250,22 @@ const goToDetail = (id) => {
 
 .translate-x-negative-half {
   transform: translateX(-50%);
+}
+
+/* Tab 栏样式区分 */
+.found-tab {
+  color: $text-primary;
+
+  &.text-primary {
+    color: $primary;
+  }
+}
+
+.lost-tab {
+  color: $text-secondary;
+
+  &.text-primary {
+    color: $success-color;
+  }
 }
 </style>

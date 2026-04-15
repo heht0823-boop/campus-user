@@ -6,12 +6,10 @@
         :src="userInfo?.avatar || '/static/icons/avatar.png'"
         mode="aspectFill"
       ></image>
-      <view class="user-card__info">
-        <text class="user-card__name">{{
-          userInfo?.nickname || "用户"
-        }}</text>
+      <view class="user-card__info flex-col-center">
+        <text class="user-card__name">{{ userInfo?.nickname || "用户" }}</text>
         <text class="user-card__details">{{
-          `学号：${userInfo?.stuId || "暂未信息"} | 学院：${userInfo?.college || "暂未信息"}`
+          `学号：${userInfo?.stuId || "暂无信息"} | 学院：${userInfo?.college || "暂无信息"}`
         }}</text>
         <text
           class="user-card__auth"

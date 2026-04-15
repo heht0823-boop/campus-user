@@ -170,7 +170,7 @@ const handleSubmit = async () => {
   }
 
   try {
-    await userStore.verifyStudent({
+    await userStore.submitIdentify({
       student_id: form.value.studentId,
       real_name: form.value.realName,
       college: form.value.dept,

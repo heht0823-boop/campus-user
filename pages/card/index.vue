@@ -197,15 +197,32 @@ onMounted(async () => {
   &__balance-card {
     background: linear-gradient(135deg, $primary 0%, $accent-blue 100%);
     border-radius: $border-radius-lg;
-    padding: $spacing-20 $spacing-24;
+    padding: $spacing-28 $spacing-24;
     margin-bottom: $spacing-24;
     color: $text-white;
+    box-shadow: $shadow-md;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: rgba(255, 255, 255, 0.1);
+      transform: rotate(45deg);
+      animation: shine 3s infinite;
+    }
 
     &-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 0 $spacing-16;
+      padding: 0 0 $spacing-20;
+      position: relative;
+      z-index: 1;
     }
 
     &-label {
@@ -215,12 +232,15 @@ onMounted(async () => {
     }
 
     &-amount {
-      padding: $spacing-16 0;
+      padding: $spacing-20 0;
+      position: relative;
+      z-index: 1;
 
       &-text {
         font-size: 60rpx;
         font-weight: $font-weight-bold;
         color: $text-white;
+        letter-spacing: 2rpx;
       }
     }
 
@@ -228,7 +248,18 @@ onMounted(async () => {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: $spacing-16;
+      padding-top: $spacing-20;
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  @keyframes shine {
+    0% {
+      transform: rotate(45deg) translateX(-100%);
+    }
+    100% {
+      transform: rotate(45deg) translateX(100%);
     }
   }
 

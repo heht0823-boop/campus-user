@@ -94,7 +94,7 @@ const submit = async () => {
   }
 
   try {
-    await errandStore.createErrand({
+    await errandStore.publish({
       title: types.value[form.value.type],
       content: form.value.content,
       address: form.value.address,

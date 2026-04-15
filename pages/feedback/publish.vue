@@ -74,7 +74,7 @@ const submitFeedback = async () => {
   }
 
   try {
-    await feedbackStore.createFeedback({
+    await feedbackStore.create({
       title: form.value.title,
       content: form.value.content,
       images: form.value.images,

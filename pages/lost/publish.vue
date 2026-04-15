@@ -177,13 +177,15 @@ const submitPublish = () => {
 
   &__input {
     width: 100%;
-    padding: $spacing-16;
+    height: 80rpx;
+    padding: 0 $spacing-20;
     border: $border-width solid $border-light;
     border-radius: $border-radius-md;
     font-size: $font-size-base;
     color: $text-primary;
     margin-top: $spacing-12;
     background-color: $bg-light;
+    box-sizing: border-box;
   }
 
   &__textarea {

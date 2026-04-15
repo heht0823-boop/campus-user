@@ -31,7 +31,7 @@
           }}</view
         >
         <view class="card__time">{{
-          item.data.time || item.data.create_time || "刚刚"
+          item.data.time || item.data.create_time?.substring(0, 10) || "刚刚"
         }}</view>
       </view>
     </view>
