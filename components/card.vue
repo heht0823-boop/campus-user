@@ -1,9 +1,9 @@
 <template>
   <view
     class="bg-white rounded-lg m-20 shadow-sm transition hover-shadow"
-    @click="handleClick"
     :data-id="item.data.id"
-  >
+      <view
+        class="rounded-sm mr-20 px-12 py-4 text-xs font-medium"
     <view class="flex-start p-20 pt-32">
       <view
         class="rounded-sm mr-20 px-12 py-4 text-xs font-medium"
@@ -16,10 +16,6 @@
             item.source_type !== 'errand' &&
             item.source_type !== 'secondhand',
         }"
-        >{{
-          item.source_type === "lost_found"
-            ? "失物招领"
-            : item.source_type === "errand"
               ? "跑腿代办"
               : item.source_type === "secondhand"
                 ? "二手交易"
@@ -28,11 +24,11 @@
       >
       <view class="text-secondary text-sm">{{
         item.data.time || item.data.create_time || "刚刚"
+        }}</view
+      >
+      <view class="text-secondary text-sm">{{
+        item.data.time || item.data.create_time || "刚刚"
       }}</view>
-    </view>
-    <view class="flex p-20">
-      <view class="flex-1 mr-20">
-        <view class="text-base text-primary">{{
           item.data.title || item.data.name
         }}</view>
         <view
@@ -40,9 +36,10 @@
           v-if="item.data.desc_content || item.data.content"
           >{{ item.data.desc_content || item.data.content }}</view
         >
-      </view>
+          class="text-secondary text-sm mt-20"
       <view
-        class="w-160 h-160 rounded-md overflow-hidden"
+          >{{ item.data.desc_content || item.data.content }}</view
+        >
         v-if="item.data.images && item.data.images.length > 0"
       >
         <image
@@ -63,7 +60,7 @@
       <view class="flex-center mr-32">
         <image
           class="mr-12 icon-card"
-          src="/static/icons/eye.png"
+      <view class="flex-center mr-32">
           mode="aspectFit"
         />
         <text class="text-secondary text-sm">{{
@@ -75,7 +72,7 @@
         <view class="flex-center mr-32">
           <image
             class="mr-12 icon-card"
-            src="/static/icons/comment.png"
+        <view class="flex-center mr-32">
             mode="aspectFit"
           />
           <text class="text-secondary text-sm">{{
@@ -85,7 +82,7 @@
         <view class="flex-center">
           <image
             class="mr-12 icon-card"
-            src="/static/icons/like.png"
+        <view class="flex-center">
             mode="aspectFit"
           />
           <text class="text-secondary text-sm">{{
@@ -98,15 +95,15 @@
         <text class="text-primary font-bold text-lg"
           >¥{{ item.data.price || 0 }}</text
         >
-      </view>
+        <text class="text-primary font-bold text-lg"
+          >¥{{ item.data.price || 0 }}</text
+        >
     </view>
   </view>
 </template>
 
 <script setup>
 const props = defineProps({
-  item: {
-    type: Object,
     required: true,
   },
 });
@@ -115,7 +112,6 @@ const emit = defineEmits(["click"]);
 
 const handleClick = (e) => {
   emit("click", e);
-};
 </script>
 
 <style lang="scss" scoped>
@@ -125,6 +121,7 @@ const handleClick = (e) => {
 .w-160 {
   width: $spacing-160;
 }
+/* 页面个性化样式 */
 
 .h-160 {
   height: $spacing-160;
