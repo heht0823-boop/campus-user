@@ -27,13 +27,13 @@
         </view>
         <view class="flex">
           <image
-            class="w-10 h-10 mr-16 hover-scale"
+            class="w-10 h-10 mr-16"
             src="/static/icons/arrow-left.png"
             @click="prevWeek"
             mode="aspectFit"
           />
           <image
-            class="w-10 h-10 hover-scale"
+            class="w-10 h-10"
             src="/static/icons/arrow-right.png"
             @click="nextWeek"
             mode="aspectFit"
@@ -68,12 +68,12 @@
         <template v-for="item in timetableList" :key="item.id">
           <!-- 课程项 -->
           <view
-            class="bg-white rounded-xl shadow-sm hover-shadow mb-16 border border-light flex transition fade-in"
+            class="bg-white rounded-xl shadow-sm mb-16 border border-light flex transition"
           >
             <view
               class="py-20 flex-col justify-center items-center min-w-120"
               :style="{
-                borderLeft: `6rpx solid ${item.color || '#64b5f6'}`,
+                borderLeft: `6rpx solid ${item.color || primaryColor.value}`,
                 background: 'rgba(100, 181, 246, 0.05)',
               }"
             >
@@ -124,13 +124,13 @@
     <!-- 底部按钮 -->
     <view class="px-24 pb-32 flex">
       <button
-        class="flex-1 mr-16 rounded-xl py-24 text-lg font-medium hover-scale bg-white text-primary border border-primary shadow-sm transition"
+        class="flex-1 mr-16 rounded-xl py-24 text-lg font-medium bg-white text-primary border border-primary shadow-sm transition"
         @click="refresh"
       >
         一键刷新
       </button>
       <button
-        class="flex-1 rounded-xl py-24 text-lg font-medium hover-scale bg-primary text-white shadow-sm transition"
+        class="flex-1 rounded-xl py-24 text-lg font-medium bg-primary text-white shadow-sm transition"
         @click="importCourse"
       >
         导入课表
@@ -145,6 +145,9 @@ import { useTimetableStore } from "@/store/timetable";
 import empty from "@/components/empty.vue";
 
 const timetableStore = useTimetableStore();
+
+// 默认课程颜色
+const primaryColor = ref("#64b5f6");
 
 // 当前周次
 const currentWeek = ref(1);

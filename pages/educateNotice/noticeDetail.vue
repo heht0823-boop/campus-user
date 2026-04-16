@@ -1,26 +1,58 @@
 <template>
   <view class="notice-detail-page">
-    <view class="notice-detail-page__card">
-      <view class="notice-detail-page__title">{{ info.title }}</view>
-      <view class="notice-detail-page__meta">{{ info.date }}｜教务处</view>
+    <!-- 加载状态 -->
+    <view v-if="eduStore.isLoading" class="loading-wrap">
+      <text class="loading-text">加载中...</text>
     </view>
-    <view class="notice-detail-page__card notice-detail-page__card--content">
-      <view class="notice-detail-page__content">{{ info.content }}</view>
+
+    <view v-else-if="eduStore.noticeDetail">
+      <view class="notice-detail-page__card">
+        <view class="notice-detail-page__title">{{
+          eduStore.noticeDetail.title
+        }}</view>
+        <view class="notice-detail-page__meta"
+          >{{ eduStore.noticeDetail.created_at }}｜教务处</view
+        >
+      </view>
+      <view class="notice-detail-page__card notice-detail-page__card--content">
+        <view class="notice-detail-page__content">{{
+          eduStore.noticeDetail.content
+        }}</view>
+      </view>
+    </view>
+
+    <!-- 错误状态 -->
+    <view v-else class="error-wrap">
+      <text class="error-text">公告信息加载失败</text>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-const info = ref({
-  title: '2026春季学期选课时间通知',
-  date: '2026-04-06',
-  content: '各位同学：\n\n2026春季选课将于4月10日 08:00开启，4月15日 18:00关闭。\n请按时登录系统选课，逾期不予补选。'
-})
+import { ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
+import { useEduStore } from "@/store/edu";
+
+const eduStore = useEduStore();
+const noticeId = ref("");
+
+// 获取路由参数并加载公告详情
+onLoad(async (options) => {
+  const id = options.id;
+  if (id) {
+    noticeId.value = id;
+    try {
+      await eduStore.fetchNoticeDetail(id);
+    } catch (error) {
+      console.error("获取公告详情失败:", error);
+      uni.showToast({ title: "加载失败", icon: "none" });
+    }
+  }
+});
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .notice-detail-page {
   min-height: 100vh;
@@ -60,5 +92,30 @@ const info = ref({
     color: $text-primary;
     line-height: $line-height;
   }
+}
+
+.loading-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+  color: $text-secondary;
+  opacity: 0.8;
+}
+
+.loading-text {
+  font-size: $font-size-base;
+}
+
+.error-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+  color: $text-error;
+}
+
+.error-text {
+  font-size: $font-size-base;
 }
 </style>

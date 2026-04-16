@@ -282,19 +282,7 @@ const goToMessage = () => {
   min-height: 100vh;
 }
 
-.w-64 {
-  width: $spacing-64;
-}
-
-.h-64 {
-  height: $spacing-64;
-}
-
 .h-160 {
   height: $spacing-160;
-}
-
-.gap-16 {
-  gap: $spacing-16;
 }
 </style>

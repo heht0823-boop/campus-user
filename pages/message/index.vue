@@ -41,7 +41,7 @@
           @click="goDetail(item.id)"
         >
           <view class="message-icon">
-            <image :src="iconMap[item.type]" class="icon"></image>
+            <image :src="iconMap[item.type]" class="icon-function"></image>
             <view class="unread-dot" v-if="item.is_read === 0"></view>
           </view>
           <view class="message-content">
@@ -125,11 +125,13 @@ const goDetail = async (id) => {
 };
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@import "@/styles/variables.scss";
+
 /* 消息页面样式 */
 .message-container {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $bg-gray;
 }
 
 .navbar {
@@ -137,8 +139,8 @@ const goDetail = async (id) => {
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 24rpx;
-  border-bottom: 1rpx solid #e0e0e0;
-  background-color: white;
+  border-bottom: 1rpx solid $border-base;
+  background-color: $bg-white;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -157,9 +159,9 @@ const goDetail = async (id) => {
 }
 
 .navbar-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $text-primary;
 }
 
 .read-all-btn {
@@ -172,8 +174,8 @@ const goDetail = async (id) => {
 }
 
 .read-all-text {
-  font-size: 24rpx;
-  color: #666;
+  font-size: $font-size-sm;
+  color: $text-regular;
 }
 
 .loading-container {
@@ -181,7 +183,7 @@ const goDetail = async (id) => {
   align-items: center;
   justify-content: center;
   height: 160rpx;
-  color: #666;
+  color: $text-regular;
   animation: pulse 1.5s infinite;
 }
 
@@ -192,16 +194,16 @@ const goDetail = async (id) => {
 
 .message-item {
   display: flex;
-  background-color: white;
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  background-color: $bg-white;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
   padding: 30rpx;
   margin-bottom: 20rpx;
-  transition: all 0.3s ease;
+  transition: $transition-base;
 }
 
 .message-item:active {
-  background-color: #f5f5f5;
+  background-color: $bg-gray;
   transform: scale(0.98);
 }
 
@@ -211,17 +213,15 @@ const goDetail = async (id) => {
 }
 
 .icon {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 16rpx;
-  background-color: white;
+  border-radius: $radius-md;
+  background-color: $bg-white;
 }
 
 .unread-dot {
   width: 16rpx;
   height: 16rpx;
-  background-color: #ff4d4f;
-  border-radius: 50%;
+  background-color: $error-color;
+  border-radius: $radius-full;
   position: absolute;
   top: 30rpx;
   left: 36rpx;
@@ -239,121 +239,19 @@ const goDetail = async (id) => {
 }
 
 .message-title {
-  font-size: 28rpx;
-  color: #333;
-  font-weight: 500;
+  font-size: $font-size-base;
+  color: $text-primary;
+  font-weight: $font-weight-medium;
 }
 
 .message-time {
   font-size: 22rpx;
-  color: #999;
+  color: $text-secondary;
 }
 
 .message-text {
-  font-size: 24rpx;
-  color: #666;
-  line-height: 36rpx;
-}
-.back-btn:active {
-  opacity: 0.7;
-}
-
-.navbar-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-}
-
-.read-all-btn {
-  width: 60rpx;
-  text-align: right;
-}
-
-.read-all-btn:active {
-  opacity: 0.7;
-}
-
-.read-all-text {
-  font-size: 24rpx;
-  color: #666;
-}
-
-.loading-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 160rpx;
-  color: #666;
-  animation: pulse 1.5s infinite;
-}
-
-.content {
-  margin-top: 20rpx;
-  padding: 0 24rpx;
-}
-
-.message-item {
-  display: flex;
-  background-color: white;
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-  padding: 30rpx;
-  margin-bottom: 20rpx;
-  transition: all 0.3s ease;
-}
-
-.message-item:active {
-  background-color: #f5f5f5;
-  transform: scale(0.98);
-}
-
-.message-icon {
-  margin-right: 20rpx;
-  position: relative;
-}
-
-.icon {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 16rpx;
-  background-color: white;
-}
-
-.unread-dot {
-  width: 16rpx;
-  height: 16rpx;
-  background-color: #ff4d4f;
-  border-radius: 50%;
-  position: absolute;
-  top: 30rpx;
-  left: 36rpx;
-}
-
-.message-content {
-  flex: 1;
-}
-
-.message-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10rpx;
-}
-
-.message-title {
-  font-size: 28rpx;
-  color: #333;
-  font-weight: 500;
-}
-
-.message-time {
-  font-size: 22rpx;
-  color: #999;
-}
-
-.message-text {
-  font-size: 24rpx;
-  color: #666;
+  font-size: $font-size-sm;
+  color: $text-regular;
   line-height: 36rpx;
 }
 

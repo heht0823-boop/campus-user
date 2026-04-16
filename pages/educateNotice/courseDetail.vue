@@ -1,41 +1,98 @@
 <template>
   <view class="course-detail-page">
-    <view class="course-detail-page__card">
-      <view class="course-detail-page__title">{{ info.name }}</view>
-      <view class="course-detail-page__subtitle">{{ info.teacher }}｜{{ info.college }}</view>
+    <!-- 加载状态 -->
+    <view v-if="eduStore.isLoading" class="loading-wrap">
+      <text class="loading-text">加载中...</text>
     </view>
 
-    <view class="course-detail-page__card course-detail-page__card--info">
-      <view class="course-detail-page__info-item">课程时间：{{ info.time }}</view>
-      <view class="course-detail-page__info-item">学分：{{ info.credit }}</view>
-      <view class="course-detail-page__info-item">地点：{{ info.address }}</view>
-      <view class="course-detail-page__info-item">容量：{{ info.count }}人</view>
-    </view>
-
-    <view class="course-detail-page__action">
-      <view class="course-detail-page__btn" :class="{ 'course-detail-page__btn--selected': info.selected }">
-        {{ info.selected ? '已选该课程' : '确认选课' }}
+    <view v-else-if="eduStore.courseDetail">
+      <view class="course-detail-page__card">
+        <view class="course-detail-page__title">{{
+          eduStore.courseDetail.course_name
+        }}</view>
+        <view class="course-detail-page__subtitle"
+          >{{ eduStore.courseDetail.teacher }}｜{{
+            eduStore.courseDetail.college
+          }}</view
+        >
       </view>
+
+      <view class="course-detail-page__card course-detail-page__card--info">
+        <view class="course-detail-page__info-item"
+          >课程时间：{{ eduStore.courseDetail.course_time }}</view
+        >
+        <view class="course-detail-page__info-item"
+          >学分：{{ eduStore.courseDetail.credit }}</view
+        >
+        <view class="course-detail-page__info-item"
+          >地点：{{ eduStore.courseDetail.address }}</view
+        >
+        <view class="course-detail-page__info-item"
+          >容量：{{ eduStore.courseDetail.capacity }}人</view
+        >
+      </view>
+
+      <view class="course-detail-page__action">
+        <view
+          class="course-detail-page__btn"
+          :class="{
+            'course-detail-page__btn--selected':
+              eduStore.courseDetail.is_selected,
+          }"
+          @click="handleSelectCourse"
+        >
+          {{ eduStore.courseDetail.is_selected ? "已选该课程" : "确认选课" }}
+        </view>
+      </view>
+    </view>
+
+    <!-- 错误状态 -->
+    <view v-else class="error-wrap">
+      <text class="error-text">课程信息加载失败</text>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-const info = ref({
-  name: '高等数学',
-  teacher: '李教授',
-  college: '数理学院',
-  time: '周三 3-4节',
-  credit: 4,
-  address: '一教203',
-  count: 120,
-  selected: false
-})
+import { ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
+import { useEduStore } from "@/store/edu";
+
+const eduStore = useEduStore();
+const courseId = ref("");
+
+// 获取路由参数并加载课程详情
+onLoad(async (options) => {
+  const id = options.id;
+  if (id) {
+    courseId.value = id;
+    try {
+      await eduStore.fetchCourseDetail(id);
+    } catch (error) {
+      console.error("获取课程详情失败:", error);
+      uni.showToast({ title: "加载失败", icon: "none" });
+    }
+  }
+});
+
+// 处理选课
+const handleSelectCourse = async () => {
+  if (!courseId.value) return;
+
+  try {
+    await eduStore.selectCourse(courseId.value);
+    uni.showToast({ title: "选课成功", icon: "success" });
+    // 重新加载课程详情以更新状态
+    await eduStore.fetchCourseDetail(courseId.value);
+  } catch (error) {
+    console.error("选课失败:", error);
+    uni.showToast({ title: "选课失败", icon: "none" });
+  }
+};
 </script>
 
 <style lang="scss" scoped>
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .course-detail-page {
   min-height: 100vh;
@@ -101,5 +158,30 @@ const info = ref({
       color: $text-regular;
     }
   }
+}
+
+.loading-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+  color: $text-secondary;
+  opacity: 0.8;
+}
+
+.loading-text {
+  font-size: $font-size-base;
+}
+
+.error-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+  color: $text-error;
+}
+
+.error-text {
+  font-size: $font-size-base;
 }
 </style>

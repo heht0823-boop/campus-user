@@ -1,6 +1,6 @@
 <template>
   <view class="min-h-screen bg-page">
-    <view class="flex bg-white p-30 border-b border-light">
+    <view class="flex bg-white p-32 border-b border-light">
       <view class="w-60" @click="goBack">
         <image src="/static/icons/arrow-left.png" class="icon-size"></image>
       </view>
@@ -25,7 +25,7 @@
         <text class="text-xl font-bold text-primary">相关服务</text>
         <view class="flex flex-wrap justify-between mt-20">
           <view
-            class="w-22 flex flex-col"
+            class="flex-1 flex flex-col mx-8"
             v-for="item in resultData.services"
             :key="item.id"
             @click="goToService(item.path)"
@@ -185,7 +185,7 @@
         <text class="text-xl font-bold text-primary">服务推荐</text>
         <view class="flex flex-wrap justify-between mt-20">
           <view
-            class="w-22 flex flex-col"
+            class="flex-1 flex flex-col mx-8"
             v-for="item in recommendServices"
             :key="item.id"
             @click="goToService(item.path)"
@@ -392,10 +392,6 @@ const goToSecondhand = (id) => {
 
 .h-120 {
   height: $spacing-120;
-}
-
-.w-22 {
-  width: 22%;
 }
 
 .p-48 {

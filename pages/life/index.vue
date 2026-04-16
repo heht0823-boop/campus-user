@@ -78,7 +78,7 @@
             (activeTab === 2 && item.source_type === 'errand') ||
             (activeTab === 3 && item.source_type === 'secondhand')
           "
-          class="mb-20 hover-shadow"
+          class="mb-20"
         >
           <card :item="item" @click="goDetail" class="rounded-xl shadow-sm" />
         </view>
@@ -87,13 +87,12 @@
 
     <!-- 发布按钮 -->
     <view
-      class="fixed right-24 bottom-160 w-100 h-100 bg-primary rounded-full z-999 shadow-lg transition hover-scale flex-center"
+      class="fixed right-24 bottom-160 w-100 h-100 bg-primary rounded-full z-999 shadow-lg transition flex-center"
     >
       <image
         src="/static/icons/add.png"
-        class="w-48 h-48"
+        class="w-48 h-48 icon-white"
         mode="aspectFit"
-        style="filter: brightness(0) invert(1)"
       ></image>
     </view>
   </view>
@@ -144,6 +143,11 @@ const goDetail = (e) => {
         } else if (item.source_type === "secondhand") {
           uni.navigateTo({ url: `/pages/secondhand/detail?id=${id}` });
         }
+      } else {
+        uni.showToast({
+          title: "数据异常，请稍后重试",
+          icon: "none",
+        });
       }
   }
 };
@@ -326,6 +330,10 @@ onMounted(() => {
 
 .h-48 {
   height: 48rpx;
+}
+
+.icon-white {
+  filter: brightness(0) invert(1);
 }
 
 /* 交互样式 */

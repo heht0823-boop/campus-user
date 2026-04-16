@@ -1,49 +1,65 @@
 <template>
   <view class="evaluate-page">
-    <!-- 头部信息卡片 -->
-    <view class="evaluate-page__card">
-      <view class="evaluate-page__title">{{ info.courseName }}</view>
-      <view class="evaluate-page__teacher">授课教师：{{ info.teacher }}</view>
+    <!-- 加载状态 -->
+    <view v-if="eduStore.isLoading" class="loading-wrap">
+      <text class="loading-text">加载中...</text>
     </view>
 
-    <!-- 评教题目列表 -->
-    <view
-      class="evaluate-page__card evaluate-page__card--question"
-      v-for="(item, index) in questionList"
-      :key="index"
-    >
-      <view class="evaluate-page__question-title"
-        >{{ index + 1 }}. {{ item.title }}</view
-      >
-      <view class="evaluate-page__options">
-        <view
-          class="evaluate-page__option-item"
-          :class="{
-            'evaluate-page__option-item--selected': item.score === score,
-          }"
-          v-for="score in item.options"
-          :key="score"
-          @click="selectScore(item.id, score)"
+    <view v-else-if="eduStore.courseDetail">
+      <!-- 头部信息卡片 -->
+      <view class="evaluate-page__card">
+        <view class="evaluate-page__title">{{
+          eduStore.courseDetail.course_name
+        }}</view>
+        <view class="evaluate-page__teacher"
+          >授课教师：{{ eduStore.courseDetail.teacher }}</view
         >
-          {{ score }}
+      </view>
+
+      <!-- 评教题目列表 -->
+      <view
+        class="evaluate-page__card evaluate-page__card--question"
+        v-for="(item, index) in questionList"
+        :key="index"
+      >
+        <view class="evaluate-page__question-title"
+          >{{ index + 1 }}. {{ item.title }}</view
+        >
+        <view class="evaluate-page__options">
+          <view
+            class="evaluate-page__option-item"
+            :class="{
+              'evaluate-page__option-item--selected': item.score === score,
+            }"
+            v-for="score in item.options"
+            :key="score"
+            @click="selectScore(item.id, score)"
+          >
+            {{ score }}
+          </view>
         </view>
+      </view>
+
+      <!-- 提交按钮 -->
+      <view class="evaluate-page__action">
+        <view class="evaluate-page__btn" @click="submitEvaluate">提交评教</view>
       </view>
     </view>
 
-    <!-- 提交按钮 -->
-    <view class="evaluate-page__action">
-      <view class="evaluate-page__btn" @click="submitEvaluate">提交评教</view>
+    <!-- 错误状态 -->
+    <view v-else class="error-wrap">
+      <text class="error-text">课程信息加载失败</text>
     </view>
   </view>
 </template>
 
 <script setup>
 import { ref } from "vue";
-// 课程信息
-const info = ref({
-  courseName: "大学物理",
-  teacher: "张教授",
-});
+import { onLoad } from "@dcloudio/uni-app";
+import { useEduStore } from "@/store/edu";
+
+const eduStore = useEduStore();
+const courseId = ref("");
 
 // 评教题目 + 选项
 const questionList = ref([
@@ -73,6 +89,20 @@ const questionList = ref([
   },
 ]);
 
+// 获取路由参数并加载课程详情
+onLoad(async (options) => {
+  const id = options.id;
+  if (id) {
+    courseId.value = id;
+    try {
+      await eduStore.fetchCourseDetail(id);
+    } catch (error) {
+      console.error("获取课程详情失败:", error);
+      uni.showToast({ title: "加载失败", icon: "none" });
+    }
+  }
+});
+
 // 选中评分
 const selectScore = (qid, score) => {
   const target = questionList.value.find((item) => item.id === qid);
@@ -80,11 +110,39 @@ const selectScore = (qid, score) => {
 };
 
 // 提交评教
-const submitEvaluate = () => {
-  uni.showToast({
-    title: "暂未开通",
-    icon: "none",
-  });
+const submitEvaluate = async () => {
+  if (!courseId.value) return;
+
+  // 检查是否所有题目都已评分
+  const allScored = questionList.value.every((item) => item.score);
+  if (!allScored) {
+    uni.showToast({ title: "请完成所有评教题目", icon: "none" });
+    return;
+  }
+
+  // 构建评教数据
+  const evaluateData = {
+    q1_score: questionList.value[0].score,
+    q2_score: questionList.value[1].score,
+    q3_score: questionList.value[2].score,
+    q4_score: questionList.value[3].score,
+    overall_score:
+      questionList.value.reduce((sum, item) => {
+        const scoreMap = { 好: 5, 良好: 4, 一般: 3, 不好: 2 };
+        return sum + (scoreMap[item.score] || 0);
+      }, 0) / questionList.value.length,
+    comment: "",
+  };
+
+  try {
+    await eduStore.evaluateCourse(courseId.value, evaluateData);
+    uni.showToast({ title: "评教成功", icon: "success" });
+    // 跳转到评教列表
+    uni.navigateBack();
+  } catch (error) {
+    console.error("提交评教失败:", error);
+    uni.showToast({ title: "提交失败", icon: "none" });
+  }
 };
 </script>
 
@@ -174,5 +232,30 @@ const submitEvaluate = () => {
       opacity: 0.9;
     }
   }
+}
+
+.loading-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+  color: $text-secondary;
+  opacity: 0.8;
+}
+
+.loading-text {
+  font-size: $font-size-base;
+}
+
+.error-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+  color: $text-error;
+}
+
+.error-text {
+  font-size: $font-size-base;
 }
 </style>

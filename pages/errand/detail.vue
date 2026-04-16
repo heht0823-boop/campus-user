@@ -108,10 +108,8 @@
 import { ref, computed } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import { useErrandStore } from "@/store/errand";
-import { useHomeStore } from "@/store/home";
 
 const errandStore = useErrandStore();
-const homeStore = useHomeStore();
 
 // 页面参数
 const pageId = ref("");

@@ -23,9 +23,13 @@
     <!-- 底部文字区域 -->
     <view class="login-page__footer-text">
       <text>登录即表示同意</text>
-      <text class="login-page__link-text" @click="showAgreement">《用户协议》</text>
+      <text class="login-page__link-text" @click="showAgreement"
+        >《用户协议》</text
+      >
       <text>和</text>
-      <text class="login-page__link-text" @click="showPrivacy">《隐私政策》</text>
+      <text class="login-page__link-text" @click="showPrivacy"
+        >《隐私政策》</text
+      >
     </view>
   </view>
 </template>
@@ -74,7 +78,7 @@ const showPrivacy = () => {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .login-page {
   display: flex;

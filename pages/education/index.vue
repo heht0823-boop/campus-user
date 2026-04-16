@@ -108,13 +108,13 @@
 
     <!-- 常用功能 -->
     <view class="px-24">
-      <view class="bg-white rounded-xl shadow-sm hover-shadow transition h-200">
+      <view class="bg-white rounded-xl shadow-sm transition h-200">
         <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
         <view class="px-24">
           <view
             v-for="(item, index) in funcList"
             :key="index"
-            class="notice-button hover-scale"
+            class="notice-button"
             :class="item.type === 'main' ? 'main' : ''"
             @click="goPage(item.path)"
           >

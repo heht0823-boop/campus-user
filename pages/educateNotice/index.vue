@@ -74,7 +74,7 @@
     <view v-else-if="activeTab === 'evaluate'" class="content-wrap">
       <view
         class="evaluate-item"
-        v-for="(item, index) in evaluateList || []"
+        v-for="(item, index) in eduStore.evaluateList || []"
         :key="item.id || index"
       >
         <view class="evaluate-content">
@@ -92,7 +92,7 @@
         </view>
       </view>
       <empty
-        v-if="(evaluateList || []).length === 0"
+        v-if="(eduStore.evaluateList || []).length === 0"
         content="暂无评教任务"
         class="empty-wrap"
       />
@@ -102,14 +102,14 @@
     <view v-else-if="activeTab === 'notify'" class="content-wrap">
       <view
         class="notify-item"
-        v-for="(item, index) in notifyList || []"
+        v-for="(item, index) in eduStore.notificationList || []"
         :key="item.id || index"
       >
         <text class="notify-title">{{ item.title }}</text>
         <text class="notify-time">{{ item.created_at || item.date }}</text>
       </view>
       <empty
-        v-if="(notifyList || []).length === 0"
+        v-if="(eduStore.notificationList || []).length === 0"
         content="暂无通知"
         class="empty-wrap"
       />
@@ -132,15 +132,16 @@ const activeTab = ref("notice");
 
 const eduStore = useEduStore();
 
-const evaluateList = ref([]);
-const notifyList = ref([]);
-
 const switchTab = async (key) => {
   activeTab.value = key;
   if (key === "notice") {
     await eduStore.fetchNoticeList();
   } else if (key === "course") {
     await eduStore.fetchCourseList();
+  } else if (key === "evaluate") {
+    await eduStore.fetchEvaluateList();
+  } else if (key === "notify") {
+    await eduStore.fetchNotificationList();
   }
 };
 

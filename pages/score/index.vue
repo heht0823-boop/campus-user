@@ -35,7 +35,7 @@
     <!-- 课程成绩列表 -->
     <view class="px-24" v-if="gradeList.length > 0">
       <view
-        class="bg-white rounded-xl shadow-sm hover-shadow mb-16 transition"
+        class="bg-white rounded-xl shadow-sm mb-16 transition"
         v-for="(item, index) in gradeList"
         :key="index"
       >
@@ -76,7 +76,7 @@
 
     <!-- 底部统计卡片 -->
     <view class="px-24 pb-32" v-if="gradeList.length > 0">
-      <view class="bg-white rounded-xl shadow-sm hover-shadow p-24 transition">
+      <view class="bg-white rounded-xl shadow-sm p-24 transition">
         <view class="flex-between items-center">
           <view class="flex-center">
             <image

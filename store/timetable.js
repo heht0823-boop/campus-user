@@ -22,6 +22,7 @@ export const useTimetableStore = defineStore("timetable", () => {
   const weekDates = ref([]);
   const semesters = ref([]);
   const currentSemester = ref("");
+  const currentWeek = ref(1);
   const isLoading = ref(false);
   const error = ref(null);
   /**
@@ -136,10 +137,10 @@ export const useTimetableStore = defineStore("timetable", () => {
     error.value = null;
     try {
       const res = await importTimetable(data);
-      // 导入成功后刷新课表
+      // 导入成功后刷新课表，使用当前学期和周数
       await fetchWeekTimetable({
-        semester: currentSemester.value || "2025-2026-1",
-        week: 1,
+        semester: currentSemester.value,
+        week: currentWeek.value,
       });
       return res;
     } catch (err) {
@@ -161,10 +162,10 @@ export const useTimetableStore = defineStore("timetable", () => {
     error.value = null;
     try {
       const res = await updateTimetable(id, data);
-      // 编辑成功后刷新课表
+      // 编辑成功后刷新课表，使用当前学期和周数
       await fetchWeekTimetable({
-        semester: currentSemester.value || "2025-2026-1",
-        week: 1,
+        semester: currentSemester.value,
+        week: currentWeek.value,
       });
       return res;
     } catch (err) {
@@ -185,10 +186,10 @@ export const useTimetableStore = defineStore("timetable", () => {
     error.value = null;
     try {
       const res = await deleteTimetable(id);
-      // 删除成功后刷新课表
+      // 删除成功后刷新课表，使用当前学期和周数
       await fetchWeekTimetable({
-        semester: currentSemester.value || "2025-2026-1",
-        week: 1,
+        semester: currentSemester.value,
+        week: currentWeek.value,
       });
       return res;
     } catch (err) {
@@ -205,6 +206,7 @@ export const useTimetableStore = defineStore("timetable", () => {
     weekDates,
     semesters,
     currentSemester,
+    currentWeek,
     isLoading,
     error,
     fetchTodayTimetable,

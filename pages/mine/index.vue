@@ -10,29 +10,29 @@
 
     <view v-else class="px-24 py-16">
       <!-- 用户信息卡片 -->
-      <view class="mb-24 hover-shadow">
+      <view class="mb-24">
         <user-card :user-info="userInfo" @auth-click="goToIdentify" />
       </view>
 
       <!-- 数据统计 -->
-      <view class="mb-24 hover-shadow">
+      <view class="mb-24">
         <stat-card :stats="statList" />
       </view>
 
       <!-- 功能菜单 -->
-      <view class="mb-24 hover-shadow">
+      <view class="mb-24">
         <menu-list :menu-items="menuList" @item-click="goPage" />
       </view>
 
       <!-- 帮助客服 -->
-      <view class="mb-32 hover-shadow">
+      <view class="mb-32">
         <menu-list :menu-items="helpList" @item-click="goPage" />
       </view>
 
       <!-- 退出登录 -->
       <view class="mb-32">
         <view
-          class="bg-error rounded-xl text-center py-24 text-lg font-medium hover-scale text-white"
+          class="bg-error rounded-xl text-center py-24 text-lg font-medium text-white"
           @click="logout"
         >
           退出登录
@@ -80,7 +80,7 @@ const menuList = ref([
     id: 2,
     name: "我的订单",
     icon: "/static/icons/functionIcon/我的订单.png",
-    path: "",
+    path: "/pages/mine/orders",
   },
   {
     id: 3,
@@ -98,7 +98,7 @@ const menuList = ref([
     id: 5,
     name: "关于我们",
     icon: "/static/icons/functionIcon/关于我们.png",
-    path: "",
+    path: "/pages/mine/about",
   },
 ]);
 
@@ -115,6 +115,11 @@ const helpList = ref([
 const goPage = (path) => {
   if (path) {
     uni.navigateTo({ url: path });
+  } else {
+    uni.showToast({
+      title: "该功能正在开发中",
+      icon: "none",
+    });
   }
 };
 

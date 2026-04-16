@@ -120,7 +120,7 @@ onMounted(async () => {
 
     &:active {
       transform: translateY(2rpx);
-      box-shadow: $shadow-xs;
+      box-shadow: $shadow-sm;
     }
   }
 

@@ -10,7 +10,10 @@
         @click="switchTab(index)"
       >
         <text class="card-page__tab-text">{{ item }}</text>
-        <view v-if="activeTab === index" class="card-page__tab-indicator"></view>
+        <view
+          v-if="activeTab === index"
+          class="card-page__tab-indicator"
+        ></view>
       </view>
     </view>
 
@@ -24,16 +27,22 @@
       <view class="card-page__balance-card">
         <view class="card-page__balance-header">
           <text class="card-page__balance-label">校园卡余额</text>
-          <text class="card-page__card-no">{{ cardStore.cardInfo?.card_no || "加载中" }}</text>
+          <text class="card-page__card-no">{{
+            cardStore.cardInfo?.card_no || "加载中"
+          }}</text>
         </view>
         <view class="card-page__balance-amount">
-          <text class="card-page__amount-text">¥{{ cardStore.cardInfo?.balance || "0.00" }}</text>
+          <text class="card-page__amount-text"
+            >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
+          >
         </view>
         <view class="card-page__balance-footer">
           <view class="card-page__recharge-btn" @click="goRecharge">
             立即充值
           </view>
-          <text class="card-page__status-text">{{ cardStore.cardInfo?.status_text || "加载中" }}</text>
+          <text class="card-page__status-text">{{
+            cardStore.cardInfo?.status_text || "加载中"
+          }}</text>
         </view>
       </view>
 
@@ -43,15 +52,27 @@
         <view class="card-page__func-divider"></view>
         <view class="card-page__func-list">
           <view class="card-page__func-item" @click="goRecord">
-            <image src="/static/icons/functionIcon/交易记录.png" class="card-page__func-icon" mode="aspectFit"></image>
+            <image
+              src="/static/icons/functionIcon/交易记录.png"
+              class="card-page__func-icon"
+              mode="aspectFit"
+            ></image>
             <text class="card-page__func-name">交易记录</text>
           </view>
-          <view class="card-page__func-item">
-            <image src="/static/icons/functionIcon/付款码.png" class="card-page__func-icon" mode="aspectFit"></image>
+          <view class="card-page__func-item" @click="goQRCode">
+            <image
+              src="/static/icons/functionIcon/付款码.png"
+              class="card-page__func-icon"
+              mode="aspectFit"
+            ></image>
             <text class="card-page__func-name">付款码</text>
           </view>
           <view class="card-page__func-item" @click="handleReportLoss">
-            <image src="/static/icons/functionIcon/挂失卡.png" class="card-page__func-icon" mode="aspectFit"></image>
+            <image
+              src="/static/icons/functionIcon/挂失卡.png"
+              class="card-page__func-icon"
+              mode="aspectFit"
+            ></image>
             <text class="card-page__func-name">挂失卡</text>
           </view>
         </view>
@@ -66,20 +87,28 @@
         <view class="card-page__stat-list">
           <view class="card-page__stat-row">
             <text class="card-page__stat-label">总支出</text>
-            <text class="card-page__stat-value">¥{{ cardStore.monthStatistics?.total || "0.00" }}</text>
+            <text class="card-page__stat-value"
+              >¥{{ cardStore.monthStatistics?.total || "0.00" }}</text
+            >
           </view>
           <view class="card-page__stat-row">
             <text class="card-page__stat-label">食堂消费</text>
-            <text class="card-page__stat-label-value">¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text>
+            <text class="card-page__stat-label-value"
+              >¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text
+            >
           </view>
           <view class="card-page__stat-row">
             <text class="card-page__stat-label">超市消费</text>
-            <text class="card-page__stat-label-value">¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text>
+            <text class="card-page__stat-label-value"
+              >¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text
+            >
           </view>
         </view>
 
         <empty
-          v-if="!cardStore.monthStatistics || cardStore.monthStatistics.total == 0"
+          v-if="
+            !cardStore.monthStatistics || cardStore.monthStatistics.total == 0
+          "
           content="本月暂无消费"
           class="card-page__empty"
         />
@@ -108,6 +137,10 @@ const goRecharge = () => {
 
 const goRecord = () => {
   uni.navigateTo({ url: "/pages/card/record" });
+};
+
+const goQRCode = () => {
+  uni.navigateTo({ url: "/pages/card/qrcode" });
 };
 
 const handleReportLoss = async () => {
@@ -205,7 +238,7 @@ onMounted(async () => {
     overflow: hidden;
 
     &::before {
-      content: '';
+      content: "";
       position: absolute;
       top: -50%;
       right: -50%;

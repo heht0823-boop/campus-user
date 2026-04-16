@@ -206,22 +206,6 @@ const goToDetail = (e) => {
   height: $spacing-160;
 }
 
-.w-120 {
-  width: 120rpx;
-}
-
-.h-120 {
-  height: 120rpx;
-}
-
-.w-28 {
-  width: 28rpx;
-}
-
-.h-28 {
-  height: 28rpx;
-}
-
 .p-30 {
   padding: $spacing-32;
 }
