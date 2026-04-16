@@ -25,7 +25,8 @@
             </view>
             <view
               class="course-help-page__refresh-btn"
-            >刷新</view
+              @click="refreshCourse(item.id)"
+              >刷新</view
             >
           </view>
         </view>
@@ -37,18 +38,41 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted, computed } from "vue";
 import empty from "@/components/empty.vue";
+import { useEduStore } from "@/store/edu";
 
-// 模拟待抢课程数据
-const waitList = ref([
-  { id: 1, name: "Python数据分析", quota: 3 },
-  { id: 2, name: "UI设计基础", quota: 5 },
-]);
+const eduStore = useEduStore();
+const isLoading = ref(false);
+
+const waitList = computed(() => {
+  return eduStore.waitList || [];
+});
+
+onMounted(async () => {
+  isLoading.value = true;
+  try {
+    await eduStore.fetchWaitList();
+  } catch (error) {
+    console.error("获取待抢课程列表失败:", error);
+  } finally {
+    isLoading.value = false;
+  }
+});
+
+const refreshCourse = async (courseId) => {
+  try {
+    await eduStore.refreshCourseQuota(courseId);
+    uni.showToast({ title: "刷新成功", icon: "success" });
+  } catch (error) {
+    console.error("刷新课程名额失败:", error);
+    uni.showToast({ title: "刷新失败", icon: "none" });
+  }
+};
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/variables.scss';
+@import "@/styles/variables.scss";
 
 .course-help-page {
   min-height: 100vh;

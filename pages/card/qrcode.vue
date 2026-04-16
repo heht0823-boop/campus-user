@@ -58,32 +58,59 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
+import { useCardStore } from "@/store/card";
 
-const isLoading = ref(false);
-const cardNumber = ref("1234567890");
-const balance = ref("100.00");
+const cardStore = useCardStore();
+const isLoading = ref(true);
+
+const cardInfo = computed(() => {
+  return cardStore.cardInfo || {};
+});
+
+const cardNumber = computed(() => {
+  return cardInfo.value.cardNumber || "加载中...";
+});
+
+const balance = computed(() => {
+  return cardInfo.value.balance || "0.00";
+});
 
 const goBack = () => {
   uni.navigateBack();
 };
 
-const refreshQRCode = () => {
-  uni.showToast({
-    title: "二维码已刷新",
-    icon: "success",
-  });
+const refreshQRCode = async () => {
+  isLoading.value = true;
+  try {
+    await cardStore.refreshQRCode();
+    uni.showToast({
+      title: "二维码已刷新",
+      icon: "success",
+    });
+  } catch (error) {
+    console.error("刷新二维码失败:", error);
+    uni.showToast({
+      title: "刷新失败",
+      icon: "none",
+    });
+  } finally {
+    isLoading.value = false;
+  }
 };
 
 const goToRecharge = () => {
-  uni.showToast({
-    title: "功能开发中",
-    icon: "none",
-  });
+  uni.navigateTo({ url: "/pages/card/recharge" });
 };
 
-onMounted(() => {
-  isLoading.value = false;
+onMounted(async () => {
+  try {
+    await cardStore.fetchCardInfo();
+  } catch (error) {
+    console.error("获取卡片信息失败:", error);
+  } finally {
+    isLoading.value = false;
+  }
 });
 </script>
 

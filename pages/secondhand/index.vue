@@ -26,102 +26,13 @@
     </view>
 
     <!-- 全部商品 -->
-    <view v-else-if="activeTab === 0" class="px-24 py-16">
-      <view
-        class="bg-white rounded-lg shadow-sm p-24 mb-16"
+    <view v-else-if="activeTab === 0" class="py-16">
+      <card
         v-for="item in secondhandStore.secondhandList"
         :key="item.id"
+        :item="{ data: item, source_type: 'secondhand' }"
         @click="goDetail(item.id)"
-      >
-        <view class="flex">
-          <!-- 图片预览 -->
-          <view class="w-120 h-120 rounded-md overflow-hidden shadow-sm mr-24">
-            <image class="bg-gray" :src="item.cover" mode="aspectFill"></image>
-          </view>
-
-          <!-- 内容区域 -->
-          <view class="flex-1">
-            <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
-            <view class="flex-between mb-16">
-              <view class="flex">
-                <text
-                  class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
-                  >二手交易</text
-                >
-                <text class="text-sm text-secondary">{{
-                  formatTime(item.time || item.create_time)
-                }}</text>
-              </view>
-              <view class="flex">
-                <view class="flex mr-16">
-                  <image
-                    class="w-20 h-20 mr-8"
-                    :src="'/static/icons/eye.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.view_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.view_count || 0 }}</text
-                  >
-                </view>
-                <view class="flex mr-16">
-                  <image
-                    class="w-20 h-20 mr-8"
-                    :src="'/static/icons/comment.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.comment_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.comment_count || 0 }}</text
-                  >
-                </view>
-                <view class="flex">
-                  <image
-                    class="w-20 h-20 mr-8"
-                    :src="'/static/icons/like.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.like_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.like_count || 0 }}</text
-                  >
-                </view>
-              </view>
-            </view>
-
-            <!-- 标题和价格 -->
-            <text class="text-base font-medium text-main mb-16">{{
-              item.name
-            }}</text>
-
-            <!-- 价格和状态 -->
-            <view class="flex-between">
-              <text class="text-primary font-bold">¥{{ item.price }}</text>
-              <text
-                class="px-16 py-8 rounded-full text-sm"
-                :class="
-                  item.status === 'on_sale'
-                    ? 'bg-primary/10 text-primary'
-                    : 'bg-gray text-regular'
-                "
-                >{{ item.status === "on_sale" ? "在售" : "已售出" }}</text
-              >
-            </view>
-          </view>
-        </view>
-      </view>
+      />
 
       <empty
         v-if="secondhandStore.secondhandList.length === 0"
@@ -130,102 +41,13 @@
     </view>
 
     <!-- 我的发布 -->
-    <view v-else-if="activeTab === 1" class="px-24 py-16">
-      <view
-        class="bg-white rounded-lg shadow-sm p-24 mb-16"
+    <view v-else-if="activeTab === 1" class="py-16">
+      <card
         v-for="item in secondhandStore.secondhandList"
         :key="item.id"
+        :item="{ data: item, source_type: 'secondhand' }"
         @click="goDetail(item.id)"
-      >
-        <view class="flex">
-          <!-- 图片预览 -->
-          <view class="w-120 h-120 rounded-md overflow-hidden shadow-sm mr-24">
-            <image class="bg-gray" :src="item.cover" mode="aspectFill"></image>
-          </view>
-
-          <!-- 内容区域 -->
-          <view class="flex-1">
-            <!-- 顶栏：分类标签 + 时间 + 互动数据 -->
-            <view class="flex-between mb-16">
-              <view class="flex">
-                <text
-                  class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
-                  >二手交易</text
-                >
-                <text class="text-sm text-secondary">{{
-                  formatTime(item.time || item.create_time)
-                }}</text>
-              </view>
-              <view class="flex">
-                <view class="flex mr-16">
-                  <image
-                    class="w-20 h-20 mr-8"
-                    :src="'/static/icons/eye.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.view_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.view_count || 0 }}</text
-                  >
-                </view>
-                <view class="flex mr-16">
-                  <image
-                    class="w-20 h-20 mr-8"
-                    :src="'/static/icons/comment.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.comment_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.comment_count || 0 }}</text
-                  >
-                </view>
-                <view class="flex">
-                  <image
-                    class="w-20 h-20 mr-8"
-                    :src="'/static/icons/like.png'"
-                    mode="aspectFit"
-                  />
-                  <text
-                    :class="[
-                      isZeroData(item.like_count)
-                        ? 'text-xs text-secondary'
-                        : 'text-sm text-secondary',
-                    ]"
-                    >{{ item.like_count || 0 }}</text
-                  >
-                </view>
-              </view>
-            </view>
-
-            <!-- 标题和价格 -->
-            <text class="text-base font-medium text-main mb-16">{{
-              item.name
-            }}</text>
-
-            <!-- 价格和状态 -->
-            <view class="flex-between">
-              <text class="text-primary font-bold">¥{{ item.price }}</text>
-              <text
-                class="px-16 py-8 rounded-full text-sm"
-                :class="
-                  item.status === 'on_sale'
-                    ? 'bg-primary/10 text-primary'
-                    : 'bg-gray text-regular'
-                "
-                >{{ item.status === "on_sale" ? "在售" : "已售出" }}</text
-              >
-            </view>
-          </view>
-        </view>
-      </view>
+      />
 
       <empty
         v-if="secondhandStore.secondhandList.length === 0"
@@ -249,6 +71,7 @@
 <script setup>
 import { ref, onMounted, watch } from "vue";
 import empty from "@/components/empty.vue";
+import card from "@/components/card.vue";
 import { useSecondhandStore } from "@/store/secondhand";
 import { requireLogin } from "@/utils/auth";
 

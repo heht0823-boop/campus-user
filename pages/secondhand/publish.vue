@@ -33,14 +33,46 @@
         ></textarea>
       </view>
 
+      <!-- 地点 -->
+      <view class="secondhand-publish-page__form-item">
+        <text class="secondhand-publish-page__form-label">交易地点</text>
+        <input
+          class="secondhand-publish-page__form-input"
+          v-model="form.location"
+          placeholder="请输入交易地点"
+        />
+      </view>
+
       <!-- 上传图片 -->
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">上传图片</text>
-        <view class="secondhand-publish-page__upload-box">
-          <image
-            src="/static/icons/add.png"
-            class="secondhand-publish-page__icon-add"
-          ></image>
+        <view class="secondhand-publish-page__image-list">
+          <view
+            v-for="(img, index) in form.images"
+            :key="index"
+            class="secondhand-publish-page__image-item"
+          >
+            <image
+              :src="img"
+              class="secondhand-publish-page__uploaded-img"
+            ></image>
+            <view
+              class="secondhand-publish-page__delete-btn"
+              @click="removeImage(index)"
+              >×</view
+            >
+          </view>
+
+          <view
+            v-if="form.images.length < 3"
+            class="secondhand-publish-page__upload-box"
+            @click="chooseImage"
+          >
+            <image
+              src="/static/icons/add.png"
+              class="secondhand-publish-page__icon-add"
+            ></image>
+          </view>
         </view>
       </view>
     </view>
@@ -53,22 +85,68 @@
 
 <script setup>
 import { ref } from "vue";
+import { useSecondhandStore } from "@/store/secondhand";
+import { requireLogin } from "@/utils/auth";
+
+const secondhandStore = useSecondhandStore();
 
 const form = ref({
   name: "",
   price: "",
   desc: "",
   cover: "/static/goods/default.png",
+  images: [],
+  location: "",
 });
 
-const submit = () => {
+// 选择图片
+const chooseImage = () => {
+  uni.chooseImage({
+    count: 3 - form.value.images.length,
+    sizeType: ["compressed"],
+    success: (res) => {
+      form.value.images.push(...res.tempFilePaths);
+      if (form.value.images.length > 0 && !form.value.cover) {
+        form.value.cover = form.value.images[0];
+      }
+    },
+  });
+};
+
+// 删除图片
+const removeImage = (index) => {
+  form.value.images.splice(index, 1);
+  if (index === 0 && form.value.images.length > 0) {
+    form.value.cover = form.value.images[0];
+  } else if (form.value.images.length === 0) {
+    form.value.cover = "/static/goods/default.png";
+  }
+};
+
+const submit = async () => {
+  if (!requireLogin()) return;
+
   if (!form.value.name || !form.value.price || !form.value.desc) {
     uni.showToast({ title: "请完善信息", icon: "none" });
     return;
   }
-  console.log("发布：", form.value);
-  uni.showToast({ title: "发布成功" });
-  setTimeout(() => uni.navigateBack(), 1500);
+
+  try {
+    await secondhandStore.publish({
+      name: form.value.name,
+      content: form.value.desc,
+      price: form.value.price,
+      location: form.value.location,
+      cover: form.value.cover,
+      images: form.value.images,
+    });
+
+    uni.showToast({ title: "发布成功", icon: "success" });
+    setTimeout(() => uni.navigateBack(), 1500);
+  } catch (error) {
+    console.error("发布失败:", error);
+    uni.showToast({ title: "发布失败", icon: "none" });
+  }
 };
 </script>
 
@@ -141,6 +219,41 @@ const submit = () => {
   &__icon-add {
     width: 48rpx;
     height: 48rpx;
+  }
+
+  &__image-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: $spacing-20;
+  }
+
+  &__image-item {
+    width: 160rpx;
+    height: 160rpx;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    position: relative;
+    margin-right: $spacing-20;
+    margin-bottom: $spacing-20;
+  }
+
+  &__uploaded-img {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__delete-btn {
+    position: absolute;
+    top: -10rpx;
+    right: -10rpx;
+    width: 36rpx;
+    height: 36rpx;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 50%;
+    color: $text-white;
+    text-align: center;
+    line-height: 36rpx;
+    font-size: $font-size-lg;
   }
 
   &__btn-wrap {

@@ -44,10 +44,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
+import { useUserStore } from "@/store/user";
 
+const userStore = useUserStore();
 const isLoading = ref(false);
-const orderList = ref([]);
+
+const orderList = computed(() => {
+  return userStore.orders || [];
+});
 
 const getStatusText = (status) => {
   const statusMap = {
@@ -64,14 +69,21 @@ const goBack = () => {
 };
 
 const goToDetail = (id) => {
-  uni.showToast({
-    title: "功能开发中",
-    icon: "none",
+  // 根据订单类型跳转到不同的详情页
+  uni.navigateTo({
+    url: `/pages/mine/orderDetail?id=${id}`,
   });
 };
 
-onMounted(() => {
-  isLoading.value = false;
+onMounted(async () => {
+  isLoading.value = true;
+  try {
+    await userStore.fetchOrders();
+  } catch (error) {
+    console.error("获取订单列表失败:", error);
+  } finally {
+    isLoading.value = false;
+  }
 });
 </script>
 

@@ -32,17 +32,52 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-const data = ref({
-  title: "代取快递",
-  type: "校园跑腿",
-  price: 5,
-  location: "西门驿站",
+import { ref, onMounted } from "vue";
+import { useErrandStore } from "@/store/errand";
+
+const errandStore = useErrandStore();
+const data = ref({});
+const myContact = ref("");
+const isLoading = ref(false);
+
+onMounted(async () => {
+  const pages = getCurrentPages();
+  const currentPage = pages[pages.length - 1];
+  const { id } = currentPage.options;
+  if (id) {
+    isLoading.value = true;
+    try {
+      await errandStore.fetchErrandDetail(id);
+      data.value = errandStore.errandDetail || {};
+    } catch (error) {
+      console.error("获取跑腿订单详情失败:", error);
+      uni.showToast({ title: "获取订单详情失败", icon: "none" });
+    } finally {
+      isLoading.value = false;
+    }
+  }
 });
-const myContact = ref("13800001111");
-const submit = () => {
-  uni.showToast({ title: "接单成功", icon: "success" });
-  setTimeout(() => uni.navigateBack(), 1500);
+
+const submit = async () => {
+  if (!myContact.value) {
+    uni.showToast({ title: "请输入联系方式", icon: "none" });
+    return;
+  }
+  
+  isLoading.value = true;
+  try {
+    await errandStore.accept({
+      id: data.value.id,
+      contact: myContact.value
+    });
+    uni.showToast({ title: "接单成功", icon: "success" });
+    setTimeout(() => uni.navigateBack(), 1500);
+  } catch (error) {
+    console.error("接单失败:", error);
+    uni.showToast({ title: "接单失败", icon: "none" });
+  } finally {
+    isLoading.value = false;
+  }
 };
 </script>
 

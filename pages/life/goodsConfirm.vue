@@ -36,17 +36,52 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-const data = ref({
-  title: "出专业课本",
-  type: "二手交易",
-  price: 80,
-  location: "宿舍区",
+import { ref, onMounted } from "vue";
+import { useSecondhandStore } from "@/store/secondhand";
+
+const secondhandStore = useSecondhandStore();
+const data = ref({});
+const myContact = ref("");
+const isLoading = ref(false);
+
+onMounted(async () => {
+  const pages = getCurrentPages();
+  const currentPage = pages[pages.length - 1];
+  const { id } = currentPage.options;
+  if (id) {
+    isLoading.value = true;
+    try {
+      await secondhandStore.fetchSecondhandDetail(id);
+      data.value = secondhandStore.secondhandDetail || {};
+    } catch (error) {
+      console.error("获取商品详情失败:", error);
+      uni.showToast({ title: "获取商品详情失败", icon: "none" });
+    } finally {
+      isLoading.value = false;
+    }
+  }
 });
-const myContact = ref("13899998888");
-const submit = () => {
-  uni.showToast({ title: "购买成功", icon: "success" });
-  setTimeout(() => uni.navigateBack(), 1500);
+
+const submit = async () => {
+  if (!myContact.value) {
+    uni.showToast({ title: "请输入联系方式", icon: "none" });
+    return;
+  }
+
+  isLoading.value = true;
+  try {
+    await secondhandStore.buy({
+      id: data.value.id,
+      contact: myContact.value,
+    });
+    uni.showToast({ title: "购买成功", icon: "success" });
+    setTimeout(() => uni.navigateBack(), 1500);
+  } catch (error) {
+    console.error("购买失败:", error);
+    uni.showToast({ title: "购买失败", icon: "none" });
+  } finally {
+    isLoading.value = false;
+  }
 };
 </script>
 

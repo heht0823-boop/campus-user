@@ -50,7 +50,24 @@
       <view class="lost-publish-page__form-item">
         <text class="lost-publish-page__text-title">上传图片（可选）</text>
         <view class="lost-publish-page__flex">
-          <view class="lost-publish-page__upload-box">
+          <view
+            v-for="(img, index) in form.imgList"
+            :key="index"
+            class="lost-publish-page__image-item"
+          >
+            <image :src="img" class="lost-publish-page__uploaded-img"></image>
+            <view
+              class="lost-publish-page__delete-btn"
+              @click="removeImage(index)"
+              >×</view
+            >
+          </view>
+
+          <view
+            v-if="form.imgList.length < 3"
+            class="lost-publish-page__upload-box"
+            @click="chooseImage"
+          >
             <image
               src="/static/icons/add.png"
               class="lost-publish-page__icon-add"
@@ -74,6 +91,10 @@
 
 <script setup>
 import { ref } from "vue";
+import { useLostFoundStore } from "@/store/lostFound";
+import { requireLogin } from "@/utils/auth";
+
+const lostFoundStore = useLostFoundStore();
 
 // 顶部类型标签
 const tabs = ref(["捡到物品", "丢失物品"]);
@@ -89,8 +110,26 @@ const form = ref({
   time: "", // 发布时间（接口回填）
 });
 
+// 选择图片
+const chooseImage = () => {
+  uni.chooseImage({
+    count: 3 - form.value.imgList.length,
+    sizeType: ["compressed"],
+    success: (res) => {
+      form.value.imgList.push(...res.tempFilePaths);
+    },
+  });
+};
+
+// 删除图片
+const removeImage = (index) => {
+  form.value.imgList.splice(index, 1);
+};
+
 // 提交发布
-const submitPublish = () => {
+const submitPublish = async () => {
+  if (!requireLogin()) return;
+
   // 同步当前选中类型
   form.value.type = activeType.value;
 
@@ -103,12 +142,30 @@ const submitPublish = () => {
     uni.showToast({ title: "请输入事发地点", icon: "none" });
     return;
   }
+  if (!form.value.desc) {
+    uni.showToast({ title: "请输入物品描述", icon: "none" });
+    return;
+  }
 
-  // 后续：这里直接对接云开发/后端接口，视图完全不用改
-  console.log("提交表单数据：", form.value);
-  uni.showToast({ title: "发布成功" });
+  try {
+    await lostFoundStore.publish({
+      title: form.value.title,
+      content: form.value.desc,
+      location: form.value.place,
+      images: form.value.imgList,
+      type: form.value.type,
+    });
 
-  // 发布后清空/返回可自行加
+    uni.showToast({ title: "发布成功", icon: "success" });
+
+    // 发布后返回上一页
+    setTimeout(() => {
+      uni.navigateBack();
+    }, 1500);
+  } catch (error) {
+    console.error("发布失败:", error);
+    uni.showToast({ title: "发布失败", icon: "none" });
+  }
 };
 </script>
 
@@ -220,6 +277,34 @@ const submitPublish = () => {
     width: 40rpx;
     height: 40rpx;
     opacity: 0.6;
+  }
+
+  &__uploaded-img {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__delete-btn {
+    position: absolute;
+    top: -10rpx;
+    right: -10rpx;
+    width: 36rpx;
+    height: 36rpx;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 50%;
+    color: $text-white;
+    text-align: center;
+    line-height: 36rpx;
+    font-size: $font-size-lg;
+  }
+
+  &__image-item {
+    width: 160rpx;
+    height: 160rpx;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    position: relative;
+    margin-right: $spacing-20;
   }
 
   &__text-tip {

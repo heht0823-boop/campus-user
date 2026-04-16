@@ -26,60 +26,13 @@
     </view>
 
     <!-- 全部订单 -->
-    <view v-else-if="activeTab === 0" class="px-24 py-16">
-      <view
-        class="bg-white rounded-lg shadow-sm p-24 mb-16 border border-light"
+    <view v-else-if="activeTab === 0" class="py-16">
+      <card
         v-for="item in errandStore.errandList"
         :key="item.id"
+        :item="{ data: item, source_type: 'errand' }"
         @click="goToErrandDetail(item.id)"
-      >
-        <!-- 顶栏：分类标签 + 时间 -->
-        <view class="flex-between mb-16">
-          <view class="flex">
-            <text
-              class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
-              >校园跑腿</text
-            >
-            <text class="text-sm text-secondary">{{
-              formatTime(item.time || item.create_time)
-            }}</text>
-          </view>
-          <text
-            class="px-16 py-8 rounded-full text-sm font-medium text-white"
-            :class="{
-              'bg-warning': item.status === 'pending',
-              'bg-primary': item.status === 'accepted',
-              'bg-success':
-                item.status === 'completed' || item.status === 'cancelled',
-            }"
-            >{{
-              item.status === "pending"
-                ? "待接单"
-                : item.status === "accepted"
-                  ? "进行中"
-                  : "已完成"
-            }}</text
-          >
-        </view>
-
-        <!-- 标题和地址 -->
-        <text class="text-base font-medium text-main mb-16">{{
-          item.title
-        }}</text>
-        <view class="text-sm text-secondary mb-16"
-          >地址：{{ item.address }}</view
-        >
-
-        <!-- 酬金和箭头 -->
-        <view class="flex-between mt-8">
-          <text class="text-primary font-bold">酬金：¥{{ item.price }}</text>
-          <image
-            class="w-28 h-28"
-            src="/static/icons/arrow-right.png"
-            mode="aspectFit"
-          ></image>
-        </view>
-      </view>
+      />
 
       <!-- 空数据组件 -->
       <empty
@@ -89,60 +42,13 @@
     </view>
 
     <!-- 我的发布 -->
-    <view v-else-if="activeTab === 1" class="px-24 py-16">
-      <view
-        class="bg-white rounded-lg shadow-sm p-24 mb-16 border border-light"
+    <view v-else-if="activeTab === 1" class="py-16">
+      <card
         v-for="item in errandStore.errandList"
         :key="item.id"
+        :item="{ data: item, source_type: 'errand' }"
         @click="goToErrandDetail(item.id)"
-      >
-        <!-- 顶栏：分类标签 + 时间 -->
-        <view class="flex-between mb-16">
-          <view class="flex">
-            <text
-              class="px-16 py-8 bg-primary/10 text-primary text-sm rounded-full mr-16"
-              >校园跑腿</text
-            >
-            <text class="text-sm text-secondary">{{
-              formatTime(item.time || item.create_time)
-            }}</text>
-          </view>
-          <text
-            class="px-16 py-8 rounded-full text-sm font-medium text-white"
-            :class="{
-              'bg-warning': item.status === 'pending',
-              'bg-primary': item.status === 'accepted',
-              'bg-success':
-                item.status === 'completed' || item.status === 'cancelled',
-            }"
-            >{{
-              item.status === "pending"
-                ? "待接单"
-                : item.status === "accepted"
-                  ? "进行中"
-                  : "已完成"
-            }}</text
-          >
-        </view>
-
-        <!-- 标题和地址 -->
-        <text class="text-base font-medium text-main mb-16">{{
-          item.title
-        }}</text>
-        <view class="text-sm text-secondary mb-16"
-          >地址：{{ item.address }}</view
-        >
-
-        <!-- 酬金和箭头 -->
-        <view class="flex-between mt-8">
-          <text class="text-primary font-bold">酬金：¥{{ item.price }}</text>
-          <image
-            class="w-28 h-28"
-            src="/static/icons/arrow-right.png"
-            mode="aspectFit"
-          ></image>
-        </view>
-      </view>
+      />
 
       <empty
         v-if="errandStore.errandList.length === 0"
@@ -166,6 +72,7 @@
 <script setup>
 import { ref, onMounted, watch } from "vue";
 import empty from "@/components/empty.vue";
+import card from "@/components/card.vue";
 import { useErrandStore } from "@/store/errand";
 import { requireLogin } from "@/utils/auth";
 

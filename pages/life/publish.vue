@@ -103,6 +103,14 @@
 
 <script setup>
 import { ref } from "vue";
+import { useLostFoundStore } from "@/store/lostFound";
+import { useErrandStore } from "@/store/errand";
+import { useSecondhandStore } from "@/store/secondhand";
+import { requireLogin } from "@/utils/auth";
+
+const lostFoundStore = useLostFoundStore();
+const errandStore = useErrandStore();
+const secondhandStore = useSecondhandStore();
 
 // 发布类型（你要的 4 个）
 const typeList = ref([
@@ -140,30 +148,88 @@ const removeImage = (index) => {
 };
 
 // 发布
-const handlePublish = () => {
-  // if (!form.value.title) {
-  //   uni.showToast({ title: '请输入标题', icon: 'none' })
-  //   return
-  // }
-  // if (!form.value.desc) {
-  //   uni.showToast({ title: '请输入详情', icon: 'none' })
-  //   return
-  // }
-  if (typeList.value[activeType.value].name === "校园跑腿") {
-    uni.navigateTo({
-      url: "/pages/life/runConfirm",
+const handlePublish = async () => {
+  if (!requireLogin()) return;
+  
+  if (!form.value.title) {
+    uni.showToast({ title: '请输入标题', icon: 'none' });
+    return;
+  }
+  if (!form.value.desc) {
+    uni.showToast({ title: '请输入详情', icon: 'none' });
+    return;
+  }
+  if (!form.value.location) {
+    uni.showToast({ title: '请输入地点', icon: 'none' });
+    return;
+  }
+  
+  const type = typeList.value[activeType.value].name;
+  let result;
+  
+  try {
+    if (type === "失物招领") {
+      result = await lostFoundStore.publish({
+        title: form.value.title,
+        content: form.value.desc,
+        location: form.value.location,
+        images: form.value.images,
+        contact: form.value.contact
+      });
+    } else if (type === "校园跑腿") {
+      if (!form.value.price) {
+        uni.showToast({ title: '请输入酬金', icon: 'none' });
+        return;
+      }
+      result = await errandStore.publish({
+        title: form.value.title,
+        content: form.value.desc,
+        address: form.value.location,
+        price: form.value.price,
+        images: form.value.images
+      });
+    } else if (type === "二手交易") {
+      if (!form.value.price) {
+        uni.showToast({ title: '请输入价格', icon: 'none' });
+        return;
+      }
+      result = await secondhandStore.publish({
+        name: form.value.title,
+        content: form.value.desc,
+        price: form.value.price,
+        location: form.value.location,
+        cover: form.value.images[0] || '',
+        images: form.value.images
+      });
+    } else {
+      // 其他类型暂时按失物招领处理
+      result = await lostFoundStore.publish({
+        title: form.value.title,
+        content: form.value.desc,
+        location: form.value.location,
+        images: form.value.images,
+        contact: form.value.contact
+      });
+    }
+    
+    uni.showToast({
+      title: "发布成功",
+      icon: "success",
+      duration: 1500,
+    });
+    
+    // 发布成功后返回上一页
+    setTimeout(() => {
+      uni.navigateBack();
+    }, 1500);
+  } catch (error) {
+    console.error("发布失败:", error);
+    uni.showToast({
+      title: "发布失败",
+      icon: "none",
+      duration: 1500,
     });
   }
-  if (typeList.value[activeType.value].name === "二手交易") {
-    uni.navigateTo({
-      url: "/pages/life/goodsConfirm",
-    });
-  }
-  uni.showToast({
-    title: "发布成功",
-    icon: "none",
-    duration: 1500,
-  });
 };
 </script>
 
