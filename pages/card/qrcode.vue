@@ -19,7 +19,13 @@
       <!-- 二维码区域 -->
       <view class="qrcode-section">
         <view class="qrcode-wrap">
-          <text class="qrcode-placeholder">付款码</text>
+          <image
+            v-if="qrCodeSrc"
+            :src="qrCodeSrc"
+            class="qrcode-img"
+            mode="aspectFill"
+          ></image>
+          <text v-else class="qrcode-placeholder">付款码</text>
         </view>
         <text class="qrcode-tip">向商家出示此二维码完成支付</text>
       </view>
@@ -60,16 +66,18 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { useCardStore } from "@/store/card";
+import UQRCode from "uqr-code";
 
 const cardStore = useCardStore();
 const isLoading = ref(true);
+const qrCodeSrc = ref("");
 
 const cardInfo = computed(() => {
   return cardStore.cardInfo || {};
 });
 
 const cardNumber = computed(() => {
-  return cardInfo.value.cardNumber || "加载中...";
+  return cardInfo.value.card_no || "加载中...";
 });
 
 const balance = computed(() => {
@@ -80,10 +88,19 @@ const goBack = () => {
   uni.navigateBack();
 };
 
+const generateQRCode = () => {
+  const code = new UQRCode();
+  code.data = cardNumber.value;
+  code.size = 200;
+  code.make();
+  qrCodeSrc.value = code.toDataURL();
+};
+
 const refreshQRCode = async () => {
   isLoading.value = true;
   try {
     await cardStore.refreshQRCode();
+    generateQRCode();
     uni.showToast({
       title: "二维码已刷新",
       icon: "success",
@@ -106,6 +123,7 @@ const goToRecharge = () => {
 onMounted(async () => {
   try {
     await cardStore.fetchCardInfo();
+    generateQRCode();
   } catch (error) {
     console.error("获取卡片信息失败:", error);
   } finally {
@@ -196,6 +214,14 @@ onMounted(async () => {
   font-size: $font-size-xl;
   font-weight: $font-weight-bold;
   color: $text-white;
+}
+
+.qrcode-img {
+  width: 300rpx;
+  height: 300rpx;
+  background-color: $bg-white;
+  padding: 20rpx;
+  border-radius: $border-radius-md;
 }
 
 .qrcode-tip {

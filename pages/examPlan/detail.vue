@@ -68,22 +68,17 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onLoad } from '@dcloudio/uni-app';
 import { useExamStore } from "@/store/exam";
 
 // 考试 store
 const examStore = useExamStore();
 
 // 页面加载时获取数据
-onMounted(async () => {
-  try {
-    const examId =
-      uni.getStorageSync("examId") || uni.getLaunchOptionsSync().query.id;
-    if (examId) {
-      await examStore.fetchExamDetail(examId);
-    }
-  } catch (error) {
-    console.error("获取考试详情失败:", error);
+onLoad((options) => {
+  const id = options.id;
+  if (id) {
+    examStore.fetchExamDetail(id);
   }
 });
 </script>

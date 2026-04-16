@@ -11,148 +11,160 @@
           v-model="keyword"
           placeholder="搜索校内服务、资讯..."
           @confirm="onSearch"
+          confirm-type="search"
         />
       </view>
     </view>
 
     <!-- 搜索结果展示 -->
     <view v-if="hasSearched">
-      <!-- 服务 -->
-      <view
-        v-if="resultData.services?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
-      >
-        <text class="text-xl font-bold text-primary">相关服务</text>
-        <view class="flex flex-wrap justify-between mt-20">
-          <view
-            class="flex-1 flex flex-col mx-8"
-            v-for="item in resultData.services"
-            :key="item.id"
-            @click="goToService(item.path)"
-          >
-            <image :src="getServiceIcon(item.icon)" class="w-64 h-64"></image>
-            <text class="text-sm text-secondary mt-8">{{ item.name }}</text>
-          </view>
-        </view>
+      <!-- 加载状态 -->
+      <view v-if="isLoading" class="flex justify-center items-center p-48">
+        <text class="text-secondary">搜索中...</text>
       </view>
 
-      <!-- 公告文章 -->
-      <view
-        v-if="resultData.articles?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
-      >
-        <view class="flex justify-between items-center">
-          <text class="text-xl font-bold text-primary">相关公告</text>
-          <text class="text-sm text-secondary" @click="viewMore('articles')"
-            >更多内容</text
-          >
-        </view>
-        <view class="flex flex-col mt-20">
-          <view
-            class="flex flex-col pb-20 border-b border-light"
-            v-for="item in resultData.articles"
-            :key="item.id"
-            @click="goToArticle(item.id)"
-          >
-            <text class="text-base text-main">{{ item.title }}</text>
-            <text class="text-xs text-secondary mt-8">{{ item.time }}</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 失物招领 -->
-      <view
-        v-if="resultData.lostFound?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
-      >
-        <view class="flex justify-between items-center">
-          <text class="text-xl font-bold text-primary">失物招领</text>
-          <text class="text-sm text-secondary" @click="viewMore('lostFound')"
-            >更多内容</text
-          >
-        </view>
-        <view class="flex flex-col mt-20">
-          <view
-            class="flex flex-col pb-20 border-b border-light"
-            v-for="item in resultData.lostFound"
-            :key="item.id"
-            @click="goToLostFound(item.id)"
-          >
-            <text class="text-base text-main">{{ item.title }}</text>
-            <view class="flex mt-8">
-              <text class="text-xs text-secondary">{{ item.time }}</text>
-              <text class="text-xs text-secondary ml-20">{{ item.place }}</text>
+      <view v-else>
+        <!-- 服务 -->
+        <view
+          v-if="resultData.services?.length > 0"
+          class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+        >
+          <text class="text-xl font-bold text-primary">相关服务</text>
+          <view class="flex flex-wrap justify-between mt-20">
+            <view
+              class="flex-1 flex flex-col mx-8"
+              v-for="item in resultData.services"
+              :key="item.id"
+              @click="goToService(item.path)"
+            >
+              <image :src="getServiceIcon(item.icon)" class="w-64 h-64"></image>
+              <text class="text-sm text-secondary mt-8">{{ item.name }}</text>
             </view>
           </view>
         </view>
-      </view>
 
-      <!-- 跑腿 -->
-      <view
-        v-if="resultData.errands?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
-      >
-        <view class="flex justify-between items-center">
-          <text class="text-xl font-bold text-primary">跑腿服务</text>
-          <text class="text-sm text-secondary" @click="viewMore('errands')"
-            >更多内容</text
-          >
-        </view>
-        <view class="flex flex-col mt-20">
-          <view
-            class="flex flex-col pb-20 border-b border-light"
-            v-for="item in resultData.errands"
-            :key="item.id"
-            @click="goToErrand(item.id)"
-          >
-            <text class="text-base text-main">{{ item.title }}</text>
-            <view class="flex justify-between items-center mt-8">
-              <text class="text-xs text-secondary"
-                >{{ item.time }} · {{ item.address }}</text
-              >
-              <text class="text-primary font-medium">¥{{ item.price }}</text>
+        <!-- 公告文章 -->
+        <view
+          v-if="resultData.articles?.length > 0"
+          class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+        >
+          <view class="flex justify-between items-center">
+            <text class="text-xl font-bold text-primary">相关公告</text>
+            <text class="text-sm text-secondary" @click="viewMore('articles')"
+              >更多内容</text
+            >
+          </view>
+          <view class="flex flex-col mt-20">
+            <view
+              class="flex flex-col pb-20 border-b border-light"
+              v-for="item in resultData.articles"
+              :key="item.id"
+              @click="goToArticle(item.id)"
+            >
+              <text class="text-base text-main">{{ item.title }}</text>
+              <text class="text-xs text-secondary mt-8">{{ item.time }}</text>
             </view>
           </view>
         </view>
-      </view>
 
-      <!-- 二手市场 -->
-      <view
-        v-if="resultData.secondhand?.length > 0"
-        class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
-      >
-        <view class="flex justify-between items-center">
-          <text class="text-xl font-bold text-primary">二手市场</text>
-          <text class="text-sm text-secondary" @click="viewMore('secondhand')"
-            >更多内容</text
-          >
-        </view>
-        <view class="flex flex-col mt-20">
-          <view
-            class="flex pb-20 border-b border-light"
-            v-for="item in resultData.secondhand"
-            :key="item.id"
-            @click="goToSecondhand(item.id)"
-          >
-            <image
-              :src="item.cover"
-              class="w-120 h-120 rounded-md mr-20 shadow-sm"
-              mode="aspectFill"
-            ></image>
-            <view class="flex-1">
-              <text class="text-base text-main">{{ item.name }}</text>
-              <view class="flex justify-between items-center mt-8">
-                <text class="text-primary font-medium">¥{{ item.price }}</text>
+        <!-- 失物招领 -->
+        <view
+          v-if="resultData.lostFound?.length > 0"
+          class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+        >
+          <view class="flex justify-between items-center">
+            <text class="text-xl font-bold text-primary">失物招领</text>
+            <text class="text-sm text-secondary" @click="viewMore('lostFound')"
+              >更多内容</text
+            >
+          </view>
+          <view class="flex flex-col mt-20">
+            <view
+              class="flex flex-col pb-20 border-b border-light"
+              v-for="item in resultData.lostFound"
+              :key="item.id"
+              @click="goToLostFound(item.id)"
+            >
+              <text class="text-base text-main">{{ item.title }}</text>
+              <view class="flex mt-8">
                 <text class="text-xs text-secondary">{{ item.time }}</text>
+                <text class="text-xs text-secondary ml-20">{{
+                  item.place
+                }}</text>
               </view>
             </view>
           </view>
         </view>
-      </view>
 
-      <!-- 无结果提示 -->
-      <view v-if="isEmptyResult" class="p-48">
-        <empty content="暂无搜索结果" />
+        <!-- 跑腿 -->
+        <view
+          v-if="resultData.errands?.length > 0"
+          class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+        >
+          <view class="flex justify-between items-center">
+            <text class="text-xl font-bold text-primary">跑腿服务</text>
+            <text class="text-sm text-secondary" @click="viewMore('errands')"
+              >更多内容</text
+            >
+          </view>
+          <view class="flex flex-col mt-20">
+            <view
+              class="flex flex-col pb-20 border-b border-light"
+              v-for="item in resultData.errands"
+              :key="item.id"
+              @click="goToErrand(item.id)"
+            >
+              <text class="text-base text-main">{{ item.title }}</text>
+              <view class="flex justify-between items-center mt-8">
+                <text class="text-xs text-secondary"
+                  >{{ item.time }} · {{ item.address }}</text
+                >
+                <text class="text-primary font-medium">¥{{ item.price }}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 二手市场 -->
+        <view
+          v-if="resultData.secondhand?.length > 0"
+          class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+        >
+          <view class="flex justify-between items-center">
+            <text class="text-xl font-bold text-primary">二手市场</text>
+            <text class="text-sm text-secondary" @click="viewMore('secondhand')"
+              >更多内容</text
+            >
+          </view>
+          <view class="flex flex-col mt-20">
+            <view
+              class="flex pb-20 border-b border-light"
+              v-for="item in resultData.secondhand"
+              :key="item.id"
+              @click="goToSecondhand(item.id)"
+            >
+              <image
+                :src="item.cover"
+                class="w-120 h-120 rounded-md mr-20 shadow-sm"
+                mode="aspectFill"
+              ></image>
+              <view class="flex-1">
+                <text class="text-base text-main">{{ item.name }}</text>
+                <view class="flex justify-between items-center mt-8">
+                  <text class="text-primary font-medium"
+                    >¥{{ item.price }}</text
+                  >
+                  <text class="text-xs text-secondary">{{ item.time }}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 无结果提示 -->
+        <view v-if="isEmptyResult" class="p-48">
+          <empty content="暂无搜索结果" />
+        </view>
       </view>
     </view>
 

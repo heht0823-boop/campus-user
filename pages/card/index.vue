@@ -355,8 +355,8 @@ onMounted(async () => {
     }
 
     &-icon {
-      width: 64rpx;
-      height: 64rpx;
+      width: 96rpx;
+      height: 96rpx;
       margin-bottom: $spacing-8;
     }
 

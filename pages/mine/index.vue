@@ -107,7 +107,7 @@ const helpList = ref([
     id: 1,
     name: "帮助中心",
     icon: "/static/icons/functionIcon/帮助中心.png",
-    path: "",
+    path: "/pages/mine/help",
   },
 ]);
 

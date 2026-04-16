@@ -20,11 +20,29 @@
       ></textarea>
     </view>
 
-    <!-- 图片上传占位 -->
+    <!-- 图片上传 -->
     <view class="feedback-publish-page__card">
       <text class="feedback-publish-page__label">上传图片（选填）</text>
       <view class="feedback-publish-page__upload-area">
-        <view class="feedback-publish-page__upload-btn">
+        <!-- 已上传的图片 -->
+        <view
+          v-for="(img, index) in form.images"
+          :key="index"
+          class="feedback-publish-page__image-item"
+        >
+          <image :src="img" class="feedback-publish-page__uploaded-img"></image>
+          <view
+            class="feedback-publish-page__delete-btn"
+            @click="removeImage(index)"
+            >×</view
+          >
+        </view>
+        <!-- 上传按钮 -->
+        <view
+          v-if="form.images.length < 3"
+          class="feedback-publish-page__upload-btn"
+          @click="chooseImage"
+        >
           <image
             class="feedback-publish-page__upload-icon"
             src="/static/icons/addDark.png"
@@ -58,11 +76,36 @@ import { useFeedbackStore } from "@/store/feedback";
 const form = ref({
   title: "",
   content: "",
-  images: [], // 图片数组占位
+  images: [], // 图片数组
 });
 
 // 反馈 store
 const feedbackStore = useFeedbackStore();
+
+// 选择图片
+const chooseImage = () => {
+  uni.chooseImage({
+    count: 3 - form.value.images.length,
+    success: async (res) => {
+      uni.showLoading({ title: "上传中..." });
+      try {
+        // 模拟图片上传，实际项目中应该调用 uploadImages 函数
+        // const urls = await uploadImages(res.tempFilePaths);
+        // 暂时使用本地路径作为示例
+        form.value.images.push(...res.tempFilePaths);
+      } catch (e) {
+        uni.showToast({ title: "上传失败", icon: "none" });
+      } finally {
+        uni.hideLoading();
+      }
+    },
+  });
+};
+
+// 删除图片
+const removeImage = (index) => {
+  form.value.images.splice(index, 1);
+};
 
 // 提交反馈
 const submitFeedback = async () => {
@@ -145,6 +188,8 @@ const submitFeedback = async () => {
 
   &__upload-area {
     display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-16;
     margin-top: $spacing-20;
   }
 
@@ -166,6 +211,40 @@ const submitFeedback = async () => {
   &__upload-icon {
     width: 48rpx;
     height: 48rpx;
+  }
+
+  &__image-item {
+    position: relative;
+    width: 120rpx;
+    height: 120rpx;
+    border-radius: $border-radius-md;
+    overflow: hidden;
+  }
+
+  &__uploaded-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__delete-btn {
+    position: absolute;
+    top: 4rpx;
+    right: 4rpx;
+    width: 32rpx;
+    height: 32rpx;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: $text-white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24rpx;
+    font-weight: bold;
+
+    &:active {
+      background-color: rgba(0, 0, 0, 0.8);
+    }
   }
 
   &__upload-hint {

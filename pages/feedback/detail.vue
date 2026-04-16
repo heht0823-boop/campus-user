@@ -72,21 +72,17 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
 import { useFeedbackStore } from "@/store/feedback";
 
 // 反馈 store
 const feedbackStore = useFeedbackStore();
 
 // 页面加载时获取数据
-onMounted(async () => {
-  try {
-    const feedbackId = uni.getLaunchOptionsSync().query.id;
-    if (feedbackId) {
-      await feedbackStore.fetchFeedbackDetail(feedbackId);
-    }
-  } catch (error) {
-    console.error("获取反馈详情失败:", error);
+onLoad((options) => {
+  const id = options.id;
+  if (id) {
+    feedbackStore.fetchFeedbackDetail(id);
   }
 });
 </script>

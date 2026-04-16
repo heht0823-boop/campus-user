@@ -91,3 +91,24 @@ export function userJoinClass(data) {
 export function getUserClassInfo(params) {
   return request.get("/user/class-info", params);
 }
+
+/**
+ * 获取用户订单列表
+ * @param {object} params - 查询参数
+ * @param {number} params.page - 页码
+ * @param {number} params.limit - 每页数量
+ * @param {string} [params.status] - 订单状态
+ * @returns {Promise} - 返回订单列表
+ */
+export function getUserOrders(params) {
+  return request.get("/user/orders", params);
+}
+
+/**
+ * 获取订单详情
+ * @param {string} id - 订单ID
+ * @returns {Promise} - 返回订单详情
+ */
+export function getUserOrderDetail(id) {
+  return request.get(`/user/orders/${id}`);
+}

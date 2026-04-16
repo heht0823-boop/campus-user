@@ -88,6 +88,7 @@
     <!-- 发布按钮 -->
     <view
       class="fixed right-24 bottom-160 w-100 h-100 bg-primary rounded-full z-999 shadow-lg transition flex-center"
+      @click="goPublish"
     >
       <image
         src="/static/icons/add.png"

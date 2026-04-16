@@ -117,7 +117,7 @@ const goDetail = async (id) => {
     await messageStore.readMessage(id);
     await getMessageList();
     uni.navigateTo({
-      url: `/pages/message/detail/detail?id=${id}`,
+      url: `/pages/message/detail?id=${id}`,
     });
   } catch (error) {
     console.error("标记已读失败:", error);

@@ -10,6 +10,8 @@ import {
   getUserStats,
   userJoinClass,
   getUserClassInfo,
+  getUserOrders,
+  getUserOrderDetail,
 } from "@/apis/user";
 
 /**
@@ -23,6 +25,8 @@ export const useUserStore = defineStore("user", () => {
   const identifyStatus = ref(0);
   const stats = ref(null);
   const classInfo = ref(null);
+  const orders = ref([]);
+  const orderDetail = ref(null);
   const isLoading = ref(false);
   const error = ref(null);
 
@@ -208,12 +212,54 @@ export const useUserStore = defineStore("user", () => {
     }
   };
 
+  /**
+   * 获取用户订单列表
+   * @param {object} params - 查询参数
+   * @returns {Promise} - 返回订单列表
+   */
+  const fetchOrders = async (params) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getUserOrders(params);
+      orders.value = res.list;
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取订单列表失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 获取订单详情
+   * @param {string} id - 订单ID
+   * @returns {Promise} - 返回订单详情
+   */
+  const fetchOrderDetail = async (id) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getUserOrderDetail(id);
+      orderDetail.value = res;
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取订单详情失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
   return {
     profile,
     comments,
     identifyStatus,
     stats,
     classInfo,
+    orders,
+    orderDetail,
     isLoading,
     error,
     fetchComments,
@@ -225,5 +271,7 @@ export const useUserStore = defineStore("user", () => {
     fetchStats,
     joinClass,
     fetchClassInfo,
+    fetchOrders,
+    fetchOrderDetail,
   };
 });

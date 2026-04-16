@@ -18,7 +18,9 @@
     <view v-else class="content">
       <view class="message-header">
         <text class="message-title">{{ messageDetail.title }}</text>
-        <text class="message-time">{{ messageDetail.created_at || messageDetail.time }}</text>
+        <text class="message-time">{{
+          messageDetail.created_at || messageDetail.time
+        }}</text>
       </view>
       <view class="message-body">
         <text class="message-content">{{ messageDetail.content }}</text>
@@ -28,7 +30,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onLoad, computed } from "vue";
 import { useMessageStore } from "@/store/message";
 
 const messageStore = useMessageStore();
@@ -42,19 +44,14 @@ const goBack = () => {
   uni.navigateBack();
 };
 
-onMounted(async () => {
-  try {
-    const { id } = getCurrentPages()[getCurrentPages().length - 1].options;
-    if (id) {
-      await messageStore.fetchMessageDetail(id);
-      // 标记为已读
-      await messageStore.markAsRead(id);
-    }
-  } catch (error) {
-    console.error("获取消息详情失败:", error);
-  } finally {
-    isLoading.value = false;
+onLoad((options) => {
+  const id = options.id;
+  if (id) {
+    messageStore.fetchMessageDetail(id);
+    // 标记为已读
+    messageStore.markAsRead(id);
   }
+  isLoading.value = false;
 });
 </script>
 
