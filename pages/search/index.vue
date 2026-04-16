@@ -4,7 +4,7 @@
       <view class="w-60" @click="goBack">
         <image src="/static/icons/arrow-left.png" class="icon-size"></image>
       </view>
-      <view class="flex flex-1 bg-gray rounded-full p-20 ml-20">
+      <view class="flex flex-1 bg-gray rounded-lg p-20 ml-20">
         <image src="/static/icons/search.png" class="icon-size mr-16"></image>
         <input
           class="flex-1"

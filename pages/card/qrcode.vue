@@ -66,7 +66,6 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { useCardStore } from "@/store/card";
-import UQRCode from "uqr-code";
 
 const cardStore = useCardStore();
 const isLoading = ref(true);
@@ -89,11 +88,21 @@ const goBack = () => {
 };
 
 const generateQRCode = () => {
-  const code = new UQRCode();
-  code.data = cardNumber.value;
-  code.size = 200;
-  code.make();
-  qrCodeSrc.value = code.toDataURL();
+  // 使用Uniapp内置的二维码生成API
+  const qrContent = cardNumber.value;
+  uni.makeQRCode({
+    text: qrContent,
+    width: 300,
+    height: 300,
+    success: (res) => {
+      qrCodeSrc.value = res.tempFilePath;
+    },
+    fail: (err) => {
+      console.error("生成二维码失败:", err);
+      // 生成失败时使用默认图片或文本
+      qrCodeSrc.value = "";
+    },
+  });
 };
 
 const refreshQRCode = async () => {

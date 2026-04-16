@@ -27,14 +27,14 @@
     </view>
 
     <view class="content">
-      <view v-if="messageStore.messageList.length === 0">
+      <view v-if="(messageStore.messageList || []).length === 0">
         <empty content="暂未更多消息" />
       </view>
 
       <view v-else>
         <view
           class="message-item"
-          v-for="(item, index) in messageStore.messageList"
+          v-for="(item, index) in messageStore.messageList || []"
           :key="item.id || index"
           @touchstart="pressIndex = index"
           @touchend="pressIndex = -1"
@@ -112,16 +112,10 @@ const markReadAll = async () => {
   });
 };
 
-const goDetail = async (id) => {
-  try {
-    await messageStore.readMessage(id);
-    await getMessageList();
-    uni.navigateTo({
-      url: `/pages/message/detail?id=${id}`,
-    });
-  } catch (error) {
-    console.error("标记已读失败:", error);
-  }
+const goDetail = (id) => {
+  uni.navigateTo({
+    url: `/pages/message/detail?id=${id}`,
+  });
 };
 </script>
 

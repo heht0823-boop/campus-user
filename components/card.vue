@@ -6,6 +6,7 @@
     @touchstart="isPressed = true"
     @touchend="isPressed = false"
     :data-id="item.data.id"
+    :data-source-type="item.source_type"
   >
     <view class="card__header">
       <view class="card__header-content">

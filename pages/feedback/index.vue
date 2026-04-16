@@ -34,7 +34,7 @@
     <!-- 全部反馈列表 -->
     <view v-else-if="activeTab === 0" class="feedback-page__content">
       <view
-        v-for="(item, index) in feedbackStore.feedbackList"
+        v-for="(item, index) in feedbackStore.feedbackList || []"
         :key="item.id || index"
         class="feedback-page__feedback-item"
         @click="goDetail(item.id)"
@@ -60,7 +60,7 @@
         </view>
       </view>
       <empty
-        v-if="feedbackStore.feedbackList.length === 0"
+        v-if="(feedbackStore.feedbackList || []).length === 0"
         content="暂无公开反馈"
       />
     </view>
@@ -68,7 +68,7 @@
     <!-- 我的反馈列表 -->
     <view v-else class="feedback-page__content">
       <view
-        v-for="(item, index) in feedbackStore.myFeedbackList"
+        v-for="(item, index) in feedbackStore.myFeedbackList || []"
         :key="item.id || index"
         class="feedback-page__feedback-item"
         @click="goDetail(item.id)"
@@ -94,7 +94,7 @@
         </view>
       </view>
       <empty
-        v-if="feedbackStore.myFeedbackList.length === 0"
+        v-if="(feedbackStore.myFeedbackList || []).length === 0"
         content="你还未提交任何反馈"
       />
     </view>

@@ -20,18 +20,18 @@ export function readAllMessage() {
 }
 
 /**
- * 单条标为已读
- * @param {string} id - 消息ID
- * @returns {Promise} - 返回标记结果
- */
-export function readMessage(id) {
-  return request.put(`/messages/${id}/read`);
-}
-
-/**
  * 未读数量
  * @returns {Promise} - 返回未读消息总数
  */
 export function getMessageUnreadCount() {
   return request.get("/messages/unread-count");
+}
+
+/**
+ * 获取消息详情
+ * @param {string} id - 消息ID
+ * @returns {Promise} - 返回消息详情
+ */
+export function getMessageDetail(id) {
+  return request.get(`/messages/${id}`);
 }
