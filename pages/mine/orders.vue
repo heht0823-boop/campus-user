@@ -9,6 +9,19 @@
       <view class="placeholder"></view>
     </view>
 
+    <!-- 分类标签 -->
+    <view class="category-tabs">
+      <view
+        v-for="(category, index) in categories"
+        :key="index"
+        class="category-tab"
+        :class="{ 'category-tab--active': activeCategory === index }"
+        @click="switchCategory(index)"
+      >
+        <text class="category-tab__text">{{ category.name }}</text>
+      </view>
+    </view>
+
     <!-- 加载状态 -->
     <view v-if="isLoading" class="loading-wrap">
       <text class="loading-text">加载中...</text>
@@ -16,28 +29,17 @@
 
     <!-- 订单列表 -->
     <view v-else class="content">
-      <view v-if="orderList.length === 0" class="empty-wrap">
+      <view v-if="filteredOrders.length === 0" class="empty-wrap">
         <text class="empty-text">暂无订单</text>
       </view>
 
       <view v-else>
-        <view
-          v-for="item in orderList"
+        <order-card
+          v-for="item in filteredOrders"
           :key="item.id"
-          class="order-item"
+          :order="item"
           @click="goToDetail(item.id)"
-        >
-          <view class="order-header">
-            <text class="order-title">{{ item.title }}</text>
-            <text class="order-status" :class="`order-status--${item.status}`">
-              {{ getStatusText(item.status) }}
-            </text>
-          </view>
-          <view class="order-info">
-            <text class="order-time">{{ item.created_at }}</text>
-            <text class="order-price">¥{{ item.price }}</text>
-          </view>
-        </view>
+        />
       </view>
     </view>
   </view>
@@ -46,22 +48,32 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { useUserStore } from "@/store/user";
+import orderCard from "@/components/orderCard.vue";
 
 const userStore = useUserStore();
 const isLoading = ref(false);
+const activeCategory = ref(0);
+
+const categories = ref([
+  { name: "全部", type: "all" },
+  { name: "校园跑腿", type: "errands" },
+  { name: "二手交易", type: "secondhand" }
+]);
 
 const orderList = computed(() => {
   return userStore.orders || [];
 });
 
-const getStatusText = (status) => {
-  const statusMap = {
-    pending: "待支付",
-    paid: "已支付",
-    completed: "已完成",
-    cancelled: "已取消",
-  };
-  return statusMap[status] || "未知";
+const filteredOrders = computed(() => {
+  if (activeCategory.value === 0) {
+    return orderList.value;
+  }
+  const categoryType = categories.value[activeCategory.value].type;
+  return orderList.value.filter(item => item.orderType === categoryType);
+});
+
+const switchCategory = (index) => {
+  activeCategory.value = index;
 };
 
 const goBack = () => {
@@ -69,7 +81,6 @@ const goBack = () => {
 };
 
 const goToDetail = (id) => {
-  // 根据订单类型跳转到不同的详情页
   uni.navigateTo({
     url: `/pages/mine/orderDetail?id=${id}`,
   });
@@ -128,6 +139,47 @@ onMounted(async () => {
   width: 60rpx;
 }
 
+.category-tabs {
+  display: flex;
+  background-color: $bg-white;
+  border-bottom: $border-width solid $border-light;
+  position: sticky;
+  top: 148rpx;
+  z-index: 9;
+}
+
+.category-tab {
+  flex: 1;
+  padding: $spacing-20 0;
+  text-align: center;
+  position: relative;
+  transition: $transition-base;
+
+  &--active {
+    .category-tab__text {
+      color: $primary;
+      font-weight: $font-weight-medium;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40rpx;
+      height: 4rpx;
+      background-color: $primary;
+      border-radius: $border-radius-full;
+    }
+  }
+}
+
+.category-tab__text {
+  font-size: $font-size-base;
+  color: $text-secondary;
+  transition: $transition-base;
+}
+
 .loading-wrap {
   display: flex;
   align-items: center;
@@ -155,75 +207,5 @@ onMounted(async () => {
 .empty-text {
   font-size: $font-size-base;
   color: $text-secondary;
-}
-
-.order-item {
-  background-color: $bg-white;
-  border-radius: $border-radius-lg;
-  box-shadow: $shadow-sm;
-  padding: $spacing-24;
-  margin-bottom: $spacing-20;
-  transition: $transition-base;
-}
-
-.order-item:active {
-  background-color: $bg-gray;
-  transform: scale(0.98);
-}
-
-.order-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: $spacing-16;
-}
-
-.order-title {
-  font-size: $font-size-base;
-  color: $text-primary;
-  font-weight: $font-weight-medium;
-}
-
-.order-status {
-  font-size: $font-size-sm;
-  padding: $spacing-8 $spacing-16;
-  border-radius: $border-radius-md;
-}
-
-.order-status--pending {
-  background-color: $bg-warning;
-  color: $text-warning;
-}
-
-.order-status--paid {
-  background-color: $bg-info;
-  color: $text-info;
-}
-
-.order-status--completed {
-  background-color: $bg-success;
-  color: $text-success;
-}
-
-.order-status--cancelled {
-  background-color: $bg-gray;
-  color: $text-secondary;
-}
-
-.order-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.order-time {
-  font-size: $font-size-sm;
-  color: $text-secondary;
-}
-
-.order-price {
-  font-size: $font-size-base;
-  color: $primary;
-  font-weight: $font-weight-bold;
 }
 </style>

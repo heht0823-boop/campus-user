@@ -304,6 +304,54 @@
         "navigationBarBackgroundColor": "#1296db",
         "navigationBarTextStyle": "white"
       }
+    },
+    {
+      "path": "pages/mine/orders",
+      "style": {
+        "navigationBarTitleText": "我的订单",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/mine/orderDetail",
+      "style": {
+        "navigationBarTitleText": "订单详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/mine/help",
+      "style": {
+        "navigationBarTitleText": "帮助中心",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/mine/about",
+      "style": {
+        "navigationBarTitleText": "关于我们",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/card/qrcode",
+      "style": {
+        "navigationBarTitleText": "付款码",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/educateNotice/detail",
+      "style": {
+        "navigationBarTitleText": "公告详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
     }
   ],
   "window": {
