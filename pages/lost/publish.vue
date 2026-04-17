@@ -93,7 +93,7 @@
 import { ref } from "vue";
 import { useLostFoundStore } from "@/store/lostFound";
 import { requireLogin } from "@/utils/auth";
-import { uploadImage } from "@/apis/common";
+import { uploadImage } from "@/apis/upload";
 
 const lostFoundStore = useLostFoundStore();
 

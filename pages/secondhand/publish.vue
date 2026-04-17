@@ -87,7 +87,7 @@
 import { ref } from "vue";
 import { useSecondhandStore } from "@/store/secondhand";
 import { requireLogin } from "@/utils/auth";
-import { uploadImage } from "@/apis/common";
+import { uploadImage } from "@/apis/upload";
 
 const secondhandStore = useSecondhandStore();
 

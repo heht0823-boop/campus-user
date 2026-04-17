@@ -3,7 +3,10 @@
     <!-- 顶部导航栏 -->
     <view class="card-loss-page__header">
       <view class="card-loss-page__back" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="card-loss-page__back-icon"></image>
+        <image
+          src="/static/icons/arrow-left.png"
+          class="card-loss-page__back-icon"
+        ></image>
       </view>
       <text class="card-loss-page__title">挂失卡</text>
       <view class="card-loss-page__header-right"></view>
@@ -14,19 +17,21 @@
       <!-- 卡片信息 -->
       <view class="card-loss-page__card-info">
         <text class="card-loss-page__card-label">卡号</text>
-        <text class="card-loss-page__card-value">{{ cardStore.cardInfo?.card_no || '加载中...' }}</text>
+        <text class="card-loss-page__card-value">{{
+          cardStore.cardInfo?.card_no || "加载中..."
+        }}</text>
       </view>
 
       <!-- 认证信息 -->
       <view class="card-loss-page__form">
         <text class="card-loss-page__form-title">身份认证</text>
-        
+
         <view class="card-loss-page__form-item">
           <text class="card-loss-page__form-label">手机号码</text>
-          <input 
-            class="card-loss-page__form-input" 
-            v-model="form.phone" 
-            placeholder="请输入绑定的手机号码" 
+          <input
+            class="card-loss-page__form-input"
+            v-model="form.phone"
+            placeholder="请输入绑定的手机号码"
             type="number"
             maxlength="11"
           />
@@ -34,10 +39,10 @@
 
         <view class="card-loss-page__form-item">
           <text class="card-loss-page__form-label">密码</text>
-          <input 
-            class="card-loss-page__form-input" 
-            v-model="form.password" 
-            placeholder="请输入校园卡密码" 
+          <input
+            class="card-loss-page__form-input"
+            v-model="form.password"
+            placeholder="请输入校园卡密码"
             type="password"
           />
         </view>
@@ -49,19 +54,27 @@
         <view class="card-loss-page__notice-list">
           <view class="card-loss-page__notice-item">
             <text class="card-loss-page__notice-dot">•</text>
-            <text class="card-loss-page__notice-text">挂失后卡片将立即失效，无法进行任何消费操作</text>
+            <text class="card-loss-page__notice-text"
+              >挂失后卡片将立即失效，无法进行任何消费操作</text
+            >
           </view>
           <view class="card-loss-page__notice-item">
             <text class="card-loss-page__notice-dot">•</text>
-            <text class="card-loss-page__notice-text">挂失后如需恢复使用，请携带有效证件到校园卡服务中心办理</text>
+            <text class="card-loss-page__notice-text"
+              >挂失后如需恢复使用，请携带有效证件到校园卡服务中心办理</text
+            >
           </view>
           <view class="card-loss-page__notice-item">
             <text class="card-loss-page__notice-dot">•</text>
-            <text class="card-loss-page__notice-text">挂失操作需要身份验证，确保是卡片本人操作</text>
+            <text class="card-loss-page__notice-text"
+              >挂失操作需要身份验证，确保是卡片本人操作</text
+            >
           </view>
           <view class="card-loss-page__notice-item">
             <text class="card-loss-page__notice-dot">•</text>
-            <text class="card-loss-page__notice-text">如有疑问，请联系校园卡服务中心：12345678</text>
+            <text class="card-loss-page__notice-text"
+              >如有疑问，请联系校园卡服务中心：12345678</text
+            >
           </view>
         </view>
       </view>
@@ -76,11 +89,11 @@
 
     <!-- 确认提示框 -->
     <confirm-dialog
-      :visible="confirmDialog.visible"
-      :title="confirmDialog.title"
-      :message="confirmDialog.message"
-      :confirm-text="confirmDialog.confirmText"
-      :cancel-text="confirmDialog.cancelText"
+      :visible="confirmDialogData.visible"
+      :title="confirmDialogData.title"
+      :message="confirmDialogData.message"
+      :confirm-text="confirmDialogData.confirmText"
+      :cancel-text="confirmDialogData.cancelText"
       @confirm="handleConfirm"
       @cancel="handleCancel"
       @close="handleClose"
@@ -97,17 +110,17 @@ const cardStore = useCardStore();
 
 // 表单数据
 const form = ref({
-  phone: '',
-  password: ''
+  phone: "",
+  password: "",
 });
 
 // 确认提示框
-const confirmDialog = ref({
+const confirmDialogData = ref({
   visible: false,
-  title: '确认挂失',
-  message: '您确定要挂失此校园卡吗？挂失后卡片将立即失效。',
-  confirmText: '确认挂失',
-  cancelText: '取消'
+  title: "确认挂失",
+  message: "您确定要挂失此校园卡吗？挂失后卡片将立即失效。",
+  confirmText: "确认挂失",
+  cancelText: "取消",
 });
 
 // 页面加载时获取卡片信息
@@ -115,7 +128,7 @@ onMounted(async () => {
   try {
     await cardStore.fetchCardInfo();
   } catch (error) {
-    console.error('获取卡片信息失败:', error);
+    console.error("获取卡片信息失败:", error);
   }
 });
 
@@ -128,35 +141,35 @@ const goBack = () => {
 const showConfirmDialog = () => {
   // 验证表单
   if (!form.value.phone) {
-    uni.showToast({ title: '请输入手机号码', icon: 'none' });
+    uni.showToast({ title: "请输入手机号码", icon: "none" });
     return;
   }
   if (!form.value.password) {
-    uni.showToast({ title: '请输入密码', icon: 'none' });
+    uni.showToast({ title: "请输入密码", icon: "none" });
     return;
   }
-  confirmDialog.value.visible = true;
+  confirmDialogData.value.visible = true;
 };
 
 // 处理确认
 const handleConfirm = async () => {
-  confirmDialog.value.visible = false;
-  uni.showLoading({ title: '挂失中...' });
+  confirmDialogData.value.visible = false;
+  uni.showLoading({ title: "挂失中..." });
   try {
     await cardStore.reportLoss();
-    uni.showToast({ 
-      title: '挂失成功', 
-      icon: 'success',
-      duration: 2000
+    uni.showToast({
+      title: "挂失成功",
+      icon: "success",
+      duration: 2000,
     });
     // 2秒后返回上一页
     setTimeout(() => {
       uni.navigateBack();
     }, 2000);
   } catch (error) {
-    uni.showToast({ 
-      title: '挂失失败', 
-      icon: 'none' 
+    uni.showToast({
+      title: "挂失失败",
+      icon: "none",
     });
   } finally {
     uni.hideLoading();
@@ -165,12 +178,12 @@ const handleConfirm = async () => {
 
 // 处理取消
 const handleCancel = () => {
-  confirmDialog.value.visible = false;
+  confirmDialogData.value.visible = false;
 };
 
 // 处理关闭
 const handleClose = () => {
-  confirmDialog.value.visible = false;
+  confirmDialogData.value.visible = false;
 };
 </script>
 

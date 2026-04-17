@@ -3,7 +3,10 @@
     <!-- 顶部导航栏 -->
     <view class="comments-page__header">
       <view class="comments-page__back" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="comments-page__back-icon"></image>
+        <image
+          src="/static/icons/arrow-left.png"
+          class="comments-page__back-icon"
+        ></image>
       </view>
       <text class="comments-page__title">我的评论</text>
       <view class="comments-page__header-right"></view>
@@ -14,26 +17,40 @@
       <view v-if="isLoading" class="comments-page__loading">
         <text>加载中...</text>
       </view>
-      
+
       <view v-else-if="comments.length === 0" class="comments-page__empty">
-        <image src="/static/icons/empty.png" class="comments-page__empty-icon"></image>
+        <image
+          src="/static/icons/empty.png"
+          class="comments-page__empty-icon"
+        ></image>
         <text class="comments-page__empty-text">暂无评论</text>
       </view>
-      
+
       <view v-else class="comments-page__list">
-        <view v-for="(comment, index) in comments" :key="comment.id" class="comments-page__item">
+        <view
+          v-for="(comment, index) in comments"
+          :key="comment.id"
+          class="comments-page__item"
+        >
           <!-- 评论内容 -->
           <view class="comments-page__item-content">
             <view class="comments-page__item-header">
-              <text class="comments-page__item-title">{{ getResourceTitle(comment) }}</text>
-              <text class="comments-page__item-time">{{ formatTime(comment.created_at) }}</text>
+              <text class="comments-page__item-title">{{
+                getResourceTitle(comment)
+              }}</text>
+              <text class="comments-page__item-time">{{
+                formatTime(comment.created_at)
+              }}</text>
             </view>
             <text class="comments-page__item-text">{{ comment.content }}</text>
           </view>
-          
+
           <!-- 操作按钮 -->
           <view class="comments-page__item-actions">
-            <view class="comments-page__item-action" @click="handleDelete(comment.id, index)">
+            <view
+              class="comments-page__item-action"
+              @click="handleDelete(comment.id, index)"
+            >
               <text class="comments-page__item-action-text">删除</text>
             </view>
           </view>
@@ -65,8 +82,8 @@ const fetchComments = async () => {
     const res = await userStore.getUserComments({ page: 1, size: 100 });
     comments.value = res.list || [];
   } catch (error) {
-    console.error('获取评论列表失败:', error);
-    uni.showToast({ title: '获取评论失败', icon: 'none' });
+    console.error("获取评论列表失败:", error);
+    uni.showToast({ title: "获取评论失败", icon: "none" });
   } finally {
     isLoading.value = false;
   }
@@ -74,46 +91,46 @@ const fetchComments = async () => {
 
 // 格式化时间
 const formatTime = (time) => {
-  if (!time) return '';
+  if (!time) return "";
   const date = new Date(time);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 };
 
 // 获取资源标题
 const getResourceTitle = (comment) => {
   switch (comment.target_type) {
     case 1:
-      return `失物招领: ${comment.resource_title || '未命名'}`;
+      return `失物招领: ${comment.resource_title || "未命名"}`;
     case 2:
-      return `跑腿服务: ${comment.resource_title || '未命名'}`;
+      return `跑腿服务: ${comment.resource_title || "未命名"}`;
     case 3:
-      return `二手交易: ${comment.resource_title || '未命名'}`;
+      return `二手交易: ${comment.resource_title || "未命名"}`;
     default:
-      return comment.resource_title || '未命名';
+      return comment.resource_title || "未命名";
   }
 };
 
 // 删除评论
 const handleDelete = (commentId, index) => {
   uni.showModal({
-    title: '提示',
-    content: '确定删除这条评论吗？',
+    title: "提示",
+    content: "确定删除这条评论吗？",
     success: async (res) => {
       if (res.confirm) {
-        uni.showLoading({ title: '删除中...' });
+        uni.showLoading({ title: "删除中..." });
         try {
           await userStore.deleteUserComment(commentId);
           // 从列表中移除
           comments.value.splice(index, 1);
-          uni.showToast({ title: '删除成功', icon: 'success' });
+          uni.showToast({ title: "删除成功", icon: "success" });
         } catch (error) {
-          console.error('删除评论失败:', error);
-          uni.showToast({ title: '删除失败', icon: 'none' });
+          console.error("删除评论失败:", error);
+          uni.showToast({ title: "删除失败", icon: "none" });
         } finally {
           uni.hideLoading();
         }
       }
-    }
+    },
   });
 };
 
@@ -231,13 +248,13 @@ const goBack = () => {
 
   &__item-time {
     font-size: $font-size-xs;
-    color: $text-tertiary;
+    color: $text-placeholder;
   }
 
   &__item-text {
     font-size: $font-size-base;
     color: $text-primary;
-    line-height: $line-height-base;
+    line-height: $line-height;
   }
 
   /* 操作按钮 */
@@ -254,7 +271,7 @@ const goBack = () => {
 
   &__item-action-text {
     font-size: $font-size-sm;
-    color: $error;
+    color: $text-error;
   }
 }
 </style>

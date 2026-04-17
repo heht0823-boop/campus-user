@@ -3,7 +3,10 @@
     <!-- 顶部导航栏 -->
     <view class="profile-page__header">
       <view class="profile-page__back" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="profile-page__back-icon"></image>
+        <image
+          src="/static/icons/arrow-left.png"
+          class="profile-page__back-icon"
+        ></image>
       </view>
       <text class="profile-page__title">个人资料</text>
       <view class="profile-page__header-right" @click="saveProfile">
@@ -17,12 +20,15 @@
       <view class="profile-page__section">
         <text class="profile-page__section-title">头像</text>
         <view class="profile-page__avatar-container">
-          <image 
-            :src="form.avatar || '/static/icons/avatar.png'" 
+          <image
+            :src="form.avatar || '/static/icons/avatar.png'"
             class="profile-page__avatar"
           ></image>
           <view class="profile-page__avatar-edit" @click="chooseAvatar">
-            <image src="/static/icons/edit.png" class="profile-page__edit-icon"></image>
+            <image
+              src="/static/icons/edit.png"
+              class="profile-page__edit-icon"
+            ></image>
           </view>
         </view>
       </view>
@@ -30,13 +36,13 @@
       <!-- 基本信息 -->
       <view class="profile-page__section">
         <text class="profile-page__section-title">基本信息</text>
-        
+
         <!-- 昵称 -->
         <view class="profile-page__form-item">
           <text class="profile-page__form-label">昵称</text>
-          <input 
-            class="profile-page__form-input" 
-            v-model="form.nickname" 
+          <input
+            class="profile-page__form-input"
+            v-model="form.nickname"
             placeholder="请输入昵称"
             maxlength="20"
           />
@@ -46,23 +52,29 @@
         <view class="profile-page__form-item">
           <text class="profile-page__form-label">性别</text>
           <view class="profile-page__gender-select">
-            <view 
-              class="profile-page__gender-item" 
-              :class="{ 'profile-page__gender-item--active': form.gender === 'male' }"
+            <view
+              class="profile-page__gender-item"
+              :class="{
+                'profile-page__gender-item--active': form.gender === 'male',
+              }"
               @click="form.gender = 'male'"
             >
               <text class="profile-page__gender-text">男</text>
             </view>
-            <view 
-              class="profile-page__gender-item" 
-              :class="{ 'profile-page__gender-item--active': form.gender === 'female' }"
+            <view
+              class="profile-page__gender-item"
+              :class="{
+                'profile-page__gender-item--active': form.gender === 'female',
+              }"
               @click="form.gender = 'female'"
             >
               <text class="profile-page__gender-text">女</text>
             </view>
-            <view 
-              class="profile-page__gender-item" 
-              :class="{ 'profile-page__gender-item--active': form.gender === 'other' }"
+            <view
+              class="profile-page__gender-item"
+              :class="{
+                'profile-page__gender-item--active': form.gender === 'other',
+              }"
               @click="form.gender = 'other'"
             >
               <text class="profile-page__gender-text">其他</text>
@@ -73,15 +85,17 @@
         <!-- 学号 -->
         <view class="profile-page__form-item profile-page__form-item--disabled">
           <text class="profile-page__form-label">学号</text>
-          <text class="profile-page__form-value">{{ userStore.profile?.student_id || '未设置' }}</text>
+          <text class="profile-page__form-value">{{
+            userStore.profile?.student_id || "未设置"
+          }}</text>
         </view>
 
         <!-- 邮箱 -->
         <view class="profile-page__form-item">
           <text class="profile-page__form-label">邮箱</text>
-          <input 
-            class="profile-page__form-input" 
-            v-model="form.email" 
+          <input
+            class="profile-page__form-input"
+            v-model="form.email"
             placeholder="请输入邮箱"
             type="email"
           />
@@ -90,9 +104,9 @@
         <!-- 电话 -->
         <view class="profile-page__form-item">
           <text class="profile-page__form-label">电话</text>
-          <input 
-            class="profile-page__form-input" 
-            v-model="form.phone" 
+          <input
+            class="profile-page__form-input"
+            v-model="form.phone"
             placeholder="请输入手机号码"
             type="number"
             maxlength="11"
@@ -106,28 +120,28 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { useUserStore } from "@/store/user";
-import { uploadImage } from "@/apis/common";
+import { uploadImage } from "@/apis/upload";
 
 const userStore = useUserStore();
 
 // 表单数据
 const form = ref({
-  nickname: '',
-  avatar: '',
-  gender: 'other',
-  email: '',
-  phone: ''
+  nickname: "",
+  avatar: "",
+  gender: "other",
+  email: "",
+  phone: "",
 });
 
 // 页面加载时初始化表单数据
 onMounted(() => {
   const profile = userStore.profile;
   if (profile) {
-    form.value.nickname = profile.nickname || '';
-    form.value.avatar = profile.avatar || '';
-    form.value.gender = profile.gender || 'other';
-    form.value.email = profile.email || '';
-    form.value.phone = profile.phone || '';
+    form.value.nickname = profile.nickname || "";
+    form.value.avatar = profile.avatar || "";
+    form.value.gender = profile.gender || "other";
+    form.value.email = profile.email || "";
+    form.value.phone = profile.phone || "";
   }
 });
 
@@ -140,52 +154,52 @@ const goBack = () => {
 const chooseAvatar = () => {
   uni.chooseImage({
     count: 1,
-    sizeType: ['compressed'],
-    sourceType: ['album', 'camera'],
+    sizeType: ["compressed"],
+    sourceType: ["album", "camera"],
     success: async (res) => {
-      uni.showLoading({ title: '上传中...' });
+      uni.showLoading({ title: "上传中..." });
       try {
         const tempFilePaths = res.tempFilePaths;
         // 上传图片
         const uploadRes = await uploadImage(tempFilePaths[0]);
         if (uploadRes && uploadRes.url) {
           form.value.avatar = uploadRes.url;
-          uni.showToast({ title: '上传成功', icon: 'success' });
+          uni.showToast({ title: "上传成功", icon: "success" });
         }
       } catch (error) {
-        console.error('上传失败:', error);
-        uni.showToast({ title: '上传失败', icon: 'none' });
+        console.error("上传失败:", error);
+        uni.showToast({ title: "上传失败", icon: "none" });
       } finally {
         uni.hideLoading();
       }
-    }
+    },
   });
 };
 
 // 保存个人资料
 const saveProfile = async () => {
   if (!form.value.nickname) {
-    uni.showToast({ title: '请输入昵称', icon: 'none' });
+    uni.showToast({ title: "请输入昵称", icon: "none" });
     return;
   }
 
-  uni.showLoading({ title: '保存中...' });
+  uni.showLoading({ title: "保存中..." });
   try {
     await userStore.updateProfile({
       nickname: form.value.nickname,
       avatar: form.value.avatar,
       gender: form.value.gender,
       email: form.value.email,
-      phone: form.value.phone
+      phone: form.value.phone,
     });
-    uni.showToast({ title: '保存成功', icon: 'success' });
+    uni.showToast({ title: "保存成功", icon: "success" });
     // 延迟返回，让用户看到成功提示
     setTimeout(() => {
       uni.navigateBack();
     }, 1000);
   } catch (error) {
-    console.error('保存失败:', error);
-    uni.showToast({ title: '保存失败', icon: 'none' });
+    console.error("保存失败:", error);
+    uni.showToast({ title: "保存失败", icon: "none" });
   } finally {
     uni.hideLoading();
   }

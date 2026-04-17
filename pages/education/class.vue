@@ -3,7 +3,10 @@
     <!-- 顶部导航栏 -->
     <view class="class-page__header">
       <view class="class-page__back" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="class-page__back-icon"></image>
+        <image
+          src="/static/icons/arrow-left.png"
+          class="class-page__back-icon"
+        ></image>
       </view>
       <text class="class-page__title">班级主页</text>
       <view class="class-page__header-right" @click="showJoinClassDialog">
@@ -15,21 +18,31 @@
     <view v-if="classInfo" class="class-page__class-info">
       <view class="class-page__class-header">
         <view class="class-page__class-avatar">
-          <text class="class-page__class-avatar-text">{{ classInfo.class_name?.charAt(0) || '班' }}</text>
+          <text class="class-page__class-avatar-text">{{
+            classInfo.class_name?.charAt(0) || "班"
+          }}</text>
         </view>
         <view class="class-page__class-details">
-          <text class="class-page__class-name">{{ classInfo.class_name || '未命名班级' }}</text>
-          <text class="class-page__class-code">班级码: {{ classInfo.class_code || '无' }}</text>
+          <text class="class-page__class-name">{{
+            classInfo.class_name || "未命名班级"
+          }}</text>
+          <text class="class-page__class-code"
+            >班级码: {{ classInfo.class_code || "无" }}</text
+          >
         </view>
       </view>
       <view class="class-page__class-stats">
         <view class="class-page__stat-item">
-          <text class="class-page__stat-number">{{ classInfo.member_count || 0 }}</text>
+          <text class="class-page__stat-number">{{
+            classInfo.member_count || 0
+          }}</text>
           <text class="class-page__stat-label">成员</text>
         </view>
         <view class="class-page__stat-divider"></view>
         <view class="class-page__stat-item">
-          <text class="class-page__stat-number">{{ classInfo.announcement_count || 0 }}</text>
+          <text class="class-page__stat-number">{{
+            classInfo.announcement_count || 0
+          }}</text>
           <text class="class-page__stat-label">公告</text>
         </view>
       </view>
@@ -37,7 +50,10 @@
 
     <!-- 未加入班级 -->
     <view v-else class="class-page__no-class">
-      <image src="/static/icons/class.png" class="class-page__no-class-icon"></image>
+      <image
+        src="/static/icons/class.png"
+        class="class-page__no-class-icon"
+      ></image>
       <text class="class-page__no-class-text">您还未加入班级</text>
       <view class="class-page__join-btn" @click="showJoinClassDialog">
         <text class="class-page__join-btn-text">立即加入</text>
@@ -45,17 +61,30 @@
     </view>
 
     <!-- 班级公告 -->
-    <view v-if="classInfo && announcements.length > 0" class="class-page__section">
+    <view
+      v-if="classInfo && announcements.length > 0"
+      class="class-page__section"
+    >
       <view class="class-page__section-header">
         <text class="class-page__section-title">班级公告</text>
       </view>
       <view class="class-page__announcement-list">
-        <view v-for="(announcement, index) in announcements" :key="index" class="class-page__announcement-item">
+        <view
+          v-for="(announcement, index) in announcements"
+          :key="index"
+          class="class-page__announcement-item"
+        >
           <view class="class-page__announcement-header">
-            <text class="class-page__announcement-title">{{ announcement.title || '无标题' }}</text>
-            <text class="class-page__announcement-time">{{ formatTime(announcement.created_at) }}</text>
+            <text class="class-page__announcement-title">{{
+              announcement.title || "无标题"
+            }}</text>
+            <text class="class-page__announcement-time">{{
+              formatTime(announcement.created_at)
+            }}</text>
           </view>
-          <text class="class-page__announcement-content">{{ announcement.content || '无内容' }}</text>
+          <text class="class-page__announcement-content">{{
+            announcement.content || "无内容"
+          }}</text>
         </view>
       </view>
     </view>
@@ -66,37 +95,61 @@
         <text class="class-page__section-title">班级成员</text>
       </view>
       <view class="class-page__member-list">
-        <view v-for="(member, index) in members" :key="index" class="class-page__member-item">
+        <view
+          v-for="(member, index) in members"
+          :key="index"
+          class="class-page__member-item"
+        >
           <view class="class-page__member-avatar">
-            <image :src="member.avatar || '/static/icons/avatar.png'" class="class-page__member-avatar-img"></image>
+            <image
+              :src="member.avatar || '/static/icons/avatar.png'"
+              class="class-page__member-avatar-img"
+            ></image>
           </view>
           <view class="class-page__member-info">
-            <text class="class-page__member-name">{{ member.name || '未命名' }}</text>
-            <text class="class-page__member-role">{{ member.role === 'teacher' ? '教师' : '学生' }}</text>
+            <text class="class-page__member-name">{{
+              member.name || "未命名"
+            }}</text>
+            <text class="class-page__member-role">{{
+              member.role === "teacher" ? "教师" : "学生"
+            }}</text>
           </view>
         </view>
       </view>
     </view>
 
     <!-- 加入班级弹窗 -->
-    <view v-if="joinClassDialog.visible" class="class-page__dialog-overlay" @click="joinClassDialog.visible = false">
+    <view
+      v-if="joinClassDialog.visible"
+      class="class-page__dialog-overlay"
+      @click="joinClassDialog.visible = false"
+    >
       <view class="class-page__dialog" @click.stop>
         <text class="class-page__dialog-title">加入班级</text>
         <view class="class-page__dialog-content">
           <text class="class-page__dialog-label">请输入班级码</text>
-          <input 
-            class="class-page__dialog-input" 
-            v-model="joinClassDialog.classCode" 
+          <input
+            class="class-page__dialog-input"
+            v-model="joinClassDialog.classCode"
             placeholder="请输入6位班级码"
             maxlength="6"
           />
         </view>
         <view class="class-page__dialog-actions">
-          <view class="class-page__dialog-btn class-page__dialog-btn--cancel" @click="joinClassDialog.visible = false">
+          <view
+            class="class-page__dialog-btn class-page__dialog-btn--cancel"
+            @click="joinClassDialog.visible = false"
+          >
             <text class="class-page__dialog-btn-text">取消</text>
           </view>
-          <view class="class-page__dialog-btn class-page__dialog-btn--confirm" @click="joinClass">
-            <text class="class-page__dialog-btn-text class-page__dialog-btn-text--confirm">确定</text>
+          <view
+            class="class-page__dialog-btn class-page__dialog-btn--confirm"
+            @click="joinClass"
+          >
+            <text
+              class="class-page__dialog-btn-text class-page__dialog-btn-text--confirm"
+              >确定</text
+            >
           </view>
         </view>
       </view>
@@ -118,7 +171,7 @@ const announcements = ref([]);
 // 加入班级弹窗
 const joinClassDialog = ref({
   visible: false,
-  classCode: ''
+  classCode: "",
 });
 
 // 页面加载时获取班级信息
@@ -128,36 +181,57 @@ onMounted(async () => {
 
 // 获取班级信息
 const fetchClassInfo = async () => {
-  uni.showLoading({ title: '加载中...' });
+  uni.showLoading({ title: "加载中..." });
   try {
     const info = await userStore.getUserClassInfo();
     if (info) {
       classInfo.value = info;
       // 模拟数据
       members.value = [
-        { id: 1, name: '张老师', avatar: '/static/icons/avatar.png', role: 'teacher' },
-        { id: 2, name: '李同学', avatar: '/static/icons/avatar.png', role: 'student' },
-        { id: 3, name: '王同学', avatar: '/static/icons/avatar.png', role: 'student' },
-        { id: 4, name: '赵同学', avatar: '/static/icons/avatar.png', role: 'student' },
+        {
+          id: 1,
+          name: "张老师",
+          avatar: "/static/icons/avatar.png",
+          role: "teacher",
+        },
+        {
+          id: 2,
+          name: "李同学",
+          avatar: "/static/icons/avatar.png",
+          role: "student",
+        },
+        {
+          id: 3,
+          name: "王同学",
+          avatar: "/static/icons/avatar.png",
+          role: "student",
+        },
+        {
+          id: 4,
+          name: "赵同学",
+          avatar: "/static/icons/avatar.png",
+          role: "student",
+        },
       ];
       announcements.value = [
         {
           id: 1,
-          title: '关于期中考试',
-          content: '期中考试将在下周进行，请同学们做好准备。',
-          created_at: new Date().toISOString()
+          title: "关于期中考试",
+          content: "期中考试将在下周进行，请同学们做好准备。",
+          created_at: new Date().toISOString(),
         },
         {
           id: 2,
-          title: '班级活动通知',
-          content: '本周末将组织班级户外拓展活动，请有意参加的同学在班长处报名。',
-          created_at: new Date(Date.now() - 86400000).toISOString()
-        }
+          title: "班级活动通知",
+          content:
+            "本周末将组织班级户外拓展活动，请有意参加的同学在班长处报名。",
+          created_at: new Date(Date.now() - 86400000).toISOString(),
+        },
       ];
     }
   } catch (error) {
-    console.error('获取班级信息失败:', error);
-    uni.showToast({ title: '获取班级信息失败', icon: 'none' });
+    console.error("获取班级信息失败:", error);
+    uni.showToast({ title: "获取班级信息失败", icon: "none" });
   } finally {
     uni.hideLoading();
   }
@@ -165,9 +239,9 @@ const fetchClassInfo = async () => {
 
 // 格式化时间
 const formatTime = (time) => {
-  if (!time) return '';
+  if (!time) return "";
   const date = new Date(time);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 
 // 显示加入班级弹窗
@@ -178,22 +252,22 @@ const showJoinClassDialog = () => {
 // 加入班级
 const joinClass = async () => {
   if (!joinClassDialog.value.classCode) {
-    uni.showToast({ title: '请输入班级码', icon: 'none' });
+    uni.showToast({ title: "请输入班级码", icon: "none" });
     return;
   }
 
-  uni.showLoading({ title: '加入中...' });
+  uni.showLoading({ title: "加入中..." });
   try {
     await userStore.userJoinClass({
-      class_code: joinClassDialog.value.classCode
+      class_code: joinClassDialog.value.classCode,
     });
-    uni.showToast({ title: '加入成功', icon: 'success' });
+    uni.showToast({ title: "加入成功", icon: "success" });
     joinClassDialog.value.visible = false;
     // 刷新班级信息
     await fetchClassInfo();
   } catch (error) {
-    console.error('加入班级失败:', error);
-    uni.showToast({ title: '加入失败', icon: 'none' });
+    console.error("加入班级失败:", error);
+    uni.showToast({ title: "加入失败", icon: "none" });
   } finally {
     uni.hideLoading();
   }
@@ -418,14 +492,14 @@ const goBack = () => {
 
   &__announcement-time {
     font-size: $font-size-xs;
-    color: $text-tertiary;
+    color: $text-placeholder;
     margin-left: $spacing-16;
   }
 
   &__announcement-content {
     font-size: $font-size-sm;
     color: $text-secondary;
-    line-height: $line-height-base;
+    line-height: $line-height;
   }
 
   /* 成员列表 */
@@ -469,7 +543,7 @@ const goBack = () => {
 
   &__member-role {
     font-size: $font-size-xs;
-    color: $text-tertiary;
+    color: $text-placeholder;
   }
 
   /* 加入班级弹窗 */
