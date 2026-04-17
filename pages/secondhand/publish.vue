@@ -87,6 +87,7 @@
 import { ref } from "vue";
 import { useSecondhandStore } from "@/store/secondhand";
 import { requireLogin } from "@/utils/auth";
+import { uploadImage } from "@/apis/common";
 
 const secondhandStore = useSecondhandStore();
 
@@ -131,14 +132,35 @@ const submit = async () => {
     return;
   }
 
+  uni.showLoading({ title: "发布中..." });
   try {
+    // 上传图片获取URL
+    let imageUrls = [];
+    let coverUrl = form.value.cover;
+
+    if (form.value.images.length > 0) {
+      for (const img of form.value.images) {
+        const res = await uploadImage(img);
+        if (res && res.url) {
+          imageUrls.push(res.url);
+        }
+      }
+      // 更新封面图URL
+      if (
+        imageUrls.length > 0 &&
+        form.value.cover !== "/static/goods/default.png"
+      ) {
+        coverUrl = imageUrls[0];
+      }
+    }
+
     await secondhandStore.publish({
       name: form.value.name,
       content: form.value.desc,
       price: form.value.price,
       location: form.value.location,
-      cover: form.value.cover,
-      images: form.value.images,
+      cover: coverUrl,
+      images: imageUrls,
     });
 
     uni.showToast({ title: "发布成功", icon: "success" });
@@ -146,6 +168,8 @@ const submit = async () => {
   } catch (error) {
     console.error("发布失败:", error);
     uni.showToast({ title: "发布失败", icon: "none" });
+  } finally {
+    uni.hideLoading();
   }
 };
 </script>

@@ -97,6 +97,19 @@
           <text class="card__price-text">¥{{ item.data.price || 0 }}</text>
         </view>
       </view>
+
+      <!-- 管理操作按钮 -->
+      <view v-if="item.isMine" class="card__actions">
+        <view class="card__action-item" @click.stop="handleEdit">
+          <text class="card__action-text">编辑</text>
+        </view>
+        <view
+          class="card__action-item card__action-item--danger"
+          @click.stop="handleOffShelf"
+        >
+          <text class="card__action-text card__action-text--danger">下架</text>
+        </view>
+      </view>
     </view>
   </view>
 </template>
@@ -111,11 +124,25 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["click"]);
+const emit = defineEmits(["click", "edit", "offShelf"]);
 const isPressed = ref(false);
 
 const handleClick = (e) => {
   emit("click", e);
+};
+
+const handleEdit = () => {
+  emit("edit", {
+    id: item.data.id,
+    sourceType: item.source_type,
+  });
+};
+
+const handleOffShelf = () => {
+  emit("offShelf", {
+    id: item.data.id,
+    sourceType: item.source_type,
+  });
 };
 </script>
 
@@ -250,6 +277,35 @@ const handleClick = (e) => {
       color: $text-primary;
       font-weight: $font-weight-bold;
       font-size: $font-size-lg;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-16;
+    margin-top: $spacing-16;
+  }
+
+  &__action-item {
+    padding: $spacing-8 $spacing-16;
+    border-radius: $border-radius-sm;
+    font-size: $font-size-sm;
+    transition: $transition-base;
+
+    &:active {
+      opacity: 0.8;
+    }
+
+    &--danger {
+      background-color: $bg-error;
+    }
+  }
+
+  &__action-text {
+    color: $primary;
+
+    &--danger {
+      color: $text-white;
     }
   }
 }

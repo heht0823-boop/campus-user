@@ -46,8 +46,10 @@
       <card
         v-for="item in errandStore.errandList"
         :key="item.id"
-        :item="{ data: item, source_type: 'errand' }"
+        :item="{ data: item, source_type: 'errand', isMine: true }"
         @click="goToErrandDetail(item.id)"
+        @edit="handleEdit"
+        @offShelf="handleOffShelf"
       />
 
       <empty
@@ -155,6 +157,37 @@ const goToPublish = () => {
 const goToErrandDetail = (id) => {
   uni.navigateTo({
     url: `/pages/errand/detail?id=${id}`,
+  });
+};
+
+// 处理编辑
+const handleEdit = (data) => {
+  uni.navigateTo({
+    url: `/pages/errand/publish?id=${data.id}&mode=edit`,
+  });
+};
+
+// 处理下架
+const handleOffShelf = async (data) => {
+  uni.showModal({
+    title: "提示",
+    content: "确定下架该跑腿订单吗？",
+    success: async (res) => {
+      if (res.confirm) {
+        uni.showLoading({ title: "处理中..." });
+        try {
+          await errandStore.cancel(data.id, "用户主动下架");
+          uni.showToast({ title: "下架成功", icon: "success" });
+          // 刷新列表
+          await fetchData();
+        } catch (error) {
+          console.error("下架失败:", error);
+          uni.showToast({ title: "下架失败", icon: "none" });
+        } finally {
+          uni.hideLoading();
+        }
+      }
+    },
   });
 };
 </script>

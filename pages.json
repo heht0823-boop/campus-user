@@ -354,9 +354,41 @@
       }
     },
     {
+      "path": "pages/card/loss",
+      "style": {
+        "navigationBarTitleText": "挂失卡",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
       "path": "pages/educateNotice/detail",
       "style": {
         "navigationBarTitleText": "公告详情",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/mine/profile",
+      "style": {
+        "navigationBarTitleText": "个人资料",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/mine/comments",
+      "style": {
+        "navigationBarTitleText": "我的评论",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/education/class",
+      "style": {
+        "navigationBarTitleText": "班级主页",
         "navigationBarBackgroundColor": "#1296db",
         "navigationBarTextStyle": "white"
       }

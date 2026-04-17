@@ -93,6 +93,7 @@
 import { ref } from "vue";
 import { useLostFoundStore } from "@/store/lostFound";
 import { requireLogin } from "@/utils/auth";
+import { uploadImage } from "@/apis/common";
 
 const lostFoundStore = useLostFoundStore();
 
@@ -147,12 +148,24 @@ const submitPublish = async () => {
     return;
   }
 
+  uni.showLoading({ title: "发布中..." });
   try {
+    // 上传图片获取URL
+    let imageUrls = [];
+    if (form.value.imgList.length > 0) {
+      for (const img of form.value.imgList) {
+        const res = await uploadImage(img);
+        if (res && res.url) {
+          imageUrls.push(res.url);
+        }
+      }
+    }
+
     await lostFoundStore.publish({
       title: form.value.title,
       content: form.value.desc,
       location: form.value.place,
-      images: form.value.imgList,
+      images: imageUrls,
       type: form.value.type,
     });
 
@@ -165,6 +178,8 @@ const submitPublish = async () => {
   } catch (error) {
     console.error("发布失败:", error);
     uni.showToast({ title: "发布失败", icon: "none" });
+  } finally {
+    uni.hideLoading();
   }
 };
 </script>

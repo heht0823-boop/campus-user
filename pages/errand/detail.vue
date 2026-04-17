@@ -8,6 +8,33 @@
           orderInfo.status
         }}</text>
       </view>
+      <!-- 互动按钮 -->
+      <view class="errand-detail-page__actions">
+        <view class="errand-detail-page__action-item" @click="handleLike">
+          <image
+            :src="
+              isLiked
+                ? '/static/icons/like-active.png'
+                : '/static/icons/like.png'
+            "
+            class="errand-detail-page__action-icon"
+          />
+          <text class="errand-detail-page__action-text">{{ likesCount }}</text>
+        </view>
+        <view class="errand-detail-page__action-item" @click="handleCollect">
+          <image
+            :src="
+              isCollected
+                ? '/static/icons/collect-active.png'
+                : '/static/icons/collect.png'
+            "
+            class="errand-detail-page__action-icon"
+          />
+          <text class="errand-detail-page__action-text">{{
+            isCollected ? "已收藏" : "收藏"
+          }}</text>
+        </view>
+      </view>
       <view class="errand-detail-page__divider"></view>
       <view class="errand-detail-page__price-section">
         <text class="errand-detail-page__price">¥{{ orderInfo.price }}</text>
@@ -102,17 +129,35 @@
       </view>
     </view>
   </view>
+
+  <!-- 评论组件 -->
+  <view class="errand-detail-page__card">
+    <comment-list
+      :resource-id="orderInfo.id"
+      :resource-type="'errand'"
+      :comments="comments"
+      @refresh="fetchComments"
+    />
+  </view>
 </template>
 
 <script setup>
 import { ref, computed } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import { useErrandStore } from "@/store/errand";
+import commentList from "@/components/commentList.vue";
+import { like, collect, getCommentList } from "@/apis/common";
 
 const errandStore = useErrandStore();
 
 // 页面参数
 const pageId = ref("");
+
+// 互动数据
+const likesCount = ref(0);
+const isLiked = ref(false);
+const isCollected = ref(false);
+const comments = ref([]);
 
 // 页面加载时获取参数
 onLoad((options) => {
@@ -162,12 +207,68 @@ const orderInfo = computed(() => {
 const fetchDetail = async (id) => {
   try {
     await errandStore.fetchErrandDetail(id);
+    // 获取评论列表
+    await fetchComments();
+    // 初始化互动数据
+    likesCount.value = orderInfo.value.likes || 0;
+    isLiked.value = orderInfo.value.is_liked || false;
+    isCollected.value = orderInfo.value.is_collected || false;
   } catch (error) {
     console.error("获取跑腿订单详情失败:", error);
     uni.showToast({
       title: "获取订单详情失败",
       icon: "none",
     });
+  }
+};
+
+// 获取评论列表
+const fetchComments = async () => {
+  try {
+    const res = await getCommentList({
+      resource_id: orderInfo.value.id,
+      resource_type: "errand",
+    });
+    comments.value = res.data || [];
+  } catch (error) {
+    console.error("获取评论列表失败:", error);
+  }
+};
+
+// 处理点赞
+const handleLike = async () => {
+  try {
+    await like({
+      resource_id: orderInfo.value.id,
+      resource_type: "errand",
+    });
+    isLiked.value = !isLiked.value;
+    likesCount.value += isLiked.value ? 1 : -1;
+    uni.showToast({
+      title: isLiked.value ? "点赞成功" : "取消点赞",
+      icon: "success",
+    });
+  } catch (error) {
+    console.error("点赞失败:", error);
+    uni.showToast({ title: "操作失败", icon: "none" });
+  }
+};
+
+// 处理收藏
+const handleCollect = async () => {
+  try {
+    await collect({
+      resource_id: orderInfo.value.id,
+      resource_type: "errand",
+    });
+    isCollected.value = !isCollected.value;
+    uni.showToast({
+      title: isCollected.value ? "收藏成功" : "取消收藏",
+      icon: "success",
+    });
+  } catch (error) {
+    console.error("收藏失败:", error);
+    uni.showToast({ title: "操作失败", icon: "none" });
   }
 };
 
@@ -255,6 +356,36 @@ const finishOrder = async () => {
     border-radius: $border-radius-full;
     background-color: rgba($primary, 0.1);
     color: $primary;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-32;
+    margin-bottom: $spacing-20;
+  }
+
+  &__action-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-8;
+    padding: $spacing-8 $spacing-16;
+    border-radius: $border-radius-full;
+    background-color: $bg-page;
+    cursor: pointer;
+
+    &:active {
+      background-color: rgba($primary, 0.1);
+    }
+  }
+
+  &__action-icon {
+    width: 32rpx;
+    height: 32rpx;
+  }
+
+  &__action-text {
+    font-size: $font-size-sm;
+    color: $text-secondary;
   }
 
   &__divider {

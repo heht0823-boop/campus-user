@@ -2,7 +2,9 @@
   <view class="errand-publish-page">
     <!-- 加载状态 -->
     <view v-if="errandStore.isLoading" class="errand-publish-page__loading">
-      <text class="errand-publish-page__loading-text">发布中...</text>
+      <text class="errand-publish-page__loading-text">{{
+        isEditMode ? "保存中..." : "发布中..."
+      }}</text>
     </view>
 
     <view v-else class="errand-publish-page__content">
@@ -65,7 +67,15 @@
           @click="submit"
           :disabled="errandStore.isLoading"
         >
-          {{ errandStore.isLoading ? "发布中..." : "立即发布" }}
+          {{
+            errandStore.isLoading
+              ? isEditMode
+                ? "保存中..."
+                : "发布中..."
+              : isEditMode
+                ? "保存修改"
+                : "立即发布"
+          }}
         </view>
       </view>
     </view>
@@ -73,7 +83,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useErrandStore } from "@/store/errand";
 
 const types = ref(["代取", "代买", "代办", "其他"]);
@@ -87,6 +97,48 @@ const form = ref({
 // 跑腿 store
 const errandStore = useErrandStore();
 
+// 编辑模式相关
+const isEditMode = ref(false);
+const errandId = ref("");
+
+// 页面加载
+onMounted(() => {
+  const pages = getCurrentPages();
+  const currentPage = pages[pages.length - 1];
+  const options = currentPage.options;
+
+  if (options.id && options.mode === "edit") {
+    isEditMode.value = true;
+    errandId.value = options.id;
+    loadErrandDetail();
+  }
+});
+
+// 加载订单详情
+const loadErrandDetail = async () => {
+  if (!errandId.value) return;
+
+  uni.showLoading({ title: "加载中..." });
+  try {
+    const detail = await errandStore.fetchErrandDetail(errandId.value);
+    if (detail) {
+      // 回显数据
+      form.value.type =
+        types.value.indexOf(detail.title) !== -1
+          ? types.value.indexOf(detail.title)
+          : 0;
+      form.value.content = detail.content || "";
+      form.value.address = detail.address || "";
+      form.value.price = detail.price ? detail.price.toString() : "";
+    }
+  } catch (error) {
+    console.error("加载订单详情失败:", error);
+    uni.showToast({ title: "加载失败", icon: "none" });
+  } finally {
+    uni.hideLoading();
+  }
+};
+
 const submit = async () => {
   if (!form.value.content || !form.value.address || !form.value.price) {
     uni.showToast({ title: "请完善信息", icon: "none" });
@@ -94,17 +146,30 @@ const submit = async () => {
   }
 
   try {
-    await errandStore.publish({
-      title: types.value[form.value.type],
-      content: form.value.content,
-      address: form.value.address,
-      price: parseFloat(form.value.price),
-    });
-    uni.showToast({ title: "发布成功" });
+    if (isEditMode.value) {
+      // 编辑模式
+      await errandStore.update({
+        id: errandId.value,
+        title: types.value[form.value.type],
+        content: form.value.content,
+        address: form.value.address,
+        price: parseFloat(form.value.price),
+      });
+      uni.showToast({ title: "修改成功" });
+    } else {
+      // 发布模式
+      await errandStore.publish({
+        title: types.value[form.value.type],
+        content: form.value.content,
+        address: form.value.address,
+        price: parseFloat(form.value.price),
+      });
+      uni.showToast({ title: "发布成功" });
+    }
     setTimeout(() => uni.navigateBack(), 1500);
   } catch (error) {
-    console.error("发布失败:", error);
-    uni.showToast({ title: error.message || "发布失败", icon: "none" });
+    console.error("操作失败:", error);
+    uni.showToast({ title: error.message || "操作失败", icon: "none" });
   }
 };
 </script>

@@ -1,9 +1,6 @@
 <template>
   <view class="min-h-screen bg-page">
     <view class="flex bg-white p-32 border-b border-light">
-      <view class="w-60" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-size"></image>
-      </view>
       <view class="flex flex-1 bg-gray rounded-lg p-20 ml-20">
         <image src="/static/icons/search.png" class="icon-size mr-16"></image>
         <input
@@ -15,6 +12,18 @@
         />
       </view>
     </view>
+
+    <!-- 确认提示框 -->
+    <confirm-dialog
+      :visible="confirmDialogData.visible"
+      :title="confirmDialogData.title"
+      :message="confirmDialogData.message"
+      :confirm-text="confirmDialogData.confirmText"
+      :cancel-text="confirmDialogData.cancelText"
+      @confirm="handleConfirm"
+      @cancel="handleCancel"
+      @close="handleClose"
+    />
 
     <!-- 搜索结果展示 -->
     <view v-if="hasSearched">
@@ -214,6 +223,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import empty from "@/components/empty.vue";
+import confirmDialog from "@/components/confirmDialog.vue";
 import { useSearchStore } from "@/store/index";
 
 const keyword = ref("");
@@ -221,6 +231,33 @@ const historyList = ref([]);
 const hasSearched = ref(false);
 const resultData = ref({});
 const isLoading = ref(false);
+
+// 确认提示框
+const confirmDialogData = ref({
+  visible: false,
+  title: "提示",
+  message: "确定清空搜索历史？",
+  confirmText: "确定",
+  cancelText: "取消",
+});
+
+// 处理确认
+const handleConfirm = () => {
+  confirmDialogData.value.visible = false;
+  historyList.value = [];
+  uni.removeStorageSync("searchHistory");
+  uni.showToast({ title: "已清空", icon: "success" });
+};
+
+// 处理取消
+const handleCancel = () => {
+  confirmDialogData.value.visible = false;
+};
+
+// 处理关闭
+const handleClose = () => {
+  confirmDialogData.value.visible = false;
+};
 
 // 推荐服务（固定展示）
 const recommendServices = ref([
@@ -332,17 +369,7 @@ const searchByKeyword = (key) => {
 };
 
 const clearHistory = () => {
-  uni.showModal({
-    title: "提示",
-    content: "确定清空搜索历史？",
-    success: (res) => {
-      if (res.confirm) {
-        historyList.value = [];
-        uni.removeStorageSync("searchHistory");
-        uni.showToast({ title: "已清空", icon: "success" });
-      }
-    },
-  });
+  confirmDialogData.value.visible = true;
 };
 
 const goToService = (path) => {

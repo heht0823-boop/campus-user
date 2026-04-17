@@ -29,6 +29,38 @@
         <view class="secondhand-detail-page__desc-text"
           >{{ info.time }} · {{ info.statusText }}</view
         >
+        <!-- 互动按钮 -->
+        <view class="secondhand-detail-page__actions">
+          <view class="secondhand-detail-page__action-item" @click="handleLike">
+            <image
+              :src="
+                isLiked
+                  ? '/static/icons/like-active.png'
+                  : '/static/icons/like.png'
+              "
+              class="secondhand-detail-page__action-icon"
+            />
+            <text class="secondhand-detail-page__action-text">{{
+              likesCount
+            }}</text>
+          </view>
+          <view
+            class="secondhand-detail-page__action-item"
+            @click="handleCollect"
+          >
+            <image
+              :src="
+                isCollected
+                  ? '/static/icons/collect-active.png'
+                  : '/static/icons/collect.png'
+              "
+              class="secondhand-detail-page__action-icon"
+            />
+            <text class="secondhand-detail-page__action-text">{{
+              isCollected ? "已收藏" : "收藏"
+            }}</text>
+          </view>
+        </view>
       </view>
 
       <!-- 商品描述 -->
@@ -60,6 +92,16 @@
         </view>
       </view>
 
+      <!-- 评论组件 -->
+      <view class="secondhand-detail-page__card">
+        <comment-list
+          :resource-id="info.id"
+          :resource-type="'secondhand'"
+          :comments="comments"
+          @refresh="fetchComments"
+        />
+      </view>
+
       <!-- 底部按钮 -->
       <view class="secondhand-detail-page__btn-wrap">
         <view
@@ -84,11 +126,19 @@
 import { ref, computed } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import { useSecondhandStore } from "@/store/secondhand";
+import commentList from "@/components/commentList.vue";
+import { like, collect, getCommentList } from "@/apis/common";
 
 const secondhandStore = useSecondhandStore();
 
 // 页面参数
 const pageId = ref("");
+
+// 互动数据
+const likesCount = ref(0);
+const isLiked = ref(false);
+const isCollected = ref(false);
+const comments = ref([]);
 
 // 页面加载时获取参数
 onLoad((options) => {
@@ -137,12 +187,68 @@ const info = computed(() => {
 const fetchDetail = async (id) => {
   try {
     await secondhandStore.fetchSecondhandDetail(id);
+    // 获取评论列表
+    await fetchComments();
+    // 初始化互动数据
+    likesCount.value = info.value.likes || 0;
+    isLiked.value = info.value.is_liked || false;
+    isCollected.value = info.value.is_collected || false;
   } catch (error) {
     console.error("获取二手商品详情失败:", error);
     uni.showToast({
       title: "获取商品详情失败",
       icon: "none",
     });
+  }
+};
+
+// 获取评论列表
+const fetchComments = async () => {
+  try {
+    const res = await getCommentList({
+      resource_id: info.value.id,
+      resource_type: "secondhand",
+    });
+    comments.value = res.data || [];
+  } catch (error) {
+    console.error("获取评论列表失败:", error);
+  }
+};
+
+// 处理点赞
+const handleLike = async () => {
+  try {
+    await like({
+      resource_id: info.value.id,
+      resource_type: "secondhand",
+    });
+    isLiked.value = !isLiked.value;
+    likesCount.value += isLiked.value ? 1 : -1;
+    uni.showToast({
+      title: isLiked.value ? "点赞成功" : "取消点赞",
+      icon: "success",
+    });
+  } catch (error) {
+    console.error("点赞失败:", error);
+    uni.showToast({ title: "操作失败", icon: "none" });
+  }
+};
+
+// 处理收藏
+const handleCollect = async () => {
+  try {
+    await collect({
+      resource_id: info.value.id,
+      resource_type: "secondhand",
+    });
+    isCollected.value = !isCollected.value;
+    uni.showToast({
+      title: isCollected.value ? "收藏成功" : "取消收藏",
+      icon: "success",
+    });
+  } catch (error) {
+    console.error("收藏失败:", error);
+    uni.showToast({ title: "操作失败", icon: "none" });
   }
 };
 
@@ -207,6 +313,36 @@ const contact = () => {
     font-size: $font-size-sm;
     color: $text-secondary;
     margin-top: $spacing-20;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-32;
+    margin-top: $spacing-20;
+  }
+
+  &__action-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-8;
+    padding: $spacing-8 $spacing-16;
+    border-radius: $border-radius-full;
+    background-color: $bg-page;
+    cursor: pointer;
+
+    &:active {
+      background-color: rgba($primary, 0.1);
+    }
+  }
+
+  &__action-icon {
+    width: 32rpx;
+    height: 32rpx;
+  }
+
+  &__action-text {
+    font-size: $font-size-sm;
+    color: $text-secondary;
   }
 
   &__section-title {

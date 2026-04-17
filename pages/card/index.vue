@@ -24,55 +24,71 @@
 
     <!-- 卡片信息 -->
     <view v-else-if="activeTab === 0" class="card-page__content">
-      <view class="card-page__balance-card">
-        <view class="card-page__balance-header">
-          <text class="card-page__balance-label">校园卡余额</text>
-          <text class="card-page__card-no">{{
-            cardStore.cardInfo?.card_no || "加载中"
+      <!-- 校园卡信息卡片 -->
+      <view class="card-page__card-wrapper">
+        <view class="card-page__card-header">
+          <text class="card-page__card-title">校园卡</text>
+          <text class="card-page__card-status">{{
+            cardStore.cardInfo?.status_text || "正常"
           }}</text>
         </view>
-        <view class="card-page__balance-amount">
-          <text class="card-page__amount-text"
-            >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
-          >
+        <view class="card-page__card-body">
+          <view class="card-page__card-info-row">
+            <text class="card-page__card-label">卡号</text>
+            <text class="card-page__card-value">{{
+              cardStore.cardInfo?.card_no || "加载中..."
+            }}</text>
+          </view>
+          <view class="card-page__card-divider"></view>
+          <view class="card-page__card-info-row">
+            <text class="card-page__card-label">余额</text>
+            <text class="card-page__card-balance"
+              >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
+            >
+          </view>
         </view>
-        <view class="card-page__balance-footer">
-          <view class="card-page__recharge-btn" @click="goRecharge">
+        <view class="card-page__card-footer">
+          <view
+            class="card-page__card-btn card-page__card-btn--primary"
+            @click="goRecharge"
+          >
             立即充值
           </view>
-          <text class="card-page__status-text">{{
-            cardStore.cardInfo?.status_text || "加载中"
-          }}</text>
         </view>
       </view>
 
       <!-- 常用功能 -->
-      <view class="card-page__func-card">
-        <text class="card-page__func-title">常用功能</text>
-        <view class="card-page__func-divider"></view>
+      <view class="card-page__section">
+        <text class="card-page__section-title">常用功能</text>
         <view class="card-page__func-list">
           <view class="card-page__func-item" @click="goRecord">
-            <image
-              src="/static/icons/functionIcon/交易记录.png"
-              class="card-page__func-icon"
-              mode="aspectFit"
-            ></image>
+            <view class="card-page__func-icon-wrap">
+              <image
+                src="/static/icons/functionIcon/交易记录.png"
+                class="card-page__func-icon"
+                mode="aspectFit"
+              ></image>
+            </view>
             <text class="card-page__func-name">交易记录</text>
           </view>
           <view class="card-page__func-item" @click="goQRCode">
-            <image
-              src="/static/icons/functionIcon/付款码.png"
-              class="card-page__func-icon"
-              mode="aspectFit"
-            ></image>
+            <view class="card-page__func-icon-wrap">
+              <image
+                src="/static/icons/functionIcon/付款码.png"
+                class="card-page__func-icon"
+                mode="aspectFit"
+              ></image>
+            </view>
             <text class="card-page__func-name">付款码</text>
           </view>
           <view class="card-page__func-item" @click="handleReportLoss">
-            <image
-              src="/static/icons/functionIcon/挂失卡.png"
-              class="card-page__func-icon"
-              mode="aspectFit"
-            ></image>
+            <view class="card-page__func-icon-wrap">
+              <image
+                src="/static/icons/functionIcon/挂失卡.png"
+                class="card-page__func-icon"
+                mode="aspectFit"
+              ></image>
+            </view>
             <text class="card-page__func-name">挂失卡</text>
           </view>
         </view>
@@ -81,27 +97,37 @@
 
     <!-- 消费统计 -->
     <view v-else-if="activeTab === 1" class="card-page__content">
-      <view class="card-page__stat-card">
-        <text class="card-page__stat-title">本月消费</text>
-        <view class="card-page__stat-divider"></view>
+      <view class="card-page__section">
+        <text class="card-page__section-title">本月消费统计</text>
         <view class="card-page__stat-list">
-          <view class="card-page__stat-row">
-            <text class="card-page__stat-label">总支出</text>
-            <text class="card-page__stat-value"
-              >¥{{ cardStore.monthStatistics?.total || "0.00" }}</text
-            >
+          <view class="card-page__stat-item">
+            <view class="card-page__stat-content">
+              <text class="card-page__stat-label">总支出</text>
+              <text
+                class="card-page__stat-value card-page__stat-value--primary"
+              >
+                ¥{{ cardStore.monthStatistics?.total || "0.00" }}
+              </text>
+            </view>
+            <view class="card-page__stat-icon">💰</view>
           </view>
-          <view class="card-page__stat-row">
-            <text class="card-page__stat-label">食堂消费</text>
-            <text class="card-page__stat-label-value"
-              >¥{{ cardStore.monthStatistics?.canteen || "0.00" }}</text
-            >
+          <view class="card-page__stat-item">
+            <view class="card-page__stat-content">
+              <text class="card-page__stat-label">食堂消费</text>
+              <text class="card-page__stat-value">
+                ¥{{ cardStore.monthStatistics?.canteen || "0.00" }}
+              </text>
+            </view>
+            <view class="card-page__stat-icon">🍽️</view>
           </view>
-          <view class="card-page__stat-row">
-            <text class="card-page__stat-label">超市消费</text>
-            <text class="card-page__stat-label-value"
-              >¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}</text
-            >
+          <view class="card-page__stat-item">
+            <view class="card-page__stat-content">
+              <text class="card-page__stat-label">超市消费</text>
+              <text class="card-page__stat-value">
+                ¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}
+              </text>
+            </view>
+            <view class="card-page__stat-icon">🛒</view>
           </view>
         </view>
 
@@ -109,7 +135,7 @@
           v-if="
             !cardStore.monthStatistics || cardStore.monthStatistics.total == 0
           "
-          content="本月暂无消费"
+          content="本月暂无消费记录"
           class="card-page__empty"
         />
       </view>
@@ -143,13 +169,8 @@ const goQRCode = () => {
   uni.navigateTo({ url: "/pages/card/qrcode" });
 };
 
-const handleReportLoss = async () => {
-  try {
-    await cardStore.reportLoss();
-    uni.showToast({ title: "挂失成功", icon: "success" });
-  } catch (error) {
-    uni.showToast({ title: "挂失失败", icon: "none" });
-  }
+const handleReportLoss = () => {
+  uni.navigateTo({ url: "/pages/card/loss" });
 };
 
 onMounted(async () => {
@@ -168,8 +189,8 @@ onMounted(async () => {
 .card-page {
   min-height: 100vh;
   background-color: $bg-page;
-  padding-bottom: 96rpx;
 
+  /* 顶部标签栏 */
   &__tab-header {
     display: flex;
     background-color: $bg-white;
@@ -184,7 +205,7 @@ onMounted(async () => {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: $spacing-20 0;
+    padding: $spacing-24 0 $spacing-20;
     position: relative;
 
     &--active {
@@ -208,14 +229,15 @@ onMounted(async () => {
     position: absolute;
     bottom: 0;
     left: 50%;
-    margin-left: -20rpx;
+    transform: translateX(-50%);
   }
 
+  /* 加载状态 */
   &__loading {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 100rpx;
+    padding: $spacing-120;
 
     &-text {
       color: $text-secondary;
@@ -223,203 +245,210 @@ onMounted(async () => {
     }
   }
 
+  /* 内容区域 */
   &__content {
-    padding: $spacing-24;
+    padding: $spacing-32 $spacing-24;
   }
 
-  &__balance-card {
-    background: linear-gradient(135deg, $primary 0%, $accent-blue 100%);
+  /* 卡片信息 - 标准卡片样式 */
+  &__card-wrapper {
+    background-color: $bg-white;
     border-radius: $border-radius-lg;
-    padding: $spacing-28 $spacing-24;
-    margin-bottom: $spacing-24;
-    color: $text-white;
-    box-shadow: $shadow-md;
-    position: relative;
+    box-shadow: $shadow-sm;
+    margin-bottom: $spacing-32;
     overflow: hidden;
-
-    &::before {
-      content: "";
-      position: absolute;
-      top: -50%;
-      right: -50%;
-      width: 200%;
-      height: 200%;
-      background: rgba(255, 255, 255, 0.1);
-      transform: rotate(45deg);
-      animation: shine 3s infinite;
-    }
-
-    &-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 0 $spacing-20;
-      position: relative;
-      z-index: 1;
-    }
-
-    &-label {
-      font-size: $font-size-base;
-      font-weight: $font-weight-medium;
-      color: $text-white;
-    }
-
-    &-amount {
-      padding: $spacing-20 0;
-      position: relative;
-      z-index: 1;
-
-      &-text {
-        font-size: 60rpx;
-        font-weight: $font-weight-bold;
-        color: $text-white;
-        letter-spacing: 2rpx;
-      }
-    }
-
-    &-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: $spacing-20;
-      position: relative;
-      z-index: 1;
-    }
   }
 
-  @keyframes shine {
-    0% {
-      transform: rotate(45deg) translateX(-100%);
-    }
-    100% {
-      transform: rotate(45deg) translateX(100%);
-    }
+  &__card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $spacing-24 $spacing-32;
+    background: linear-gradient(135deg, $primary 0%, $accent-blue 100%);
   }
 
-  &__card-no {
+  &__card-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-white;
+  }
+
+  &__card-status {
     font-size: $font-size-sm;
     color: $text-white;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: $spacing-8 $spacing-16;
+    border-radius: $border-radius-full;
   }
 
-  &__recharge-btn {
-    background-color: $bg-white;
+  &__card-body {
+    padding: $spacing-32;
+  }
+
+  &__card-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $spacing-20 0;
+  }
+
+  &__card-label {
+    font-size: $font-size-base;
+    color: $text-secondary;
+  }
+
+  &__card-value {
+    font-size: $font-size-base;
+    color: $text-primary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__card-balance {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
     color: $primary;
-    border-radius: $border-radius-sm;
-    padding: $spacing-12 $spacing-24;
+  }
+
+  &__card-divider {
+    height: $border-width;
+    background-color: $border-light;
+  }
+
+  &__card-footer {
+    padding: $spacing-24 $spacing-32;
+    border-top: $border-width solid $border-light;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &__card-btn {
+    padding: $spacing-16 $spacing-40;
+    border-radius: $border-radius-md;
     font-size: $font-size-base;
     font-weight: $font-weight-medium;
 
-    &:active {
-      opacity: 0.9;
-    }
-  }
-
-  &__status-text {
-    font-size: $font-size-sm;
-    color: $text-white;
-  }
-
-  &__func-card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
-
-    &-title {
-      font-size: $font-size-lg;
-      font-weight: $font-weight-bold;
-      color: $primary;
-      padding: $spacing-20 $spacing-24;
-      display: block;
-    }
-
-    &-divider {
-      height: $border-width;
-      background-color: $border-light;
-      margin: 0 $spacing-24;
-    }
-
-    &-list {
-      display: flex;
-      justify-content: space-around;
-      padding: $spacing-24;
-    }
-
-    &-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    &--primary {
+      background-color: $primary;
+      color: $text-white;
 
       &:active {
-        opacity: 0.7;
+        opacity: 0.8;
       }
-    }
-
-    &-icon {
-      width: 96rpx;
-      height: 96rpx;
-      margin-bottom: $spacing-8;
-    }
-
-    &-name {
-      font-size: $font-size-sm;
-      color: $text-regular;
     }
   }
 
-  &__stat-card {
+  /* 区块样式 */
+  &__section {
     background-color: $bg-white;
     border-radius: $border-radius-lg;
     box-shadow: $shadow-sm;
+    padding: $spacing-32;
+    margin-bottom: $spacing-32;
+  }
 
-    &-title {
-      font-size: $font-size-lg;
-      font-weight: $font-weight-bold;
-      color: $primary;
-      padding: $spacing-20 $spacing-24;
-      display: block;
-    }
+  &__section-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    margin-bottom: $spacing-32;
+    display: block;
+  }
 
-    &-divider {
-      height: $border-width;
-      background-color: $border-light;
-      margin: 0 $spacing-24;
-    }
+  /* 常用功能 - flex布局线性排列 */
+  &__func-list {
+    display: flex;
+    flex-direction: row;
+    gap: $spacing-32;
+  }
 
-    &-list {
-      padding: 0 $spacing-24;
-    }
+  &__func-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: $spacing-24;
+    background-color: $bg-page;
+    border-radius: $border-radius-md;
+    transition: $transition-base;
 
-    &-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: $spacing-16 0;
-      border-bottom: $border-width solid $border-light;
-
-      &:last-child {
-        border-bottom: none;
-      }
-    }
-
-    &-label {
-      font-size: $font-size-base;
-      color: $text-regular;
-    }
-
-    &-value {
-      font-size: $font-size-lg;
-      font-weight: $font-weight-bold;
-      color: $primary;
-    }
-
-    &-label-value {
-      font-size: $font-size-base;
-      color: $text-regular;
+    &:active {
+      background-color: $bg-light;
+      transform: scale(0.98);
     }
   }
 
+  &__func-icon-wrap {
+    width: 96rpx;
+    height: 96rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: $spacing-16;
+  }
+
+  &__func-icon {
+    width: 64rpx;
+    height: 64rpx;
+  }
+
+  &__func-name {
+    font-size: $font-size-sm;
+    color: $text-regular;
+  }
+
+  /* 消费统计 */
+  &__stat-list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-24;
+  }
+
+  &__stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $spacing-24;
+    background-color: $bg-page;
+    border-radius: $border-radius-md;
+  }
+
+  &__stat-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-8;
+  }
+
+  &__stat-label {
+    font-size: $font-size-base;
+    color: $text-secondary;
+  }
+
+  &__stat-value {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+
+    &--primary {
+      color: $primary;
+    }
+  }
+
+  &__stat-icon {
+    font-size: 48rpx;
+    width: 80rpx;
+    height: 80rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: $bg-white;
+    border-radius: $border-radius-full;
+    box-shadow: $shadow-sm;
+  }
+
+  /* 空状态 */
   &__empty {
-    padding: $spacing-32;
+    margin-top: $spacing-48;
   }
 }
 </style>

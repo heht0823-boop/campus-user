@@ -9,6 +9,17 @@
     </view>
 
     <view v-else class="px-24 py-16">
+      <!-- 确认提示框 -->
+      <confirm-dialog
+        :visible="confirmDialogData.visible"
+        :title="confirmDialogData.title"
+        :message="confirmDialogData.message"
+        :confirm-text="confirmDialogData.confirmText"
+        :cancel-text="confirmDialogData.cancelText"
+        @confirm="handleConfirm"
+        @cancel="handleCancel"
+        @close="handleClose"
+      />
       <!-- 用户信息卡片 -->
       <view class="mb-24">
         <user-card :user-info="userInfo" @auth-click="goToIdentify" />
@@ -54,6 +65,7 @@ import { useAuthStore } from "@/store/auth";
 import userCard from "@/components/userCard.vue";
 import statCard from "@/components/statCard.vue";
 import MenuList from "@/components/menuList.vue";
+import confirmDialog from "@/components/confirmDialog.vue";
 
 // 用户 store
 const userStore = useUserStore();
@@ -69,33 +81,77 @@ const statList = ref([
   { id: 3, name: "我的浏览", num: 169 },
 ]);
 
+// 确认提示框
+const confirmDialogData = ref({
+  visible: false,
+  title: "提示",
+  message: "确定退出登录？",
+  confirmText: "确定",
+  cancelText: "取消",
+});
+
+// 处理确认
+const handleConfirm = async () => {
+  confirmDialogData.value.visible = false;
+  try {
+    await authStore.logout();
+    uni.redirectTo({ url: "/pages/login/index" });
+  } catch (error) {
+    console.error("退出登录失败:", error);
+    uni.removeStorageSync("token");
+    uni.redirectTo({ url: "/pages/login/index" });
+  }
+};
+
+// 处理取消
+const handleCancel = () => {
+  confirmDialogData.value.visible = false;
+};
+
+// 处理关闭
+const handleClose = () => {
+  confirmDialogData.value.visible = false;
+};
+
 const menuList = ref([
   {
     id: 1,
+    name: "个人资料",
+    icon: "/static/icons/functionIcon/个人资料.png",
+    path: "/pages/mine/profile",
+  },
+  {
+    id: 2,
     name: "实名认证",
     icon: "/static/icons/functionIcon/实名认证.png",
     path: "/pages/mine/queryIdentify",
   },
   {
-    id: 2,
+    id: 3,
     name: "我的订单",
     icon: "/static/icons/functionIcon/我的订单.png",
     path: "/pages/mine/orders",
   },
   {
-    id: 3,
+    id: 4,
     name: "我的消息",
     icon: "/static/icons/functionIcon/我的消息.png",
     path: "/pages/message/index",
   },
   {
-    id: 4,
+    id: 5,
+    name: "我的评论",
+    icon: "/static/icons/functionIcon/我的评论.png",
+    path: "/pages/mine/comments",
+  },
+  {
+    id: 6,
     name: "意见反馈",
     icon: "/static/icons/functionIcon/意见反馈.png",
     path: "/pages/feedback/index",
   },
   {
-    id: 5,
+    id: 7,
     name: "关于我们",
     icon: "/static/icons/functionIcon/关于我们.png",
     path: "/pages/mine/about",
@@ -134,22 +190,7 @@ const goToIdentify = () => {
 
 // 退出登录
 const logout = () => {
-  uni.showModal({
-    title: "提示",
-    content: "确定退出登录？",
-    success: async (res) => {
-      if (res.confirm) {
-        try {
-          await authStore.logout();
-          uni.redirectTo({ url: "/pages/login/index" });
-        } catch (error) {
-          console.error("退出登录失败:", error);
-          uni.removeStorageSync("token");
-          uni.redirectTo({ url: "/pages/login/index" });
-        }
-      }
-    },
-  });
+  confirmDialogData.value.visible = true;
 };
 
 // 页面加载时获取数据

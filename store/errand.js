@@ -11,7 +11,13 @@ import {
   getMyPublishErrand,
   getMyRunErrand,
 } from "@/apis/errand";
-import { addComment, getCommentList, deleteComment } from "@/apis/common";
+import {
+  addComment,
+  getCommentList,
+  deleteComment,
+  like,
+  collect,
+} from "@/apis/common";
 
 /**
  * 跑腿代办相关状态管理
@@ -255,6 +261,54 @@ export const useErrandStore = defineStore("errand", () => {
   };
 
   /**
+   * 点赞/取消点赞
+   * @param {string} errandId - 跑腿订单ID
+   * @returns {Promise} - 返回点赞状态和最新点赞数
+   */
+  const toggleLike = async (errandId) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await like({
+        target_id: errandId,
+        target_type: 2, // 2 跑腿
+      });
+      // 点赞成功后刷新详情
+      await fetchErrandDetail(errandId);
+      return res;
+    } catch (err) {
+      error.value = err.message || "点赞操作失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 收藏/取消收藏
+   * @param {string} errandId - 跑腿订单ID
+   * @returns {Promise} - 返回收藏状态和最新收藏数
+   */
+  const collect = async (errandId) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await collect({
+        target_id: errandId,
+        target_type: 2, // 2 跑腿
+      });
+      // 收藏成功后刷新详情
+      await fetchErrandDetail(errandId);
+      return res;
+    } catch (err) {
+      error.value = err.message || "收藏操作失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
    * 获取我发布的列表
    * @param {object} params - 查询参数
    * @returns {Promise} - 返回我发布的列表
@@ -324,6 +378,8 @@ export const useErrandStore = defineStore("errand", () => {
     comment,
     getComments,
     removeComment,
+    toggleLike,
+    collect,
     getMyPublish,
     getMyRun,
   };
