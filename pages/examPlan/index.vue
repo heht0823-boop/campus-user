@@ -84,7 +84,7 @@
         </view>
 
         <!-- 空数据组件 -->
-        <empty v-if="upcomingList.length === 0" text="暂无即将考试安排" />
+        <empty v-if="upcomingList.length === 0" content="暂无即将考试安排" />
       </view>
 
       <!-- 已结束考试 -->
@@ -118,7 +118,7 @@
           </view>
         </view>
 
-        <empty v-if="endedList.length === 0" text="暂无已结束考试" />
+        <empty v-if="endedList.length === 0" content="暂无已结束考试" />
       </view>
 
       <!-- 全部考试 -->
@@ -157,7 +157,7 @@
 
         <empty
           v-if="(examStore.examList || []).length === 0"
-          text="暂无考试数据"
+          content="暂无考试数据"
         />
       </view>
     </view>

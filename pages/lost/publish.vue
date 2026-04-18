@@ -90,7 +90,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onLoad } from "vue";
 import { useLostFoundStore } from "@/store/lostFound";
 import { requireLogin } from "@/utils/auth";
 import { uploadImage } from "@/apis/upload";
@@ -101,6 +101,10 @@ const lostFoundStore = useLostFoundStore();
 const tabs = ref(["捡到物品", "丢失物品"]);
 const activeType = ref(0);
 
+// 编辑模式相关
+const isEditMode = ref(false);
+const lostId = ref("");
+
 // 表单数据（预留字段，后端/云开发直接对接）
 const form = ref({
   type: 0, // 0捡到 1丢失
@@ -109,6 +113,27 @@ const form = ref({
   desc: "", // 描述
   imgList: [], // 图片数组
   time: "", // 发布时间（接口回填）
+});
+
+// 获取路由参数并加载数据
+onLoad(async (options) => {
+  if (options.id && options.mode === "edit") {
+    isEditMode.value = true;
+    lostId.value = options.id;
+    try {
+      const detail = await lostFoundStore.fetchLostFoundDetail(options.id);
+      // 回显表单数据
+      form.value.title = detail.title;
+      form.value.place = detail.location;
+      form.value.desc = detail.content;
+      form.value.imgList = detail.images || [];
+      form.value.type = detail.type;
+      activeType.value = detail.type;
+    } catch (error) {
+      console.error("获取物品详情失败:", error);
+      uni.showToast({ title: "加载失败", icon: "none" });
+    }
+  }
 });
 
 // 选择图片
@@ -148,36 +173,53 @@ const submitPublish = async () => {
     return;
   }
 
-  uni.showLoading({ title: "发布中..." });
+  uni.showLoading({ title: isEditMode.value ? "更新中..." : "发布中..." });
   try {
     // 上传图片获取URL
     let imageUrls = [];
     if (form.value.imgList.length > 0) {
       for (const img of form.value.imgList) {
-        const res = await uploadImage(img);
-        if (res && res.url) {
-          imageUrls.push(res.url);
+        // 只上传本地图片，跳过已上传的网络图片
+        if (img.startsWith("http")) {
+          imageUrls.push(img);
+        } else {
+          const res = await uploadImage(img);
+          if (res && res.url) {
+            imageUrls.push(res.url);
+          }
         }
       }
     }
 
-    await lostFoundStore.publish({
+    const formData = {
       title: form.value.title,
       content: form.value.desc,
       location: form.value.place,
       images: imageUrls,
       type: form.value.type,
-    });
+    };
 
-    uni.showToast({ title: "发布成功", icon: "success" });
+    if (isEditMode.value) {
+      await lostFoundStore.update({
+        id: lostId.value,
+        ...formData,
+      });
+      uni.showToast({ title: "更新成功", icon: "success" });
+    } else {
+      await lostFoundStore.publish(formData);
+      uni.showToast({ title: "发布成功", icon: "success" });
+    }
 
     // 发布后返回上一页
     setTimeout(() => {
       uni.navigateBack();
     }, 1500);
   } catch (error) {
-    console.error("发布失败:", error);
-    uni.showToast({ title: "发布失败", icon: "none" });
+    console.error(isEditMode.value ? "更新失败:" : "发布失败:", error);
+    uni.showToast({
+      title: isEditMode.value ? "更新失败" : "发布失败",
+      icon: "none",
+    });
   } finally {
     uni.hideLoading();
   }

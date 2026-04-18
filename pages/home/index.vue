@@ -3,12 +3,18 @@
     <!-- 页面头部 -->
     <view class="flex-between px-24 py-16 bg-white border-bottom">
       <view class="text-2xl text-main font-bold">校园一站式服务</view>
-      <view class="w-64 h-64 flex-center" @click="goToMessage">
+      <view class="w-64 h-64 flex-center relative" @click="goToMessage">
         <image
           src="/static/icons/notice.png"
           mode="aspectFit"
           class="icon-size"
         />
+        <view
+          v-if="messageStore.unreadCount > 0"
+          class="absolute top-0 right-0 w-24 h-24 bg-error rounded-full flex-center text-white text-xs font-bold"
+        >
+          {{ messageStore.unreadCount > 99 ? "99+" : messageStore.unreadCount }}
+        </view>
       </view>
     </view>
 
@@ -107,12 +113,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, onShow } from "vue";
 import { useHomeStore } from "@/store/home";
+import { useMessageStore } from "@/store/message";
 import empty from "@/components/empty.vue";
 import card from "@/components/card.vue";
 
 const homeStore = useHomeStore();
+const messageStore = useMessageStore();
 
 // 功能列表（固定数据）
 const functionList = ref([
@@ -209,10 +217,22 @@ const combineList = computed(() => {
 // 页面加载时获取数据
 onMounted(async () => {
   try {
-    await homeStore.fetchHomeData();
+    await Promise.all([
+      homeStore.fetchHomeData(),
+      messageStore.fetchUnreadCount(),
+    ]);
   } catch (error) {
     console.error("获取首页数据失败:", error);
     // 错误处理：使用兜底数据，页面不会白屏
+  }
+});
+
+// 页面显示时获取未读消息数量
+onShow(async () => {
+  try {
+    await messageStore.fetchUnreadCount();
+  } catch (error) {
+    console.error("获取未读消息数量失败:", error);
   }
 });
 

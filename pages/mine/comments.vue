@@ -79,7 +79,7 @@ onMounted(async () => {
 const fetchComments = async () => {
   isLoading.value = true;
   try {
-    const res = await userStore.getUserComments({ page: 1, size: 100 });
+    const res = await userStore.fetchComments({ page: 1, size: 100 });
     comments.value = res.list || [];
   } catch (error) {
     console.error("获取评论列表失败:", error);
@@ -119,7 +119,7 @@ const handleDelete = (commentId, index) => {
       if (res.confirm) {
         uni.showLoading({ title: "删除中..." });
         try {
-          await userStore.deleteUserComment(commentId);
+          await userStore.removeComment(commentId);
           // 从列表中移除
           comments.value.splice(index, 1);
           uni.showToast({ title: "删除成功", icon: "success" });

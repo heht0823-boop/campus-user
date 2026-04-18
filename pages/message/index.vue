@@ -61,6 +61,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
+import { onShow } from "@dcloudio/uni-app";
 import empty from "@/components/empty.vue";
 import { useMessageStore } from "@/store/message";
 
@@ -86,6 +87,10 @@ const getMessageList = async () => {
 };
 
 onMounted(() => {
+  getMessageList();
+});
+
+onShow(() => {
   getMessageList();
 });
 

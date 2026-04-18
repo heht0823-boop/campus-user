@@ -74,11 +74,11 @@ const authStore = useAuthStore();
 // 计算属性获取用户信息，兼容模板中的userInfo引用
 const userInfo = computed(() => userStore.profile);
 
-// 响应式数据
-const statList = ref([
-  { id: 1, name: "我的发布", num: 8 },
-  { id: 2, name: "我的收藏", num: 24 },
-  { id: 3, name: "我的浏览", num: 169 },
+// 动态绑定统计数据
+const statList = computed(() => [
+  { id: 1, name: "我的发布", num: userStore.stats?.publish_count || 0 },
+  { id: 2, name: "我的收藏", num: userStore.stats?.collect_count || 0 },
+  { id: 3, name: "我的浏览", num: userStore.stats?.view_count || 0 },
 ]);
 
 // 确认提示框
@@ -196,9 +196,9 @@ const logout = () => {
 // 页面加载时获取数据
 onMounted(async () => {
   try {
-    await userStore.fetchProfile();
+    await Promise.all([userStore.fetchProfile(), userStore.fetchStats()]);
   } catch (error) {
-    console.error("获取用户信息失败:", error);
+    console.error("初始化用户数据失败", error);
   }
 });
 </script>

@@ -45,8 +45,10 @@
       <card
         v-for="item in secondhandStore.secondhandList"
         :key="item.id"
-        :item="{ data: item, source_type: 'secondhand' }"
+        :item="{ data: item, source_type: 'secondhand', isMine: true }"
         @click="goDetail(item.id)"
+        @edit="handleEdit"
+        @offShelf="handleOffShelf"
       />
 
       <empty
@@ -158,6 +160,36 @@ const goPublish = () => {
   if (!requireLogin()) return;
   uni.navigateTo({
     url: "/pages/secondhand/publish",
+  });
+};
+
+// 处理编辑
+const handleEdit = ({ id }) => {
+  if (!requireLogin()) return;
+  uni.navigateTo({
+    url: `/pages/secondhand/publish?id=${id}&mode=edit`,
+  });
+};
+
+// 处理下架
+const handleOffShelf = async ({ id }) => {
+  if (!requireLogin()) return;
+
+  uni.showModal({
+    title: "提示",
+    content: "确定要下架该商品吗？",
+    success: async (res) => {
+      if (res.confirm) {
+        try {
+          await secondhandStore.offShelf(id);
+          uni.showToast({ title: "下架成功", icon: "success" });
+          await fetchData();
+        } catch (error) {
+          console.error("下架失败:", error);
+          uni.showToast({ title: "下架失败", icon: "none" });
+        }
+      }
+    },
   });
 };
 </script>

@@ -107,6 +107,7 @@ import { useLostFoundStore } from "@/store/lostFound";
 import { useErrandStore } from "@/store/errand";
 import { useSecondhandStore } from "@/store/secondhand";
 import { requireLogin } from "@/utils/auth";
+import { uploadImage } from "@/apis/upload";
 
 const lostFoundStore = useLostFoundStore();
 const errandStore = useErrandStore();
@@ -150,35 +151,51 @@ const removeImage = (index) => {
 // 发布
 const handlePublish = async () => {
   if (!requireLogin()) return;
-  
+
   if (!form.value.title) {
-    uni.showToast({ title: '请输入标题', icon: 'none' });
+    uni.showToast({ title: "请输入标题", icon: "none" });
     return;
   }
   if (!form.value.desc) {
-    uni.showToast({ title: '请输入详情', icon: 'none' });
+    uni.showToast({ title: "请输入详情", icon: "none" });
     return;
   }
   if (!form.value.location) {
-    uni.showToast({ title: '请输入地点', icon: 'none' });
+    uni.showToast({ title: "请输入地点", icon: "none" });
     return;
   }
-  
+
   const type = typeList.value[activeType.value].name;
   let result;
-  
+
   try {
+    // 上传图片获取URL
+    let imageUrls = [];
+    if (form.value.images.length > 0) {
+      for (const img of form.value.images) {
+        // 只上传本地图片，跳过已上传的网络图片
+        if (img.startsWith("http")) {
+          imageUrls.push(img);
+        } else {
+          const res = await uploadImage(img);
+          if (res && res.url) {
+            imageUrls.push(res.url);
+          }
+        }
+      }
+    }
+
     if (type === "失物招领") {
       result = await lostFoundStore.publish({
         title: form.value.title,
         content: form.value.desc,
         location: form.value.location,
-        images: form.value.images,
-        contact: form.value.contact
+        images: imageUrls,
+        contact: form.value.contact,
       });
     } else if (type === "校园跑腿") {
       if (!form.value.price) {
-        uni.showToast({ title: '请输入酬金', icon: 'none' });
+        uni.showToast({ title: "请输入酬金", icon: "none" });
         return;
       }
       result = await errandStore.publish({
@@ -186,11 +203,11 @@ const handlePublish = async () => {
         content: form.value.desc,
         address: form.value.location,
         price: form.value.price,
-        images: form.value.images
+        images: imageUrls,
       });
     } else if (type === "二手交易") {
       if (!form.value.price) {
-        uni.showToast({ title: '请输入价格', icon: 'none' });
+        uni.showToast({ title: "请输入价格", icon: "none" });
         return;
       }
       result = await secondhandStore.publish({
@@ -198,8 +215,8 @@ const handlePublish = async () => {
         content: form.value.desc,
         price: form.value.price,
         location: form.value.location,
-        cover: form.value.images[0] || '',
-        images: form.value.images
+        cover: imageUrls[0] || "",
+        images: imageUrls,
       });
     } else {
       // 其他类型暂时按失物招领处理
@@ -207,17 +224,17 @@ const handlePublish = async () => {
         title: form.value.title,
         content: form.value.desc,
         location: form.value.location,
-        images: form.value.images,
-        contact: form.value.contact
+        images: imageUrls,
+        contact: form.value.contact,
       });
     }
-    
+
     uni.showToast({
       title: "发布成功",
       icon: "success",
       duration: 1500,
     });
-    
+
     // 发布成功后返回上一页
     setTimeout(() => {
       uni.navigateBack();

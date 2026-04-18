@@ -85,12 +85,12 @@
 
 <script setup>
 import { ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
 import { useSecondhandStore } from "@/store/secondhand";
 import { requireLogin } from "@/utils/auth";
 import { uploadImage } from "@/apis/upload";
 
 const secondhandStore = useSecondhandStore();
-
 const form = ref({
   name: "",
   price: "",
@@ -98,6 +98,29 @@ const form = ref({
   cover: "/static/goods/default.png",
   images: [],
   location: "",
+});
+const isEditMode = ref(false);
+const secondhandId = ref("");
+
+// 获取路由参数并加载数据
+onLoad(async (options) => {
+  if (options.id && options.mode === "edit") {
+    isEditMode.value = true;
+    secondhandId.value = options.id;
+    try {
+      const detail = await secondhandStore.fetchSecondhandDetail(options.id);
+      // 回显表单数据
+      form.value.name = detail.name;
+      form.value.price = detail.price;
+      form.value.desc = detail.content;
+      form.value.cover = detail.cover || "/static/goods/default.png";
+      form.value.images = detail.images || [];
+      form.value.location = detail.location;
+    } catch (error) {
+      console.error("获取商品详情失败:", error);
+      uni.showToast({ title: "加载失败", icon: "none" });
+    }
+  }
 });
 
 // 选择图片
@@ -132,7 +155,7 @@ const submit = async () => {
     return;
   }
 
-  uni.showLoading({ title: "发布中..." });
+  uni.showLoading({ title: isEditMode.value ? "更新中..." : "发布中..." });
   try {
     // 上传图片获取URL
     let imageUrls = [];
@@ -140,9 +163,14 @@ const submit = async () => {
 
     if (form.value.images.length > 0) {
       for (const img of form.value.images) {
-        const res = await uploadImage(img);
-        if (res && res.url) {
-          imageUrls.push(res.url);
+        // 只上传本地图片，跳过已上传的网络图片
+        if (img.startsWith("http")) {
+          imageUrls.push(img);
+        } else {
+          const res = await uploadImage(img);
+          if (res && res.url) {
+            imageUrls.push(res.url);
+          }
         }
       }
       // 更新封面图URL
@@ -154,20 +182,30 @@ const submit = async () => {
       }
     }
 
-    await secondhandStore.publish({
+    const formData = {
       name: form.value.name,
       content: form.value.desc,
       price: form.value.price,
       location: form.value.location,
       cover: coverUrl,
       images: imageUrls,
-    });
+    };
 
-    uni.showToast({ title: "发布成功", icon: "success" });
+    if (isEditMode.value) {
+      await secondhandStore.update(secondhandId.value, formData);
+      uni.showToast({ title: "更新成功", icon: "success" });
+    } else {
+      await secondhandStore.publish(formData);
+      uni.showToast({ title: "发布成功", icon: "success" });
+    }
+
     setTimeout(() => uni.navigateBack(), 1500);
   } catch (error) {
-    console.error("发布失败:", error);
-    uni.showToast({ title: "发布失败", icon: "none" });
+    console.error(isEditMode.value ? "更新失败:" : "发布失败:", error);
+    uni.showToast({
+      title: isEditMode.value ? "更新失败" : "发布失败",
+      icon: "none",
+    });
   } finally {
     uni.hideLoading();
   }

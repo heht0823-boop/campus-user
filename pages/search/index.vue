@@ -224,7 +224,7 @@
 import { ref, computed, onMounted } from "vue";
 import empty from "@/components/empty.vue";
 import confirmDialog from "@/components/confirmDialog.vue";
-import { useSearchStore } from "@/store/index";
+import { useSearchStore } from "@/store/search";
 
 const keyword = ref("");
 const historyList = ref([]);

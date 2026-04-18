@@ -3,7 +3,10 @@
     <!-- 顶部导航栏 -->
     <view class="favorites-page__header">
       <view class="favorites-page__back" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="favorites-page__back-icon"></image>
+        <image
+          src="/static/icons/arrow-left.png"
+          class="favorites-page__back-icon"
+        ></image>
       </view>
       <text class="favorites-page__title">我的收藏</text>
       <view class="favorites-page__header-right"></view>
@@ -11,8 +14,8 @@
 
     <!-- 分类标签 -->
     <view class="favorites-page__tabs">
-      <view 
-        v-for="(tab, index) in tabs" 
+      <view
+        v-for="(tab, index) in tabs"
         :key="index"
         class="favorites-page__tab"
         :class="{ 'favorites-page__tab--active': activeTab === index }"
@@ -27,25 +30,45 @@
       <view v-if="isLoading" class="favorites-page__loading">
         <text>加载中...</text>
       </view>
-      
+
       <view v-else-if="collections.length === 0" class="favorites-page__empty">
-        <image src="/static/icons/empty.png" class="favorites-page__empty-icon"></image>
+        <image
+          src="/static/icons/empty.png"
+          class="favorites-page__empty-icon"
+        ></image>
         <text class="favorites-page__empty-text">暂无收藏</text>
       </view>
-      
+
       <view v-else class="favorites-page__list">
-        <view v-for="(item, index) in collections" :key="item.id || index" class="favorites-page__item">
-          <image :src="item.cover || '/static/goods/default.png'" class="favorites-page__item-cover"></image>
+        <view
+          v-for="(item, index) in collections"
+          :key="item.id || index"
+          class="favorites-page__item"
+          @click="goToDetail(item)"
+        >
+          <image
+            :src="item.cover || '/static/goods/default.png'"
+            class="favorites-page__item-cover"
+          ></image>
           <view class="favorites-page__item-info">
             <text class="favorites-page__item-title">{{ item.title }}</text>
-            <text class="favorites-page__item-time">{{ formatTime(item.create_time) }}</text>
+            <text class="favorites-page__item-time">{{
+              formatTime(item.create_time)
+            }}</text>
             <view class="favorites-page__item-footer">
-              <text class="favorites-page__item-type">{{ getTypeText(item.type) }}</text>
-              <text v-if="item.price > 0" class="favorites-page__item-price">¥{{ item.price }}</text>
+              <text class="favorites-page__item-type">{{
+                getTypeText(item.type)
+              }}</text>
+              <text v-if="item.price > 0" class="favorites-page__item-price"
+                >¥{{ item.price }}</text
+              >
             </view>
           </view>
           <view class="favorites-page__item-arrow">
-            <image src="/static/icons/arrow-right.png" class="favorites-page__item-arrow-icon"></image>
+            <image
+              src="/static/icons/arrow-right.png"
+              class="favorites-page__item-arrow-icon"
+            ></image>
           </view>
         </view>
       </view>
@@ -64,7 +87,7 @@ const tabs = [
   { name: "全部", type: null },
   { name: "失物招领", type: "lostFound" },
   { name: "二手交易", type: "secondhand" },
-  { name: "跑腿服务", type: "errand" }
+  { name: "跑腿服务", type: "errand" },
 ];
 
 const activeTab = ref(0);
@@ -110,6 +133,23 @@ const formatTime = (time) => {
 // 返回上一页
 const goBack = () => {
   uni.navigateBack();
+};
+
+// 跳转到详情页
+const goToDetail = (item) => {
+  let url = "";
+  switch (item.type) {
+    case "lostFound":
+      url = `/pages/lost/detail?id=${item.target_id}`;
+      break;
+    case "secondhand":
+      url = `/pages/secondhand/detail?id=${item.target_id}`;
+      break;
+    case "errand":
+      url = `/pages/errand/detail?id=${item.target_id}`;
+      break;
+  }
+  if (url) uni.navigateTo({ url });
 };
 
 // 从store获取数据
@@ -180,7 +220,7 @@ const { collections, isLoading } = userStore;
       }
 
       &::after {
-        content: '';
+        content: "";
         position: absolute;
         bottom: 0;
         left: 50%;
