@@ -35,3 +35,25 @@ export function getMessageUnreadCount() {
 export function getMessageDetail(id) {
   return request.get(`/messages/${id}`);
 }
+
+/**
+ * 获取消息通知设置
+ * @returns {Promise} - 返回通知设置
+ */
+export function getNotificationSettings() {
+  return request.get("/api/messages/settings");
+}
+
+/**
+ * 更新消息通知设置
+ * @param {object} data - 设置信息
+ * @param {boolean} [data.comment] - 是否接收评论通知（可选）
+ * @param {boolean} [data.like] - 是否接收点赞通知（可选）
+ * @param {boolean} [data.errand] - 是否接收跑腿通知（可选）
+ * @param {boolean} [data.secondhand] - 是否接收二手交易通知（可选）
+ * @param {boolean} [data.system] - 是否接收系统通知（可选）
+ * @returns {Promise} - 返回更新结果
+ */
+export function updateNotificationSettings(data) {
+  return request.post("/api/messages/settings", data);
+}

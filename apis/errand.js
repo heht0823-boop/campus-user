@@ -111,3 +111,15 @@ export function getMyRunErrand(params) {
   return request.get('/errands/my-run', params)
 }
 
+/**
+ * 评价跑腿员
+ * @param {object} data - 评价信息
+ * @param {string} data.errandId - 跑腿订单ID（必填）
+ * @param {number} data.score - 评分，1-5（必填）
+ * @param {string} [data.comment] - 评价内容（可选）
+ * @returns {Promise} - 返回评价结果
+ */
+export function rateErrand(data) {
+  return request.post('/api/errands/rate', data)
+}
+

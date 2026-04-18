@@ -58,3 +58,15 @@ export function getCommentList(params) {
 export function deleteComment(data) {
   return request.post("/common/comment/delete", data);
 }
+
+/**
+ * 举报违规商品
+ * @param {object} data - 举报信息
+ * @param {string} data.target_id - 目标ID
+ * @param {number} data.target_type - 目标类型
+ * @param {string} data.reason - 举报原因
+ * @returns {Promise} - 返回举报结果
+ */
+export function reportItem(data) {
+  return request.post("/api/items/report", data);
+}

@@ -22,13 +22,25 @@
 
       <!-- 商品信息 -->
       <view class="secondhand-detail-page__card">
-        <text class="secondhand-detail-page__price-text"
-          >¥{{ info.price }}</text
-        >
-        <text class="secondhand-detail-page__title-text">{{ info.name }}</text>
-        <view class="secondhand-detail-page__desc-text"
-          >{{ info.time }} · {{ info.statusText }}</view
-        >
+        <view class="secondhand-detail-page__header">
+          <view class="secondhand-detail-page__header-info">
+            <text class="secondhand-detail-page__price-text"
+              >¥{{ info.price }}</text
+            >
+            <text class="secondhand-detail-page__title-text">{{
+              info.name
+            }}</text>
+            <view class="secondhand-detail-page__desc-text"
+              >{{ info.time }} · {{ info.statusText }}</view
+            >
+          </view>
+          <view class="secondhand-detail-page__more-btn" @click="showMoreMenu">
+            <image
+              src="/static/icons/more.png"
+              class="secondhand-detail-page__more-icon"
+            ></image>
+          </view>
+        </view>
         <!-- 互动按钮 -->
         <view class="secondhand-detail-page__actions">
           <view class="secondhand-detail-page__action-item" @click="handleLike">
@@ -118,6 +130,68 @@
           已售出
         </view>
       </view>
+
+      <!-- 更多菜单 -->
+      <view class="secondhand-detail-page__more-menu" v-if="moreMenuVisible">
+        <view class="secondhand-detail-page__more-menu-content">
+          <view
+            class="secondhand-detail-page__more-menu-item"
+            @click="handleReport"
+          >
+            <text class="secondhand-detail-page__more-menu-text">举报</text>
+          </view>
+          <view
+            class="secondhand-detail-page__more-menu-item"
+            @click="moreMenuVisible = false"
+          >
+            <text class="secondhand-detail-page__more-menu-text">取消</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 举报弹窗 -->
+      <view
+        class="secondhand-detail-page__report-dialog"
+        v-if="reportDialogVisible"
+      >
+        <view class="secondhand-detail-page__report-dialog-content">
+          <view class="secondhand-detail-page__report-dialog-header">
+            <text class="secondhand-detail-page__report-dialog-title"
+              >举报该信息</text
+            >
+            <text
+              class="secondhand-detail-page__report-dialog-close"
+              @click="reportDialogVisible = false"
+              >×</text
+            >
+          </view>
+          <view class="secondhand-detail-page__report-dialog-body">
+            <text class="secondhand-detail-page__report-dialog-label"
+              >举报原因</text
+            >
+            <textarea
+              v-model="reportReason"
+              class="secondhand-detail-page__report-dialog-textarea"
+              placeholder="请输入举报原因..."
+              maxlength="200"
+            />
+          </view>
+          <view class="secondhand-detail-page__report-dialog-footer">
+            <view
+              class="secondhand-detail-page__report-dialog-btn secondhand-detail-page__report-dialog-btn--cancel"
+              @click="reportDialogVisible = false"
+            >
+              取消
+            </view>
+            <view
+              class="secondhand-detail-page__report-dialog-btn secondhand-detail-page__report-dialog-btn--confirm"
+              @click="submitReport"
+            >
+              提交举报
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 </template>
@@ -127,7 +201,7 @@ import { ref, computed } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import { useSecondhandStore } from "@/store/secondhand";
 import commentList from "@/components/commentList.vue";
-import { like, collect, getCommentList } from "@/apis/common";
+import { like, collect, getCommentList, reportItem } from "@/apis/common";
 
 const secondhandStore = useSecondhandStore();
 
@@ -139,6 +213,11 @@ const likesCount = ref(0);
 const isLiked = ref(false);
 const isCollected = ref(false);
 const comments = ref([]);
+
+// 更多菜单和举报相关
+const moreMenuVisible = ref(false);
+const reportDialogVisible = ref(false);
+const reportReason = ref("");
 
 // 页面加载时获取参数
 onLoad((options) => {
@@ -259,6 +338,47 @@ const contact = () => {
     showCancel: false,
   });
 };
+
+// 显示更多菜单
+const showMoreMenu = () => {
+  moreMenuVisible.value = true;
+};
+
+// 处理举报
+const handleReport = () => {
+  moreMenuVisible.value = false;
+  reportDialogVisible.value = true;
+};
+
+// 提交举报
+const submitReport = async () => {
+  if (!reportReason.value) {
+    uni.showToast({ title: "请输入举报原因", icon: "none" });
+    return;
+  }
+
+  uni.showLoading({ title: "提交举报中..." });
+  try {
+    await reportItem({
+      target_id: info.value.id,
+      target_type: 3, // 3表示二手
+      reason: reportReason.value,
+    });
+    uni.showToast({
+      title: "举报成功",
+      icon: "success",
+    });
+    reportDialogVisible.value = false;
+  } catch (error) {
+    console.error("举报失败:", error);
+    uni.showToast({
+      title: "举报失败",
+      icon: "none",
+    });
+  } finally {
+    uni.hideLoading();
+  }
+};
 </script>
 
 <style scoped lang="scss">
@@ -294,6 +414,17 @@ const contact = () => {
     border-radius: $border-radius-lg;
   }
 
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  &__header-info {
+    flex: 1;
+    margin-right: $spacing-16;
+  }
+
   &__price-text {
     font-size: 44rpx;
     font-weight: $font-weight-bold;
@@ -313,6 +444,16 @@ const contact = () => {
     font-size: $font-size-sm;
     color: $text-secondary;
     margin-top: $spacing-20;
+  }
+
+  &__more-btn {
+    padding: $spacing-8;
+    cursor: pointer;
+  }
+
+  &__more-icon {
+    width: 32rpx;
+    height: 32rpx;
   }
 
   &__actions {
@@ -411,6 +552,131 @@ const contact = () => {
 
     &--disabled {
       background-color: $text-placeholder;
+    }
+  }
+
+  /* 更多菜单 */
+  &__more-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  &__more-menu-content {
+    background-color: $bg-white;
+    border-top-left-radius: $border-radius-lg;
+    border-top-right-radius: $border-radius-lg;
+    width: 100%;
+    padding: $spacing-32;
+  }
+
+  &__more-menu-item {
+    padding: $spacing-24 0;
+    text-align: center;
+    border-bottom: $border-width solid $border-light;
+
+    &:last-child {
+      border-bottom: none;
+      margin-top: $spacing-16;
+    }
+  }
+
+  &__more-menu-text {
+    font-size: $font-size-base;
+    color: $text-primary;
+  }
+
+  /* 举报弹窗 */
+  &__report-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  &__report-dialog-content {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    width: 80%;
+    max-width: 500rpx;
+    overflow: hidden;
+  }
+
+  &__report-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $spacing-24;
+    border-bottom: $border-width solid $border-light;
+  }
+
+  &__report-dialog-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+  }
+
+  &__report-dialog-close {
+    font-size: $font-size-lg;
+    color: $text-secondary;
+    cursor: pointer;
+  }
+
+  &__report-dialog-body {
+    padding: $spacing-32;
+  }
+
+  &__report-dialog-label {
+    font-size: $font-size-base;
+    color: $text-primary;
+    margin-bottom: $spacing-16;
+    display: block;
+  }
+
+  &__report-dialog-textarea {
+    width: 100%;
+    height: 160rpx;
+    border: $border-width solid $border-light;
+    border-radius: $border-radius-md;
+    padding: $spacing-16;
+    font-size: $font-size-base;
+    color: $text-primary;
+    resize: none;
+  }
+
+  &__report-dialog-footer {
+    display: flex;
+    border-top: $border-width solid $border-light;
+  }
+
+  &__report-dialog-btn {
+    flex: 1;
+    padding: $spacing-24;
+    text-align: center;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+
+    &--cancel {
+      color: $text-secondary;
+      border-right: $border-width solid $border-light;
+    }
+
+    &--confirm {
+      color: $primary;
     }
   }
 }

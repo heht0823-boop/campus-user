@@ -47,3 +47,14 @@ export function reportCardLoss() {
 export function getCardMonthStatistics(params) {
   return request.get("/card/statistics/month", params);
 }
+
+/**
+ * 解除校园卡挂失
+ * @param {object} data - 解挂信息
+ * @param {string} data.cardNo - 校园卡卡号（必填）
+ * @param {string} data.studentId - 学号（必填）
+ * @returns {Promise} - 返回解挂结果
+ */
+export function unReportCardLoss(data) {
+  return request.post("/api/card/unloss", data);
+}

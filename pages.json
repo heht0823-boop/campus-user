@@ -392,6 +392,30 @@
         "navigationBarBackgroundColor": "#1296db",
         "navigationBarTextStyle": "white"
       }
+    },
+    {
+      "path": "pages/mine/favorites",
+      "style": {
+        "navigationBarTitleText": "我的收藏",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/card/unloss",
+      "style": {
+        "navigationBarTitleText": "解除挂失",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
+    },
+    {
+      "path": "pages/mine/notificationSettings",
+      "style": {
+        "navigationBarTitleText": "消息通知设置",
+        "navigationBarBackgroundColor": "#1296db",
+        "navigationBarTextStyle": "white"
+      }
     }
   ],
   "window": {

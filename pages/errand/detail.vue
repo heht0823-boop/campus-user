@@ -120,12 +120,80 @@
       >
         确认完成
       </view>
-      <!-- 已完成/已关闭 无操作按钮 -->
+      <!-- 已完成 显示评价按钮 -->
       <view
-        v-if="orderInfo.status === '已完成' || orderInfo.status === '已关闭'"
+        v-if="orderInfo.status === '已完成'"
+        class="errand-detail-page__btn errand-detail-page__btn--primary"
+        @click="showRateDialog"
+      >
+        评价订单
+      </view>
+      <!-- 已关闭 无操作按钮 -->
+      <view
+        v-if="orderInfo.status === '已关闭'"
         class="errand-detail-page__btn errand-detail-page__btn--disabled"
       >
         订单已结束
+      </view>
+    </view>
+
+    <!-- 评价弹窗 -->
+    <view class="errand-detail-page__rate-dialog" v-if="rateDialogVisible">
+      <view class="errand-detail-page__rate-dialog-content">
+        <view class="errand-detail-page__rate-dialog-header">
+          <text class="errand-detail-page__rate-dialog-title">评价跑腿员</text>
+          <text
+            class="errand-detail-page__rate-dialog-close"
+            @click="rateDialogVisible = false"
+            >×</text
+          >
+        </view>
+
+        <view class="errand-detail-page__rate-dialog-body">
+          <!-- 评分 -->
+          <view class="errand-detail-page__rate-score">
+            <text class="errand-detail-page__rate-score-label">评分</text>
+            <view class="errand-detail-page__rate-stars">
+              <image
+                v-for="i in 5"
+                :key="i"
+                :src="
+                  i <= rateScore
+                    ? '/static/icons/star-active.png'
+                    : '/static/icons/star.png'
+                "
+                class="errand-detail-page__rate-star"
+                @click="rateScore = i"
+              />
+            </view>
+          </view>
+
+          <!-- 评论 -->
+          <view class="errand-detail-page__rate-comment">
+            <text class="errand-detail-page__rate-comment-label">评价内容</text>
+            <textarea
+              v-model="rateComment"
+              class="errand-detail-page__rate-textarea"
+              placeholder="请输入您的评价..."
+              maxlength="200"
+            />
+          </view>
+        </view>
+
+        <view class="errand-detail-page__rate-dialog-footer">
+          <view
+            class="errand-detail-page__rate-dialog-btn errand-detail-page__rate-dialog-btn--cancel"
+            @click="rateDialogVisible = false"
+          >
+            取消
+          </view>
+          <view
+            class="errand-detail-page__rate-dialog-btn errand-detail-page__rate-dialog-btn--confirm"
+            @click="submitRate"
+          >
+            提交评价
+          </view>
+        </view>
       </view>
     </view>
   </view>
@@ -158,6 +226,11 @@ const likesCount = ref(0);
 const isLiked = ref(false);
 const isCollected = ref(false);
 const comments = ref([]);
+
+// 评价相关
+const rateDialogVisible = ref(false);
+const rateScore = ref(5);
+const rateComment = ref("");
 
 // 页面加载时获取参数
 onLoad((options) => {
@@ -314,6 +387,41 @@ const finishOrder = async () => {
       }
     },
   });
+};
+
+// 显示评价弹窗
+const showRateDialog = () => {
+  rateDialogVisible.value = true;
+};
+
+// 提交评价
+const submitRate = async () => {
+  if (rateScore.value < 1) {
+    uni.showToast({ title: "请选择评分", icon: "none" });
+    return;
+  }
+
+  uni.showLoading({ title: "提交评价中..." });
+  try {
+    await errandStore.rate({
+      errandId: orderInfo.value.id,
+      score: rateScore.value,
+      comment: rateComment.value,
+    });
+    uni.showToast({
+      title: "评价成功",
+      icon: "success",
+    });
+    rateDialogVisible.value = false;
+  } catch (error) {
+    console.error("评价失败:", error);
+    uni.showToast({
+      title: "评价失败",
+      icon: "none",
+    });
+  } finally {
+    uni.hideLoading();
+  }
 };
 </script>
 
@@ -505,6 +613,119 @@ const finishOrder = async () => {
     &--disabled {
       background-color: $bg-gray;
       color: $text-placeholder;
+    }
+  }
+
+  /* 评价弹窗 */
+  &__rate-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  &__rate-dialog-content {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    width: 80%;
+    max-width: 500rpx;
+    overflow: hidden;
+  }
+
+  &__rate-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $spacing-24;
+    border-bottom: $border-width solid $border-light;
+  }
+
+  &__rate-dialog-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+  }
+
+  &__rate-dialog-close {
+    font-size: $font-size-lg;
+    color: $text-secondary;
+    cursor: pointer;
+  }
+
+  &__rate-dialog-body {
+    padding: $spacing-32;
+  }
+
+  &__rate-score {
+    margin-bottom: $spacing-32;
+  }
+
+  &__rate-score-label {
+    font-size: $font-size-base;
+    color: $text-primary;
+    margin-bottom: $spacing-16;
+    display: block;
+  }
+
+  &__rate-stars {
+    display: flex;
+    gap: $spacing-16;
+  }
+
+  &__rate-star {
+    width: 48rpx;
+    height: 48rpx;
+    cursor: pointer;
+  }
+
+  &__rate-comment {
+    margin-bottom: $spacing-32;
+  }
+
+  &__rate-comment-label {
+    font-size: $font-size-base;
+    color: $text-primary;
+    margin-bottom: $spacing-16;
+    display: block;
+  }
+
+  &__rate-textarea {
+    width: 100%;
+    height: 160rpx;
+    border: $border-width solid $border-light;
+    border-radius: $border-radius-md;
+    padding: $spacing-16;
+    font-size: $font-size-base;
+    color: $text-primary;
+    resize: none;
+  }
+
+  &__rate-dialog-footer {
+    display: flex;
+    border-top: $border-width solid $border-light;
+  }
+
+  &__rate-dialog-btn {
+    flex: 1;
+    padding: $spacing-24;
+    text-align: center;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+
+    &--cancel {
+      color: $text-secondary;
+      border-right: $border-width solid $border-light;
+    }
+
+    &--confirm {
+      color: $primary;
     }
   }
 }

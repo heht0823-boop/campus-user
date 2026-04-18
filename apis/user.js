@@ -112,3 +112,15 @@ export function getUserOrders(params) {
 export function getUserOrderDetail(id) {
   return request.get(`/user/orders/${id}`);
 }
+
+/**
+ * 聚合用户收藏
+ * @param {object} params - 查询参数
+ * @param {number} [params.page] - 页码，默认1
+ * @param {number} [params.limit] - 每页数量，默认20
+ * @param {string} [params.type] - 类型，可选值：lostFound/errand/secondhand（不填则返回所有类型）
+ * @returns {Promise} - 返回收藏列表
+ */
+export function getMyCollectList(params) {
+  return request.get("/api/user/collections", params);
+}

@@ -12,6 +12,7 @@ import {
   getUserClassInfo,
   getUserOrders,
   getUserOrderDetail,
+  getMyCollectList,
 } from "@/apis/user";
 
 /**
@@ -27,6 +28,7 @@ export const useUserStore = defineStore("user", () => {
   const classInfo = ref(null);
   const orders = ref([]);
   const orderDetail = ref(null);
+  const collections = ref([]);
   const isLoading = ref(false);
   const error = ref(null);
 
@@ -252,6 +254,26 @@ export const useUserStore = defineStore("user", () => {
     }
   };
 
+  /**
+   * 聚合用户收藏
+   * @param {object} params - 查询参数
+   * @returns {Promise} - 返回收藏列表
+   */
+  const fetchCollections = async (params) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getMyCollectList(params);
+      collections.value = res.data.list;
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取收藏列表失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
   return {
     profile,
     comments,
@@ -260,6 +282,7 @@ export const useUserStore = defineStore("user", () => {
     classInfo,
     orders,
     orderDetail,
+    collections,
     isLoading,
     error,
     fetchComments,
@@ -273,5 +296,6 @@ export const useUserStore = defineStore("user", () => {
     fetchClassInfo,
     fetchOrders,
     fetchOrderDetail,
+    fetchCollections,
   };
 });

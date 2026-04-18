@@ -5,6 +5,8 @@ import {
   readAllMessage as apiReadAllMessage,
   getMessageUnreadCount,
   getMessageDetail,
+  getNotificationSettings,
+  updateNotificationSettings,
 } from "@/apis/message";
 
 /**
@@ -16,6 +18,7 @@ export const useMessageStore = defineStore("message", () => {
   const messageList = ref([]);
   const messageDetail = ref(null);
   const unreadCount = ref(0);
+  const notificationSettings = ref(null);
   const isLoading = ref(false);
   const error = ref(null);
 
@@ -138,10 +141,51 @@ export const useMessageStore = defineStore("message", () => {
     }
   };
 
+  /**
+   * 获取消息通知设置
+   * @returns {Promise} - 返回通知设置
+   */
+  const fetchNotificationSettings = async () => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await getNotificationSettings();
+      notificationSettings.value = res.data;
+      return res;
+    } catch (err) {
+      error.value = err.message || "获取通知设置失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /**
+   * 更新消息通知设置
+   * @param {object} data - 设置信息
+   * @returns {Promise} - 返回更新结果
+   */
+  const updateSettings = async (data) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await updateNotificationSettings(data);
+      // 更新成功后刷新设置
+      await fetchNotificationSettings();
+      return res;
+    } catch (err) {
+      error.value = err.message || "更新通知设置失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
   return {
     messageList,
     messageDetail,
     unreadCount,
+    notificationSettings,
     isLoading,
     error,
     fetchMessageList,
@@ -151,5 +195,7 @@ export const useMessageStore = defineStore("message", () => {
     readAllMessage,
     fetchUnreadCount,
     fetchMessageDetail,
+    fetchNotificationSettings,
+    updateSettings,
   };
 });

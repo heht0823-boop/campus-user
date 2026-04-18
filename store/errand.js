@@ -10,6 +10,7 @@ import {
   cancelErrand,
   getMyPublishErrand,
   getMyRunErrand,
+  rateErrand,
 } from "@/apis/errand";
 import {
   addComment,
@@ -360,6 +361,27 @@ export const useErrandStore = defineStore("errand", () => {
     }
   };
 
+  /**
+   * 评价跑腿员
+   * @param {object} data - 评价信息
+   * @returns {Promise} - 返回评价结果
+   */
+  const rate = async (data) => {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      const res = await rateErrand(data);
+      // 评价成功后刷新详情
+      await fetchErrandDetail(data.errandId);
+      return res;
+    } catch (err) {
+      error.value = err.message || "评价失败";
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
   return {
     errandList,
     errandDetail,
@@ -382,5 +404,6 @@ export const useErrandStore = defineStore("errand", () => {
     collect,
     getMyPublish,
     getMyRun,
+    rate,
   };
 });
