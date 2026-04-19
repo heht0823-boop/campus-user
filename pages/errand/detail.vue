@@ -348,7 +348,7 @@ const handleCollect = async () => {
 // 接单操作
 const acceptOrder = async () => {
   uni.navigateTo({
-    url: `/pages/life/runConfirm?id=${orderInfo.value.id}&title=${encodeURIComponent(orderInfo.value.title)}&price=${orderInfo.value.price}`
+    url: `/pages/life/runConfirm?id=${orderInfo.value.id}&title=${encodeURIComponent(orderInfo.value.title)}&price=${orderInfo.value.price}`,
   });
 };
 
@@ -463,7 +463,7 @@ const submitRate = async () => {
     gap: $spacing-8;
     padding: $spacing-8 $spacing-16;
     border-radius: $border-radius-full;
-    background-color: $bg-page;
+    background-color: transparent;
     cursor: pointer;
 
     &:active {
@@ -549,8 +549,10 @@ const submitRate = async () => {
   &__user-avatar {
     width: 80rpx;
     height: 80rpx;
-    border-radius: 50%;
+    border-radius: $border-radius-xl;
     flex-shrink: 0;
+    border: 1px solid $border-light;
+    background-color: $bg-page;
   }
 
   &__user-info-content {

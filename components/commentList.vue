@@ -192,8 +192,10 @@ const handleDelete = async (commentId) => {
   &__avatar {
     width: 64rpx;
     height: 64rpx;
-    border-radius: $border-radius-full;
+    border-radius: $border-radius-xl;
     margin-right: $spacing-16;
+    border: 1px solid $border-light;
+    background-color: $bg-page;
   }
 
   &__info {
@@ -254,32 +256,56 @@ const handleDelete = async (commentId) => {
     align-items: center;
     padding: $spacing-16 $spacing-24;
     border-top: $border-width solid $border-light;
-    background-color: $bg-page;
+    background-color: #EBF5FF;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
 
   &__input {
     flex: 1;
-    padding: $spacing-12 $spacing-16;
+    height: 44px;
+    padding: 0 16px;
     background-color: $bg-white;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-full;
-    font-size: $font-size-base;
+    border: 1px solid #E5E7EB;
+    border-radius: 22px;
+    font-size: 14px;
     color: $text-primary;
-    margin-right: $spacing-16;
+    margin-right: 12px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+
+    &::placeholder {
+      color: #9CA3AF;
+      font-weight: 400;
+    }
+
+    &:focus {
+      border-color: #3B82F6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      outline: none;
+    }
   }
 
   &__submit {
-    padding: $spacing-12 $spacing-24;
-    background-color: $primary;
+    width: 72px;
+    height: 44px;
+    background-color: #3B82F6;
     color: $text-white;
     border: none;
-    border-radius: $border-radius-full;
-    font-size: $font-size-sm;
-    font-weight: $font-weight-medium;
-    min-width: 80rpx;
+    border-radius: 22px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background-color: #2563EB;
+    }
 
     &:disabled {
-      opacity: 0.5;
+      background-color: #D1D5DB;
+      cursor: not-allowed;
     }
   }
 }

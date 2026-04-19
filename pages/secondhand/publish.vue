@@ -243,16 +243,17 @@ const submit = async () => {
 
   &__form-input {
     width: 100%;
-    height: 80rpx;
+    height: 72rpx;
     background-color: $bg-light;
     border-radius: $border-radius-md;
-    padding: 0 $spacing-20;
+    padding: 0 $spacing-16;
     font-size: $font-size-base;
     color: $text-primary;
     margin-top: $spacing-20;
     border: $border-width solid $border-light;
-    line-height: 48rpx;
     box-sizing: border-box;
+    display: flex;
+    align-items: center;
   }
 
   &__form-textarea {
@@ -314,7 +315,7 @@ const submit = async () => {
     width: 36rpx;
     height: 36rpx;
     background: rgba(0, 0, 0, 0.6);
-    border-radius: 50%;
+    border-radius: $border-radius-xl;
     color: $text-white;
     text-align: center;
     line-height: 36rpx;

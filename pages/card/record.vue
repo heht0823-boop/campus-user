@@ -91,7 +91,7 @@ onMounted(async () => {
       height: 40rpx;
       border: 4rpx solid $border-light;
       border-top-color: $primary;
-      border-radius: 50%;
+      border-radius: $border-radius-xl;
       animation: spin 1s linear infinite;
       margin-bottom: $spacing-16;
     }
@@ -132,7 +132,7 @@ onMounted(async () => {
   &__record-icon {
     width: 56rpx;
     height: 56rpx;
-    border-radius: 50%;
+    border-radius: $border-radius-xl;
     background-color: $bg-light;
     display: flex;
     align-items: center;

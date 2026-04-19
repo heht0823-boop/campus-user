@@ -292,7 +292,7 @@ onMounted(async () => {
 }
 
 .rounded-full {
-  border-radius: 50%;
+  border-radius: $border-radius-xl;
 }
 
 .px-24 {

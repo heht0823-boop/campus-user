@@ -240,7 +240,7 @@ const submitFeedback = async () => {
     height: 32rpx;
     background-color: rgba(0, 0, 0, 0.6);
     color: $text-white;
-    border-radius: 50%;
+    border-radius: $border-radius-xl;
     display: flex;
     align-items: center;
     justify-content: center;

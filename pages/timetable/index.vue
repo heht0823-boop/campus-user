@@ -421,7 +421,7 @@ const importCourse = () => {
 }
 
 .rounded-full {
-  border-radius: 50%;
+  border-radius: $border-radius-xl;
 }
 
 .mt-5 {

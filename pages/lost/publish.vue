@@ -292,8 +292,8 @@ const submitPublish = async () => {
 
   &__input {
     width: 100%;
-    height: 80rpx;
-    padding: 0 $spacing-20;
+    height: 72rpx;
+    padding: 0 $spacing-16;
     border: $border-width solid $border-light;
     border-radius: $border-radius-md;
     font-size: $font-size-base;
@@ -301,6 +301,8 @@ const submitPublish = async () => {
     margin-top: $spacing-12;
     background-color: $bg-light;
     box-sizing: border-box;
+    display: flex;
+    align-items: center;
   }
 
   &__textarea {
@@ -351,7 +353,7 @@ const submitPublish = async () => {
     width: 36rpx;
     height: 36rpx;
     background: rgba(0, 0, 0, 0.6);
-    border-radius: 50%;
+    border-radius: $border-radius-xl;
     color: $text-white;
     text-align: center;
     line-height: 36rpx;

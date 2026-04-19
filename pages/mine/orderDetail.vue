@@ -352,7 +352,7 @@ onMounted(async () => {
     .participant-avatar {
       width: 48rpx;
       height: 48rpx;
-      border-radius: 50%;
+      border-radius: $border-radius-xl;
       margin-right: $spacing-12;
     }
 

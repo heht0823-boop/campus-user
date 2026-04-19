@@ -333,7 +333,7 @@ const handleCollect = async () => {
 
 const contact = () => {
   uni.navigateTo({
-    url: `/pages/life/goodsConfirm?id=${info.value.id}&name=${encodeURIComponent(info.value.name)}&price=${info.value.price}`
+    url: `/pages/life/goodsConfirm?id=${info.value.id}&name=${encodeURIComponent(info.value.name)}&price=${info.value.price}`,
   });
 };
 
@@ -466,7 +466,7 @@ const submitReport = async () => {
     gap: $spacing-8;
     padding: $spacing-8 $spacing-16;
     border-radius: $border-radius-full;
-    background-color: $bg-page;
+    background-color: transparent;
     cursor: pointer;
 
     &:active {
@@ -514,8 +514,10 @@ const submitReport = async () => {
   &__user-avatar {
     width: 80rpx;
     height: 80rpx;
-    border-radius: 50%;
+    border-radius: $border-radius-xl;
     margin-right: $spacing-32;
+    border: 1px solid $border-light;
+    background-color: $bg-page;
   }
 
   &__user-info {

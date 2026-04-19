@@ -318,12 +318,15 @@ const handlePublish = async () => {
 
   &__input {
     width: 100%;
-    padding: $spacing-16;
+    height: 72rpx;
+    padding: 0 $spacing-16;
     border: $border-width solid $border-light;
     border-radius: $border-radius-md;
     font-size: $font-size-base;
     color: $text-primary;
     background-color: $bg-page;
+    display: flex;
+    align-items: center;
   }
 
   &__textarea {
@@ -335,6 +338,7 @@ const handlePublish = async () => {
     color: $text-primary;
     background-color: $bg-page;
     min-height: 120rpx;
+    box-sizing: border-box;
   }
 
   &__flex-between {
@@ -380,7 +384,7 @@ const handlePublish = async () => {
     width: 36rpx;
     height: 36rpx;
     background: rgba(0, 0, 0, 0.6);
-    border-radius: 50%;
+    border-radius: $border-radius-xl;
     color: $text-white;
     text-align: center;
     line-height: 36rpx;

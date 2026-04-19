@@ -462,6 +462,9 @@ onMounted(async () => {
   &__func-icon {
     width: 56rpx;
     height: 56rpx;
+    border: 1px solid $border-light;
+    border-radius: $border-radius-md;
+    background-color: $bg-page;
   }
 
   &__func-name {
@@ -551,7 +554,7 @@ onMounted(async () => {
   &__record-icon {
     width: 56rpx;
     height: 56rpx;
-    border-radius: 50%;
+    border-radius: $border-radius-xl;
     background-color: $bg-light;
     display: flex;
     align-items: center;
