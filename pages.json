@@ -224,14 +224,7 @@
         "navigationBarTextStyle": "white"
       }
     },
-    {
-      "path": "pages/educateNotice/noticeDetail",
-      "style": {
-        "navigationBarTitleText": "公告详情",
-        "navigationBarBackgroundColor": "#4a90e2",
-        "navigationBarTextStyle": "white"
-      }
-    },
+    
     {
       "path": "pages/educateNotice/courseDetail",
       "style": {
@@ -276,7 +269,7 @@
     {
       "path": "pages/life/runConfirm",
       "style": {
-        "navigationBarTitleText": "确认",
+        "navigationBarTitleText": "跑腿确认",
         "navigationBarBackgroundColor": "#4a90e2",
         "navigationBarTextStyle": "white"
       }
@@ -284,7 +277,7 @@
     {
       "path": "pages/life/goodsConfirm",
       "style": {
-        "navigationBarTitleText": "确认",
+        "navigationBarTitleText": "物品确认",
         "navigationBarBackgroundColor": "#4a90e2",
         "navigationBarTextStyle": "white"
       }

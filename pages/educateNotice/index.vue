@@ -147,7 +147,7 @@ const switchTab = async (key) => {
 
 const toDetail = (id) => {
   uni.navigateTo({
-    url: `/pages/educateNotice/noticeDetail?id=${id}`,
+    url: `/pages/educateNotice/detail?id=${id}`,
   });
 };
 
