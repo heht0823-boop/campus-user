@@ -85,7 +85,6 @@ export const useUserStore = defineStore("user", () => {
       // 从个人信息中提取统计数据
       if (res && res.stats) {
         stats.value = res.stats;
-        console.log("从个人信息中提取统计数据:", res.stats);
       }
       console.log("获取个人信息成功:", res);
       return res;

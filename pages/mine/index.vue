@@ -59,7 +59,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onLoad } from "vue";
+import { ref, computed } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
 import { useUserStore } from "@/store/user";
 import { useAuthStore } from "@/store/auth";
 import userCard from "@/components/userCard.vue";
@@ -193,21 +194,16 @@ const logout = () => {
 
 // 页面加载时获取数据
 onLoad(async () => {
-  console.log('开始加载mine页面数据');
+  console.log("开始加载mine页面数据");
   try {
     // 只需要获取个人信息，统计数据会从个人信息中提取
     await userStore.fetchProfile();
-    console.log('mine页面数据加载完成');
+    console.log("mine页面数据加载完成");
   } catch (error) {
     console.error("初始化用户数据失败", error);
   }
 });
 </script>
-
-<style lang="scss">
-/* 全局样式 */
-</style>
-
 <style scoped lang="scss">
 @import "@/styles/variables.scss";
 
