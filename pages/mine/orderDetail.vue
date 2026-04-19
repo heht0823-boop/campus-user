@@ -1,14 +1,5 @@
 <template>
   <view class="order-detail-page">
-    <!-- 顶部导航栏 -->
-    <view class="navbar">
-      <view class="back-btn" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-size"></image>
-      </view>
-      <text class="navbar-title">订单详情</text>
-      <view class="placeholder"></view>
-    </view>
-
     <!-- 加载状态 -->
     <view v-if="isLoading" class="loading-wrap">
       <text class="loading-text">加载中...</text>
@@ -19,33 +10,50 @@
       <view class="order-card">
         <view class="order-header">
           <text class="order-title">{{ orderDetail.title }}</text>
-          <text class="order-status" :class="`order-status--${orderDetail.status}`">
+          <text
+            class="order-status"
+            :class="`order-status--${orderDetail.status}`"
+          >
             {{ orderDetail.statusText || getStatusText(orderDetail.status) }}
           </text>
         </view>
-        
+
         <view v-if="orderDetail.coverImage" class="order-image">
-          <image :src="orderDetail.coverImage" mode="aspectFill" class="order-img"></image>
+          <image
+            :src="orderDetail.coverImage"
+            mode="aspectFill"
+            class="order-img"
+          ></image>
         </view>
-        
+
         <view class="order-info">
           <view class="info-item">
             <text class="info-label">订单类型</text>
-            <text class="info-value">{{ orderDetail.orderTypeText || getOrderTypeText(orderDetail.orderType) }}</text>
+            <text class="info-value">{{
+              orderDetail.orderTypeText ||
+              getOrderTypeText(orderDetail.orderType)
+            }}</text>
           </view>
           <view class="info-item">
             <text class="info-label">订单时间</text>
-            <text class="info-value">{{ formatTime(orderDetail.createTime) }}</text>
+            <text class="info-value">{{
+              formatTime(orderDetail.createTime)
+            }}</text>
           </view>
           <view class="info-item">
             <text class="info-label">订单金额</text>
             <text class="info-value price">¥{{ orderDetail.price }}</text>
           </view>
-          
+
           <!-- 跑腿订单特有字段 -->
-          <view v-if="orderDetail.orderType === 'errands' || orderDetail.errandType" class="info-item">
+          <view
+            v-if="orderDetail.orderType === 'errands' || orderDetail.errandType"
+            class="info-item"
+          >
             <text class="info-label">跑腿类型</text>
-            <text class="info-value">{{ orderDetail.errandType || "普通跑腿" }}</text>
+            <text class="info-value">{{
+              orderDetail.errandType || "普通跑腿"
+            }}</text>
           </view>
           <view v-if="orderDetail.address" class="info-item">
             <text class="info-label">服务地址</text>
@@ -53,38 +61,70 @@
           </view>
           <view v-if="orderDetail.deadline" class="info-item">
             <text class="info-label">截止时间</text>
-            <text class="info-value">{{ formatTime(orderDetail.deadline) }}</text>
+            <text class="info-value">{{
+              formatTime(orderDetail.deadline)
+            }}</text>
           </view>
-          
+
           <!-- 订单描述 -->
-          <view v-if="orderDetail.content || orderDetail.remark" class="info-item">
+          <view
+            v-if="orderDetail.content || orderDetail.remark"
+            class="info-item"
+          >
             <text class="info-label">订单描述</text>
-            <text class="info-value">{{ orderDetail.content || orderDetail.remark }}</text>
+            <text class="info-value">{{
+              orderDetail.content || orderDetail.remark
+            }}</text>
           </view>
         </view>
-        
+
         <!-- 交易双方信息 -->
-        <view class="order-participants" v-if="orderDetail.employerInfo || orderDetail.runnerInfo || orderDetail.otherSideInfo">
+        <view
+          class="order-participants"
+          v-if="
+            orderDetail.employerInfo ||
+            orderDetail.runnerInfo ||
+            orderDetail.otherSideInfo
+          "
+        >
           <text class="section-title">交易信息</text>
           <view class="participant-item" v-if="orderDetail.employerInfo">
             <text class="participant-label">雇主信息</text>
             <view class="participant-info">
-              <image v-if="orderDetail.employerInfo.avatar" :src="orderDetail.employerInfo.avatar" class="participant-avatar"></image>
-              <text class="participant-name">{{ orderDetail.employerInfo.nickname || "未知" }}</text>
+              <image
+                v-if="orderDetail.employerInfo.avatar"
+                :src="orderDetail.employerInfo.avatar"
+                class="participant-avatar"
+              ></image>
+              <text class="participant-name">{{
+                orderDetail.employerInfo.nickname || "未知"
+              }}</text>
             </view>
           </view>
           <view class="participant-item" v-if="orderDetail.runnerInfo">
             <text class="participant-label">跑腿信息</text>
             <view class="participant-info">
-              <image v-if="orderDetail.runnerInfo.avatar" :src="orderDetail.runnerInfo.avatar" class="participant-avatar"></image>
-              <text class="participant-name">{{ orderDetail.runnerInfo.nickname || "未接单" }}</text>
+              <image
+                v-if="orderDetail.runnerInfo.avatar"
+                :src="orderDetail.runnerInfo.avatar"
+                class="participant-avatar"
+              ></image>
+              <text class="participant-name">{{
+                orderDetail.runnerInfo.nickname || "未接单"
+              }}</text>
             </view>
           </view>
           <view class="participant-item" v-if="orderDetail.otherSideInfo">
             <text class="participant-label">对方信息</text>
             <view class="participant-info">
-              <image v-if="orderDetail.otherSideInfo.avatar" :src="orderDetail.otherSideInfo.avatar" class="participant-avatar"></image>
-              <text class="participant-name">{{ orderDetail.otherSideInfo.nickname || "未知" }}</text>
+              <image
+                v-if="orderDetail.otherSideInfo.avatar"
+                :src="orderDetail.otherSideInfo.avatar"
+                class="participant-avatar"
+              ></image>
+              <text class="participant-name">{{
+                orderDetail.otherSideInfo.nickname || "未知"
+              }}</text>
             </view>
           </view>
         </view>
@@ -111,7 +151,7 @@ const getStatusText = (status) => {
     sold: "已售出",
     off_shelf: "已下架",
     completed: "已完成",
-    cancelled: "已取消"
+    cancelled: "已取消",
   };
   return statusMap[status] || "未知";
 };
@@ -120,7 +160,7 @@ const getOrderTypeText = (type) => {
   const typeMap = {
     secondhand: "二手交易",
     errands: "校园跑腿",
-    recharge: "校园卡充值"
+    recharge: "校园卡充值",
   };
   return typeMap[type] || "其他";
 };
@@ -128,11 +168,7 @@ const getOrderTypeText = (type) => {
 const formatTime = (time) => {
   if (!time) return "";
   const date = new Date(time);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-};
-
-const goBack = () => {
-  uni.navigateBack();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 };
 
 onMounted(async () => {
@@ -156,40 +192,6 @@ onMounted(async () => {
   min-height: 100vh;
   background-color: $bg-page;
   padding-bottom: $spacing-40;
-
-  .navbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $spacing-24;
-    border-bottom: $border-width solid $border-light;
-    background-color: $bg-white;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  .back-btn {
-    width: 60rpx;
-    height: 60rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .back-btn:active {
-    opacity: 0.7;
-  }
-
-  .navbar-title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-  }
-
-  .placeholder {
-    width: 60rpx;
-  }
 
   .loading-wrap {
     display: flex;

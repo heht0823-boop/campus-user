@@ -1,14 +1,5 @@
 <template>
   <view class="min-h-screen bg-page">
-    <!-- 顶部导航栏 -->
-    <view class="navbar">
-      <view class="back-btn" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-size"></image>
-      </view>
-      <text class="navbar-title">我的订单</text>
-      <view class="placeholder"></view>
-    </view>
-
     <!-- 分类标签 -->
     <view class="category-tabs">
       <view
@@ -75,11 +66,6 @@ const filteredOrders = computed(() => {
 const switchCategory = (index) => {
   activeCategory.value = index;
 };
-
-const goBack = () => {
-  uni.navigateBack();
-};
-
 const goToDetail = (id) => {
   uni.navigateTo({
     url: `/pages/mine/orderDetail?id=${id}`,
@@ -105,46 +91,12 @@ onMounted(async () => {
   min-height: 100vh;
 }
 
-.navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: $spacing-24;
-  border-bottom: $border-width solid $border-light;
-  background-color: $bg-white;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.back-btn {
-  width: 60rpx;
-  height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.back-btn:active {
-  opacity: 0.7;
-}
-
-.navbar-title {
-  font-size: $font-size-lg;
-  font-weight: $font-weight-bold;
-  color: $text-primary;
-}
-
-.placeholder {
-  width: 60rpx;
-}
-
 .category-tabs {
   display: flex;
   background-color: $bg-white;
   border-bottom: $border-width solid $border-light;
   position: sticky;
-  top: 148rpx;
+  top: 0rpx;
   z-index: 9;
 }
 

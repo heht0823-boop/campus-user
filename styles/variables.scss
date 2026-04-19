@@ -1,25 +1,34 @@
-/* 主色 - 校园青春主题 */
-$primary: #64b5f6;
-$main-color: #64b5f6;
+/* ==============================
+   现代化 · 青春校园一站式平台主题
+   风格：清新 / 高级 / 多彩不违和
+============================== */
 
-/* 辅助色 - 柔和点缀 */
-$accent-blue: #90caf9;
-$accent-pink: #f8bbd0;
-$accent-yellow: #fff3e0;
-$accent-green: #c8e6c9;
+/* 主色 - 更高级的青春蓝 */
+$primary: #4a90e2;
+$main-color: #4a90e2;
 
-/* 功能色 */
-$success-color: #4caf50;
-$warning-color: #ffb74d;
-$error-color: #ff8a80;
-$info-color: #64b5f6;
+/* 辅助色 - 多彩柔和，不刺眼 */
+$accent-blue: #73b6f7; /* 浅蓝 */
+$accent-purple: #a890f7; /* 紫（新增，更年轻） */
+$accent-pink: #f7a0c8; /* 柔粉 */
+$accent-yellow: #ffd98e; /* 暖黄 */
+$accent-green: #7cd3a0; /* 清新绿 */
 
-/* 文字颜色 */
-$text-primary: #333;
-$text-regular: #666;
-$text-secondary: #999;
-$text-placeholder: #c0c0c0;
-$text-white: #fff;
+/* 功能色 - 柔和不刺眼 */
+$success-color: #4cd964;
+$warning-color: #ff9500;
+$error-color: #ff3b30;
+$info-color: #5ac8fa;
+
+/* ==============================
+   文字颜色 - 更强对比、更清晰
+============================== */
+$text-primary: #1d2129; /* 标题黑 */
+$text-regular: #4e5969; /* 正文灰 */
+$text-secondary: #86909c; /* 次要文字 */
+$text-placeholder: #c9cdd4;
+$text-white: #ffffff;
+
 $text-success: $success-color;
 $text-warning: $warning-color;
 $text-error: $error-color;
@@ -29,28 +38,35 @@ $text-title: $text-primary;
 $text-desc: $text-regular;
 $text-tip: $text-secondary;
 
-/* 背景色 */
+/* ==============================
+   背景色 - 层次更丰富
+============================== */
 $bg-primary: $primary;
 $bg-main: $primary;
-$bg-page: #f8fafc;
-$bg-card: #fff;
-$bg-light: #e3f2fd;
-$bg-gray: #f5f5f5;
-$bg-white: #fff;
-$bg-success: #e8f5e8;
-$bg-warning: #fff3e0;
-$bg-error: #d74258;
-$bg-info: #e3f2fd;
+$bg-page: #ceddfd; /* 页面背景更柔和 */
+$bg-card: #ffffff; /* 卡片纯白 */
+$bg-light: #f0f7ff; /* 淡蓝背景 */
+$bg-gray: #f2f3f5;
+$bg-white: #ffffff;
 
-/* 字体 - 年轻化校园感 */
+$bg-success: #e8fbf2;
+$bg-warning: #fff7e8;
+$bg-error: #d86363;
+$bg-info: #e5f6ff;
+
+/* ==============================
+   字体 - 现代清晰
+============================== */
 $font-family:
   "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
+
 $font-size-xs: 20rpx;
 $font-size-sm: 24rpx;
 $font-size-base: 28rpx;
 $font-size-lg: 32rpx;
 $font-size-xl: 36rpx;
-$font-size-2xl: 40rpx;
+$font-size-2xl: 44rpx;
+
 $font-weight-normal: 400;
 $font-weight-medium: 500;
 $font-weight-bold: 600;
@@ -64,7 +80,9 @@ $font-desc: $font-size-sm;
 $font-tip: $font-size-xs;
 $font-size-md: $font-size-base;
 
-/* 间距 - 8px 栅格系统，充足留白 */
+/* ==============================
+   间距 - 8px 栅格不变
+============================== */
 $spacing-4: 4rpx;
 $spacing-8: 8rpx;
 $spacing-12: 12rpx;
@@ -84,30 +102,35 @@ $spacing-120: 120rpx;
 $spacing-160: 160rpx;
 $spacing-200: 200rpx;
 
-/* 尺寸 - 柔和圆角 */
-$radius-sm: 12rpx;
-$radius-md: 16rpx;
-$radius-lg: 20rpx;
-$radius-xl: 24rpx;
+/* ==============================
+   圆角 - 更大更现代！
+============================== */
+$radius-sm: 16rpx;
+$radius-md: 20rpx;
+$radius-lg: 24rpx;
+$radius-xl: 28rpx;
 $radius-full: 50%;
+
 $border-radius-sm: $radius-sm;
 $border-radius-md: $radius-md;
 $border-radius-lg: $radius-lg;
 $border-radius-xl: $radius-xl;
 $border-radius-full: $radius-full;
 
-/* 阴影 - 轻阴影，营造柔和感 */
-$shadow-sm: 0 2rpx 8rpx rgba(100, 181, 246, 0.1);
-$shadow-md: 0 4rpx 16rpx rgba(100, 181, 246, 0.15);
-$shadow-lg: 0 8rpx 24rpx rgba(100, 181, 246, 0.2);
+/* ==============================
+   阴影 - 高级柔和感
+============================== */
+$shadow-sm: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 8rpx 28rpx rgba(0, 0, 0, 0.1);
 
 /* 边框 */
 $border-width: 1rpx;
-$border-base: #e3f2fd;
-$border-light: #f0f9ff;
-$border-color: #e3f2fd;
+$border-base: #e5e6eb;
+$border-light: #f2f3f5;
+$border-color: $border-base;
 
-/* 过渡 - 适度优雅的动画 */
-$transition-base: all 0.3s ease;
+/* 过渡动画 - 更丝滑 */
+$transition-base: all 0.28s cubic-bezier(0.25, 0.1, 0.25, 1);
 $transition-fast: all 0.2s ease;
-$transition-slow: all 0.5s ease;
+$transition-slow: all 0.4s ease;

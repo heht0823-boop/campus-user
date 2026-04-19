@@ -1,42 +1,35 @@
 <template>
   <view class="unloss-page">
-    <!-- 顶部导航栏 -->
-    <view class="unloss-page__header">
-      <view class="unloss-page__back" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="unloss-page__back-icon"></image>
-      </view>
-      <text class="unloss-page__title">解除挂失</text>
-      <view class="unloss-page__header-right"></view>
-    </view>
-
     <!-- 内容区域 -->
     <view class="unloss-page__content">
       <!-- 卡片信息 -->
       <view class="unloss-page__card-info">
         <text class="unloss-page__card-label">卡号</text>
-        <text class="unloss-page__card-value">{{ cardStore.cardInfo?.card_no || '加载中...' }}</text>
+        <text class="unloss-page__card-value">{{
+          cardStore.cardInfo?.card_no || "加载中..."
+        }}</text>
       </view>
 
       <!-- 认证信息 -->
       <view class="unloss-page__form">
         <text class="unloss-page__form-title">身份认证</text>
-        
+
         <view class="unloss-page__form-item">
           <text class="unloss-page__form-label">校园卡卡号</text>
-          <input 
-            class="unloss-page__form-input" 
-            v-model="form.cardNo" 
-            placeholder="请输入校园卡卡号" 
+          <input
+            class="unloss-page__form-input"
+            v-model="form.cardNo"
+            placeholder="请输入校园卡卡号"
             maxlength="20"
           />
         </view>
 
         <view class="unloss-page__form-item">
           <text class="unloss-page__form-label">学号</text>
-          <input 
-            class="unloss-page__form-input" 
-            v-model="form.studentId" 
-            placeholder="请输入学号" 
+          <input
+            class="unloss-page__form-input"
+            v-model="form.studentId"
+            placeholder="请输入学号"
             maxlength="20"
           />
         </view>
@@ -48,19 +41,27 @@
         <view class="unloss-page__notice-list">
           <view class="unloss-page__notice-item">
             <text class="unloss-page__notice-dot">•</text>
-            <text class="unloss-page__notice-text">解挂后卡片将恢复正常使用状态</text>
+            <text class="unloss-page__notice-text"
+              >解挂后卡片将恢复正常使用状态</text
+            >
           </view>
           <view class="unloss-page__notice-item">
             <text class="unloss-page__notice-dot">•</text>
-            <text class="unloss-page__notice-text">解挂操作需要身份验证，确保是卡片本人操作</text>
+            <text class="unloss-page__notice-text"
+              >解挂操作需要身份验证，确保是卡片本人操作</text
+            >
           </view>
           <view class="unloss-page__notice-item">
             <text class="unloss-page__notice-dot">•</text>
-            <text class="unloss-page__notice-text">解挂后请妥善保管好您的校园卡</text>
+            <text class="unloss-page__notice-text"
+              >解挂后请妥善保管好您的校园卡</text
+            >
           </view>
           <view class="unloss-page__notice-item">
             <text class="unloss-page__notice-dot">•</text>
-            <text class="unloss-page__notice-text">如有疑问，请联系校园卡服务中心：12345678</text>
+            <text class="unloss-page__notice-text"
+              >如有疑问，请联系校园卡服务中心：12345678</text
+            >
           </view>
         </view>
       </view>
@@ -96,17 +97,17 @@ const cardStore = useCardStore();
 
 // 表单数据
 const form = ref({
-  cardNo: '',
-  studentId: ''
+  cardNo: "",
+  studentId: "",
 });
 
 // 确认提示框
 const confirmDialogData = ref({
   visible: false,
-  title: '确认解挂',
-  message: '您确定要解除此校园卡的挂失状态吗？解挂后卡片将恢复正常使用。',
-  confirmText: '确认解挂',
-  cancelText: '取消'
+  title: "确认解挂",
+  message: "您确定要解除此校园卡的挂失状态吗？解挂后卡片将恢复正常使用。",
+  confirmText: "确认解挂",
+  cancelText: "取消",
 });
 
 // 页面加载时获取卡片信息
@@ -114,24 +115,19 @@ onMounted(async () => {
   try {
     await cardStore.fetchCardInfo();
   } catch (error) {
-    console.error('获取卡片信息失败:', error);
+    console.error("获取卡片信息失败:", error);
   }
 });
-
-// 返回上一页
-const goBack = () => {
-  uni.navigateBack();
-};
 
 // 显示确认提示框
 const showConfirmDialog = () => {
   // 验证表单
   if (!form.value.cardNo) {
-    uni.showToast({ title: '请输入校园卡卡号', icon: 'none' });
+    uni.showToast({ title: "请输入校园卡卡号", icon: "none" });
     return;
   }
   if (!form.value.studentId) {
-    uni.showToast({ title: '请输入学号', icon: 'none' });
+    uni.showToast({ title: "请输入学号", icon: "none" });
     return;
   }
   confirmDialogData.value.visible = true;
@@ -140,25 +136,25 @@ const showConfirmDialog = () => {
 // 处理确认
 const handleConfirm = async () => {
   confirmDialogData.value.visible = false;
-  uni.showLoading({ title: '解挂中...' });
+  uni.showLoading({ title: "解挂中..." });
   try {
     await cardStore.unReportLoss({
       cardNo: form.value.cardNo,
-      studentId: form.value.studentId
+      studentId: form.value.studentId,
     });
-    uni.showToast({ 
-      title: '解挂成功', 
-      icon: 'success',
-      duration: 2000
+    uni.showToast({
+      title: "解挂成功",
+      icon: "success",
+      duration: 2000,
     });
     // 2秒后返回上一页
     setTimeout(() => {
       uni.navigateBack();
     }, 2000);
   } catch (error) {
-    uni.showToast({ 
-      title: '解挂失败', 
-      icon: 'none' 
+    uni.showToast({
+      title: "解挂失败",
+      icon: "none",
     });
   } finally {
     uni.hideLoading();
@@ -182,42 +178,6 @@ const handleClose = () => {
 .unloss-page {
   min-height: 100vh;
   background-color: $bg-page;
-
-  /* 顶部导航栏 */
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $spacing-20 $spacing-24;
-    background-color: $bg-white;
-    border-bottom: $border-width solid $border-light;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  &__back {
-    width: 44rpx;
-    height: 44rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__back-icon {
-    width: 32rpx;
-    height: 32rpx;
-  }
-
-  &__title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-  }
-
-  &__header-right {
-    width: 44rpx;
-  }
 
   /* 内容区域 */
   &__content {

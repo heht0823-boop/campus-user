@@ -181,6 +181,11 @@ const toolList = ref([
     icon: "/static/icons/functionIcon/教务公告.png",
     path: "/pages/educateNotice/index",
   },
+  {
+    name: "班级主页",
+    icon: "/static/icons/functionIcon/班级.png",
+    path: "/pages/education/class",
+  },
 ]);
 
 const funcList = ref([

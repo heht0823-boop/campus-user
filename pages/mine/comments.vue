@@ -1,17 +1,5 @@
 <template>
   <view class="comments-page">
-    <!-- 顶部导航栏 -->
-    <view class="comments-page__header">
-      <view class="comments-page__back" @click="goBack">
-        <image
-          src="/static/icons/arrow-left.png"
-          class="comments-page__back-icon"
-        ></image>
-      </view>
-      <text class="comments-page__title">我的评论</text>
-      <view class="comments-page__header-right"></view>
-    </view>
-
     <!-- 评论列表 -->
     <view class="comments-page__content">
       <view v-if="isLoading" class="comments-page__loading">
@@ -135,9 +123,6 @@ const handleDelete = (commentId, index) => {
 };
 
 // 返回上一页
-const goBack = () => {
-  uni.navigateBack();
-};
 </script>
 
 <style lang="scss" scoped>
@@ -146,42 +131,6 @@ const goBack = () => {
 .comments-page {
   min-height: 100vh;
   background-color: $bg-page;
-
-  /* 顶部导航栏 */
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $spacing-20 $spacing-24;
-    background-color: $bg-white;
-    border-bottom: $border-width solid $border-light;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  &__back {
-    width: 44rpx;
-    height: 44rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__back-icon {
-    width: 32rpx;
-    height: 32rpx;
-  }
-
-  &__title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-  }
-
-  &__header-right {
-    width: 44rpx;
-  }
 
   /* 内容区域 */
   &__content {

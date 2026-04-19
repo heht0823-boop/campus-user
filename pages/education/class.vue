@@ -1,14 +1,7 @@
 <template>
   <view class="class-page">
-    <!-- 顶部导航栏 -->
-    <view class="class-page__header">
-      <view class="class-page__back" @click="goBack">
-        <image
-          src="/static/icons/arrow-left.png"
-          class="class-page__back-icon"
-        ></image>
-      </view>
-      <text class="class-page__title">班级主页</text>
+    <!-- 加入班级操作栏 -->
+    <view class="class-page__action-bar">
       <view class="class-page__header-right" @click="showJoinClassDialog">
         <text class="class-page__join">加入班级</text>
       </view>
@@ -183,7 +176,7 @@ onMounted(async () => {
 const fetchClassInfo = async () => {
   uni.showLoading({ title: "加载中..." });
   try {
-    const info = await userStore.getUserClassInfo();
+    const info = await userStore.fetchClassInfo();
     if (info) {
       classInfo.value = info;
       // 模拟数据
@@ -258,8 +251,9 @@ const joinClass = async () => {
 
   uni.showLoading({ title: "加入中..." });
   try {
-    await userStore.userJoinClass({
-      class_code: joinClassDialog.value.classCode,
+    await userStore.joinClass({
+      class_id: joinClassDialog.value.classCode,
+      semester: "2025-2026春", // 这里可以根据实际情况获取当前学期
     });
     uni.showToast({ title: "加入成功", icon: "success" });
     joinClassDialog.value.visible = false;
@@ -272,11 +266,6 @@ const joinClass = async () => {
     uni.hideLoading();
   }
 };
-
-// 返回上一页
-const goBack = () => {
-  uni.navigateBack();
-};
 </script>
 
 <style lang="scss" scoped>
@@ -286,36 +275,16 @@ const goBack = () => {
   min-height: 100vh;
   background-color: $bg-page;
 
-  /* 顶部导航栏 */
-  &__header {
+  /* 加入班级操作栏 */
+  &__action-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $spacing-20 $spacing-24;
+    justify-content: flex-end;
+    padding: $spacing-16 $spacing-24;
     background-color: $bg-white;
     border-bottom: $border-width solid $border-light;
     position: sticky;
     top: 0;
     z-index: 10;
-  }
-
-  &__back {
-    width: 44rpx;
-    height: 44rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__back-icon {
-    width: 32rpx;
-    height: 32rpx;
-  }
-
-  &__title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
   }
 
   &__header-right {

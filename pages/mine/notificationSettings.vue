@@ -1,14 +1,7 @@
 <template>
   <view class="notification-settings-page">
-    <!-- 顶部导航栏 -->
-    <view class="notification-settings-page__header">
-      <view class="notification-settings-page__back" @click="goBack">
-        <image
-          src="/static/icons/arrow-left.png"
-          class="notification-settings-page__back-icon"
-        ></image>
-      </view>
-      <text class="notification-settings-page__title">消息通知设置</text>
+    <!-- 保存操作栏 -->
+    <view class="notification-settings-page__action-bar">
       <view
         class="notification-settings-page__header-right"
         @click="saveSettings"
@@ -204,11 +197,6 @@ const saveSettings = async () => {
   }
 };
 
-// 返回上一页
-const goBack = () => {
-  uni.navigateBack();
-};
-
 // 从store获取数据
 const { isLoading } = messageStore;
 </script>
@@ -220,36 +208,16 @@ const { isLoading } = messageStore;
   min-height: 100vh;
   background-color: $bg-page;
 
-  /* 顶部导航栏 */
-  &__header {
+  /* 保存操作栏 */
+  &__action-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $spacing-20 $spacing-24;
+    justify-content: flex-end;
+    padding: $spacing-16 $spacing-24;
     background-color: $bg-white;
     border-bottom: $border-width solid $border-light;
     position: sticky;
     top: 0;
     z-index: 10;
-  }
-
-  &__back {
-    width: 44rpx;
-    height: 44rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__back-icon {
-    width: 32rpx;
-    height: 32rpx;
-  }
-
-  &__title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
   }
 
   &__header-right {

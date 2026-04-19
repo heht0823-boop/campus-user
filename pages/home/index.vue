@@ -113,7 +113,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onShow } from "vue";
+import { ref, computed, onMounted } from "vue";
+import { onShow } from "@dcloudio/uni-app";
 import { useHomeStore } from "@/store/home";
 import { useMessageStore } from "@/store/message";
 import empty from "@/components/empty.vue";

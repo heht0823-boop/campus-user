@@ -1,17 +1,5 @@
 <template>
   <view class="card-loss-page">
-    <!-- 顶部导航栏 -->
-    <view class="card-loss-page__header">
-      <view class="card-loss-page__back" @click="goBack">
-        <image
-          src="/static/icons/arrow-left.png"
-          class="card-loss-page__back-icon"
-        ></image>
-      </view>
-      <text class="card-loss-page__title">挂失卡</text>
-      <view class="card-loss-page__header-right"></view>
-    </view>
-
     <!-- 内容区域 -->
     <view class="card-loss-page__content">
       <!-- 卡片信息 -->
@@ -132,11 +120,6 @@ onMounted(async () => {
   }
 });
 
-// 返回上一页
-const goBack = () => {
-  uni.navigateBack();
-};
-
 // 显示确认提示框
 const showConfirmDialog = () => {
   // 验证表单
@@ -193,42 +176,6 @@ const handleClose = () => {
 .card-loss-page {
   min-height: 100vh;
   background-color: $bg-page;
-
-  /* 顶部导航栏 */
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $spacing-20 $spacing-24;
-    background-color: $bg-white;
-    border-bottom: $border-width solid $border-light;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  &__back {
-    width: 44rpx;
-    height: 44rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__back-icon {
-    width: 32rpx;
-    height: 32rpx;
-  }
-
-  &__title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-  }
-
-  &__header-right {
-    width: 44rpx;
-  }
 
   /* 内容区域 */
   &__content {

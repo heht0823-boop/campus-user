@@ -1,10 +1,5 @@
 <template>
   <view class="exam-detail-page">
-    <!-- 页面标题 -->
-    <view class="exam-detail-page__header">
-      <text class="exam-detail-page__title">考试详情</text>
-    </view>
-
     <!-- 加载状态 -->
     <view v-if="examStore.isLoading" class="exam-detail-page__loading">
       <text class="exam-detail-page__loading-text">加载中...</text>
@@ -68,7 +63,7 @@
 </template>
 
 <script setup>
-import { onLoad } from '@dcloudio/uni-app';
+import { onLoad } from "@dcloudio/uni-app";
 import { useExamStore } from "@/store/exam";
 
 // 考试 store
@@ -89,16 +84,6 @@ onLoad((options) => {
 .exam-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
-
-  &__header {
-    padding: $spacing-32;
-  }
-
-  &__title {
-    font-size: $font-size-2xl;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-  }
 
   &__loading {
     display: flex;

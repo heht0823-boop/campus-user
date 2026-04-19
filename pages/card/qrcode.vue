@@ -1,14 +1,5 @@
 <template>
   <view class="min-h-screen bg-page">
-    <!-- 顶部导航栏 -->
-    <view class="navbar">
-      <view class="back-btn" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-size"></image>
-      </view>
-      <text class="navbar-title">付款码</text>
-      <view class="placeholder"></view>
-    </view>
-
     <!-- 加载状态 -->
     <view v-if="isLoading" class="loading-wrap">
       <text class="loading-text">加载中...</text>
@@ -83,10 +74,6 @@ const balance = computed(() => {
   return cardInfo.value.balance || "0.00";
 });
 
-const goBack = () => {
-  uni.navigateBack();
-};
-
 const generateQRCode = () => {
   // 使用Uniapp内置的二维码生成API
   const qrContent = cardNumber.value;
@@ -146,40 +133,6 @@ onMounted(async () => {
 
 .min-h-screen {
   min-height: 100vh;
-}
-
-.navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: $spacing-24;
-  border-bottom: $border-width solid $border-light;
-  background-color: $bg-white;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.back-btn {
-  width: 60rpx;
-  height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.back-btn:active {
-  opacity: 0.7;
-}
-
-.navbar-title {
-  font-size: $font-size-lg;
-  font-weight: $font-weight-bold;
-  color: $text-primary;
-}
-
-.placeholder {
-  width: 60rpx;
 }
 
 .loading-wrap {

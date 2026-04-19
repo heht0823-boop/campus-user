@@ -1,14 +1,5 @@
 <template>
   <view class="min-h-screen bg-page">
-    <!-- 顶部导航栏 -->
-    <view class="navbar">
-      <view class="back-btn" @click="goBack">
-        <image src="/static/icons/arrow-left.png" class="icon-size"></image>
-      </view>
-      <text class="navbar-title">关于我们</text>
-      <view class="placeholder"></view>
-    </view>
-
     <!-- 内容区域 -->
     <view class="content">
       <!-- Logo 和名称 -->
@@ -54,51 +45,13 @@
   </view>
 </template>
 
-<script setup>
-const goBack = () => {
-  uni.navigateBack();
-};
-</script>
+<script setup></script>
 
 <style scoped lang="scss">
 @import "@/styles/variables.scss";
 
 .min-h-screen {
   min-height: 100vh;
-}
-
-.navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: $spacing-24;
-  border-bottom: $border-width solid $border-light;
-  background-color: $bg-white;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.back-btn {
-  width: 60rpx;
-  height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.back-btn:active {
-  opacity: 0.7;
-}
-
-.navbar-title {
-  font-size: $font-size-lg;
-  font-weight: $font-weight-bold;
-  color: $text-primary;
-}
-
-.placeholder {
-  width: 60rpx;
 }
 
 .content {

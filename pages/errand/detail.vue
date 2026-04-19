@@ -347,23 +347,8 @@ const handleCollect = async () => {
 
 // 接单操作
 const acceptOrder = async () => {
-  uni.showModal({
-    title: "确认接单",
-    content: "确定要承接该跑腿任务吗？",
-    success: async (res) => {
-      if (res.confirm) {
-        try {
-          await errandStore.accept(orderInfo.value.id);
-          uni.showToast({ title: "接单成功" });
-        } catch (error) {
-          console.error("接单失败:", error);
-          uni.showToast({
-            title: "接单失败",
-            icon: "none",
-          });
-        }
-      }
-    },
+  uni.navigateTo({
+    url: `/pages/life/runConfirm?id=${orderInfo.value.id}&title=${encodeURIComponent(orderInfo.value.title)}&price=${orderInfo.value.price}`
   });
 };
 

@@ -91,6 +91,16 @@
             </view>
             <text class="card-page__func-name">挂失卡</text>
           </view>
+          <view class="card-page__func-item" @click="goUnLoss">
+            <view class="card-page__func-icon-wrap">
+              <image
+                src="/static/icons/functionIcon/解挂.png"
+                class="card-page__func-icon"
+                mode="aspectFit"
+              ></image>
+            </view>
+            <text class="card-page__func-name">解除挂失</text>
+          </view>
         </view>
       </view>
     </view>
@@ -171,6 +181,10 @@ const goQRCode = () => {
 
 const handleReportLoss = () => {
   uni.navigateTo({ url: "/pages/card/loss" });
+};
+
+const goUnLoss = () => {
+  uni.navigateTo({ url: "/pages/card/unloss" });
 };
 
 onMounted(async () => {

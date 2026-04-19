@@ -24,7 +24,6 @@
 </template>
 
 <script setup>
-
 const props = defineProps({
   visible: {
     type: Boolean,
@@ -96,6 +95,7 @@ const handleOverlayClick = () => {
     padding: $spacing-32;
     width: 80%;
     max-width: 500rpx;
+    height: 220rpx;
     position: relative;
     z-index: 1;
 
@@ -122,7 +122,7 @@ const handleOverlayClick = () => {
     font-size: $font-size-base;
     color: $text-regular;
     line-height: $line-height;
-    margin-bottom: $spacing-32;
+    margin-bottom: $spacing-28;
     text-align: center;
   }
 
@@ -144,7 +144,7 @@ const handleOverlayClick = () => {
 
   &__btn {
     flex: 1;
-    padding: $spacing-20;
+    padding: $spacing-56;
     text-align: center;
     font-size: $font-size-base;
     font-weight: $font-weight-medium;

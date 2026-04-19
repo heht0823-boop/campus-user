@@ -332,10 +332,8 @@ const handleCollect = async () => {
 };
 
 const contact = () => {
-  uni.showModal({
-    title: "联系卖家",
-    content: info.value.contact_info || "卖家联系方式：请通过平台联系",
-    showCancel: false,
+  uni.navigateTo({
+    url: `/pages/life/goodsConfirm?id=${info.value.id}&name=${encodeURIComponent(info.value.name)}&price=${info.value.price}`
   });
 };
 

@@ -1,14 +1,7 @@
 <template>
   <view class="profile-page">
-    <!-- 顶部导航栏 -->
-    <view class="profile-page__header">
-      <view class="profile-page__back" @click="goBack">
-        <image
-          src="/static/icons/arrow-left.png"
-          class="profile-page__back-icon"
-        ></image>
-      </view>
-      <text class="profile-page__title">个人资料</text>
+    <!-- 保存操作栏 -->
+    <view class="profile-page__action-bar">
       <view class="profile-page__header-right" @click="saveProfile">
         <text class="profile-page__save">保存</text>
       </view>
@@ -145,11 +138,6 @@ onMounted(() => {
   }
 });
 
-// 返回上一页
-const goBack = () => {
-  uni.navigateBack();
-};
-
 // 选择头像
 const chooseAvatar = () => {
   uni.chooseImage({
@@ -213,36 +201,16 @@ const saveProfile = async () => {
   min-height: 100vh;
   background-color: $bg-page;
 
-  /* 顶部导航栏 */
-  &__header {
+  /* 保存操作栏 */
+  &__action-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $spacing-20 $spacing-24;
+    justify-content: flex-end;
+    padding: $spacing-16 $spacing-24;
     background-color: $bg-white;
     border-bottom: $border-width solid $border-light;
     position: sticky;
     top: 0;
     z-index: 10;
-  }
-
-  &__back {
-    width: 44rpx;
-    height: 44rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__back-icon {
-    width: 32rpx;
-    height: 32rpx;
-  }
-
-  &__title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
   }
 
   &__header-right {
@@ -358,7 +326,7 @@ const saveProfile = async () => {
     color: $text-secondary;
 
     &--active {
-      background-color: $primary;
+      background-color: $bg-page;
       border-color: $primary;
     }
   }
