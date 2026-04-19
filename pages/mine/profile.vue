@@ -302,7 +302,10 @@ const saveProfile = async () => {
     text-align: right;
     font-size: $font-size-base;
     color: $text-primary;
-    padding: $spacing-8 0;
+    padding: $spacing-16 0;
+    height: 80rpx;
+    line-height: 80rpx;
+    box-sizing: border-box;
   }
 
   &__form-value {

@@ -564,6 +564,8 @@ const joinClass = async () => {
     font-size: $font-size-base;
     color: $text-primary;
     box-sizing: border-box;
+    height: 80rpx;
+    line-height: 48rpx;
   }
 
   &__dialog-actions {

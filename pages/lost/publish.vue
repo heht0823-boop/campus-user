@@ -313,6 +313,8 @@ const submitPublish = async () => {
     margin-top: $spacing-12;
     background-color: $bg-light;
     min-height: 120rpx;
+    line-height: $line-height;
+    box-sizing: border-box;
   }
 
   &__flex {

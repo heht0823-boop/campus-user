@@ -251,6 +251,8 @@ const submit = async () => {
     color: $text-primary;
     margin-top: $spacing-20;
     border: $border-width solid $border-light;
+    line-height: 48rpx;
+    box-sizing: border-box;
   }
 
   &__form-textarea {
@@ -263,7 +265,8 @@ const submit = async () => {
     color: $text-primary;
     margin-top: $spacing-20;
     border: $border-width solid $border-light;
-    line-height: 1.6;
+    line-height: $line-height;
+    box-sizing: border-box;
   }
 
   &__upload-box {

@@ -23,7 +23,7 @@ export const useExamStore = defineStore('exam', () => {
     error.value = null
     try {
       const res = await getExamList(params)
-      examList.value = res.list
+      examList.value = res.allList
       return res
     } catch (err) {
       error.value = err.message || '获取考试列表失败'

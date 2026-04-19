@@ -245,6 +245,9 @@ const handleClose = () => {
     border-radius: $border-radius-md;
     font-size: $font-size-base;
     color: $text-primary;
+    height: 80rpx;
+    line-height: 48rpx;
+    box-sizing: border-box;
 
     &:focus {
       border-color: $primary;

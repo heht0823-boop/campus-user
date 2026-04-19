@@ -45,7 +45,7 @@ export function reportCardLoss() {
  * @returns {Promise} - 返回当月食堂、超市等分类消费总额
  */
 export function getCardMonthStatistics(params) {
-  return request.get("/card/statistics/month", params);
+  return request.get("/card/monthly-statistics", params);
 }
 
 /**

@@ -164,6 +164,9 @@ const submitFeedback = async () => {
     font-size: $font-size-base;
     color: $text-primary;
     background-color: $bg-white;
+    height: 80rpx;
+    line-height: 48rpx;
+    box-sizing: border-box;
 
     &::placeholder {
       color: $text-placeholder;
@@ -180,6 +183,8 @@ const submitFeedback = async () => {
     color: $text-primary;
     background-color: $bg-white;
     resize: none;
+    line-height: $line-height;
+    box-sizing: border-box;
 
     &::placeholder {
       color: $text-placeholder;
