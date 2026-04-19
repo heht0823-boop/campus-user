@@ -3,25 +3,44 @@
     <view class="stat-card__content">
       <view
         class="stat-card__item"
-        v-for="(item, index) in stats"
-        :key="item.id"
-        :class="{ 'stat-card__item--last': index === stats.length - 1 }"
+        v-for="(value, key, index) in stats"
+        :key="key"
+        :class="{
+          'stat-card__item--last': index === Object.keys(stats).length - 1,
+        }"
       >
-        <text class="stat-card__item-num">{{ item.num }}</text>
-        <text class="stat-card__item-name">{{ item.name }}</text>
-        <view v-if="index < stats.length - 1" class="stat-card__divider"></view>
+        <text class="stat-card__item-num">{{ value }}</text>
+        <text class="stat-card__item-name">{{ getStatName(key) }}</text>
+        <view
+          v-if="index < Object.keys(stats).length - 1"
+          class="stat-card__divider"
+        ></view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
+import { computed } from "vue";
+
 const props = defineProps({
   stats: {
-    type: Array,
-    default: () => [],
+    type: Object,
+    default: () => {},
   },
 });
+
+const getStatName = (key) => {
+  const nameMap = {
+    publishCount: "发布",
+    collectCount: "收藏",
+    browseCount: "浏览",
+    publish_count: "发布",
+    collect_count: "收藏",
+    view_count: "浏览",
+  };
+  return nameMap[key] || key;
+};
 </script>
 
 <style lang="scss" scoped>

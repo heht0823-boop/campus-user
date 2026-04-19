@@ -7,7 +7,6 @@ import {
   updateUserProfile,
   submitUserIdentify,
   getUserIdentifyStatus,
-  getUserStats,
   userJoinClass,
   getUserClassInfo,
   getUserOrders,
@@ -83,7 +82,12 @@ export const useUserStore = defineStore("user", () => {
     try {
       const res = await getUserProfile();
       profile.value = res;
-      console.log(res);
+      // 从个人信息中提取统计数据
+      if (res && res.stats) {
+        stats.value = res.stats;
+        console.log("从个人信息中提取统计数据:", res.stats);
+      }
+      console.log("获取个人信息成功:", res);
       return res;
     } catch (err) {
       error.value = err.message || "获取个人信息失败";
@@ -148,25 +152,6 @@ export const useUserStore = defineStore("user", () => {
       return res;
     } catch (err) {
       error.value = err.message || "查询认证状态失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 获取用户统计数据
-   * @returns {Promise} - 返回用户统计数据
-   */
-  const fetchStats = async () => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getUserStats();
-      stats.value = res;
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取用户统计数据失败";
       throw err;
     } finally {
       isLoading.value = false;
@@ -291,7 +276,6 @@ export const useUserStore = defineStore("user", () => {
     updateProfile,
     submitIdentify,
     fetchIdentifyStatus,
-    fetchStats,
     joinClass,
     fetchClassInfo,
     fetchOrders,

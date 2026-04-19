@@ -59,7 +59,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onLoad } from "vue";
 import { useUserStore } from "@/store/user";
 import { useAuthStore } from "@/store/auth";
 import userCard from "@/components/userCard.vue";
@@ -75,11 +75,9 @@ const authStore = useAuthStore();
 const userInfo = computed(() => userStore.profile);
 
 // 动态绑定统计数据
-const statList = computed(() => [
-  { id: 1, name: "我的发布", num: userStore.stats?.publish_count || 0 },
-  { id: 2, name: "我的收藏", num: userStore.stats?.collect_count || 0 },
-  { id: 3, name: "我的浏览", num: userStore.stats?.view_count || 0 },
-]);
+const statList = computed(() => {
+  return userStore.stats || {};
+});
 
 // 确认提示框
 const confirmDialogData = ref({
@@ -194,9 +192,12 @@ const logout = () => {
 };
 
 // 页面加载时获取数据
-onMounted(async () => {
+onLoad(async () => {
+  console.log('开始加载mine页面数据');
   try {
-    await Promise.all([userStore.fetchProfile(), userStore.fetchStats()]);
+    // 只需要获取个人信息，统计数据会从个人信息中提取
+    await userStore.fetchProfile();
+    console.log('mine页面数据加载完成');
   } catch (error) {
     console.error("初始化用户数据失败", error);
   }

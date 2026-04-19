@@ -64,14 +64,6 @@ export function getUserIdentifyStatus() {
 }
 
 /**
- * 获取用户统计数据
- * @returns {Promise} - 返回发布数、收藏数、浏览数等统计数据
- */
-export function getUserStats() {
-  return request.get("/user/stats");
-}
-
-/**
  * 加入班级
  * @param {object} data - 班级信息
  * @param {string} data.class_id - 班级ID
