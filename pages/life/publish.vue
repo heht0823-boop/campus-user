@@ -339,6 +339,7 @@ const handlePublish = async () => {
     background-color: $bg-page;
     min-height: 120rpx;
     box-sizing: border-box;
+    line-height: $line-height;
   }
 
   &__flex-between {

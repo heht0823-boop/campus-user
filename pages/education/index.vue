@@ -55,7 +55,7 @@
     </view>
 
     <!-- 今日课表卡片 -->
-    <view class="px-24 py-16">
+    <view class="px-24 mt-12">
       <view class="today-class-card mb-24">
         <view class="card-header">
           <text class="title">今日课表</text>
@@ -107,8 +107,8 @@
     </view>
 
     <!-- 常用功能 -->
-    <view class="px-24">
-      <view class="bg-white rounded-xl shadow-sm transition h-200">
+    <view class="px-24 mt-24">
+      <view class="bg-white rounded-xl shadow-sm transition h-240">
         <text class="text-xl font-bold text-primary px-24 py-20">常用功能</text>
         <view class="px-24">
           <view
@@ -432,5 +432,8 @@ onMounted(() => {
     background-color: darken($bg-primary, 10%);
     border-color: darken($primary, 10%);
   }
+}
+.h-240 {
+  height: 280rpx;
 }
 </style>

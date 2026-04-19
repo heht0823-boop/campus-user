@@ -22,7 +22,6 @@ const props = defineProps({
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: $spacing-120;
   color: $text-secondary;
 
   &__icon {

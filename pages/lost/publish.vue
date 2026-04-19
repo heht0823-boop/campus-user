@@ -14,12 +14,12 @@
     </view>
 
     <!-- 表单卡片 -->
-    <view class="lost-publish-page__card">
+    <view class="card">
       <!-- 物品名称 -->
       <view class="lost-publish-page__form-item">
         <text class="lost-publish-page__text-title">物品名称</text>
         <input
-          class="lost-publish-page__input"
+          class="input input--small"
           v-model="form.title"
           placeholder="请输入物品名称"
         />
@@ -29,7 +29,7 @@
       <view class="lost-publish-page__form-item">
         <text class="lost-publish-page__text-title">事发地点</text>
         <input
-          class="lost-publish-page__input"
+          class="input input--small"
           v-model="form.place"
           placeholder="请输入详细地点"
         />
@@ -39,7 +39,7 @@
       <view class="lost-publish-page__form-item">
         <text class="lost-publish-page__text-title">物品描述</text>
         <textarea
-          class="lost-publish-page__textarea"
+          class="textarea"
           v-model="form.desc"
           placeholder="填写物品特征、颜色、记号、特殊标识等"
           auto-height
@@ -82,9 +82,7 @@
 
     <!-- 提交按钮 -->
     <view class="lost-publish-page__btn-container">
-      <view class="lost-publish-page__btn" @click="submitPublish">
-        立即发布
-      </view>
+      <view class="btn" @click="submitPublish"> 立即发布 </view>
     </view>
   </view>
 </template>
@@ -267,14 +265,6 @@ const submitPublish = async () => {
     }
   }
 
-  &__card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-    margin: $spacing-32 $spacing-24;
-    box-shadow: $shadow-sm;
-  }
-
   &__form-item {
     margin-bottom: $spacing-24;
 
@@ -288,35 +278,6 @@ const submitPublish = async () => {
     font-weight: $font-weight-medium;
     color: $text-primary;
     display: block;
-  }
-
-  &__input {
-    width: 100%;
-    height: 72rpx;
-    padding: 0 $spacing-16;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    color: $text-primary;
-    margin-top: $spacing-12;
-    background-color: $bg-light;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-  }
-
-  &__textarea {
-    width: 100%;
-    padding: $spacing-16;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    color: $text-primary;
-    margin-top: $spacing-12;
-    background-color: $bg-light;
-    min-height: 120rpx;
-    line-height: $line-height;
-    box-sizing: border-box;
   }
 
   &__flex {

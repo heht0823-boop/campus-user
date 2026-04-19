@@ -1,11 +1,11 @@
 <template>
   <view class="secondhand-publish-page">
-    <view class="secondhand-publish-page__card">
+    <view class="card">
       <!-- 商品名称 -->
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">商品名称</text>
         <input
-          class="secondhand-publish-page__form-input"
+          class="input input--small"
           v-model="form.name"
           placeholder="请输入商品名称"
         />
@@ -15,7 +15,7 @@
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">出售价格</text>
         <input
-          class="secondhand-publish-page__form-input"
+          class="input input--small"
           v-model="form.price"
           type="digit"
           placeholder="请输入价格"
@@ -26,7 +26,7 @@
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">商品描述</text>
         <textarea
-          class="secondhand-publish-page__form-textarea"
+          class="textarea"
           v-model="form.desc"
           placeholder="成色/使用情况/配件等"
           auto-height
@@ -37,7 +37,7 @@
       <view class="secondhand-publish-page__form-item">
         <text class="secondhand-publish-page__form-label">交易地点</text>
         <input
-          class="secondhand-publish-page__form-input"
+          class="input input--small"
           v-model="form.location"
           placeholder="请输入交易地点"
         />
@@ -78,7 +78,7 @@
     </view>
 
     <view class="secondhand-publish-page__btn-wrap">
-      <view class="secondhand-publish-page__btn" @click="submit">发布商品</view>
+      <view class="btn" @click="submit">发布商品</view>
     </view>
   </view>
 </template>
@@ -220,12 +220,6 @@ const submit = async () => {
   background-color: $bg-page;
   padding: $spacing-32 $spacing-32 0;
 
-  &__card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-  }
-
   &__form-item {
     margin-bottom: $spacing-32;
 
@@ -239,35 +233,6 @@ const submit = async () => {
     font-weight: $font-weight-bold;
     color: $text-primary;
     display: block;
-  }
-
-  &__form-input {
-    width: 100%;
-    height: 72rpx;
-    background-color: $bg-light;
-    border-radius: $border-radius-md;
-    padding: 0 $spacing-16;
-    font-size: $font-size-base;
-    color: $text-primary;
-    margin-top: $spacing-20;
-    border: $border-width solid $border-light;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-  }
-
-  &__form-textarea {
-    width: 100%;
-    min-height: 160rpx;
-    background-color: $bg-light;
-    border-radius: $border-radius-md;
-    padding: $spacing-20;
-    font-size: $font-size-base;
-    color: $text-primary;
-    margin-top: $spacing-20;
-    border: $border-width solid $border-light;
-    line-height: $line-height;
-    box-sizing: border-box;
   }
 
   &__upload-box {

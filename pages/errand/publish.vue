@@ -8,7 +8,7 @@
     </view>
 
     <view v-else class="errand-publish-page__content">
-      <view class="errand-publish-page__card">
+      <view class="card">
         <!-- 服务类型 -->
         <view class="errand-publish-page__form-item">
           <text class="errand-publish-page__label">服务类型</text>
@@ -31,7 +31,7 @@
         <view class="errand-publish-page__form-item">
           <text class="errand-publish-page__label">任务描述</text>
           <textarea
-            class="errand-publish-page__textarea"
+            class="textarea"
             v-model="form.content"
             placeholder="请详细描述需求（物品/时间/要求）"
             auto-height
@@ -42,7 +42,7 @@
         <view class="errand-publish-page__form-item">
           <text class="errand-publish-page__label">服务地址</text>
           <input
-            class="errand-publish-page__input"
+            class="input input--small"
             v-model="form.address"
             placeholder="请输入详细地点"
           />
@@ -52,7 +52,7 @@
         <view class="errand-publish-page__form-item">
           <text class="errand-publish-page__label">酬金（元）</text>
           <input
-            class="errand-publish-page__input"
+            class="input input--small"
             v-model="form.price"
             type="digit"
             placeholder="请输入合理酬金"
@@ -62,11 +62,7 @@
 
       <!-- 提交 -->
       <view class="errand-publish-page__action">
-        <view
-          class="errand-publish-page__btn"
-          @click="submit"
-          :disabled="errandStore.isLoading"
-        >
+        <view class="btn" @click="submit" :disabled="errandStore.isLoading">
           {{
             errandStore.isLoading
               ? isEditMode
@@ -198,13 +194,6 @@ const submit = async () => {
     padding: $spacing-24;
   }
 
-  &__card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
-    padding: $spacing-24;
-  }
-
   &__form-item {
     margin-bottom: $spacing-24;
 
@@ -248,57 +237,8 @@ const submit = async () => {
     }
   }
 
-  &__textarea {
-    width: 100%;
-    min-height: 120rpx;
-    padding: $spacing-16;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    color: $text-primary;
-    background-color: $bg-white;
-    resize: none;
-
-    &::placeholder {
-      color: $text-placeholder;
-    }
-  }
-
-  &__input {
-    width: 100%;
-    padding: $spacing-16;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    color: $text-primary;
-    background-color: $bg-white;
-
-    &::placeholder {
-      color: $text-placeholder;
-    }
-  }
-
   &__action {
     padding: $spacing-32;
-  }
-
-  &__btn {
-    background-color: $primary;
-    color: $text-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-20;
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    text-align: center;
-    transition: $transition-base;
-
-    &:active {
-      opacity: 0.9;
-    }
-
-    &:disabled {
-      opacity: 0.6;
-    }
   }
 }
 </style>
