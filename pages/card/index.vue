@@ -36,7 +36,7 @@
           <view class="card-page__card-info-row">
             <text class="card-page__card-label">卡号</text>
             <text class="card-page__card-value">{{
-              cardStore.cardInfo?.card_no || "加载中..."
+              cardStore.cardInfo?.cardNo || "加载中..."
             }}</text>
           </view>
           <view class="card-page__card-divider"></view>
@@ -108,15 +108,19 @@
     <!-- 消费统计 -->
     <view v-else-if="activeTab === 1" class="card-page__content">
       <view class="card-page__section">
-        <text class="card-page__section-title">本月消费统计</text>
+        <text class="card-page__section-title"
+          >{{ cardStore.monthStatistics?.year || new Date().getFullYear() }}年{{
+            cardStore.monthStatistics?.month || new Date().getMonth() + 1
+          }}月消费统计</text
+        >
         <view class="card-page__stat-list">
           <view class="card-page__stat-item">
             <view class="card-page__stat-content">
-              <text class="card-page__stat-label">总支出</text>
+              <text class="card-page__stat-label">总消费</text>
               <text
                 class="card-page__stat-value card-page__stat-value--primary"
               >
-                ¥{{ cardStore.monthStatistics?.total || "0.00" }}
+                ¥{{ cardStore.monthStatistics?.totalCost || "0.00" }}
               </text>
             </view>
             <view class="card-page__stat-icon">💰</view>
@@ -125,7 +129,7 @@
             <view class="card-page__stat-content">
               <text class="card-page__stat-label">食堂消费</text>
               <text class="card-page__stat-value">
-                ¥{{ cardStore.monthStatistics?.canteen || "0.00" }}
+                ¥{{ cardStore.monthStatistics?.eatCost || "0.00" }}
               </text>
             </view>
             <view class="card-page__stat-icon">🍽️</view>
@@ -134,20 +138,72 @@
             <view class="card-page__stat-content">
               <text class="card-page__stat-label">超市消费</text>
               <text class="card-page__stat-value">
-                ¥{{ cardStore.monthStatistics?.supermarket || "0.00" }}
+                ¥{{ cardStore.monthStatistics?.marketCost || "0.00" }}
               </text>
             </view>
             <view class="card-page__stat-icon">🛒</view>
           </view>
+          <view class="card-page__stat-item">
+            <view class="card-page__stat-content">
+              <text class="card-page__stat-label">其他消费</text>
+              <text class="card-page__stat-value">
+                ¥{{ cardStore.monthStatistics?.otherCost || "0.00" }}
+              </text>
+            </view>
+            <view class="card-page__stat-icon">�</view>
+          </view>
         </view>
 
-        <empty
-          v-if="
-            !cardStore.monthStatistics || cardStore.monthStatistics.total == 0
-          "
-          content="本月暂无消费记录"
-          class="card-page__empty"
-        />
+        <!-- 最近消费记录 -->
+        <view class="card-page__section mt-24">
+          <text class="card-page__section-title">最近消费记录</text>
+          <view
+            v-if="
+              cardStore.monthStatistics?.records &&
+              cardStore.monthStatistics.records.length > 0
+            "
+          >
+            <view
+              class="card-page__record-card"
+              v-for="(item, index) in cardStore.monthStatistics.records"
+              :key="item.id || index"
+            >
+              <view class="card-page__record-item">
+                <view
+                  class="card-page__record-icon"
+                  :class="
+                    item.amount > 0 ? 'card-page__record-icon--income' : ''
+                  "
+                >
+                  <image
+                    :src="
+                      item.amount > 0
+                        ? '/static/icons/income.png'
+                        : '/static/icons/expense.png'
+                    "
+                    class="card-page__icon-img"
+                    mode="aspectFit"
+                  ></image>
+                </view>
+                <view class="card-page__record-info">
+                  <text class="card-page__record-description">{{
+                    item.title
+                  }}</text>
+                  <view class="card-page__record-time">{{ item.time }}</view>
+                </view>
+                <text
+                  class="card-page__record-amount"
+                  :class="{
+                    'card-page__record-amount--income': item.amount > 0,
+                  }"
+                >
+                  {{ item.amount > 0 ? "+" : "-" }}¥{{ item.amount }}
+                </text>
+              </view>
+            </view>
+          </view>
+          <empty v-else content="暂无消费记录" class="card-page__empty" />
+        </view>
       </view>
     </view>
   </view>
@@ -292,7 +348,7 @@ onMounted(async () => {
     color: $text-white;
     background-color: rgba(255, 255, 255, 0.2);
     padding: $spacing-8 $spacing-16;
-    border-radius: $border-radius-full;
+    border-radius: $border-radius-xl;
   }
 
   &__card-body {
@@ -368,15 +424,15 @@ onMounted(async () => {
     display: block;
   }
 
-  /* 常用功能 - flex布局线性排列 */
+  /* 常用功能 - flex布局自动换行 */
   &__func-list {
     display: flex;
-    flex-direction: row;
-    gap: $spacing-32;
+    flex-wrap: wrap;
+    gap: $spacing-24;
   }
 
   &__func-item {
-    flex: 1;
+    flex: 0 0 calc(33.333% - 16rpx);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -398,11 +454,14 @@ onMounted(async () => {
     align-items: center;
     justify-content: center;
     margin-bottom: $spacing-16;
+    background-color: $bg-light;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
   }
 
   &__func-icon {
-    width: 64rpx;
-    height: 64rpx;
+    width: 56rpx;
+    height: 56rpx;
   }
 
   &__func-name {
@@ -463,6 +522,78 @@ onMounted(async () => {
   /* 空状态 */
   &__empty {
     margin-top: $spacing-48;
+  }
+
+  /* 最近消费记录 */
+  &__record-card {
+    background-color: $bg-white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    padding: $spacing-24;
+    margin-bottom: $spacing-16;
+    transition: all 0.3s ease;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &:active {
+      transform: translateY(2rpx);
+      box-shadow: $shadow-sm;
+    }
+  }
+
+  &__record-item {
+    display: flex;
+    align-items: center;
+  }
+
+  &__record-icon {
+    width: 56rpx;
+    height: 56rpx;
+    border-radius: 50%;
+    background-color: $bg-light;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: $spacing-16;
+
+    &--income {
+      background-color: rgba($primary, 0.1);
+    }
+  }
+
+  &__icon-img {
+    width: 32rpx;
+    height: 32rpx;
+  }
+
+  &__record-info {
+    flex: 1;
+  }
+
+  &__record-description {
+    font-size: $font-size-base;
+    color: $text-primary;
+    margin-bottom: $spacing-8;
+    font-weight: $font-weight-medium;
+  }
+
+  &__record-time {
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
+
+  &__record-amount {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $text-primary;
+    min-width: 120rpx;
+    text-align: right;
+
+    &--income {
+      color: $primary;
+    }
   }
 }
 </style>

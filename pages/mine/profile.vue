@@ -304,7 +304,7 @@ const saveProfile = async () => {
     color: $text-primary;
     padding: $spacing-16 0;
     height: 80rpx;
-    line-height: 80rpx;
+    line-height: 48rpx;
     box-sizing: border-box;
   }
 

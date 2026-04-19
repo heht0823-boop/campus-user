@@ -1,12 +1,5 @@
 <template>
   <view class="class-page">
-    <!-- 加入班级操作栏 -->
-    <view class="class-page__action-bar">
-      <view class="class-page__header-right" @click="showJoinClassDialog">
-        <text class="class-page__join">加入班级</text>
-      </view>
-    </view>
-
     <!-- 班级信息 -->
     <view v-if="classInfo" class="class-page__class-info">
       <view class="class-page__class-header">
@@ -274,30 +267,6 @@ const joinClass = async () => {
 .class-page {
   min-height: 100vh;
   background-color: $bg-page;
-
-  /* 加入班级操作栏 */
-  &__action-bar {
-    display: flex;
-    justify-content: flex-end;
-    padding: $spacing-16 $spacing-24;
-    background-color: $bg-white;
-    border-bottom: $border-width solid $border-light;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-
-  &__header-right {
-    width: 80rpx;
-    text-align: right;
-  }
-
-  &__join {
-    font-size: $font-size-base;
-    color: $primary;
-    font-weight: $font-weight-medium;
-  }
-
   /* 班级信息 */
   &__class-info {
     background-color: $bg-white;

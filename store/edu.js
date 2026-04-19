@@ -38,7 +38,7 @@ export const useEduStore = defineStore("edu", () => {
     error.value = null;
     try {
       const res = await getEduNoticeList(params);
-      noticeList.value = res.list;
+      noticeList.value = res
       return res;
     } catch (err) {
       error.value = err.message || "获取教务公告列表失败";
@@ -78,7 +78,7 @@ export const useEduStore = defineStore("edu", () => {
     error.value = null;
     try {
       const res = await getEduCourseList(params);
-      courseList.value = res.list;
+      courseList.value = res;
       return res;
     } catch (err) {
       error.value = err.message || "获取课程列表失败";
@@ -137,7 +137,7 @@ export const useEduStore = defineStore("edu", () => {
     error.value = null;
     try {
       const res = await getEduNotification(params);
-      notificationList.value = res.list;
+      notificationList.value = res;
       return res;
     } catch (err) {
       error.value = err.message || "获取教务通知失败";
@@ -177,7 +177,7 @@ export const useEduStore = defineStore("edu", () => {
     error.value = null;
     try {
       const res = await getEduEvaluateList(params);
-      evaluateList.value = res.list;
+      evaluateList.value = res;
       return res;
     } catch (err) {
       error.value = err.message || "获取评教列表失败";

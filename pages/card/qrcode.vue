@@ -67,7 +67,7 @@ const cardInfo = computed(() => {
 });
 
 const cardNumber = computed(() => {
-  return cardInfo.value.card_no || "加载中...";
+  return cardInfo.value.cardNo || "加载中...";
 });
 
 const balance = computed(() => {

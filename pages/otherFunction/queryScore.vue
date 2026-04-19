@@ -13,10 +13,10 @@
       <view class="query-score-page__card">
         <view class="query-score-page__card-label">加权平均分</view>
         <view class="query-score-page__score-value">{{
-          scoreStore.scoreSummary?.average || "0.0"
+          scoreStore.scoreSummary?.avgScore || scoreStore.scoreSummary?.average || "0.0"
         }}</view>
         <view class="query-score-page__course-count"
-          >已修课程 {{ scoreStore.scoreSummary?.course_count || 0 }} 门</view
+          >已修课程 {{ scoreStore.scoreSummary?.total || scoreStore.scoreSummary?.course_count || 0 }} 门</view
         >
       </view>
 

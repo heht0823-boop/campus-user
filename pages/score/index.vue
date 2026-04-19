@@ -32,8 +32,13 @@
       </view>
     </view>
 
+    <!-- 加载状态 -->
+    <view v-if="scoreStore.isLoading" class="flex-center h-60">
+      <text class="text-primary">加载中...</text>
+    </view>
+
     <!-- 课程成绩列表 -->
-    <view class="px-24" v-if="gradeList.length > 0">
+    <view class="px-24" v-if="!scoreStore.isLoading && gradeList.length > 0">
       <view
         class="bg-white rounded-xl shadow-sm mb-16 transition"
         v-for="(item, index) in gradeList"
@@ -70,12 +75,15 @@
     </view>
 
     <!-- 空数据 -->
-    <view class="px-24" v-else>
+    <view class="px-24" v-else-if="!scoreStore.isLoading">
       <empty content="暂无成绩" />
     </view>
 
     <!-- 底部统计卡片 -->
-    <view class="px-24 pb-32" v-if="gradeList.length > 0">
+    <view
+      class="px-24 pb-32"
+      v-if="!scoreStore.isLoading && gradeList.length > 0"
+    >
       <view class="bg-white rounded-xl shadow-sm p-24 transition">
         <view class="flex-between items-center">
           <view class="flex-center">
@@ -163,7 +171,9 @@ const switchTab = async (index) => {
 // 获取成绩数据
 const fetchScoreData = async (semester) => {
   try {
-    const res = await scoreStore.fetchScoreList();
+    // 只有当semester有值时才传递参数
+    const params = semester ? { semester } : {};
+    const res = await scoreStore.fetchScoreList(params);
     scoreData.value = res || {
       semesterList: ["全部学期"],
       activeSemester: "",
@@ -179,10 +189,6 @@ const fetchScoreData = async (semester) => {
 };
 
 onMounted(async () => {
-  // 获取学期列表
-  if (timetableStore.semesters.length === 0) {
-    await timetableStore.fetchSemesterList();
-  }
   // 获取成绩数据
   await fetchScoreData();
 });
