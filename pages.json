@@ -11,7 +11,7 @@
     {
       "path": "pages/education/index",
       "style": {
-        "navigationBarTitleText": "教务",
+        "navigationBarTitleText": "教务中心",
         "navigationBarBackgroundColor": "#4a90e2",
         "navigationBarTextStyle": "white"
       }
@@ -19,7 +19,7 @@
     {
       "path": "pages/life/index",
       "style": {
-        "navigationBarTitleText": "生活",
+        "navigationBarTitleText": "生活服务",
         "navigationBarBackgroundColor": "#4a90e2",
         "navigationBarTextStyle": "white"
       }
@@ -27,7 +27,7 @@
     {
       "path": "pages/mine/index",
       "style": {
-        "navigationBarTitleText": "我的",
+        "navigationBarTitleText": "个人中心",
         "navigationBarBackgroundColor": "#4a90e2",
         "navigationBarTextStyle": "white"
       }
@@ -35,7 +35,7 @@
     {
       "path": "pages/message/index",
       "style": {
-        "navigationBarTitleText": "消息",
+        "navigationBarTitleText": "消息中心",
         "navigationBarBackgroundColor": "#4a90e2",
         "navigationBarTextStyle": "white"
       }
@@ -51,7 +51,7 @@
     {
       "path": "pages/search/index",
       "style": {
-        "navigationBarTitleText": "搜索",
+        "navigationBarTitleText": "搜索中心",
         "navigationBarBackgroundColor": "#4a90e2",
         "navigationBarTextStyle": "white"
       }
@@ -224,7 +224,7 @@
         "navigationBarTextStyle": "white"
       }
     },
-    
+
     {
       "path": "pages/educateNotice/courseDetail",
       "style": {

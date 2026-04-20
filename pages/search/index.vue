@@ -11,6 +11,35 @@
           confirm-type="search"
         />
       </view>
+      <!-- AI搜索按钮 -->
+      <view
+        class="ai-search-btn ml-20 rounded-full flex items-center justify-center px-32 py-20"
+        :class="{ 'ai-search-btn--active': isAiSearchActive }"
+        @click="toggleAiSearch"
+      >
+        <text class="text-sm" :class="{ 'text-white': isAiSearchActive }"
+          >AI搜索</text
+        >
+      </view>
+    </view>
+
+    <!-- AI搜索结果/加载状态 -->
+    <view
+      v-if="isAiSearching"
+      class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
+    >
+      <view class="flex items-center">
+        <view v-if="isAiLoading" class="ai-loading mr-20">
+          <view class="ai-loading__spinner"></view>
+        </view>
+        <text class="text-secondary" v-if="isAiLoading">正在输入...</text>
+        <text class="text-main" v-else-if="aiSearchResult.description">{{
+          aiSearchResult.description
+        }}</text>
+        <text class="text-main" v-else-if="aiSearchResult.content">{{
+          aiSearchResult.content
+        }}</text>
+      </view>
     </view>
 
     <!-- 确认提示框 -->
@@ -232,6 +261,12 @@ const hasSearched = ref(false);
 const resultData = ref({});
 const isLoading = ref(false);
 
+// AI搜索相关
+const isAiSearchActive = ref(false);
+const isAiSearching = ref(false);
+const isAiLoading = ref(false);
+const aiSearchResult = ref({});
+
 // 确认提示框
 const confirmDialogData = ref({
   visible: false,
@@ -324,6 +359,56 @@ const goBack = () => {
   uni.navigateBack();
 };
 
+// 切换AI搜索状态
+const toggleAiSearch = () => {
+  isAiSearchActive.value = !isAiSearchActive.value;
+  if (!isAiSearchActive.value) {
+    isAiSearching.value = false;
+    aiSearchResult.value = {};
+  }
+};
+
+// 调用AI搜索API
+const callAiSearch = async (input) => {
+  isAiLoading.value = true;
+  isAiSearching.value = true;
+  aiSearchResult.value = {};
+
+  try {
+    const response = await uni.request({
+      url: "http://localhost:3000/api/llm/chat",
+      method: "POST",
+      data: { input },
+      header: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (response.statusCode === 200) {
+      const result = response.data;
+      aiSearchResult.value = result;
+
+      // 处理路由跳转
+      if (result.type === "route" && result.target) {
+        setTimeout(() => {
+          uni.navigateTo({ url: result.target });
+          isAiSearching.value = false;
+        }, 1000);
+      }
+    } else {
+      throw new Error("AI搜索失败");
+    }
+  } catch (error) {
+    console.error("AI搜索失败:", error);
+    uni.showToast({
+      title: "AI搜索失败",
+      icon: "none",
+    });
+  } finally {
+    isAiLoading.value = false;
+  }
+};
+
 const onSearch = async () => {
   const key = keyword.value.trim();
   if (!key) {
@@ -331,25 +416,31 @@ const onSearch = async () => {
     return;
   }
 
-  saveHistory(key);
-  isLoading.value = true;
-  hasSearched.value = true;
+  if (isAiSearchActive.value) {
+    // 使用AI搜索
+    await callAiSearch(key);
+  } else {
+    // 使用普通搜索
+    saveHistory(key);
+    isLoading.value = true;
+    hasSearched.value = true;
 
-  try {
-    const SearchStore = useSearchStore();
-    const res = await SearchStore.search({ keyword: key });
+    try {
+      const SearchStore = useSearchStore();
+      const res = await SearchStore.search({ keyword: key });
 
-    console.log("搜索结果:", res);
-    resultData.value = res;
-  } catch (error) {
-    console.error("搜索失败:", error);
-    uni.showToast({
-      title: error.message || "搜索失败",
-      icon: "none",
-    });
-    resultData.value = {};
-  } finally {
-    isLoading.value = false;
+      console.log("搜索结果:", res);
+      resultData.value = res;
+    } catch (error) {
+      console.error("搜索失败:", error);
+      uni.showToast({
+        title: error.message || "搜索失败",
+        icon: "none",
+      });
+      resultData.value = {};
+    } finally {
+      isLoading.value = false;
+    }
   }
 };
 
@@ -435,5 +526,41 @@ const goToSecondhand = (id) => {
 
 .p-48 {
   padding: $spacing-48;
+}
+
+/* AI搜索按钮样式 */
+.ai-search-btn {
+  background-color: $bg-gray;
+  color: $text-secondary;
+  transition: $transition-base;
+
+  &--active {
+    background-color: $primary;
+    color: $text-white;
+  }
+}
+
+/* AI加载动画 */
+.ai-loading {
+  width: 32rpx;
+  height: 32rpx;
+
+  &__spinner {
+    width: 100%;
+    height: 100%;
+    border: 3rpx solid $border-light;
+    border-top-color: $primary;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 </style>
