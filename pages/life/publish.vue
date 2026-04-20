@@ -1,42 +1,38 @@
 <template>
-  <view class="life-publish-page">
+  <view class="min-h-screen bg-page pb-40">
     <!-- 1. 发布类型选择 -->
-    <view class="life-publish-page__card">
-      <view class="life-publish-page__title">选择发布类型</view>
-      <view class="life-publish-page__type-tabs">
+    <view class="bg-white rounded-lg p-24 m-16 mx-24 shadow-sm">
+      <view class="text-base font-medium text-primary mb-20">选择发布类型</view>
+      <view class="flex justify-between">
         <view
           v-for="(type, index) in typeList"
           :key="index"
-          class="life-publish-page__type-tab"
+          class="flex-1 h-120 bg-light rounded-md flex flex-col items-center justify-center mr-12"
           :class="{
-            'life-publish-page__type-tab--active': activeType === index,
+            'bg-primary text-white': activeType === index,
           }"
           @click="activeType = index"
         >
           <!-- 图标占位，去 iconfont 替换 -->
-          <image :src="type.icon" class="life-publish-page__tab-icon"></image>
-          <text class="life-publish-page__tab-text">{{ type.name }}</text>
+          <image :src="type.icon" class="w-40 h-40 mb-12"></image>
+          <text class="text-xs">{{ type.name }}</text>
         </view>
       </view>
     </view>
 
     <!-- 2. 表单卡片 -->
-    <view class="life-publish-page__card">
+    <view class="bg-white rounded-lg p-24 m-16 mx-24 shadow-sm">
       <!-- 标题 -->
-      <view class="life-publish-page__form-item">
-        <view class="life-publish-page__title">标题</view>
-        <input
-          class="life-publish-page__input"
-          v-model="form.title"
-          placeholder="请输入标题..."
-        />
+      <view class="w-full mt-32">
+        <view class="text-base font-medium text-primary mb-20">标题</view>
+        <input class="input" v-model="form.title" placeholder="请输入标题..." />
       </view>
 
       <!-- 描述 -->
-      <view class="life-publish-page__form-item">
-        <view class="life-publish-page__title">详情描述</view>
+      <view class="w-full mt-32">
+        <view class="text-base font-medium text-primary mb-20">详情描述</view>
         <textarea
-          class="life-publish-page__textarea"
+          class="input"
           v-model="form.desc"
           placeholder="请详细描述..."
           auto-height
@@ -44,30 +40,34 @@
       </view>
 
       <!-- 地点 → 改为输入框 -->
-      <view class="life-publish-page__form-item">
-        <view class="life-publish-page__title">地点</view>
+      <view class="w-full mt-32">
+        <view class="text-base font-medium text-primary mb-20">地点</view>
         <input
-          class="life-publish-page__input"
+          class="input"
           v-model="form.location"
           placeholder="请输入地点，例如：一教、宿舍、食堂..."
         />
       </view>
 
       <!-- 图片上传 -->
-      <view class="life-publish-page__form-item">
-        <view class="life-publish-page__flex-between">
-          <text class="life-publish-page__title">上传图片 (最多3张)</text>
-          <text class="life-publish-page__tip">{{ form.images.length }}/3</text>
+      <view class="w-full mt-32">
+        <view class="flex items-center justify-between mb-20">
+          <text class="text-base font-medium text-primary"
+            >上传图片 (最多3张)</text
+          >
+          <text class="text-xs text-placeholder"
+            >{{ form.images.length }}/3</text
+          >
         </view>
-        <view class="life-publish-page__image-list">
+        <view class="flex flex-wrap">
           <view
             v-for="(img, index) in form.images"
             :key="index"
-            class="life-publish-page__image-item"
+            class="w-180 h-180 rounded-md overflow-hidden relative mr-20 mb-20"
           >
-            <image :src="img" class="life-publish-page__upload-img"></image>
+            <image :src="img" class="w-full h-full"></image>
             <view
-              class="life-publish-page__delete-btn"
+              class="absolute top--10 right--10 w-36 h-36 bg-black/60 rounded-xl text-white text-center line-height-36 text-lg"
               @click="removeImage(index)"
               >×</view
             >
@@ -75,12 +75,12 @@
 
           <view
             v-if="form.images.length < 3"
-            class="life-publish-page__image-item life-publish-page__add-btn"
+            class="w-180 h-180 rounded-md bg-light border-2 border-dashed border-light flex items-center justify-center mr-20 mb-20"
             @click="chooseImage"
           >
             <image
               src="/static/icons/addDark.png"
-              class="life-publish-page__add-icon"
+              class="w-48 h-48 opacity-50"
             ></image>
           </view>
         </view>
@@ -88,13 +88,15 @@
     </view>
 
     <!-- 协议 -->
-    <view class="life-publish-page__agreement-tip">
+    <view
+      class="text-center line-height-1.5 px-24 text-xs text-placeholder mt-32"
+    >
       发布即代表您已阅读并同意《校园社区文明公约》，请确保信息真实有效。
     </view>
 
     <!-- 发布按钮 -->
-    <view class="life-publish-page__publish-btn">
-      <button class="life-publish-page__btn" @click="handlePublish">
+    <view class="px-24 mt-32">
+      <button class="btn btn-primary btn-lg w-full" @click="handlePublish">
         立即发布
       </button>
     </view>
@@ -253,191 +255,221 @@ const handlePublish = async () => {
 <style lang="scss" scoped>
 @import "@/styles/variables.scss";
 
-.life-publish-page {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
-  background-color: $bg-page;
+}
+
+.pb-40 {
   padding-bottom: $spacing-40;
+}
 
-  &__card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-    margin: $spacing-16 $spacing-24;
-    box-shadow: $shadow-sm;
-  }
+.shadow-sm {
+  box-shadow: $shadow-sm;
+}
 
-  &__title {
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    color: $text-primary;
-    margin-bottom: $spacing-20;
-  }
+.h-120 {
+  height: 120rpx;
+}
 
-  &__type-tabs {
-    display: flex;
-    justify-content: space-between;
-  }
+.w-180 {
+  width: 180rpx;
+}
 
-  &__type-tab {
-    flex: 1;
-    height: 120rpx;
-    background: $bg-light;
-    border-radius: $border-radius-md;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-right: $spacing-12;
-    color: $text-secondary;
-    transition: $transition-base;
+.h-180 {
+  height: 180rpx;
+}
 
-    &:last-child {
-      margin-right: 0;
-    }
+.mr-12 {
+  margin-right: $spacing-12;
+}
 
-    &--active {
-      background: $primary;
-      color: $text-white;
-    }
-  }
+.mb-12 {
+  margin-bottom: $spacing-12;
+}
 
-  &__tab-icon {
-    width: 40rpx;
-    height: 40rpx;
-    margin-bottom: $spacing-12;
-  }
+.w-40 {
+  width: 40rpx;
+}
 
-  &__tab-text {
-    font-size: $font-size-xs;
-  }
+.h-40 {
+  height: 40rpx;
+}
 
-  &__form-item {
-    width: 100%;
-    margin-top: $spacing-32;
-  }
+.text-xs {
+  font-size: $font-size-xs;
+}
 
-  &__input {
-    width: 100%;
-    height: 72rpx;
-    padding: 0 $spacing-16;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    color: $text-primary;
-    background-color: $bg-page;
-    display: flex;
-    align-items: center;
-  }
+.w-full {
+  width: 100%;
+}
 
-  &__textarea {
-    width: 100%;
-    padding: $spacing-16;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    color: $text-primary;
-    background-color: $bg-page;
-    min-height: 120rpx;
-    box-sizing: border-box;
-    line-height: $line-height;
-  }
+.mt-32 {
+  margin-top: $spacing-32;
+}
 
-  &__flex-between {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: $spacing-20;
-  }
+.mb-20 {
+  margin-bottom: $spacing-20;
+}
 
-  &__tip {
-    font-size: $font-size-xs;
-    color: $text-placeholder;
-  }
+.text-base {
+  font-size: $font-size-base;
+}
 
-  &__image-list {
-    display: flex;
-    flex-wrap: wrap;
-  }
+.font-medium {
+  font-weight: $font-weight-medium;
+}
 
-  &__image-item {
-    width: 180rpx;
-    height: 180rpx;
-    border-radius: $border-radius-md;
-    overflow: hidden;
-    position: relative;
-    margin-right: $spacing-20;
-    margin-bottom: $spacing-20;
+.text-primary {
+  color: $text-primary;
+}
 
-    &:nth-child(3n) {
-      margin-right: 0;
-    }
-  }
+.text-placeholder {
+  color: $text-placeholder;
+}
 
-  &__upload-img {
-    width: 100%;
-    height: 100%;
-  }
+.text-center {
+  text-align: center;
+}
 
-  &__delete-btn {
-    position: absolute;
-    top: -10rpx;
-    right: -10rpx;
-    width: 36rpx;
-    height: 36rpx;
-    background: rgba(0, 0, 0, 0.6);
-    border-radius: $border-radius-xl;
-    color: $text-white;
-    text-align: center;
-    line-height: 36rpx;
-    font-size: $font-size-lg;
-  }
+.line-height-1\.5 {
+  line-height: 1.5;
+}
 
-  &__add-btn {
-    background: $bg-light;
-    border: 2rpx dashed $border-light;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+.px-24 {
+  padding-left: $spacing-24;
+  padding-right: $spacing-24;
+}
 
-  &__add-icon {
-    width: 48rpx;
-    height: 48rpx;
-    opacity: 0.5;
-  }
+.mt-32 {
+  margin-top: $spacing-32;
+}
 
-  &__agreement-tip {
-    text-align: center;
-    line-height: 1.5;
-    padding: 0 $spacing-24;
-    font-size: $font-size-xs;
-    color: $text-placeholder;
-    margin-top: $spacing-32;
-  }
+.relative {
+  position: relative;
+}
 
-  &__publish-btn {
-    padding: 0 $spacing-24;
-    margin-top: $spacing-32;
-  }
+.overflow-hidden {
+  overflow: hidden;
+}
 
-  &__btn {
-    width: 100%;
-    background-color: $primary;
-    color: $text-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-20;
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    border: none;
-    transition: $transition-base;
+.absolute {
+  position: absolute;
+}
 
-    &:active {
-      opacity: 0.9;
-    }
+.top--10 {
+  top: -10rpx;
+}
 
-    &:disabled {
-      opacity: 0.6;
-    }
-  }
+.right--10 {
+  right: -10rpx;
+}
+
+.w-36 {
+  width: 36rpx;
+}
+
+.h-36 {
+  height: 36rpx;
+}
+
+.bg-black\/60 {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.rounded-xl {
+  border-radius: $border-radius-xl;
+}
+
+.text-white {
+  color: $text-white;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.line-height-36 {
+  line-height: 36rpx;
+}
+
+.text-lg {
+  font-size: $font-size-lg;
+}
+
+.border-2 {
+  border-width: 2rpx;
+}
+
+.border-dashed {
+  border-style: dashed;
+}
+
+.border-light {
+  border-color: $border-light;
+}
+
+.w-48 {
+  width: 48rpx;
+}
+
+.h-48 {
+  height: 48rpx;
+}
+
+.opacity-50 {
+  opacity: 0.5;
+}
+
+.mr-20 {
+  margin-right: $spacing-20;
+}
+
+.mb-20 {
+  margin-bottom: $spacing-20;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.bg-light {
+  background-color: $bg-light;
+}
+
+.rounded-md {
+  border-radius: $border-radius-md;
+}
+
+.bg-primary {
+  background-color: $primary;
+}
+
+.text-white {
+  color: $text-white;
 }
 </style>

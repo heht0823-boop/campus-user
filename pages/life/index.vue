@@ -13,7 +13,7 @@
         全部
         <view
           v-if="activeTab === 0"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -25,7 +25,7 @@
         失物招领
         <view
           v-if="activeTab === 1"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -37,7 +37,7 @@
         校园跑腿
         <view
           v-if="activeTab === 2"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -49,7 +49,7 @@
         二手交易
         <view
           v-if="activeTab === 3"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -178,72 +178,15 @@ onMounted(() => {
   min-height: 100vh;
 }
 
-.border-b {
-  border-bottom: $border-width solid $border-light;
-}
-
-.border-light {
-  border-color: $border-light;
-}
-
-.sticky {
-  position: sticky;
-}
-
-.top-0 {
-  top: 0;
-}
-
-.z-10 {
-  z-index: 10;
-}
-
-.py-20 {
-  padding-top: $spacing-20;
-  padding-bottom: $spacing-20;
-}
-
-.text-base {
-  font-size: $font-size-base;
-}
-
-.text-regular {
-  color: $text-regular;
-}
-
-.relative {
-  position: relative;
-}
-
 .min-w-25 {
   min-width: 25%;
 }
 
-.text-primary {
-  color: $text-primary;
-}
-
-.font-medium {
-  font-weight: $font-weight-medium;
-}
-
-.absolute {
-  position: absolute;
-}
-
-.bottom-0 {
-  bottom: 0;
-}
-
-.left-half {
+.left-1\/2 {
   left: 50%;
 }
 
-.transform {
-  transform: translateX(-50%);
-}
-
-.translate-x-negative-half {
+.-translate-x-1\/2 {
   transform: translateX(-50%);
 }
 
@@ -255,54 +198,9 @@ onMounted(() => {
   height: 4rpx;
 }
 
-.bg-primary {
-  background-color: $primary;
-}
-
-.rounded-full {
-  border-radius: $border-radius-xl;
-}
-
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
-
-.py-32 {
-  padding-top: $spacing-32;
-  padding-bottom: $spacing-32;
-}
-
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .py-100 {
   padding-top: $spacing-96;
   padding-bottom: $spacing-96;
-}
-
-.text-secondary {
-  color: $text-secondary;
-}
-
-.py-16 {
-  padding-top: $spacing-16;
-  padding-bottom: $spacing-16;
-}
-
-.mb-20 {
-  margin-bottom: $spacing-20;
-}
-
-.fixed {
-  position: fixed;
-}
-
-.right-24 {
-  right: $spacing-24;
 }
 
 .bottom-160 {
@@ -319,10 +217,6 @@ onMounted(() => {
 
 .z-999 {
   z-index: 999;
-}
-
-.shadow-lg {
-  box-shadow: $shadow-lg;
 }
 
 .w-48 {

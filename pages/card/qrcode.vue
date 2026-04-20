@@ -1,54 +1,74 @@
 <template>
   <view class="min-h-screen bg-page">
     <!-- 加载状态 -->
-    <view v-if="isLoading" class="loading-wrap">
-      <text class="loading-text">加载中...</text>
+    <view v-if="isLoading" class="flex-center h-400 text-secondary opacity-80">
+      <text class="text-base">加载中...</text>
     </view>
 
     <!-- 付款码内容 -->
-    <view v-else class="content">
+    <view v-else class="p-32">
       <!-- 二维码区域 -->
-      <view class="qrcode-section">
-        <view class="qrcode-wrap">
+      <view class="flex flex-col items-center py-48 mb-32">
+        <view
+          class="w-400 h-400 rounded-lg bg-gradient-to-r from-primary to-accent-blue flex items-center justify-center shadow-lg mb-24"
+        >
           <image
             v-if="qrCodeSrc"
             :src="qrCodeSrc"
-            class="qrcode-img"
+            class="w-300 h-300 bg-white p-20 rounded-md"
             mode="aspectFill"
           ></image>
-          <text v-else class="qrcode-placeholder">付款码</text>
+          <text v-else class="text-xl font-bold text-white">付款码</text>
         </view>
-        <text class="qrcode-tip">向商家出示此二维码完成支付</text>
+        <text class="text-base text-secondary">向商家出示此二维码完成支付</text>
       </view>
 
       <!-- 卡片信息 -->
-      <view class="card-info">
-        <view class="info-item">
-          <text class="info-label">校园卡号</text>
-          <text class="info-value">{{ cardNumber }}</text>
+      <view class="bg-white rounded-lg shadow-sm p-24 mb-32">
+        <view
+          class="flex justify-between items-center py-16 border-b border-light"
+        >
+          <text class="text-base text-secondary">校园卡号</text>
+          <text class="text-base text-primary font-medium">{{
+            cardNumber
+          }}</text>
         </view>
-        <view class="info-item">
-          <text class="info-label">当前余额</text>
-          <text class="info-value balance">¥{{ balance }}</text>
+        <view class="flex justify-between items-center py-16">
+          <text class="text-base text-secondary">当前余额</text>
+          <text class="text-xl font-bold text-primary">¥{{ balance }}</text>
         </view>
       </view>
 
       <!-- 操作按钮 -->
-      <view class="action-section">
-        <view class="action-btn" @click="refreshQRCode">
-          <text class="action-btn-text">刷新二维码</text>
+      <view class="flex flex-col gap-16 mb-32">
+        <view
+          class="bg-primary text-white rounded-lg p-24 text-center text-base font-medium transition"
+          @click="refreshQRCode"
+        >
+          刷新二维码
         </view>
-        <view class="action-btn action-btn--secondary" @click="goToRecharge">
-          <text class="action-btn-text">立即充值</text>
+        <view
+          class="bg-white text-primary border border-base rounded-lg p-24 text-center text-base font-medium transition"
+          @click="goToRecharge"
+        >
+          立即充值
         </view>
       </view>
 
       <!-- 温馨提示 -->
-      <view class="tips-section">
-        <text class="tips-title">温馨提示</text>
-        <text class="tips-text">1. 二维码每 60 秒自动刷新一次</text>
-        <text class="tips-text">2. 请在光线充足的环境下出示二维码</text>
-        <text class="tips-text">3. 二维码仅限本人使用，请妥善保管</text>
+      <view class="bg-white rounded-lg shadow-sm p-24">
+        <text class="text-base font-bold text-primary mb-16 block"
+          >温馨提示</text
+        >
+        <text class="text-sm text-regular line-height mb-12 block"
+          >1. 二维码每 60 秒自动刷新一次</text
+        >
+        <text class="text-sm text-regular line-height mb-12 block"
+          >2. 请在光线充足的环境下出示二维码</text
+        >
+        <text class="text-sm text-regular line-height block"
+          >3. 二维码仅限本人使用，请妥善保管</text
+        >
       </view>
     </view>
   </view>
@@ -131,164 +151,85 @@ onMounted(async () => {
 <style scoped lang="scss">
 @import "@/styles/variables.scss";
 
+/* 页面个性化样式 */
 .min-h-screen {
   min-height: 100vh;
 }
 
-.loading-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.h-400 {
   height: 400rpx;
-  color: $text-secondary;
-  opacity: 0.8;
 }
 
-.loading-text {
-  font-size: $font-size-base;
-}
-
-.content {
-  padding: $spacing-32;
-}
-
-.qrcode-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: $spacing-48 0;
-  margin-bottom: $spacing-32;
-}
-
-.qrcode-wrap {
+.w-400 {
   width: 400rpx;
+}
+
+.h-400 {
   height: 400rpx;
-  border-radius: $border-radius-lg;
-  background: linear-gradient(135deg, $primary, $accent-blue);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: $shadow-lg;
+}
+
+.w-300 {
+  width: 300rpx;
+}
+
+.h-300 {
+  height: 300rpx;
+}
+
+.mb-24 {
   margin-bottom: $spacing-24;
 }
 
-.qrcode-placeholder {
-  font-size: $font-size-xl;
-  font-weight: $font-weight-bold;
-  color: $text-white;
-}
-
-.qrcode-img {
-  width: 300rpx;
-  height: 300rpx;
-  background-color: $bg-white;
-  padding: 20rpx;
-  border-radius: $border-radius-md;
-}
-
-.qrcode-tip {
-  font-size: $font-size-base;
-  color: $text-secondary;
-}
-
-.card-info {
-  background-color: $bg-white;
-  border-radius: $border-radius-lg;
-  box-shadow: $shadow-sm;
-  padding: $spacing-24;
+.mb-32 {
   margin-bottom: $spacing-32;
 }
 
-.info-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: $spacing-16 0;
-  border-bottom: $border-width solid $border-light;
-}
-
-.info-item:last-child {
-  border-bottom: none;
-}
-
-.info-label {
-  font-size: $font-size-base;
-  color: $text-secondary;
-}
-
-.info-value {
-  font-size: $font-size-base;
-  color: $text-primary;
-  font-weight: $font-weight-medium;
-}
-
-.info-value.balance {
-  font-size: $font-size-xl;
-  color: $primary;
-  font-weight: $font-weight-bold;
-}
-
-.action-section {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-16;
-  margin-bottom: $spacing-32;
-}
-
-.action-btn {
-  background-color: $primary;
-  color: $text-white;
-  border-radius: $border-radius-lg;
-  padding: $spacing-24;
-  font-size: $font-size-base;
-  font-weight: $font-weight-medium;
-  text-align: center;
-  transition: $transition-base;
-}
-
-.action-btn:active {
-  opacity: 0.9;
-}
-
-.action-btn--secondary {
-  background-color: $bg-white;
-  color: $text-primary;
-  border: $border-width solid $border-base;
-}
-
-.action-btn--secondary:active {
-  background-color: $bg-gray;
-}
-
-.action-btn-text {
-  font-size: $font-size-base;
-  font-weight: $font-weight-medium;
-}
-
-.tips-section {
-  background-color: $bg-white;
-  border-radius: $border-radius-lg;
-  box-shadow: $shadow-sm;
-  padding: $spacing-24;
-}
-
-.tips-title {
-  font-size: $font-size-base;
-  color: $text-primary;
-  font-weight: $font-weight-bold;
+.mb-16 {
   margin-bottom: $spacing-16;
-  display: block;
 }
 
-.tips-text {
-  font-size: $font-size-sm;
-  color: $text-regular;
-  line-height: $line-height;
-  display: block;
+.mb-12 {
   margin-bottom: $spacing-12;
 }
 
-.tips-text:last-child {
-  margin-bottom: 0;
+.py-48 {
+  padding: $spacing-48 0;
+}
+
+.py-16 {
+  padding: $spacing-16 0;
+}
+
+.p-20 {
+  padding: 20rpx;
+}
+
+.opacity-80 {
+  opacity: 0.8;
+}
+
+.bg-gradient-to-r {
+  background: linear-gradient(135deg, $primary, $accent-blue);
+}
+
+.from-primary {
+  --tw-gradient-from: #{$primary};
+}
+
+.to-accent-blue {
+  --tw-gradient-to: #{$accent-blue};
+}
+
+/* 交互样式 */
+.transition {
+  transition: $transition-base;
+}
+
+.transition:active {
+  opacity: 0.9;
+}
+
+.transition.bg-white:active {
+  background-color: $bg-gray;
 }
 </style>

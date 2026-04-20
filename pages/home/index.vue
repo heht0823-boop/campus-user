@@ -1,7 +1,7 @@
 <template>
   <view class="min-h-screen bg-page">
     <!-- 页面头部 -->
-    <view class="flex-between px-24 py-16 bg-white border-bottom">
+    <view class="flex-between px-24 py-16 border-bottom">
       <view class="text-2xl text-main font-bold">校园一站式服务</view>
       <view class="w-64 h-64 flex-center relative" @click="goToMessage">
         <image

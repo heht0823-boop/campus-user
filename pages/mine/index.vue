@@ -216,69 +216,8 @@ onLoad(async () => {
   padding-bottom: $spacing-96;
 }
 
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .h-200 {
   height: $spacing-160;
-}
-
-.text-secondary {
-  color: $text-secondary;
-}
-
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
-
-.py-16 {
-  padding-top: $spacing-16;
-  padding-bottom: $spacing-16;
-}
-
-.mb-24 {
-  margin-bottom: $spacing-24;
-}
-
-.mb-32 {
-  margin-bottom: $spacing-32;
-}
-
-.rounded-xl {
-  border-radius: $border-radius-xl;
-}
-
-.text-center {
-  text-align: center;
-}
-
-.py-24 {
-  padding-top: $spacing-24;
-  padding-bottom: $spacing-24;
-}
-
-.text-lg {
-  font-size: $font-size-lg;
-}
-
-.font-medium {
-  font-weight: $font-weight-medium;
-}
-
-.text-white {
-  color: $text-white;
-}
-
-.mb-48 {
-  margin-bottom: $spacing-48;
-}
-
-.bg-error {
-  background-color: $bg-error;
 }
 
 /* 动画 */

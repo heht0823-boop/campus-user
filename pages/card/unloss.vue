@@ -1,33 +1,35 @@
 <template>
-  <view class="unloss-page">
+  <view class="min-h-screen bg-page pb-120">
     <!-- 内容区域 -->
-    <view class="unloss-page__content">
+    <view class="p-32 px-24">
       <!-- 卡片信息 -->
-      <view class="unloss-page__card-info">
-        <text class="unloss-page__card-label">卡号</text>
-        <text class="unloss-page__card-value">{{
+      <view class="bg-white rounded-lg p-24 mb-32 shadow-sm">
+        <text class="text-sm text-secondary mb-8 block">卡号</text>
+        <text class="text-base text-primary font-medium">{{
           cardStore.cardInfo?.card_no || "加载中..."
         }}</text>
       </view>
 
       <!-- 认证信息 -->
-      <view class="unloss-page__form">
-        <text class="unloss-page__form-title">身份认证</text>
+      <view class="bg-white rounded-lg p-32 mb-32 shadow-sm">
+        <text class="text-base font-bold text-primary mb-32 block"
+          >身份认证</text
+        >
 
-        <view class="unloss-page__form-item">
-          <text class="unloss-page__form-label">校园卡卡号</text>
+        <view class="mb-24">
+          <text class="text-sm text-secondary mb-8 block">校园卡卡号</text>
           <input
-            class="unloss-page__form-input"
+            class="w-full p-16 border border-light rounded-md text-base text-primary h-80 line-height-48"
             v-model="form.cardNo"
             placeholder="请输入校园卡卡号"
             maxlength="20"
           />
         </view>
 
-        <view class="unloss-page__form-item">
-          <text class="unloss-page__form-label">学号</text>
+        <view class="mb-24">
+          <text class="text-sm text-secondary mb-8 block">学号</text>
           <input
-            class="unloss-page__form-input"
+            class="w-full p-16 border border-light rounded-md text-base text-primary h-80 line-height-48"
             v-model="form.studentId"
             placeholder="请输入学号"
             maxlength="20"
@@ -36,41 +38,48 @@
       </view>
 
       <!-- 注意事项 -->
-      <view class="unloss-page__notice">
-        <text class="unloss-page__notice-title">解挂注意事项</text>
-        <view class="unloss-page__notice-list">
-          <view class="unloss-page__notice-item">
-            <text class="unloss-page__notice-dot">•</text>
-            <text class="unloss-page__notice-text"
-              >解挂后卡片将恢复正常使用状态</text
-            >
+      <view class="bg-white rounded-lg p-32 mb-32 shadow-sm">
+        <text class="text-base font-bold text-primary mb-24 block"
+          >解挂注意事项</text
+        >
+        <view class="flex flex-col gap-16">
+          <view class="flex items-start">
+            <text class="text-secondary mr-12 text-base">•</text>
+            <text class="flex-1 text-sm text-secondary line-height">
+              解挂后卡片将恢复正常使用状态
+            </text>
           </view>
-          <view class="unloss-page__notice-item">
-            <text class="unloss-page__notice-dot">•</text>
-            <text class="unloss-page__notice-text"
-              >解挂操作需要身份验证，确保是卡片本人操作</text
-            >
+          <view class="flex items-start">
+            <text class="text-secondary mr-12 text-base">•</text>
+            <text class="flex-1 text-sm text-secondary line-height">
+              解挂操作需要身份验证，确保是卡片本人操作
+            </text>
           </view>
-          <view class="unloss-page__notice-item">
-            <text class="unloss-page__notice-dot">•</text>
-            <text class="unloss-page__notice-text"
-              >解挂后请妥善保管好您的校园卡</text
-            >
+          <view class="flex items-start">
+            <text class="text-secondary mr-12 text-base">•</text>
+            <text class="flex-1 text-sm text-secondary line-height">
+              解挂后请妥善保管好您的校园卡
+            </text>
           </view>
-          <view class="unloss-page__notice-item">
-            <text class="unloss-page__notice-dot">•</text>
-            <text class="unloss-page__notice-text"
-              >如有疑问，请联系校园卡服务中心：12345678</text
-            >
+          <view class="flex items-start">
+            <text class="text-secondary mr-12 text-base">•</text>
+            <text class="flex-1 text-sm text-secondary line-height">
+              如有疑问，请联系校园卡服务中心：12345678
+            </text>
           </view>
         </view>
       </view>
+    </view>
 
-      <!-- 确认按钮 -->
-      <view class="unloss-page__footer">
-        <view class="unloss-page__confirm-btn" @click="showConfirmDialog">
-          确认解挂
-        </view>
+    <!-- 确认按钮 -->
+    <view
+      class="fixed bottom-0 left-0 right-0 p-24 bg-white border-t border-light shadow-sm"
+    >
+      <view
+        class="w-full p-20 bg-primary text-white rounded-md text-base font-medium text-center transition"
+        @click="showConfirmDialog"
+      >
+        确认解挂
       </view>
     </view>
 
@@ -175,152 +184,74 @@ const handleClose = () => {
 <style lang="scss" scoped>
 @import "@/styles/variables.scss";
 
-.unloss-page {
+/* 页面个性化样式 */
+.min-h-screen {
   min-height: 100vh;
-  background-color: $bg-page;
+}
 
-  /* 内容区域 */
-  &__content {
-    padding: $spacing-32 $spacing-24;
-  }
+.pb-120 {
+  padding-bottom: 120rpx;
+}
 
-  /* 卡片信息 */
-  &__card-info {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-    margin-bottom: $spacing-32;
-    box-shadow: $shadow-sm;
-  }
+.w-full {
+  width: 100%;
+}
 
-  &__card-label {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-    margin-bottom: $spacing-8;
-    display: block;
-  }
+.h-80 {
+  height: 80rpx;
+}
 
-  &__card-value {
-    font-size: $font-size-base;
-    color: $text-primary;
-    font-weight: $font-weight-medium;
-  }
+.line-height-48 {
+  line-height: 48rpx;
+}
 
-  /* 表单 */
-  &__form {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-32;
-    margin-bottom: $spacing-32;
-    box-shadow: $shadow-sm;
-  }
+.mb-8 {
+  margin-bottom: $spacing-8;
+}
 
-  &__form-title {
-    font-size: $font-size-base;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-    margin-bottom: $spacing-32;
-    display: block;
-  }
+.mb-12 {
+  margin-bottom: $spacing-12;
+}
 
-  &__form-item {
-    margin-bottom: $spacing-24;
+.mb-16 {
+  margin-bottom: $spacing-16;
+}
 
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
+.mb-24 {
+  margin-bottom: $spacing-24;
+}
 
-  &__form-label {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-    margin-bottom: $spacing-8;
-    display: block;
-  }
+.mb-32 {
+  margin-bottom: $spacing-32;
+}
 
-  &__form-input {
-    width: 100%;
-    padding: $spacing-16;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    color: $text-primary;
-    height: 80rpx;
-    line-height: 48rpx;
-    box-sizing: border-box;
+.p-16 {
+  padding: $spacing-16;
+}
 
-    &:focus {
-      border-color: $primary;
-    }
-  }
+.p-20 {
+  padding: $spacing-20;
+}
 
-  /* 注意事项 */
-  &__notice {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-32;
-    margin-bottom: $spacing-32;
-    box-shadow: $shadow-sm;
-  }
+.mr-12 {
+  margin-right: $spacing-12;
+}
 
-  &__notice-title {
-    font-size: $font-size-base;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-    margin-bottom: $spacing-24;
-    display: block;
-  }
+.flex-1 {
+  flex: 1;
+}
 
-  &__notice-list {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-16;
-  }
+/* 输入框样式 */
+input:focus {
+  border-color: $primary;
+}
 
-  &__notice-item {
-    display: flex;
-    align-items: flex-start;
-  }
+/* 交互样式 */
+.transition {
+  transition: $transition-base;
+}
 
-  &__notice-dot {
-    color: $text-secondary;
-    margin-right: $spacing-12;
-    font-size: $font-size-base;
-  }
-
-  &__notice-text {
-    flex: 1;
-    font-size: $font-size-sm;
-    color: $text-secondary;
-    line-height: $line-height;
-  }
-
-  /* 底部按钮 */
-  &__footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: $spacing-24;
-    background-color: $bg-white;
-    border-top: $border-width solid $border-light;
-    box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
-  }
-
-  &__confirm-btn {
-    width: 100%;
-    padding: $spacing-20;
-    background-color: $primary;
-    color: $text-white;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    text-align: center;
-    transition: $transition-base;
-
-    &:active {
-      opacity: 0.8;
-    }
-  }
+.transition:active {
+  opacity: 0.8;
 }
 </style>

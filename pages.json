@@ -4,7 +4,7 @@
       "path": "pages/home/index",
       "style": {
         "navigationBarTitleText": "首页",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -12,7 +12,7 @@
       "path": "pages/education/index",
       "style": {
         "navigationBarTitleText": "教务中心",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -20,7 +20,7 @@
       "path": "pages/life/index",
       "style": {
         "navigationBarTitleText": "生活服务",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -28,7 +28,7 @@
       "path": "pages/mine/index",
       "style": {
         "navigationBarTitleText": "个人中心",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -36,7 +36,7 @@
       "path": "pages/message/index",
       "style": {
         "navigationBarTitleText": "消息中心",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -44,7 +44,7 @@
       "path": "pages/message/detail",
       "style": {
         "navigationBarTitleText": "消息详情",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -52,7 +52,7 @@
       "path": "pages/search/index",
       "style": {
         "navigationBarTitleText": "搜索中心",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -60,7 +60,7 @@
       "path": "pages/timetable/index",
       "style": {
         "navigationBarTitleText": "课表查询",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -68,7 +68,7 @@
       "path": "pages/timetable/publish",
       "style": {
         "navigationBarTitleText": "创建课表",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -76,7 +76,7 @@
       "path": "pages/score/index",
       "style": {
         "navigationBarTitleText": "查询成绩",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -84,7 +84,7 @@
       "path": "pages/lost/index",
       "style": {
         "navigationBarTitleText": "失物招领",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -92,7 +92,7 @@
       "path": "pages/lost/publish",
       "style": {
         "navigationBarTitleText": "发布失物",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -100,7 +100,7 @@
       "path": "pages/lost/detail",
       "style": {
         "navigationBarTitleText": "失物详情",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -108,7 +108,7 @@
       "path": "pages/errand/index",
       "style": {
         "navigationBarTitleText": "跑腿代办",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -116,7 +116,7 @@
       "path": "pages/errand/publish",
       "style": {
         "navigationBarTitleText": "创建代办",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -124,7 +124,7 @@
       "path": "pages/errand/detail",
       "style": {
         "navigationBarTitleText": "代办详情",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -132,7 +132,7 @@
       "path": "pages/secondhand/index",
       "style": {
         "navigationBarTitleText": "二手交易",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -140,7 +140,7 @@
       "path": "pages/secondhand/detail",
       "style": {
         "navigationBarTitleText": "二手详情",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -148,7 +148,7 @@
       "path": "pages/secondhand/publish",
       "style": {
         "navigationBarTitleText": "二手创建",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -156,7 +156,7 @@
       "path": "pages/card/index",
       "style": {
         "navigationBarTitleText": "校园卡",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -164,7 +164,7 @@
       "path": "pages/card/recharge",
       "style": {
         "navigationBarTitleText": "校园卡充值",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -172,7 +172,7 @@
       "path": "pages/card/record",
       "style": {
         "navigationBarTitleText": "交易记录",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -180,7 +180,7 @@
       "path": "pages/feedback/index",
       "style": {
         "navigationBarTitleText": "意见反馈",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -188,7 +188,7 @@
       "path": "pages/feedback/detail",
       "style": {
         "navigationBarTitleText": "反馈详情",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -196,7 +196,7 @@
       "path": "pages/feedback/publish",
       "style": {
         "navigationBarTitleText": "提交反馈",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -204,7 +204,7 @@
       "path": "pages/examPlan/index",
       "style": {
         "navigationBarTitleText": "考试安排",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -212,7 +212,7 @@
       "path": "pages/examPlan/detail",
       "style": {
         "navigationBarTitleText": "考试详情",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -220,7 +220,7 @@
       "path": "pages/educateNotice/index",
       "style": {
         "navigationBarTitleText": "教务公告",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -229,7 +229,7 @@
       "path": "pages/educateNotice/courseDetail",
       "style": {
         "navigationBarTitleText": "选课",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -237,7 +237,7 @@
       "path": "pages/educateNotice/evaluate",
       "style": {
         "navigationBarTitleText": "评教",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -245,7 +245,7 @@
       "path": "pages/otherFunction/queryScore",
       "style": {
         "navigationBarTitleText": "成绩一键查",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -253,7 +253,7 @@
       "path": "pages/otherFunction/courseHelp",
       "style": {
         "navigationBarTitleText": "选课助手",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -262,7 +262,7 @@
       "path": "pages/life/publish",
       "style": {
         "navigationBarTitleText": "发布物品",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -270,7 +270,7 @@
       "path": "pages/life/runConfirm",
       "style": {
         "navigationBarTitleText": "跑腿确认",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -278,7 +278,7 @@
       "path": "pages/life/goodsConfirm",
       "style": {
         "navigationBarTitleText": "物品确认",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -286,7 +286,7 @@
       "path": "pages/mine/identify",
       "style": {
         "navigationBarTitleText": "实名认证",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -294,7 +294,7 @@
       "path": "pages/mine/queryIdentify",
       "style": {
         "navigationBarTitleText": "查看实名",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -302,7 +302,7 @@
       "path": "pages/login/index",
       "style": {
         "navigationBarTitleText": "登录",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -310,7 +310,7 @@
       "path": "pages/mine/orders",
       "style": {
         "navigationBarTitleText": "我的订单",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -318,7 +318,7 @@
       "path": "pages/mine/orderDetail",
       "style": {
         "navigationBarTitleText": "订单详情",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -326,7 +326,7 @@
       "path": "pages/mine/help",
       "style": {
         "navigationBarTitleText": "帮助中心",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -334,7 +334,7 @@
       "path": "pages/mine/about",
       "style": {
         "navigationBarTitleText": "关于我们",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -342,7 +342,7 @@
       "path": "pages/card/qrcode",
       "style": {
         "navigationBarTitleText": "付款码",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -350,7 +350,7 @@
       "path": "pages/card/loss",
       "style": {
         "navigationBarTitleText": "挂失卡",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -358,7 +358,7 @@
       "path": "pages/educateNotice/detail",
       "style": {
         "navigationBarTitleText": "公告详情",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -366,7 +366,7 @@
       "path": "pages/mine/profile",
       "style": {
         "navigationBarTitleText": "个人资料",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -374,7 +374,7 @@
       "path": "pages/mine/comments",
       "style": {
         "navigationBarTitleText": "我的评论",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -382,7 +382,7 @@
       "path": "pages/education/class",
       "style": {
         "navigationBarTitleText": "班级主页",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -390,7 +390,7 @@
       "path": "pages/mine/favorites",
       "style": {
         "navigationBarTitleText": "我的收藏",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -398,7 +398,7 @@
       "path": "pages/card/unloss",
       "style": {
         "navigationBarTitleText": "解除挂失",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     },
@@ -406,21 +406,21 @@
       "path": "pages/mine/notificationSettings",
       "style": {
         "navigationBarTitleText": "消息通知设置",
-        "navigationBarBackgroundColor": "#4a90e2",
+        "navigationBarBackgroundColor": "#a5cdfb",
         "navigationBarTextStyle": "white"
       }
     }
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#4a90e2",
+    "navigationBarBackgroundColor": "#a5cdfb",
     "navigationBarTitleText": "校园一站式服务",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#f5f5f5"
   },
   "tabBar": {
     "color": "#666",
-    "selectedColor": "#4a90e2",
+    "selectedColor": "#a5cdfb",
     "borderStyle": "white",
     "backgroundColor": "#ffffff",
     "list": [
