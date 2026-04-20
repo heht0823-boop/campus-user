@@ -1,12 +1,15 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { wxLogin, refreshToken } from "@/apis/auth";
+import { useUserStore } from "@/store/user";
 
 /**
  * 认证相关状态管理
  * 使用Pinia组合式API写法
  */
 export const useAuthStore = defineStore("auth", () => {
+  // 引入用户状态管理
+  const userStore = useUserStore();
   // 状态
   const token = ref("");
   const userInfo = ref(null);
@@ -27,8 +30,8 @@ export const useAuthStore = defineStore("auth", () => {
       userInfo.value = res.userInfo;
       // 存储到本地
       uni.setStorageSync("token", res.token);
-      return res;
     } catch (err) {
+      console.error("登录失败:", err);
       error.value = err.message || "登录失败";
       throw err;
     } finally {
@@ -63,6 +66,8 @@ export const useAuthStore = defineStore("auth", () => {
   const logout = () => {
     token.value = "";
     userInfo.value = null;
+    // 清理用户状态
+    userStore.clearUserData();
     uni.removeStorageSync("token");
   };
 

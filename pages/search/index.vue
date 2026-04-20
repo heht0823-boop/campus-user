@@ -1,7 +1,17 @@
 <template>
   <view class="min-h-screen bg-page">
     <view class="flex bg-white p-32 border-b border-light">
-      <view class="flex flex-1 bg-gray rounded-lg p-20 ml-20">
+      <!-- AI搜索按钮 -->
+      <view
+        class="ai-search-btn rounded-full flex items-center justify-center px-32 py-20 mr-20"
+        :class="{ 'ai-search-btn--active': isAiSearchActive }"
+        @click="toggleAiSearch"
+      >
+        <text class="text-sm" :class="{ 'text-white': isAiSearchActive }"
+          >AI搜索</text
+        >
+      </view>
+      <view class="flex flex-1 bg-gray rounded-lg p-20">
         <image src="/static/icons/search.png" class="icon-size mr-16"></image>
         <input
           class="flex-1"
@@ -10,16 +20,6 @@
           @confirm="onSearch"
           confirm-type="search"
         />
-      </view>
-      <!-- AI搜索按钮 -->
-      <view
-        class="ai-search-btn ml-20 rounded-full flex items-center justify-center px-32 py-20"
-        :class="{ 'ai-search-btn--active': isAiSearchActive }"
-        @click="toggleAiSearch"
-      >
-        <text class="text-sm" :class="{ 'text-white': isAiSearchActive }"
-          >AI搜索</text
-        >
       </view>
     </view>
 
@@ -254,6 +254,7 @@ import { ref, computed, onMounted } from "vue";
 import empty from "@/components/empty.vue";
 import confirmDialog from "@/components/confirmDialog.vue";
 import { useSearchStore } from "@/store/search";
+import { useAuthStore } from "@/store/auth";
 
 const keyword = ref("");
 const historyList = ref([]);
@@ -266,6 +267,9 @@ const isAiSearchActive = ref(false);
 const isAiSearching = ref(false);
 const isAiLoading = ref(false);
 const aiSearchResult = ref({});
+
+// 认证状态
+const authStore = useAuthStore();
 
 // 确认提示框
 const confirmDialogData = ref({
@@ -370,6 +374,16 @@ const toggleAiSearch = () => {
 
 // 调用AI搜索API
 const callAiSearch = async (input) => {
+  // 检查是否登录
+  if (!authStore.isLoggedIn) {
+    uni.showToast({
+      title: "请先登录",
+      icon: "none",
+    });
+    uni.navigateTo({ url: "/pages/login/index" });
+    return;
+  }
+
   isAiLoading.value = true;
   isAiSearching.value = true;
   aiSearchResult.value = {};
@@ -378,9 +392,10 @@ const callAiSearch = async (input) => {
     const response = await uni.request({
       url: "http://localhost:3000/api/llm/chat",
       method: "POST",
-      data: { input },
+      data: { input: input },
       header: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${authStore.token}`,
       },
     });
 
@@ -395,6 +410,13 @@ const callAiSearch = async (input) => {
           isAiSearching.value = false;
         }, 1000);
       }
+    } else if (response.statusCode === 401) {
+      // 未授权，需要重新登录
+      uni.showToast({
+        title: "登录已过期，请重新登录",
+        icon: "none",
+      });
+      uni.navigateTo({ url: "/pages/login/index" });
     } else {
       throw new Error("AI搜索失败");
     }
@@ -533,6 +555,8 @@ const goToSecondhand = (id) => {
   background-color: $bg-gray;
   color: $text-secondary;
   transition: $transition-base;
+  min-width: 120rpx;
+  text-align: center;
 
   &--active {
     background-color: $primary;

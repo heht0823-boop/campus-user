@@ -1,96 +1,76 @@
 <template>
-  <view class="mine-identify-page">
+  <view class="mine-identify-page bg-page min-h-screen">
     <!-- 顶部图标与标题 -->
-    <view class="mine-identify-page__header-card">
+    <view class="flex-col-center py-60 px-32 pb-16">
       <image
         src="/static/icons/实名认证.png"
-        class="mine-identify-page__shield-icon"
+        class="w-120 h-120 bg-primary rounded-full p-16"
       ></image>
-      <view class="mine-identify-page__text-title">学生身份验证</view>
-      <view class="mine-identify-page__text-tip">
+      <view class="text-xl font-bold text-primary mt-20">学生身份验证</view>
+      <view class="text-xs text-tip mt-12">
         请填写您的真实学籍信息，验证成功后即可解锁校园专属服务。
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view
-      v-if="userStore.isLoading"
-      class="mine-identify-page__loading-container"
-    >
+    <view v-if="userStore.isLoading" class="flex-center h-400 text-tip">
       <text>加载中...</text>
     </view>
 
     <view v-else>
       <!-- 表单卡片 -->
-      <view class="mine-identify-page__card">
+      <view class="bg-white rounded-lg p-24 m-20 mx-24 shadow-sm">
         <input
-          class="mine-identify-page__input"
+          class="input"
           v-model="form.studentId"
           placeholder="请输入学号"
         />
 
         <input
-          class="mine-identify-page__input mine-identify-page__input--mt-20"
+          class="input mt-20"
           v-model="form.realName"
           placeholder="请输入真实姓名"
         />
 
         <!-- 院系选择 -->
-        <view
-          class="mine-identify-page__input mine-identify-page__input--flex-between"
-          @click="openDeptPicker"
-        >
+        <view class="input flex-between" @click="openDeptPicker">
           <text
-            :class="
-              form.dept
-                ? 'mine-identify-page__text-content'
-                : 'mine-identify-page__text-tip'
-            "
+            :class="form.dept ? 'text-base text-primary' : 'text-xs text-tip'"
           >
             {{ form.dept || "请选择所属院系" }}
           </text>
           <image
             src="/static/icons/arrow-down.png"
-            class="mine-identify-page__icon-arrow"
+            class="icon-arrow opacity-60 mt-4 ml-8"
           ></image>
         </view>
 
         <!-- 专业选择 -->
-        <view
-          class="mine-identify-page__input mine-identify-page__input--flex-between mine-identify-page__input--mt-20"
-          @click="openMajorPicker"
-        >
+        <view class="input flex-between mt-20" @click="openMajorPicker">
           <text
-            :class="
-              form.major
-                ? 'mine-identify-page__text-content'
-                : 'mine-identify-page__text-tip'
-            "
+            :class="form.major ? 'text-base text-primary' : 'text-xs text-tip'"
           >
             {{ form.major || "请选择所学专业" }}
           </text>
           <image
             src="/static/icons/arrow-down.png"
-            class="mine-identify-page__icon-arrow"
+            class="icon-arrow opacity-60 mt-4 ml-8"
           ></image>
         </view>
       </view>
 
       <!-- 提示文本 -->
-      <view class="mine-identify-page__info-tip mine-identify-page__text-tip">
-        <image
-          src="/static/icons/info.png"
-          class="mine-identify-page__info-icon"
-        ></image>
-        <text class="mine-identify-page__info-text">
+      <view class="flex items-start text-tip m-20 mx-24">
+        <image src="/static/icons/info.png" class="w-32 h-32 mt-4"></image>
+        <text class="flex-1 ml-12">
           您的信息将仅用于校内身份校验，我们严格遵守《隐私保护政策》保护您的个人隐私安全。
         </text>
       </view>
 
       <!-- 底部按钮 -->
-      <view class="mine-identify-page__footer-btn">
+      <view class="fixed bottom-80 left-24 right-24">
         <button
-          class="mine-identify-page__btn"
+          class="btn btn-primary btn-lg w-full"
           @click="handleSubmit"
           :disabled="userStore.isLoading"
         >
@@ -99,7 +79,7 @@
       </view>
 
       <!-- 底部版权文字 -->
-      <view class="mine-identify-page__copyright mine-identify-page__text-tip">
+      <view class="text-center text-xs text-tip mb-32">
         JINJIANG COLLEGE ECOSYSTEM
       </view>
     </view>
@@ -207,133 +187,31 @@ onMounted(async () => {
 @import "@/styles/variables.scss";
 
 .mine-identify-page {
-  min-height: 100vh;
-  background-color: $bg-page;
+  /* 保留页面容器样式，其他样式已使用全局工具类 */
+}
 
-  &__header-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 60rpx $spacing-32 $spacing-16;
-  }
+/* 自定义样式 */
+.h-400 {
+  height: 400rpx;
+}
 
-  &__shield-icon {
-    width: 120rpx;
-    height: 120rpx;
-    background: $primary;
-    border-radius: $border-radius-full;
-    padding: $spacing-16;
-  }
+.w-120 {
+  width: 120rpx;
+}
 
-  &__text-title {
-    font-size: $font-size-xl;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-    margin-top: $spacing-20;
-  }
+.h-120 {
+  height: 120rpx;
+}
 
-  &__text-tip {
-    font-size: $font-size-xs;
-    color: $text-placeholder;
-    margin-top: $spacing-12;
-  }
+.w-32 {
+  width: 32rpx;
+}
 
-  &__loading-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 400rpx;
-    color: $text-placeholder;
-  }
+.h-32 {
+  height: 32rpx;
+}
 
-  &__card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-    margin: $spacing-20 $spacing-24;
-    box-shadow: $shadow-sm;
-  }
-
-  &__input {
-    width: 100%;
-    padding: $spacing-16;
-    border: $border-width solid $border-light;
-    border-radius: $border-radius-md;
-    font-size: $font-size-base;
-    color: $text-primary;
-    background-color: $bg-light;
-
-    &--mt-20 {
-      margin-top: $spacing-20;
-    }
-
-    &--flex-between {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  &__text-content {
-    font-size: $font-size-base;
-    color: $text-primary;
-  }
-
-  &__icon-arrow {
-    width: 24rpx;
-    height: 24rpx;
-    opacity: 0.6;
-  }
-
-  &__info-tip {
-    display: flex;
-    align-items: flex-start;
-    line-height: 1.5;
-    margin: $spacing-20 $spacing-24;
-  }
-
-  &__info-icon {
-    width: 32rpx;
-    height: 32rpx;
-    margin-top: 4rpx;
-  }
-
-  &__info-text {
-    flex: 1;
-    margin-left: $spacing-12;
-  }
-
-  &__footer-btn {
-    position: fixed;
-    bottom: 80rpx;
-    left: $spacing-24;
-    right: $spacing-24;
-  }
-
-  &__btn {
-    background-color: $primary;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-    color: $text-white;
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    text-align: center;
-    border: none;
-    transition: opacity $transition-base;
-
-    &:active {
-      opacity: 0.9;
-    }
-
-    &:disabled {
-      opacity: 0.6;
-    }
-  }
-
-  &__copyright {
-    text-align: center;
-    font-size: $font-size-xs;
-    margin-bottom: $spacing-32;
-  }
+.bottom-80 {
+  bottom: 80rpx;
 }
 </style>

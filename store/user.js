@@ -258,6 +258,22 @@ export const useUserStore = defineStore("user", () => {
     }
   };
 
+  /**
+   * 清除用户数据（退出登录时调用）
+   */
+  const clearUserData = () => {
+    profile.value = null;
+    comments.value = [];
+    identifyStatus.value = 0;
+    stats.value = null;
+    classInfo.value = null;
+    orders.value = [];
+    orderDetail.value = null;
+    collections.value = [];
+    isLoading.value = false;
+    error.value = null;
+  };
+
   return {
     profile,
     comments,
@@ -280,5 +296,6 @@ export const useUserStore = defineStore("user", () => {
     fetchOrders,
     fetchOrderDetail,
     fetchCollections,
+    clearUserData,
   };
 });
