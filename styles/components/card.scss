@@ -2,18 +2,19 @@
 
 /* 卡片组件样式 */
 .card {
-  background: $bg-white;
-  border-radius: $border-radius-lg;
+  background: $surface_container_lowest;
+  border-radius: $radius-xl;
   padding: $spacing-24;
   margin: $spacing-16;
   box-shadow: $shadow-sm;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  font-family: $font-family-body;
 
   &:hover {
     transform: translateY(-4rpx);
-    box-shadow: $shadow-md;
+    box-shadow: $shadow-ambient;
   }
 
   /* 卡片头部 */
@@ -23,7 +24,7 @@
     align-items: center;
     margin-bottom: $spacing-16;
     padding-bottom: $spacing-16;
-    border-bottom: $border-width solid $border-color;
+    /* 移除边框，使用背景色过渡 */
   }
 
   /* 卡片标题 */
@@ -32,6 +33,8 @@
     font-weight: $font-weight-bold;
     color: $text-title;
     margin: 0;
+    font-family: $font-family-display;
+    letter-spacing: -0.02em;
   }
 
   /* 卡片内容 */
@@ -45,7 +48,7 @@
     justify-content: space-between;
     align-items: center;
     padding-top: $spacing-16;
-    border-top: $border-width solid $border-color;
+    /* 移除边框，使用背景色过渡 */
   }
 
   /* 卡片尺寸 */
@@ -66,17 +69,43 @@
 
   /* 卡片样式变体 */
   &--bordered {
-    border: $border-width solid $border-color;
+    /* 不使用边框，使用幽灵边框 */
     box-shadow: none;
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: $border-width solid $outline_variant;
+      border-radius: $radius-xl;
+      pointer-events: none;
+    }
   }
 
   &--elevated {
-    box-shadow: $shadow-md;
+    box-shadow: $shadow-ambient;
   }
 
   &--flat {
     box-shadow: none;
-    border: $border-width solid $border-color;
+    /* 不使用边框，使用幽灵边框 */
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border: $border-width solid $outline_variant;
+      border-radius: $radius-xl;
+      pointer-events: none;
+    }
   }
 
   /* 卡片状态 */
@@ -106,7 +135,7 @@
       width: 40rpx;
       height: 40rpx;
       border: 3rpx solid $border-color;
-      border-top: 3rpx solid $main-color;
+      border-top: 3rpx solid $primary;
       border-radius: $border-radius-full;
       z-index: 1;
     }
@@ -136,7 +165,7 @@
   }
 
   &--shadow-lg {
-    box-shadow: $shadow-lg;
+    box-shadow: $shadow-ambient;
   }
 }
 
@@ -144,13 +173,10 @@
 .card-list {
   display: flex;
   flex-direction: column;
+  gap: $spacing-16;
 
   .card {
-    margin: 0 0 $spacing-16 0;
-  }
-
-  .card:last-child {
-    margin-bottom: 0;
+    margin: 0;
   }
 }
 
@@ -158,11 +184,12 @@
 .card-grid {
   display: flex;
   flex-wrap: wrap;
-  margin: 0 -#{$spacing-8};
+  gap: $spacing-16;
+  margin: 0;
 
   .card {
-    margin: $spacing-8;
-    flex: 1 1 calc(50% - #{$spacing-16});
+    margin: 0;
+    flex: 1 1 calc(50% - #{$spacing-8});
     min-width: 300rpx;
   }
 }

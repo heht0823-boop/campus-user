@@ -13,7 +13,7 @@
         全部
         <view
           v-if="activeTab === 0"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-1-2 transform -translate-x-1-2 w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -25,7 +25,7 @@
         失物招领
         <view
           v-if="activeTab === 1"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-1-2 transform -translate-x-1-2 w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -37,7 +37,7 @@
         校园跑腿
         <view
           v-if="activeTab === 2"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-1-2 transform -translate-x-1-2 w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
       <view
@@ -49,7 +49,7 @@
         二手交易
         <view
           v-if="activeTab === 3"
-          class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-4 bg-primary rounded-full"
+          class="absolute bottom-0 left-1-2 transform -translate-x-1-2 w-40 h-4 bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -182,11 +182,11 @@ onMounted(() => {
   min-width: 25%;
 }
 
-.left-1\/2 {
+.left-1-2 {
   left: 50%;
 }
 
-.-translate-x-1\/2 {
+.-translate-x-1-2 {
   transform: translateX(-50%);
 }
 

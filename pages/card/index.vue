@@ -30,7 +30,7 @@
           class="flex justify-between items-center p-24 px-32 bg-gradient-to-r from-primary to-accent-blue"
         >
           <text class="text-lg font-bold text-white">校园卡</text>
-          <text class="text-sm text-white bg-white/20 px-16 py-8 rounded-xl">{{
+          <text class="text-sm text-white bg-white-20 px-16 py-8 rounded-xl">{{
             cardStore.cardInfo?.status_text || "正常"
           }}</text>
         </view>
@@ -64,7 +64,7 @@
         <text class="text-lg font-bold text-primary mb-32 block">常用功能</text>
         <view class="flex flex-wrap gap-24">
           <view
-            class="flex-0 flex-1/3 flex flex-col items-center p-24 bg-page rounded-md transition"
+            class="flex-0 flex-1-third flex flex-col items-center p-24 bg-page rounded-md transition"
             @click="goRecord"
           >
             <view
@@ -79,7 +79,7 @@
             <text class="text-sm text-regular">交易记录</text>
           </view>
           <view
-            class="flex-0 flex-1/3 flex flex-col items-center p-24 bg-page rounded-md transition"
+            class="flex-0 flex-1-third flex flex-col items-center p-24 bg-page rounded-md transition"
             @click="goQRCode"
           >
             <view
@@ -94,7 +94,7 @@
             <text class="text-sm text-regular">付款码</text>
           </view>
           <view
-            class="flex-0 flex-1/3 flex flex-col items-center p-24 bg-page rounded-md transition"
+            class="flex-0 flex-1-third flex flex-col items-center p-24 bg-page rounded-md transition"
             @click="handleReportLoss"
           >
             <view
@@ -109,7 +109,7 @@
             <text class="text-sm text-regular">挂失卡</text>
           </view>
           <view
-            class="flex-0 flex-1/3 flex flex-col items-center p-24 bg-page rounded-md transition"
+            class="flex-0 flex-1-third flex flex-col items-center p-24 bg-page rounded-md transition"
             @click="goUnLoss"
           >
             <view
@@ -213,7 +213,7 @@
               <view class="flex items-center">
                 <view
                   class="w-56 h-56 rounded-xl bg-light flex items-center justify-center mr-16"
-                  :class="item.amount > 0 ? 'bg-primary/10' : ''"
+                  :class="item.amount > 0 ? 'bg-primary-10' : ''"
                 >
                   <image
                     :src="
@@ -305,7 +305,7 @@ onMounted(async () => {
   flex: 0 0 auto;
 }
 
-.flex-1\/3 {
+.flex-1-third {
   flex: 0 0 33.333%;
 }
 
@@ -369,11 +369,11 @@ onMounted(async () => {
   --tw-gradient-to: #{$accent-blue};
 }
 
-.bg-primary\/10 {
+.bg-primary-10 {
   background-color: rgba($primary, 0.1);
 }
 
-.bg-white\/20 {
+.bg-white-20 {
   background-color: rgba(255, 255, 255, 0.2);
 }
 

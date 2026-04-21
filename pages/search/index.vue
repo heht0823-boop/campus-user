@@ -375,7 +375,7 @@ const toggleAiSearch = () => {
 // 调用AI搜索API
 const callAiSearch = async (input) => {
   // 检查是否登录
-  if (!authStore.isLoggedIn) {
+  if (!authStore.token) {
     uni.showToast({
       title: "请先登录",
       icon: "none",
@@ -398,8 +398,8 @@ const callAiSearch = async (input) => {
         Authorization: `Bearer ${authStore.token}`,
       },
     });
-
-    if (response.statusCode === 200) {
+    console.log(response);
+    if (response.code === 200) {
       const result = response.data;
       aiSearchResult.value = result;
 

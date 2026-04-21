@@ -19,7 +19,7 @@
         <view class="h-px bg-light my-20"></view>
         <view class="flex flex-wrap -mx-8">
           <view
-            class="flex-1 flex-1/3 m-8 p-16 rounded-md bg-gray text-desc text-center text-base transition"
+            class="flex-1 flex-1-third m-8 p-16 rounded-md bg-gray text-desc text-center text-base transition"
             :class="{
               'bg-main text-white': selectMoney === item,
             }"
@@ -104,7 +104,7 @@ onMounted(async () => {
   min-height: 100vh;
 }
 
-.flex-1\/3 {
+.flex-1-third {
   flex: 1 1 33.333%;
 }
 

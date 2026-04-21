@@ -67,7 +67,7 @@
           >
             <image :src="img" class="w-full h-full"></image>
             <view
-              class="absolute top--10 right--10 w-36 h-36 bg-black/60 rounded-xl text-white text-center line-height-36 text-lg"
+              class="absolute top--10 right--10 w-36 h-36 bg-black-60 rounded-xl text-white text-center line-height-36 text-lg"
               @click="removeImage(index)"
               >×</view
             >
@@ -89,7 +89,7 @@
 
     <!-- 协议 -->
     <view
-      class="text-center line-height-1.5 px-24 text-xs text-placeholder mt-32"
+      class="text-center line-height-1-5 px-24 text-xs text-placeholder mt-32"
     >
       发布即代表您已阅读并同意《校园社区文明公约》，请确保信息真实有效。
     </view>
@@ -332,7 +332,7 @@ const handlePublish = async () => {
   text-align: center;
 }
 
-.line-height-1\.5 {
+.line-height-1-5 {
   line-height: 1.5;
 }
 
@@ -373,7 +373,7 @@ const handlePublish = async () => {
   height: 36rpx;
 }
 
-.bg-black\/60 {
+.bg-black-60 {
   background-color: rgba(0, 0, 0, 0.6);
 }
 

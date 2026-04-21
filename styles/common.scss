@@ -38,9 +38,10 @@ input {
 
 page {
   font-family: $font-family;
-  font-size: $font-size-base;
+  font-size: $font-size-base-rpx;
   color: $text-primary;
   background-color: $bg-page;
+  padding: 20rpx; /* 安全区域 */
 }
 
 /* ==============================
@@ -482,21 +483,31 @@ page {
   background-color: $bg-info;
 }
 
-/* 辅助色背景 */
-.bg-accent-blue {
-  background-color: $accent-blue;
+/* Surface 背景色 */
+.bg-surface {
+  background-color: $surface;
 }
 
-.bg-accent-pink {
-  background-color: $accent-pink;
+.bg-surface-container-low {
+  background-color: $surface_container_low;
 }
 
-.bg-accent-yellow {
-  background-color: $accent-yellow;
+.bg-surface-container-lowest {
+  background-color: $surface_container_lowest;
 }
 
-.bg-accent-green {
-  background-color: $accent-green;
+.bg-surface-container {
+  background-color: $surface_container;
+}
+
+.bg-surface-container-high {
+  background-color: $surface_container_high;
+}
+
+/* 玻璃态效果 */
+.bg-glass {
+  background-color: rgba(246, 246, 255, 0.8);
+  backdrop-filter: blur(20rpx);
 }
 
 /* ==============================
@@ -561,27 +572,39 @@ page {
 
 /* 文字大小 */
 .text-xs {
-  font-size: $font-size-xs;
+  font-size: $font-size-xs-rpx;
 }
 
 .text-sm {
-  font-size: $font-size-sm;
+  font-size: $font-size-sm-rpx;
 }
 
 .text-base {
-  font-size: $font-size-base;
+  font-size: $font-size-base-rpx;
 }
 
 .text-lg {
-  font-size: $font-size-lg;
+  font-size: $font-size-lg-rpx;
 }
 
 .text-xl {
-  font-size: $font-size-xl;
+  font-size: $font-size-xl-rpx;
 }
 
 .text-2xl {
-  font-size: $font-size-2xl;
+  font-size: $font-size-2xl-rpx;
+}
+
+.text-3xl {
+  font-size: $font-size-3xl-rpx;
+}
+
+.text-4xl {
+  font-size: $font-size-4xl-rpx;
+}
+
+.text-5xl {
+  font-size: $font-size-5xl-rpx;
 }
 
 /* 文字对齐 */

@@ -20,7 +20,7 @@
         <view class="flex items-center">
           <view
             class="w-56 h-56 rounded-xl bg-light flex items-center justify-center mr-16"
-            :class="item.type !== 0 ? 'bg-primary/10' : ''"
+            :class="item.type !== 0 ? 'bg-primary-10' : ''"
           >
             <image
               :src="
@@ -136,7 +136,7 @@ onMounted(async () => {
   padding: $spacing-64 0;
 }
 
-.bg-primary\/10 {
+.bg-primary-10 {
   background-color: rgba($primary, 0.1);
 }
 
