@@ -1,0 +1,191 @@
+{
+  "totalPages": 5,
+  "processedPages": 5,
+  "pages": {
+    "D:\\uniapp项目\\campus-server\\pages\\home\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "sticky",
+          "top-0",
+          "font-display",
+          "w-64",
+          "h-64",
+          "relative",
+          "absolute",
+          "top-0",
+          "right-0",
+          "w-24",
+          "h-24",
+          "h-200",
+          "absolute",
+          "bottom-0",
+          "left-0",
+          "right-0",
+          "-mx-8",
+          "font-display"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": []
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\login\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "mb-64",
+          "w-160",
+          "h-160",
+          "mb-64",
+          "w-40",
+          "h-40"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".w-160 {",
+          ".h-160 {",
+          ".mb-64 {",
+          ".w-40 {",
+          ".h-40 {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\search\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "border-b",
+          "{",
+          "'bg-primary",
+          "text-white':",
+          "isAiSearchActive,",
+          "'bg-gray",
+          "text-secondary':",
+          "!isAiSearchActive",
+          "}",
+          "w-32",
+          "h-32",
+          "h-full",
+          "border-3",
+          "border-t-primary",
+          "p-48",
+          "w-64",
+          "h-64",
+          "pb-20",
+          "border-b",
+          "pb-20",
+          "border-b",
+          "pb-20",
+          "border-b",
+          "pb-20",
+          "border-b",
+          "w-120",
+          "h-120",
+          "p-48",
+          "w-64",
+          "h-64"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".w-64 {",
+          ".h-64 {",
+          ".w-120 {",
+          ".h-120 {",
+          ".p-48 {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\message\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "border-b",
+          "border-base",
+          "sticky",
+          "top-0",
+          "w-60",
+          "h-60",
+          "w-60",
+          "h-160",
+          "p-30",
+          "relative",
+          "absolute",
+          "top-30",
+          "left-36",
+          "w-16",
+          "h-16",
+          "mb-10"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".w-60 {",
+          ".h-60 {",
+          ".h-160 {",
+          ".w-16 {",
+          ".h-16 {",
+          ".mb-10 {",
+          ".p-30 {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\message\\detail.vue": {
+      "template": {
+        "invalidClasses": [
+          "pb-40",
+          "h-400",
+          "opacity-80",
+          "items-center",
+          "{",
+          "'bg-primary/10",
+          "text-primary':",
+          "messageDetail.type",
+          "===",
+          "'notice',",
+          "'bg-info/10",
+          "text-info':",
+          "messageDetail.type",
+          "===",
+          "'system',",
+          "'bg-success/10",
+          "text-success':",
+          "messageDetail.type",
+          "===",
+          "'comment',",
+          "'bg-error/10",
+          "text-error':",
+          "messageDetail.type",
+          "===",
+          "'like'",
+          "}",
+          "{",
+          "'text-tip':",
+          "messageDetail.isRead",
+          "===",
+          "1,",
+          "'text-secondary':",
+          "messageDetail.isRead",
+          "!==",
+          "1",
+          "}",
+          "block",
+          "block",
+          "block",
+          "block"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".h-400 {",
+          ".opacity-80 {",
+          ".block {",
+          ".items-center {"
+        ]
+      }
+    }
+  }
+}

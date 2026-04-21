@@ -1,25 +1,23 @@
 <template>
-  <view class="errand-publish-page">
+  <view class="">
     <!-- 加载状态 -->
-    <view v-if="errandStore.isLoading" class="errand-publish-page__loading">
-      <text class="errand-publish-page__loading-text">{{
+    <view v-if="errandStore.isLoading" class="">
+      <text class="">{{
         isEditMode ? "保存中..." : "发布中..."
       }}</text>
     </view>
 
-    <view v-else class="errand-publish-page__content">
+    <view v-else class="">
       <view class="card">
         <!-- 服务类型 -->
-        <view class="errand-publish-page__form-item">
-          <text class="errand-publish-page__label">服务类型</text>
-          <view class="errand-publish-page__type-tabs">
+        <view class="">
+          <text class="">服务类型</text>
+          <view class="">
             <view
               v-for="(item, index) in types"
               :key="index"
-              class="errand-publish-page__type-tab"
-              :class="{
-                'errand-publish-page__type-tab--active': form.type === index,
-              }"
+              class=""
+              :class=""
               @click="form.type = index"
             >
               {{ item }}
@@ -28,8 +26,8 @@
         </view>
 
         <!-- 任务描述 -->
-        <view class="errand-publish-page__form-item">
-          <text class="errand-publish-page__label">任务描述</text>
+        <view class="">
+          <text class="">任务描述</text>
           <textarea
             class="textarea"
             v-model="form.content"
@@ -39,8 +37,8 @@
         </view>
 
         <!-- 服务地址 -->
-        <view class="errand-publish-page__form-item">
-          <text class="errand-publish-page__label">服务地址</text>
+        <view class="">
+          <text class="">服务地址</text>
           <input
             class="input input--small"
             v-model="form.address"
@@ -49,8 +47,8 @@
         </view>
 
         <!-- 酬金 -->
-        <view class="errand-publish-page__form-item">
-          <text class="errand-publish-page__label">酬金（元）</text>
+        <view class="">
+          <text class="">酬金（元）</text>
           <input
             class="input input--small"
             v-model="form.price"
@@ -61,7 +59,7 @@
       </view>
 
       <!-- 提交 -->
-      <view class="errand-publish-page__action">
+      <view class="">
         <view class="btn" @click="submit" :disabled="errandStore.isLoading">
           {{
             errandStore.isLoading
@@ -170,10 +168,10 @@ const submit = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.errand-publish-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding-bottom: 96rpx;
@@ -241,4 +239,5 @@ const submit = async () => {
     padding: $spacing-32;
   }
 }
+
 </style>

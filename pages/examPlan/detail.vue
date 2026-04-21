@@ -1,62 +1,62 @@
 <template>
-  <view class="exam-detail-page">
+  <view class="">
     <!-- 加载状态 -->
-    <view v-if="examStore.isLoading" class="exam-detail-page__loading">
-      <text class="exam-detail-page__loading-text">加载中...</text>
+    <view v-if="examStore.isLoading" class="">
+      <text class="">加载中...</text>
     </view>
 
-    <view v-else class="exam-detail-page__content">
-      <view class="exam-detail-page__card">
+    <view v-else class="">
+      <view class="">
         <!-- 课程名称 -->
-        <view class="exam-detail-page__course-header">
-          <text class="exam-detail-page__course-name">{{
+        <view class="">
+          <text class="">{{
             examStore.examDetail?.course_name || "加载中"
           }}</text>
-          <view class="exam-detail-page__exam-type">{{
+          <view class="">{{
             examStore.examDetail?.exam_type || "加载中"
           }}</view>
         </view>
 
         <!-- 详情列表 -->
-        <view class="exam-detail-page__info-list">
-          <view class="exam-detail-page__info-item">
-            <text class="exam-detail-page__info-label">考试时间</text>
-            <text class="exam-detail-page__info-value">{{
+        <view class="">
+          <view class="">
+            <text class="">考试时间</text>
+            <text class="">{{
               examStore.examDetail?.exam_time || "加载中"
             }}</text>
           </view>
-          <view class="exam-detail-page__info-item">
-            <text class="exam-detail-page__info-label">考试地点</text>
-            <text class="exam-detail-page__info-value">{{
+          <view class="">
+            <text class="">考试地点</text>
+            <text class="">{{
               examStore.examDetail?.exam_place || "加载中"
             }}</text>
           </view>
-          <view class="exam-detail-page__info-item">
-            <text class="exam-detail-page__info-label">监考老师</text>
-            <text class="exam-detail-page__info-value">{{
+          <view class="">
+            <text class="">监考老师</text>
+            <text class="">{{
               examStore.examDetail?.teacher || "加载中"
             }}</text>
           </view>
-          <view class="exam-detail-page__info-item">
-            <text class="exam-detail-page__info-label">考试时长</text>
-            <text class="exam-detail-page__info-value">{{
+          <view class="">
+            <text class="">考试时长</text>
+            <text class="">{{
               examStore.examDetail?.duration || "加载中"
             }}</text>
           </view>
         </view>
 
         <!-- 考试须知 -->
-        <view class="exam-detail-page__notice">
-          <text class="exam-detail-page__notice-title">考试须知</text>
-          <text class="exam-detail-page__notice-content">{{
+        <view class="">
+          <text class="">考试须知</text>
+          <text class="">{{
             examStore.examDetail?.exam_notice || "加载中"
           }}</text>
         </view>
       </view>
 
       <!-- 操作按钮 -->
-      <view class="exam-detail-page__action">
-        <view class="exam-detail-page__btn">查看考场分布图</view>
+      <view class="">
+        <view class="">查看考场分布图</view>
       </view>
     </view>
   </view>
@@ -78,10 +78,10 @@ onLoad((options) => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.exam-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
 
@@ -175,7 +175,6 @@ onLoad((options) => {
   &__notice-content {
     font-size: $font-size-sm;
     color: $text-tip;
-    line-height: $line-height;
     white-space: pre-line;
   }
 
@@ -199,4 +198,5 @@ onLoad((options) => {
     }
   }
 }
+
 </style>

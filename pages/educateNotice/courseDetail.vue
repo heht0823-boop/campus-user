@@ -1,44 +1,41 @@
 <template>
-  <view class="course-detail-page">
+  <view class="">
     <!-- 加载状态 -->
-    <view v-if="eduStore.isLoading" class="loading-wrap">
-      <text class="loading-text">加载中...</text>
+    <view v-if="eduStore.isLoading" class="">
+      <text class="">加载中...</text>
     </view>
 
     <view v-else-if="eduStore.courseDetail">
-      <view class="course-detail-page__card">
-        <view class="course-detail-page__title">{{
+      <view class="">
+        <view class="">{{
           eduStore.courseDetail.course_name
         }}</view>
-        <view class="course-detail-page__subtitle"
+        <view class=""
           >{{ eduStore.courseDetail.teacher }}｜{{
             eduStore.courseDetail.college
           }}</view
         >
       </view>
 
-      <view class="course-detail-page__card course-detail-page__card--info">
-        <view class="course-detail-page__info-item"
+      <view class="">
+        <view class=""
           >课程时间：{{ eduStore.courseDetail.course_time }}</view
         >
-        <view class="course-detail-page__info-item"
+        <view class=""
           >学分：{{ eduStore.courseDetail.credit }}</view
         >
-        <view class="course-detail-page__info-item"
+        <view class=""
           >地点：{{ eduStore.courseDetail.address }}</view
         >
-        <view class="course-detail-page__info-item"
+        <view class=""
           >容量：{{ eduStore.courseDetail.capacity }}人</view
         >
       </view>
 
-      <view class="course-detail-page__action">
+      <view class="">
         <view
-          class="course-detail-page__btn"
-          :class="{
-            'course-detail-page__btn--selected':
-              eduStore.courseDetail.is_selected,
-          }"
+          class=""
+          :class=""
           @click="handleSelectCourse"
         >
           {{ eduStore.courseDetail.is_selected ? "已选该课程" : "确认选课" }}
@@ -47,8 +44,8 @@
     </view>
 
     <!-- 错误状态 -->
-    <view v-else class="error-wrap">
-      <text class="error-text">课程信息加载失败</text>
+    <view v-else class="">
+      <text class="">课程信息加载失败</text>
     </view>
   </view>
 </template>
@@ -91,10 +88,10 @@ const handleSelectCourse = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.course-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-24;
@@ -108,7 +105,6 @@ const handleSelectCourse = async () => {
     margin-bottom: $spacing-20;
 
     &--info {
-      .course-detail-page__info-item {
         margin-bottom: $spacing-20;
 
         &:last-child {
@@ -160,7 +156,6 @@ const handleSelectCourse = async () => {
   }
 }
 
-.loading-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,19 +164,16 @@ const handleSelectCourse = async () => {
   opacity: 0.8;
 }
 
-.loading-text {
   font-size: $font-size-base;
 }
 
-.error-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 400rpx;
-  color: $text-error;
 }
 
-.error-text {
   font-size: $font-size-base;
 }
+
 </style>

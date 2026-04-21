@@ -1,12 +1,12 @@
 <template>
-  <view class="lost-publish-page">
+  <view class="">
     <!-- 顶部二级标签：捡到物品 / 丢失物品 -->
-    <view class="lost-publish-page__top-tabs">
+    <view class="">
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="lost-publish-page__top-tab"
-        :class="{ 'lost-publish-page__top-tab--active': activeType === index }"
+        class=""
+        :class=""
         @click="activeType = index"
       >
         {{ item }}
@@ -16,8 +16,8 @@
     <!-- 表单卡片 -->
     <view class="card">
       <!-- 物品名称 -->
-      <view class="lost-publish-page__form-item">
-        <text class="lost-publish-page__text-title">物品名称</text>
+      <view class="">
+        <text class="">物品名称</text>
         <input
           class="input input--small"
           v-model="form.title"
@@ -26,8 +26,8 @@
       </view>
 
       <!-- 丢失/捡到地点 -->
-      <view class="lost-publish-page__form-item">
-        <text class="lost-publish-page__text-title">事发地点</text>
+      <view class="">
+        <text class="">事发地点</text>
         <input
           class="input input--small"
           v-model="form.place"
@@ -36,8 +36,8 @@
       </view>
 
       <!-- 详情描述 -->
-      <view class="lost-publish-page__form-item">
-        <text class="lost-publish-page__text-title">物品描述</text>
+      <view class="">
+        <text class="">物品描述</text>
         <textarea
           class="textarea"
           v-model="form.desc"
@@ -47,17 +47,17 @@
       </view>
 
       <!-- 上传图片占位 -->
-      <view class="lost-publish-page__form-item">
-        <text class="lost-publish-page__text-title">上传图片（可选）</text>
-        <view class="lost-publish-page__flex">
+      <view class="">
+        <text class="">上传图片（可选）</text>
+        <view class="">
           <view
             v-for="(img, index) in form.imgList"
             :key="index"
-            class="lost-publish-page__image-item"
+            class=""
           >
-            <image :src="img" class="lost-publish-page__uploaded-img"></image>
+            <image :src="img" class=""></image>
             <view
-              class="lost-publish-page__delete-btn"
+              class=""
               @click="removeImage(index)"
               >×</view
             >
@@ -65,23 +65,23 @@
 
           <view
             v-if="form.imgList.length < 3"
-            class="lost-publish-page__upload-box"
+            class=""
             @click="chooseImage"
           >
             <image
               src="/static/icons/add.png"
-              class="lost-publish-page__icon-add"
+              class=""
             ></image>
           </view>
         </view>
-        <text class="lost-publish-page__text-tip"
+        <text class=""
           >支持实拍图，方便他人辨认</text
         >
       </view>
     </view>
 
     <!-- 提交按钮 -->
-    <view class="lost-publish-page__btn-container">
+    <view class="">
       <view class="btn" @click="submitPublish"> 立即发布 </view>
     </view>
   </view>
@@ -225,10 +225,10 @@ const submitPublish = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.lost-publish-page {
   min-height: 100vh;
   background-color: $bg-page;
 
@@ -356,4 +356,5 @@ const submitPublish = async () => {
     }
   }
 }
+
 </style>

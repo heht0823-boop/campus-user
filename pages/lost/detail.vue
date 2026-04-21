@@ -1,9 +1,9 @@
 <template>
-  <view class="lost-detail-page">
+  <view class="">
     <!-- 加载状态 -->
     <view
       v-if="lostFoundStore.isLoading"
-      class="lost-detail-page__loading-container"
+      class=""
     >
       <text>加载中...</text>
     </view>
@@ -11,72 +11,72 @@
     <!-- 内容区域 -->
     <view v-else>
       <!-- 物品信息 -->
-      <view class="lost-detail-page__card">
-        <view class="lost-detail-page__flex-between">
-          <text class="lost-detail-page__title">{{ detail.title }}</text>
-          <view class="lost-detail-page__header-actions">
-            <text class="lost-detail-page__tag">{{ detail.statusText }}</text>
-            <view class="lost-detail-page__more-btn" @click="showMoreMenu">
+      <view class="">
+        <view class="">
+          <text class="">{{ detail.title }}</text>
+          <view class="">
+            <text class="">{{ detail.statusText }}</text>
+            <view class="" @click="showMoreMenu">
               <image
                 src="/static/icons/more.png"
-                class="lost-detail-page__more-icon"
+                class=""
               ></image>
             </view>
           </view>
         </view>
         <!-- 互动按钮 -->
-        <view class="lost-detail-page__actions">
-          <view class="lost-detail-page__action-item" @click="handleLike">
+        <view class="">
+          <view class="" @click="handleLike">
             <image
               :src="
                 isLiked
                   ? '/static/icons/like-active.png'
                   : '/static/icons/like.png'
               "
-              class="lost-detail-page__action-icon"
+              class=""
             />
-            <text class="lost-detail-page__action-text">{{ likesCount }}</text>
+            <text class="">{{ likesCount }}</text>
           </view>
-          <view class="lost-detail-page__action-item" @click="handleCollect">
+          <view class="" @click="handleCollect">
             <image
               :src="
                 isCollected
                   ? '/static/icons/collect-active.png'
                   : '/static/icons/collect.png'
               "
-              class="lost-detail-page__action-icon"
+              class=""
             />
-            <text class="lost-detail-page__action-text">{{
+            <text class="">{{
               isCollected ? "已收藏" : "收藏"
             }}</text>
           </view>
         </view>
-        <view class="lost-detail-page__divider"></view>
-        <view class="lost-detail-page__info-container">
+        <view class=""></view>
+        <view class="">
           <view
-            class="lost-detail-page__flex-between lost-detail-page__info-item"
+            class=""
           >
-            <text class="lost-detail-page__desc">丢失/捡到时间</text>
-            <text class="lost-detail-page__content">{{ detail.time }}</text>
+            <text class="">丢失/捡到时间</text>
+            <text class="">{{ detail.time }}</text>
           </view>
           <view
-            class="lost-detail-page__flex-between lost-detail-page__info-item"
+            class=""
           >
-            <text class="lost-detail-page__desc">地点</text>
-            <text class="lost-detail-page__content">{{ detail.place }}</text>
+            <text class="">地点</text>
+            <text class="">{{ detail.place }}</text>
           </view>
           <view
-            class="lost-detail-page__flex-between lost-detail-page__info-item"
+            class=""
           >
-            <text class="lost-detail-page__desc">类型</text>
-            <text class="lost-detail-page__content">{{ detail.typeText }}</text>
+            <text class="">类型</text>
+            <text class="">{{ detail.typeText }}</text>
           </view>
           <view
-            class="lost-detail-page__flex-between lost-detail-page__info-item"
+            class=""
             v-if="detail.reward_price"
           >
-            <text class="lost-detail-page__desc">酬金</text>
-            <text class="lost-detail-page__main-text"
+            <text class="">酬金</text>
+            <text class=""
               >¥{{ detail.reward_price }}</text
             >
           </view>
@@ -84,25 +84,25 @@
       </view>
 
       <!-- 物品描述 -->
-      <view class="lost-detail-page__card">
-        <text class="lost-detail-page__section-title">物品描述</text>
-        <view class="lost-detail-page__divider"></view>
+      <view class="">
+        <text class="">物品描述</text>
+        <view class=""></view>
         <text
-          class="lost-detail-page__content lost-detail-page__desc-content"
+          class=""
           >{{ detail.desc_content }}</text
         >
       </view>
 
       <!-- 物品图片 -->
-      <view class="lost-detail-page__card" v-if="detail.images?.length > 0">
-        <text class="lost-detail-page__section-title">物品图片</text>
-        <view class="lost-detail-page__divider"></view>
-        <view class="lost-detail-page__image-list">
+      <view class="" v-if="detail.images?.length > 0">
+        <text class="">物品图片</text>
+        <view class=""></view>
+        <view class="">
           <image
             v-for="(img, index) in detail.images"
             :key="index"
             :src="img"
-            class="lost-detail-page__item-image"
+            class=""
             mode="aspectFill"
             @click="previewImage(index)"
           ></image>
@@ -110,22 +110,22 @@
       </view>
 
       <!-- 联系人信息 -->
-      <view class="lost-detail-page__card">
-        <text class="lost-detail-page__section-title">联系人信息</text>
-        <view class="lost-detail-page__divider"></view>
+      <view class="">
+        <text class="">联系人信息</text>
+        <view class=""></view>
         <view
-          class="lost-detail-page__flex lost-detail-page__contact-container"
+          class=""
         >
           <image
             :src="detail.User?.avatar || '/static/icons/avatar.png'"
-            class="lost-detail-page__user-avatar"
+            class=""
           ></image>
-          <view class="lost-detail-page__contact-info">
-            <text class="lost-detail-page__content">{{
+          <view class="">
+            <text class="">{{
               detail.User?.nickname || "匿名用户"
             }}</text>
             <view
-              class="lost-detail-page__desc lost-detail-page__contact-item"
+              class=""
               >{{
                 detail.contact
                   ? "联系方式：" + detail.contact
@@ -133,7 +133,7 @@
               }}</view
             >
             <view
-              class="lost-detail-page__desc lost-detail-page__contact-item"
+              class=""
               v-if="detail.contact_type"
             >
               联系类型：{{
@@ -149,7 +149,7 @@
       </view>
 
       <!-- 评论组件 -->
-      <view class="lost-detail-page__card">
+      <view class="">
         <comment-list
           :resource-id="detail.id"
           :resource-type="'lost'"
@@ -159,58 +159,58 @@
       </view>
 
       <!-- 底部操作按钮 -->
-      <view class="lost-detail-page__btn-container">
-        <view class="lost-detail-page__btn" @click="contactOwner"
+      <view class="">
+        <view class="" @click="contactOwner"
           >联系发布者</view
         >
       </view>
 
       <!-- 更多菜单 -->
-      <view class="lost-detail-page__more-menu" v-if="moreMenuVisible">
-        <view class="lost-detail-page__more-menu-content">
-          <view class="lost-detail-page__more-menu-item" @click="handleReport">
-            <text class="lost-detail-page__more-menu-text">举报</text>
+      <view class="" v-if="moreMenuVisible">
+        <view class="">
+          <view class="" @click="handleReport">
+            <text class="">举报</text>
           </view>
           <view
-            class="lost-detail-page__more-menu-item"
+            class=""
             @click="moreMenuVisible = false"
           >
-            <text class="lost-detail-page__more-menu-text">取消</text>
+            <text class="">取消</text>
           </view>
         </view>
       </view>
 
       <!-- 举报弹窗 -->
-      <view class="lost-detail-page__report-dialog" v-if="reportDialogVisible">
-        <view class="lost-detail-page__report-dialog-content">
-          <view class="lost-detail-page__report-dialog-header">
-            <text class="lost-detail-page__report-dialog-title"
+      <view class="" v-if="reportDialogVisible">
+        <view class="">
+          <view class="">
+            <text class=""
               >举报该信息</text
             >
             <text
-              class="lost-detail-page__report-dialog-close"
+              class=""
               @click="reportDialogVisible = false"
               >×</text
             >
           </view>
-          <view class="lost-detail-page__report-dialog-body">
-            <text class="lost-detail-page__report-dialog-label">举报原因</text>
+          <view class="">
+            <text class="">举报原因</text>
             <textarea
               v-model="reportReason"
-              class="lost-detail-page__report-dialog-textarea"
+              class=""
               placeholder="请输入举报原因..."
               maxlength="200"
             />
           </view>
-          <view class="lost-detail-page__report-dialog-footer">
+          <view class="">
             <view
-              class="lost-detail-page__report-dialog-btn lost-detail-page__report-dialog-btn--cancel"
+              class=""
               @click="reportDialogVisible = false"
             >
               取消
             </view>
             <view
-              class="lost-detail-page__report-dialog-btn lost-detail-page__report-dialog-btn--confirm"
+              class=""
               @click="submitReport"
             >
               提交举报
@@ -422,10 +422,10 @@ const submitReport = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.lost-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding-bottom: $spacing-40;
@@ -741,4 +741,5 @@ const submitReport = async () => {
     }
   }
 }
+
 </style>

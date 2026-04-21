@@ -1,42 +1,42 @@
 <template>
-  <view class="query-score-page">
+  <view class="">
     <!-- 加载状态 -->
     <view
       v-if="scoreStore.isLoading"
-      class="query-score-page__loading-container"
+      class=""
     >
       <text>加载中...</text>
     </view>
 
     <view v-else>
       <!-- 统计卡片 -->
-      <view class="query-score-page__card">
-        <view class="query-score-page__card-label">加权平均分</view>
-        <view class="query-score-page__score-value">{{
+      <view class="">
+        <view class="">加权平均分</view>
+        <view class="">{{
           scoreStore.scoreSummary?.avgScore || scoreStore.scoreSummary?.average || "0.0"
         }}</view>
-        <view class="query-score-page__course-count"
+        <view class=""
           >已修课程 {{ scoreStore.scoreSummary?.total || scoreStore.scoreSummary?.course_count || 0 }} 门</view
         >
       </view>
 
       <!-- 成绩列表 -->
-      <view class="query-score-page__score-list">
+      <view class="">
         <view
-          class="query-score-page__score-item"
+          class=""
           v-for="(item, index) in scoreStore.scoreList"
           :key="item.id || index"
         >
-          <view class="query-score-page__score-row">
-            <view class="query-score-page__score-info">
-              <view class="query-score-page__course-name">{{
+          <view class="">
+            <view class="">
+              <view class="">{{
                 item.course_name || item.name
               }}</view>
-              <view class="query-score-page__course-credit"
+              <view class=""
                 >{{ item.credit || 0 }} 学分</view
               >
             </view>
-            <view class="query-score-page__score-number">{{
+            <view class="">{{
               item.score || 0
             }}</view>
           </view>
@@ -67,10 +67,10 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import '@/styles/variables.scss';
 
-.query-score-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-24 $spacing-24 $spacing-16;
@@ -148,4 +148,5 @@ onMounted(async () => {
     color: $primary;
   }
 }
+
 </style>

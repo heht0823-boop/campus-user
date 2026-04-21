@@ -1,9 +1,9 @@
 <template>
-  <view class="secondhand-detail-page">
+  <view class="">
     <!-- 加载状态 -->
     <view
       v-if="secondhandStore.isLoading"
-      class="secondhand-detail-page__loading-container"
+      class=""
     >
       <text>加载中...</text>
     </view>
@@ -11,53 +11,53 @@
     <view v-else>
       <!-- 商品图片 -->
       <view
-        class="secondhand-detail-page__card secondhand-detail-page__card--no-padding"
+        class=""
       >
         <image
-          class="secondhand-detail-page__detail-banner"
+          class=""
           :src="info.cover"
           mode="aspectFill"
         ></image>
       </view>
 
       <!-- 商品信息 -->
-      <view class="secondhand-detail-page__card">
-        <view class="secondhand-detail-page__header">
-          <view class="secondhand-detail-page__header-info">
-            <text class="secondhand-detail-page__price-text"
+      <view class="">
+        <view class="">
+          <view class="">
+            <text class=""
               >¥{{ info.price }}</text
             >
-            <text class="secondhand-detail-page__title-text">{{
+            <text class="">{{
               info.name
             }}</text>
-            <view class="secondhand-detail-page__desc-text"
+            <view class=""
               >{{ info.time }} · {{ info.statusText }}</view
             >
           </view>
-          <view class="secondhand-detail-page__more-btn" @click="showMoreMenu">
+          <view class="" @click="showMoreMenu">
             <image
               src="/static/icons/more.png"
-              class="secondhand-detail-page__more-icon"
+              class=""
             ></image>
           </view>
         </view>
         <!-- 互动按钮 -->
-        <view class="secondhand-detail-page__actions">
-          <view class="secondhand-detail-page__action-item" @click="handleLike">
+        <view class="">
+          <view class="" @click="handleLike">
             <image
               :src="
                 isLiked
                   ? '/static/icons/like-active.png'
                   : '/static/icons/like.png'
               "
-              class="secondhand-detail-page__action-icon"
+              class=""
             />
-            <text class="secondhand-detail-page__action-text">{{
+            <text class="">{{
               likesCount
             }}</text>
           </view>
           <view
-            class="secondhand-detail-page__action-item"
+            class=""
             @click="handleCollect"
           >
             <image
@@ -66,9 +66,9 @@
                   ? '/static/icons/collect-active.png'
                   : '/static/icons/collect.png'
               "
-              class="secondhand-detail-page__action-icon"
+              class=""
             />
-            <text class="secondhand-detail-page__action-text">{{
+            <text class="">{{
               isCollected ? "已收藏" : "收藏"
             }}</text>
           </view>
@@ -76,28 +76,28 @@
       </view>
 
       <!-- 商品描述 -->
-      <view class="secondhand-detail-page__card">
-        <text class="secondhand-detail-page__section-title">商品描述</text>
-        <view class="secondhand-detail-page__divider"></view>
-        <text class="secondhand-detail-page__content-text">{{
+      <view class="">
+        <text class="">商品描述</text>
+        <view class=""></view>
+        <text class="">{{
           info.desc_content
         }}</text>
       </view>
 
       <!-- 卖家信息 -->
-      <view class="secondhand-detail-page__card">
-        <text class="secondhand-detail-page__section-title">卖家信息</text>
-        <view class="secondhand-detail-page__divider"></view>
-        <view class="secondhand-detail-page__user-row">
+      <view class="">
+        <text class="">卖家信息</text>
+        <view class=""></view>
+        <view class="">
           <image
             :src="info.User?.avatar || '/static/avatar/default.png'"
-            class="secondhand-detail-page__user-avatar"
+            class=""
           ></image>
-          <view class="secondhand-detail-page__user-info">
-            <text class="secondhand-detail-page__content-text">{{
+          <view class="">
+            <text class="">{{
               info.User?.nickname || "匿名用户"
             }}</text>
-            <view class="secondhand-detail-page__user-status"
+            <view class=""
               >实名认证用户</view
             >
           </view>
@@ -105,7 +105,7 @@
       </view>
 
       <!-- 评论组件 -->
-      <view class="secondhand-detail-page__card">
+      <view class="">
         <comment-list
           :resource-id="info.id"
           :resource-type="'secondhand'"
@@ -115,16 +115,16 @@
       </view>
 
       <!-- 底部按钮 -->
-      <view class="secondhand-detail-page__btn-wrap">
+      <view class="">
         <view
-          class="secondhand-detail-page__btn"
+          class=""
           v-if="info.status === 'on_sale'"
           @click="contact"
         >
           立即联系
         </view>
         <view
-          class="secondhand-detail-page__btn secondhand-detail-page__btn--disabled"
+          class=""
           v-else
         >
           已售出
@@ -132,59 +132,59 @@
       </view>
 
       <!-- 更多菜单 -->
-      <view class="secondhand-detail-page__more-menu" v-if="moreMenuVisible">
-        <view class="secondhand-detail-page__more-menu-content">
+      <view class="" v-if="moreMenuVisible">
+        <view class="">
           <view
-            class="secondhand-detail-page__more-menu-item"
+            class=""
             @click="handleReport"
           >
-            <text class="secondhand-detail-page__more-menu-text">举报</text>
+            <text class="">举报</text>
           </view>
           <view
-            class="secondhand-detail-page__more-menu-item"
+            class=""
             @click="moreMenuVisible = false"
           >
-            <text class="secondhand-detail-page__more-menu-text">取消</text>
+            <text class="">取消</text>
           </view>
         </view>
       </view>
 
       <!-- 举报弹窗 -->
       <view
-        class="secondhand-detail-page__report-dialog"
+        class=""
         v-if="reportDialogVisible"
       >
-        <view class="secondhand-detail-page__report-dialog-content">
-          <view class="secondhand-detail-page__report-dialog-header">
-            <text class="secondhand-detail-page__report-dialog-title"
+        <view class="">
+          <view class="">
+            <text class=""
               >举报该信息</text
             >
             <text
-              class="secondhand-detail-page__report-dialog-close"
+              class=""
               @click="reportDialogVisible = false"
               >×</text
             >
           </view>
-          <view class="secondhand-detail-page__report-dialog-body">
-            <text class="secondhand-detail-page__report-dialog-label"
+          <view class="">
+            <text class=""
               >举报原因</text
             >
             <textarea
               v-model="reportReason"
-              class="secondhand-detail-page__report-dialog-textarea"
+              class=""
               placeholder="请输入举报原因..."
               maxlength="200"
             />
           </view>
-          <view class="secondhand-detail-page__report-dialog-footer">
+          <view class="">
             <view
-              class="secondhand-detail-page__report-dialog-btn secondhand-detail-page__report-dialog-btn--cancel"
+              class=""
               @click="reportDialogVisible = false"
             >
               取消
             </view>
             <view
-              class="secondhand-detail-page__report-dialog-btn secondhand-detail-page__report-dialog-btn--confirm"
+              class=""
               @click="submitReport"
             >
               提交举报
@@ -379,10 +379,10 @@ const submitReport = async () => {
 };
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.secondhand-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
 
@@ -680,4 +680,5 @@ const submitReport = async () => {
     }
   }
 }
+
 </style>

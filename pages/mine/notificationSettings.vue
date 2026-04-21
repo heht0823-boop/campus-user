@@ -1,33 +1,33 @@
 <template>
-  <view class="notification-settings-page">
+  <view class="">
     <!-- 保存操作栏 -->
-    <view class="notification-settings-page__action-bar">
+    <view class="">
       <view
-        class="notification-settings-page__header-right"
+        class=""
         @click="saveSettings"
       >
-        <text class="notification-settings-page__save">保存</text>
+        <text class="">保存</text>
       </view>
     </view>
 
     <!-- 内容区域 -->
-    <view class="notification-settings-page__content">
-      <view v-if="isLoading" class="notification-settings-page__loading">
+    <view class="">
+      <view v-if="isLoading" class="">
         <text>加载中...</text>
       </view>
 
-      <view v-else class="notification-settings-page__settings">
+      <view v-else class="">
         <!-- 评论通知 -->
-        <view class="notification-settings-page__setting-item">
-          <view class="notification-settings-page__setting-info">
-            <text class="notification-settings-page__setting-title"
+        <view class="">
+          <view class="">
+            <text class=""
               >评论通知</text
             >
-            <text class="notification-settings-page__setting-desc"
+            <text class=""
               >当有新评论时通知我</text
             >
           </view>
-          <view class="notification-settings-page__setting-switch">
+          <view class="">
             <switch
               :checked="settings.comment"
               active-color="$primary"
@@ -42,16 +42,16 @@
         </view>
 
         <!-- 点赞通知 -->
-        <view class="notification-settings-page__setting-item">
-          <view class="notification-settings-page__setting-info">
-            <text class="notification-settings-page__setting-title"
+        <view class="">
+          <view class="">
+            <text class=""
               >点赞通知</text
             >
-            <text class="notification-settings-page__setting-desc"
+            <text class=""
               >当有新点赞时通知我</text
             >
           </view>
-          <view class="notification-settings-page__setting-switch">
+          <view class="">
             <switch
               :checked="settings.like"
               active-color="$primary"
@@ -66,16 +66,16 @@
         </view>
 
         <!-- 跑腿通知 -->
-        <view class="notification-settings-page__setting-item">
-          <view class="notification-settings-page__setting-info">
-            <text class="notification-settings-page__setting-title"
+        <view class="">
+          <view class="">
+            <text class=""
               >跑腿通知</text
             >
-            <text class="notification-settings-page__setting-desc"
+            <text class=""
               >当跑腿订单状态变化时通知我</text
             >
           </view>
-          <view class="notification-settings-page__setting-switch">
+          <view class="">
             <switch
               :checked="settings.errand"
               active-color="$primary"
@@ -90,16 +90,16 @@
         </view>
 
         <!-- 二手交易通知 -->
-        <view class="notification-settings-page__setting-item">
-          <view class="notification-settings-page__setting-info">
-            <text class="notification-settings-page__setting-title"
+        <view class="">
+          <view class="">
+            <text class=""
               >二手交易通知</text
             >
-            <text class="notification-settings-page__setting-desc"
+            <text class=""
               >当二手交易有新消息时通知我</text
             >
           </view>
-          <view class="notification-settings-page__setting-switch">
+          <view class="">
             <switch
               :checked="settings.secondhand"
               active-color="$primary"
@@ -114,16 +114,16 @@
         </view>
 
         <!-- 系统通知 -->
-        <view class="notification-settings-page__setting-item">
-          <view class="notification-settings-page__setting-info">
-            <text class="notification-settings-page__setting-title"
+        <view class="">
+          <view class="">
+            <text class=""
               >系统通知</text
             >
-            <text class="notification-settings-page__setting-desc"
+            <text class=""
               >接收系统重要通知</text
             >
           </view>
-          <view class="notification-settings-page__setting-switch">
+          <view class="">
             <switch
               :checked="settings.system"
               active-color="$primary"
@@ -201,10 +201,10 @@ const saveSettings = async () => {
 const { isLoading } = messageStore;
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.notification-settings-page {
   min-height: 100vh;
   background-color: $bg-page;
 
@@ -285,4 +285,5 @@ const { isLoading } = messageStore;
     align-items: center;
   }
 }
+
 </style>

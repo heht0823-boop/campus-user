@@ -1,10 +1,10 @@
 <template>
-  <view class="min-h-screen bg-page pb-120">
+  <view class="bg-page">
     <!-- 内容区域 -->
     <view class="p-32 px-24">
       <!-- 卡片信息 -->
       <view class="bg-white rounded-lg p-24 mb-32 shadow-sm">
-        <text class="text-sm text-secondary mb-8 block">卡号</text>
+        <text class="text-sm text-secondary mb-8">卡号</text>
         <text class="text-base text-primary font-medium">{{
           cardStore.cardInfo?.card_no || "加载中..."
         }}</text>
@@ -12,14 +12,12 @@
 
       <!-- 认证信息 -->
       <view class="bg-white rounded-lg p-32 mb-32 shadow-sm">
-        <text class="text-base font-bold text-primary mb-32 block"
-          >身份认证</text
-        >
+        <text class="text-base font-bold text-primary mb-32">身份认证</text>
 
         <view class="mb-24">
-          <text class="text-sm text-secondary mb-8 block">手机号码</text>
+          <text class="text-sm text-secondary mb-8">手机号码</text>
           <input
-            class="w-full p-16 border border-light rounded-md text-base text-primary h-80 line-height-48"
+            class="w-full p-16 border rounded-md text-base text-primary"
             v-model="form.phone"
             placeholder="请输入绑定的手机号码"
             type="number"
@@ -28,9 +26,9 @@
         </view>
 
         <view class="mb-24">
-          <text class="text-sm text-secondary mb-8 block">密码</text>
+          <text class="text-sm text-secondary mb-8">密码</text>
           <input
-            class="w-full p-16 border border-light rounded-md text-base text-primary h-80 line-height-48"
+            class="w-full p-16 border rounded-md text-base text-primary"
             v-model="form.password"
             placeholder="请输入校园卡密码"
             type="password"
@@ -40,31 +38,30 @@
 
       <!-- 注意事项 -->
       <view class="bg-white rounded-lg p-32 mb-32 shadow-sm">
-        <text class="text-base font-bold text-primary mb-24 block"
-          >挂失注意事项</text
-        >
-        <view class="flex flex-col gap-16">
-          <view class="flex items-start">
+        <text class="text-base font-bold text-primary mb-24">挂失注意事项</text>
+
+        <view class="flex flex-col">
+          <view class="flex mb-16">
             <text class="text-secondary mr-12 text-base">•</text>
-            <text class="flex-1 text-sm text-secondary line-height">
+            <text class="flex-1 text-sm text-secondary">
               挂失后卡片将立即失效，无法进行任何消费操作
             </text>
           </view>
-          <view class="flex items-start">
+          <view class="flex mb-16">
             <text class="text-secondary mr-12 text-base">•</text>
-            <text class="flex-1 text-sm text-secondary line-height">
+            <text class="flex-1 text-sm text-secondary">
               挂失后如需恢复使用，请携带有效证件到校园卡服务中心办理
             </text>
           </view>
-          <view class="flex items-start">
+          <view class="flex mb-16">
             <text class="text-secondary mr-12 text-base">•</text>
-            <text class="flex-1 text-sm text-secondary line-height">
+            <text class="flex-1 text-sm text-secondary">
               挂失操作需要身份验证，确保是卡片本人操作
             </text>
           </view>
-          <view class="flex items-start">
+          <view class="flex">
             <text class="text-secondary mr-12 text-base">•</text>
-            <text class="flex-1 text-sm text-secondary line-height">
+            <text class="flex-1 text-sm text-secondary">
               如有疑问，请联系校园卡服务中心：12345678
             </text>
           </view>
@@ -73,11 +70,9 @@
     </view>
 
     <!-- 确认按钮 -->
-    <view
-      class="fixed bottom-0 left-0 right-0 p-24 bg-white border-t border-light shadow-sm"
-    >
+    <view class="p-24 bg-white shadow-sm">
       <view
-        class="w-full p-20 bg-primary text-white rounded-md text-base font-medium text-center transition"
+        class="w-full p-20 bg-primary text-white rounded-md text-base font-medium text-center"
         @click="showConfirmDialog"
       >
         确认挂失
@@ -179,15 +174,15 @@ const handleClose = () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
-.min-h-screen {
-  min-height: 100vh;
-}
+  min-height:{
+    100vh
+  };
 
-.pb-120 {
   padding-bottom: 120rpx;
 }
 
@@ -195,11 +190,9 @@ const handleClose = () => {
   width: 100%;
 }
 
-.h-80 {
   height: 80rpx;
 }
 
-.line-height-48 {
   line-height: 48rpx;
 }
 
@@ -245,11 +238,9 @@ input:focus {
 }
 
 /* 交互样式 */
-.transition {
   transition: $transition-base;
 }
 
-.transition:active {
   opacity: 0.8;
 }
 </style>

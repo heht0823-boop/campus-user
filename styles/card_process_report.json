@@ -1,0 +1,288 @@
+{
+  "totalPages": 6,
+  "processedPages": 6,
+  "pages": {
+    "D:\\uniapp项目\\campus-server\\pages\\card\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "sticky",
+          "top-0",
+          "w-64",
+          "h-64",
+          "sticky",
+          "top-100",
+          "relative",
+          "activeTab",
+          "===",
+          "index",
+          "?",
+          "'text-primary",
+          "font-medium'",
+          ":",
+          "''",
+          "w-40",
+          "h-6",
+          "absolute",
+          "bottom-0",
+          "py-120",
+          "bg-gray-600",
+          "block",
+          "bg-gray-100",
+          "bg-gray-100",
+          "bg-gray-100",
+          "bg-gray-100",
+          "px-40",
+          "block",
+          "bg-gray-100",
+          "bg-gray-100",
+          "bg-gray-100",
+          "block",
+          "bg-gray-100",
+          "items-center",
+          "item.amount",
+          ">",
+          "0",
+          "?",
+          "'bg-gray-100'",
+          ":",
+          "'bg-white'",
+          "w-32",
+          "h-32",
+          "min-w-120",
+          "{",
+          "'text-primary':",
+          "item.amount",
+          ">",
+          "0,",
+          "'text-error':",
+          "item.amount",
+          "<",
+          "0,",
+          "}",
+          "mt-48"
+        ]
+      },
+      "style": {
+        "invalidVariables": [
+          "font-size: $text-3xl;"
+        ],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".w-32 {",
+          ".h-32 {",
+          ".min-w-120 {",
+          ".mt-48 {",
+          ".transition {",
+          ".transition:active {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\card\\recharge.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "pb-96",
+          "py-100",
+          "h-px",
+          "bg-gray-200",
+          "text-40",
+          "h-px",
+          "bg-gray-200",
+          "-mx-8",
+          "bg-gray-100",
+          "transition",
+          "{",
+          "'bg-primary",
+          "text-white':",
+          "selectMoney",
+          "===",
+          "item,",
+          "}",
+          "h-px",
+          "bg-gray-200",
+          "items-center",
+          "w-40",
+          "h-40",
+          "flex-shrink-0",
+          "transition",
+          "{",
+          "'opacity-60':",
+          "cardStore.isLoading",
+          "}"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".flex-1-third {",
+          ".py-100 {",
+          ".h-px {",
+          ".w-40 {",
+          ".h-40 {",
+          ".text-40 {",
+          ".opacity-60 {",
+          ".transition {",
+          ".transition:active {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\card\\record.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "pb-96",
+          "py-100",
+          "w-40",
+          "h-40",
+          "border-4",
+          "border-gray-200",
+          "border-t-primary",
+          "transition",
+          "items-center",
+          "bg-gray-100",
+          "w-32",
+          "h-32",
+          "min-w-120",
+          "py-64"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".w-40 {",
+          ".h-40 {",
+          ".border-4 {",
+          ".border-t-primary {",
+          ".w-32 {",
+          ".h-32 {",
+          ".min-w-120 {",
+          ".py-100 {",
+          ".py-64 {",
+          ".transition {",
+          ".transition:active {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\card\\qrcode.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "h-400",
+          "opacity-80",
+          "items-center",
+          "py-48",
+          "w-400",
+          "h-400",
+          "w-300",
+          "h-300",
+          "border-b",
+          "border-gray-200",
+          "transition",
+          "border-gray-200",
+          "transition",
+          "block",
+          "block",
+          "block",
+          "block"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".h-400 {",
+          ".w-400 {",
+          ".h-400 {",
+          ".w-300 {",
+          ".h-300 {",
+          ".py-48 {",
+          ".opacity-80 {",
+          ".transition {",
+          ".transition:active {",
+          ".transition.bg-white:active {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\card\\loss.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "pb-120",
+          "block",
+          "block",
+          "block",
+          "border-gray-200",
+          "h-80",
+          "block",
+          "border-gray-200",
+          "h-80",
+          "block",
+          "items-start",
+          "items-start",
+          "items-start",
+          "items-start",
+          "fixed",
+          "bottom-0",
+          "left-0",
+          "right-0",
+          "border-t",
+          "border-gray-200",
+          "transition"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".pb-120 {",
+          ".h-80 {",
+          ".line-height-48 {",
+          ".transition {",
+          ".transition:active {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\card\\unloss.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "pb-120",
+          "block",
+          "block",
+          "block",
+          "border-gray-200",
+          "h-80",
+          "block",
+          "border-gray-200",
+          "h-80",
+          "block",
+          "items-start",
+          "items-start",
+          "items-start",
+          "items-start",
+          "fixed",
+          "bottom-0",
+          "left-0",
+          "right-0",
+          "border-t",
+          "border-gray-200",
+          "transition"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".pb-120 {",
+          ".h-80 {",
+          ".line-height-48 {",
+          ".transition {",
+          ".transition:active {"
+        ]
+      }
+    }
+  }
+}

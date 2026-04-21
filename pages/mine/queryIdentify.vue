@@ -1,64 +1,64 @@
 <template>
-  <view class="mine-query-identify-page mine-query-identify-page__flex-center">
-    <view class="mine-query-identify-page__success-card">
+  <view class="">
+    <view class="">
       <!-- 成功图标 -->
       <image
         src="/static/icons/成功.png"
-        class="mine-query-identify-page__success-icon"
+        class=""
       ></image>
 
       <view
-        class="mine-query-identify-page__text-title mine-query-identify-page__mt-30"
+        class=""
         >身份认证成功</view
       >
 
       <view
-        class="mine-query-identify-page__text-desc mine-query-identify-page__mt-20"
+        class=""
       >
         恭喜你已完成身份验证，现已解锁全部校园专属服务
       </view>
 
       <!-- 信息展示卡片 -->
       <view
-        class="mine-query-identify-page__info-card mine-query-identify-page__mt-30"
+        class=""
       >
         <view
-          class="mine-query-identify-page__text-title mine-query-identify-page__mb-20"
+          class=""
           >你的认证信息</view
         >
 
         <view
-          class="mine-query-identify-page__info-item mine-query-identify-page__flex-between"
+          class=""
         >
-          <text class="mine-query-identify-page__text-tip">学号</text>
-          <text class="mine-query-identify-page__text-content">{{
+          <text class="">学号</text>
+          <text class="">{{
             userInfo.studentId || "未获取"
           }}</text>
         </view>
 
         <view
-          class="mine-query-identify-page__info-item mine-query-identify-page__flex-between mine-query-identify-page__mt-20"
+          class=""
         >
-          <text class="mine-query-identify-page__text-tip">姓名</text>
-          <text class="mine-query-identify-page__text-content">{{
+          <text class="">姓名</text>
+          <text class="">{{
             userInfo.name || "未获取"
           }}</text>
         </view>
 
         <view
-          class="mine-query-identify-page__info-item mine-query-identify-page__flex-between mine-query-identify-page__mt-20"
+          class=""
         >
-          <text class="mine-query-identify-page__text-tip">院系</text>
-          <text class="mine-query-identify-page__text-content">{{
+          <text class="">院系</text>
+          <text class="">{{
             userInfo.department || "未获取"
           }}</text>
         </view>
 
         <view
-          class="mine-query-identify-page__info-item mine-query-identify-page__flex-between mine-query-identify-page__mt-20"
+          class=""
         >
-          <text class="mine-query-identify-page__text-tip">专业</text>
-          <text class="mine-query-identify-page__text-content">{{
+          <text class="">专业</text>
+          <text class="">{{
             userInfo.major || "未获取"
           }}</text>
         </view>
@@ -66,7 +66,7 @@
 
       <!-- 底部按钮 -->
       <view
-        class="mine-query-identify-page__mt-40 mine-query-identify-page__btn"
+        class=""
         @click="goHome"
       >
         返回首页
@@ -99,10 +99,10 @@ const goHome = () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.mine-query-identify-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-32;
@@ -199,4 +199,5 @@ const goHome = () => {
     justify-content: space-between;
   }
 }
+
 </style>

@@ -1,43 +1,43 @@
 <template>
-  <view class="message-detail-page">
+  <view class="bg-page">
     <!-- 加载状态 -->
-    <view v-if="isLoading" class="loading-wrap">
-      <text class="loading-text">加载中...</text>
+    <view v-if="isLoading" class="flex-center text-secondary">
+      <text class="text-base">加载中...</text>
     </view>
 
     <!-- 消息内容 -->
-    <view v-else class="content">
-      <view class="message-header">
-        <view class="message-header-top">
+    <view v-else class="p-32">
+      <view class="bg-white rounded-lg shadow-sm p-24 mb-24">
+        <view class="flex-between mb-16">
           <text
-            class="message-type-badge"
-            :class="`message-type--${messageDetail.type}`"
+            class="text-xs px-16 py-8 rounded-full"
+            :class=""
           >
             {{ getTypeText(messageDetail.type) }}
           </text>
           <text
-            class="message-status"
-            :class="{ 'message-status--read': messageDetail.isRead === 1 }"
+            class="text-xs"
+            :class=""
           >
             {{ messageDetail.isRead === 1 ? "已读" : "未读" }}
           </text>
         </view>
-        <text class="message-title">{{
+        <text class="text-lg font-bold text-primary mb-16">{{
           messageDetail.title || "暂无标题"
         }}</text>
-        <text class="message-time">{{
+        <text class="text-sm text-secondary">{{
           formatTime(messageDetail.createTime)
         }}</text>
       </view>
-      <view class="message-body">
-        <text class="message-content-label">消息内容</text>
-        <text class="message-content">{{
+      <view class="bg-white rounded-lg shadow-sm p-24 mb-24">
+        <text class="text-sm text-secondary mb-16">消息内容</text>
+        <text class="text-base text-primary">{{
           messageDetail.content || "暂无内容"
         }}</text>
       </view>
-      <view v-if="messageDetail.relatedType" class="message-related">
-        <text class="message-related-label">关联信息</text>
-        <text class="message-related-text">{{ getRelatedText() }}</text>
+      <view v-if="messageDetail.relatedType" class="bg-white rounded-lg shadow-sm p-24">
+        <text class="text-sm text-secondary mb-12">关联信息</text>
+        <text class="text-base text-primary">{{ getRelatedText() }}</text>
       </view>
     </view>
   </view>
@@ -109,130 +109,8 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.message-detail-page {
-  min-height: 100vh;
-  background-color: $bg-page;
-  padding-bottom: $spacing-40;
-
-  .loading-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 400rpx;
-    color: $text-secondary;
-    opacity: 0.8;
-  }
-
-  .loading-text {
-    font-size: $font-size-base;
-  }
-
-  .content {
-    padding: $spacing-32;
-  }
-
-  .message-header {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
-    padding: $spacing-24;
-    margin-bottom: $spacing-24;
-  }
-
-  .message-header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: $spacing-16;
-  }
-
-  .message-type-badge {
-    font-size: $font-size-xs;
-    padding: $spacing-8 $spacing-16;
-    border-radius: $border-radius-full;
-    background-color: rgba($primary, 0.1);
-    color: $primary;
-  }
-
-  .message-type--system {
-    background-color: rgba($accent-blue, 0.1);
-    color: $accent-blue;
-  }
-
-  .message-type--comment {
-    background-color: rgba($success-color, 0.1);
-    color: $success-color;
-  }
-
-  .message-type--like {
-    background-color: rgba($error-color, 0.1);
-    color: $error-color;
-  }
-
-  .message-status {
-    font-size: $font-size-xs;
-    color: $text-secondary;
-  }
-
-  .message-status--read {
-    color: $text-placeholder;
-  }
-
-  .message-title {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-    display: block;
-    margin-bottom: $spacing-16;
-  }
-
-  .message-time {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-    display: block;
-  }
-
-  .message-body {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
-    padding: $spacing-24;
-    margin-bottom: $spacing-24;
-  }
-
-  .message-content-label {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-    display: block;
-    margin-bottom: $spacing-16;
-  }
-
-  .message-content {
-    font-size: $font-size-base;
-    color: $text-primary;
-    line-height: $line-height;
-  }
-
-  .message-related {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    box-shadow: $shadow-sm;
-    padding: $spacing-24;
-  }
-
-  .message-related-label {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-    display: block;
-    margin-bottom: $spacing-12;
-  }
-
-  .message-related-text {
-    font-size: $font-size-base;
-    color: $primary;
-  }
-}
 </style>

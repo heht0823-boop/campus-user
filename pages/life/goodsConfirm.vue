@@ -1,5 +1,5 @@
 <template>
-  <view class="min-h-screen bg-page pb-120">
+  <view class="bg-page">
     <view class="bg-white rounded-lg p-24 m-16 mx-24 shadow-sm">
       <view class="text-lg font-medium text-primary mb-20">确认购买</view>
       <view class="text-sm text-secondary"
@@ -22,9 +22,9 @@
     </view>
 
     <view
-      class="fixed left-0 right-0 bottom-0 p-16 bg-white border-t border-light shadow-sm"
+      class="p-16 bg-white border-light shadow-sm"
     >
-      <button class="btn btn-primary btn-lg w-full" @click="submit">
+      <button class="btn w-full" @click="submit">
         确认购买
       </button>
     </view>
@@ -81,23 +81,22 @@ const submit = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
-.min-h-screen {
   min-height: 100vh;
 }
 
-.pb-120 {
   padding-bottom: 120rpx;
 }
 
-.border-t {
   border-top: $border-width solid $border-light;
 }
 
 .shadow-sm {
   box-shadow: $shadow-sm;
 }
+
 </style>

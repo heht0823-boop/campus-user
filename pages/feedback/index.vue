@@ -1,62 +1,58 @@
 <template>
-  <view class="feedback-page">
+  <view class="">
     <!-- 顶部标签栏 -->
-    <view class="feedback-page__tab-header">
+    <view class="">
       <view
-        class="feedback-page__tab-item"
-        :class="{ 'feedback-page__tab-item--active': activeTab === 0 }"
+        class=""
+        :class=""
         @click="switchTab(0)"
       >
-        <text class="feedback-page__tab-text">全部反馈</text>
+        <text class="">全部反馈</text>
         <view
           v-if="activeTab === 0"
-          class="feedback-page__tab-indicator"
+          class=""
         ></view>
       </view>
       <view
-        class="feedback-page__tab-item"
-        :class="{ 'feedback-page__tab-item--active': activeTab === 1 }"
+        class=""
+        :class=""
         @click="switchTab(1)"
       >
-        <text class="feedback-page__tab-text">我的反馈</text>
+        <text class="">我的反馈</text>
         <view
           v-if="activeTab === 1"
-          class="feedback-page__tab-indicator"
+          class=""
         ></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="feedbackStore.isLoading" class="feedback-page__loading">
-      <text class="feedback-page__loading-text">加载中...</text>
+    <view v-if="feedbackStore.isLoading" class="">
+      <text class="">加载中...</text>
     </view>
 
     <!-- 全部反馈列表 -->
-    <view v-else-if="activeTab === 0" class="feedback-page__content">
+    <view v-else-if="activeTab === 0" class="">
       <view
         v-for="(item, index) in feedbackStore.feedbackList || []"
         :key="item.id || index"
-        class="feedback-page__feedback-item"
+        class=""
         @click="goDetail(item.id)"
       >
-        <view class="feedback-page__item-header">
-          <text class="feedback-page__item-title">{{ item.title }}</text>
+        <view class="">
+          <text class="">{{ item.title }}</text>
           <text
-            :class="
-              item.status === 'replied'
-                ? 'feedback-page__status-replied'
-                : 'feedback-page__status-pending'
-            "
+            :class=""
           >
             {{ item.status === "replied" ? "已回复" : "待处理" }}
           </text>
         </view>
-        <text class="feedback-page__item-content">{{ item.content }}</text>
-        <view class="feedback-page__item-footer">
-          <text class="feedback-page__item-time">{{
+        <text class="">{{ item.content }}</text>
+        <view class="">
+          <text class="">{{
             item.created_at || item.time
           }}</text>
-          <text class="feedback-page__item-action">点击查看详情</text>
+          <text class="">点击查看详情</text>
         </view>
       </view>
       <empty
@@ -66,31 +62,27 @@
     </view>
 
     <!-- 我的反馈列表 -->
-    <view v-else class="feedback-page__content">
+    <view v-else class="">
       <view
         v-for="(item, index) in feedbackStore.myFeedbackList || []"
         :key="item.id || index"
-        class="feedback-page__feedback-item"
+        class=""
         @click="goDetail(item.id)"
       >
-        <view class="feedback-page__item-header">
-          <text class="feedback-page__item-title">{{ item.title }}</text>
+        <view class="">
+          <text class="">{{ item.title }}</text>
           <text
-            :class="
-              item.status === 'replied'
-                ? 'feedback-page__status-replied'
-                : 'feedback-page__status-pending'
-            "
+            :class=""
           >
             {{ item.status === "replied" ? "已回复" : "待处理" }}
           </text>
         </view>
-        <text class="feedback-page__item-content">{{ item.content }}</text>
-        <view class="feedback-page__item-footer">
-          <text class="feedback-page__item-time">{{
+        <text class="">{{ item.content }}</text>
+        <view class="">
+          <text class="">{{
             item.created_at || item.time
           }}</text>
-          <text class="feedback-page__item-action">点击查看详情</text>
+          <text class="">点击查看详情</text>
         </view>
       </view>
       <empty
@@ -100,8 +92,8 @@
     </view>
 
     <!-- 固定提交按钮 -->
-    <view class="feedback-page__action">
-      <view class="feedback-page__submit-btn" @click="goPublish">
+    <view class="">
+      <view class="" @click="goPublish">
         <text>提交反馈</text>
       </view>
     </view>
@@ -142,10 +134,10 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.feedback-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding-bottom: 120rpx;
@@ -174,7 +166,6 @@ onMounted(async () => {
   }
 
   &__tab-item--active {
-    .feedback-page__tab-text {
       color: $primary;
       font-weight: $font-weight-medium;
     }
@@ -306,4 +297,5 @@ onMounted(async () => {
     }
   }
 }
+
 </style>

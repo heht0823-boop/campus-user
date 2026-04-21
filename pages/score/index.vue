@@ -1,20 +1,20 @@
 <template>
-  <view class="min-h-screen bg-page pb-96">
+  <view class="bg-page">
     <!-- 顶部学期切换标签 -->
     <view
-      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
+      class="flex border-light bg-white shadow-sm"
     >
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-33"
-        :class="activeTab === index ? 'text-primary font-medium' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular"
+        :class=""
         @click="switchTab(index)"
       >
         {{ item }}
         <view
           v-if="activeTab === index"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
+          class="bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -26,21 +26,21 @@
           >本学期课程 ({{ gradeList.length }})</text
         >
         <text
-          class="ml-16 px-12 py-4 rounded-full bg-success-light text-success text-sm font-medium"
+          class="ml-16 px-12 rounded-full bg-success text-success text-sm font-medium"
           >已公示</text
         >
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="scoreStore.isLoading" class="flex-center h-60">
+    <view v-if="scoreStore.isLoading" class="flex-center">
       <text class="text-primary">加载中...</text>
     </view>
 
     <!-- 课程成绩列表 -->
     <view class="px-24" v-if="!scoreStore.isLoading && gradeList.length > 0">
       <view
-        class="bg-white rounded-xl shadow-sm mb-16 transition"
+        class="bg-white rounded-xl shadow-sm mb-16"
         v-for="(item, index) in gradeList"
         :key="index"
       >
@@ -61,12 +61,12 @@
           </view>
         </view>
 
-        <view class="h-border bg-border-light mx-24 my-16"></view>
+        <view class="mx-24 my-16"></view>
 
         <view class="flex-between px-24 py-16">
           <view class="text-sm text-regular">绩点: {{ item.gpa }}</view>
           <image
-            class="w-8 h-8 transition"
+            class=""
             src="/static/icons/arrow-right.png"
             mode="aspectFit"
           ></image>
@@ -81,15 +81,15 @@
 
     <!-- 底部统计卡片 -->
     <view
-      class="px-24 pb-32"
+      class="px-24"
       v-if="!scoreStore.isLoading && gradeList.length > 0"
     >
-      <view class="bg-white rounded-xl shadow-sm p-24 transition">
-        <view class="flex-between items-center">
+      <view class="bg-white rounded-xl shadow-sm p-24">
+        <view class="flex-between">
           <view class="flex-center">
             <image
               src="/static/icons/star.png"
-              class="w-20 h-20 mr-16"
+              class="mr-16"
               mode="aspectFit"
             ></image>
             <view>
@@ -194,8 +194,10 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss">
+<style scoped>
+
 /* 全局样式 */
+
 </style>
 
 <style scoped lang="scss">
@@ -333,7 +335,7 @@ onMounted(async () => {
 }
 
 .text-success {
-  color: $text-success;
+  color: $success-color;
 }
 
 .text-sm {

@@ -1,67 +1,67 @@
 <template>
-  <view class="order-detail-page">
+  <view class="">
     <!-- 加载状态 -->
-    <view v-if="isLoading" class="loading-wrap">
-      <text class="loading-text">加载中...</text>
+    <view v-if="isLoading" class="">
+      <text class="">加载中...</text>
     </view>
 
     <!-- 订单内容 -->
-    <view v-else class="content">
-      <view class="order-card">
-        <view class="order-header">
-          <text class="order-title">{{ orderDetail.title }}</text>
+    <view v-else class="">
+      <view class="">
+        <view class="">
+          <text class="">{{ orderDetail.title }}</text>
           <text
-            class="order-status"
-            :class="`order-status--${orderDetail.status}`"
+            class=""
+            :class=""
           >
             {{ orderDetail.statusText || getStatusText(orderDetail.status) }}
           </text>
         </view>
 
-        <view v-if="orderDetail.coverImage" class="order-image">
+        <view v-if="orderDetail.coverImage" class="">
           <image
             :src="orderDetail.coverImage"
             mode="aspectFill"
-            class="order-img"
+            class=""
           ></image>
         </view>
 
-        <view class="order-info">
-          <view class="info-item">
-            <text class="info-label">订单类型</text>
-            <text class="info-value">{{
+        <view class="">
+          <view class="">
+            <text class="">订单类型</text>
+            <text class="">{{
               orderDetail.orderTypeText ||
               getOrderTypeText(orderDetail.orderType)
             }}</text>
           </view>
-          <view class="info-item">
-            <text class="info-label">订单时间</text>
-            <text class="info-value">{{
+          <view class="">
+            <text class="">订单时间</text>
+            <text class="">{{
               formatTime(orderDetail.createTime)
             }}</text>
           </view>
-          <view class="info-item">
-            <text class="info-label">订单金额</text>
-            <text class="info-value price">¥{{ orderDetail.price }}</text>
+          <view class="">
+            <text class="">订单金额</text>
+            <text class="">¥{{ orderDetail.price }}</text>
           </view>
 
           <!-- 跑腿订单特有字段 -->
           <view
             v-if="orderDetail.orderType === 'errands' || orderDetail.errandType"
-            class="info-item"
+            class=""
           >
-            <text class="info-label">跑腿类型</text>
-            <text class="info-value">{{
+            <text class="">跑腿类型</text>
+            <text class="">{{
               orderDetail.errandType || "普通跑腿"
             }}</text>
           </view>
-          <view v-if="orderDetail.address" class="info-item">
-            <text class="info-label">服务地址</text>
-            <text class="info-value">{{ orderDetail.address }}</text>
+          <view v-if="orderDetail.address" class="">
+            <text class="">服务地址</text>
+            <text class="">{{ orderDetail.address }}</text>
           </view>
-          <view v-if="orderDetail.deadline" class="info-item">
-            <text class="info-label">截止时间</text>
-            <text class="info-value">{{
+          <view v-if="orderDetail.deadline" class="">
+            <text class="">截止时间</text>
+            <text class="">{{
               formatTime(orderDetail.deadline)
             }}</text>
           </view>
@@ -69,10 +69,10 @@
           <!-- 订单描述 -->
           <view
             v-if="orderDetail.content || orderDetail.remark"
-            class="info-item"
+            class=""
           >
-            <text class="info-label">订单描述</text>
-            <text class="info-value">{{
+            <text class="">订单描述</text>
+            <text class="">{{
               orderDetail.content || orderDetail.remark
             }}</text>
           </view>
@@ -80,49 +80,49 @@
 
         <!-- 交易双方信息 -->
         <view
-          class="order-participants"
+          class=""
           v-if="
             orderDetail.employerInfo ||
             orderDetail.runnerInfo ||
             orderDetail.otherSideInfo
           "
         >
-          <text class="section-title">交易信息</text>
-          <view class="participant-item" v-if="orderDetail.employerInfo">
-            <text class="participant-label">雇主信息</text>
-            <view class="participant-info">
+          <text class="">交易信息</text>
+          <view class="" v-if="orderDetail.employerInfo">
+            <text class="">雇主信息</text>
+            <view class="">
               <image
                 v-if="orderDetail.employerInfo.avatar"
                 :src="orderDetail.employerInfo.avatar"
-                class="participant-avatar"
+                class=""
               ></image>
-              <text class="participant-name">{{
+              <text class="">{{
                 orderDetail.employerInfo.nickname || "未知"
               }}</text>
             </view>
           </view>
-          <view class="participant-item" v-if="orderDetail.runnerInfo">
-            <text class="participant-label">跑腿信息</text>
-            <view class="participant-info">
+          <view class="" v-if="orderDetail.runnerInfo">
+            <text class="">跑腿信息</text>
+            <view class="">
               <image
                 v-if="orderDetail.runnerInfo.avatar"
                 :src="orderDetail.runnerInfo.avatar"
-                class="participant-avatar"
+                class=""
               ></image>
-              <text class="participant-name">{{
+              <text class="">{{
                 orderDetail.runnerInfo.nickname || "未接单"
               }}</text>
             </view>
           </view>
-          <view class="participant-item" v-if="orderDetail.otherSideInfo">
-            <text class="participant-label">对方信息</text>
-            <view class="participant-info">
+          <view class="" v-if="orderDetail.otherSideInfo">
+            <text class="">对方信息</text>
+            <view class="">
               <image
                 v-if="orderDetail.otherSideInfo.avatar"
                 :src="orderDetail.otherSideInfo.avatar"
-                class="participant-avatar"
+                class=""
               ></image>
-              <text class="participant-name">{{
+              <text class="">{{
                 orderDetail.otherSideInfo.nickname || "未知"
               }}</text>
             </view>
@@ -185,15 +185,14 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.order-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding-bottom: $spacing-40;
 
-  .loading-wrap {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -202,22 +201,18 @@ onMounted(async () => {
     opacity: 0.8;
   }
 
-  .loading-text {
     font-size: $font-size-base;
   }
 
-  .content {
     padding: $spacing-32;
   }
 
-  .order-card {
     background-color: $bg-white;
     border-radius: $border-radius-lg;
     box-shadow: $shadow-sm;
     padding: $spacing-24;
   }
 
-  .order-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -226,7 +221,6 @@ onMounted(async () => {
     border-bottom: $border-width solid $border-light;
   }
 
-  .order-title {
     font-size: $font-size-lg;
     font-weight: $font-weight-bold;
     color: $text-primary;
@@ -234,61 +228,46 @@ onMounted(async () => {
     margin-right: $spacing-16;
   }
 
-  .order-status {
     font-size: $font-size-sm;
     padding: $spacing-8 $spacing-16;
     border-radius: $border-radius-md;
   }
 
-  .order-status--pending {
     background-color: $bg-warning;
-    color: $text-warning;
   }
 
-  .order-status--on_sale {
     background-color: $bg-info;
-    color: $text-info;
   }
 
-  .order-status--sold {
     background-color: $bg-success;
-    color: $text-success;
   }
 
-  .order-status--off_shelf {
     background-color: $bg-gray;
     color: $text-secondary;
   }
 
-  .order-status--completed {
     background-color: $bg-success;
-    color: $text-success;
   }
 
-  .order-status--cancelled {
     background-color: $bg-gray;
     color: $text-secondary;
   }
 
-  .order-image {
     width: 100%;
     height: 200rpx;
     border-radius: $border-radius-md;
     overflow: hidden;
     margin-bottom: $spacing-24;
 
-    .order-img {
       width: 100%;
       height: 100%;
     }
   }
 
-  .order-info {
     margin-bottom: $spacing-24;
     padding-bottom: $spacing-24;
     border-bottom: $border-width solid $border-light;
 
-    .info-item {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -299,36 +278,30 @@ onMounted(async () => {
       }
     }
 
-    .info-label {
       font-size: $font-size-base;
       color: $text-secondary;
       flex-shrink: 0;
       width: 120rpx;
     }
 
-    .info-value {
       font-size: $font-size-base;
       color: $text-primary;
       font-weight: $font-weight-medium;
       flex: 1;
       text-align: right;
 
-      &.price {
         color: $primary;
         font-weight: $font-weight-bold;
       }
     }
   }
 
-  .order-participants {
-    .section-title {
       font-size: $font-size-base;
       font-weight: $font-weight-bold;
       color: $text-primary;
       margin-bottom: $spacing-16;
     }
 
-    .participant-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -339,28 +312,25 @@ onMounted(async () => {
       }
     }
 
-    .participant-label {
       font-size: $font-size-base;
       color: $text-secondary;
     }
 
-    .participant-info {
       display: flex;
       align-items: center;
     }
 
-    .participant-avatar {
       width: 48rpx;
       height: 48rpx;
       border-radius: $border-radius-xl;
       margin-right: $spacing-12;
     }
 
-    .participant-name {
       font-size: $font-size-base;
       color: $text-primary;
       font-weight: $font-weight-medium;
     }
   }
 }
+
 </style>

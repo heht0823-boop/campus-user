@@ -1,62 +1,62 @@
 <template>
-  <view class="min-h-screen bg-page">
+  <view class="bg-page">
     <!-- 顶部导航栏 -->
     <view
-      class="flex border-b border-light bg-white shadow-sm sticky top-0 z-10"
+      class="flex border-light bg-white shadow-sm"
     >
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
-        :class="activeTab === 0 ? 'text-primary font-medium' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular"
+        :class=""
         @click="switchTab"
         :data-index="0"
       >
         全部
         <view
           v-if="activeTab === 0"
-          class="absolute bottom-0 left-1-2 transform -translate-x-1-2 w-40 h-4 bg-primary rounded-full"
+          class="bg-primary rounded-full"
         ></view>
       </view>
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
-        :class="activeTab === 1 ? 'text-primary font-medium' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular"
+        :class=""
         @click="switchTab"
         :data-index="1"
       >
         失物招领
         <view
           v-if="activeTab === 1"
-          class="absolute bottom-0 left-1-2 transform -translate-x-1-2 w-40 h-4 bg-primary rounded-full"
+          class="bg-primary rounded-full"
         ></view>
       </view>
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
-        :class="activeTab === 2 ? 'text-primary font-medium' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular"
+        :class=""
         @click="switchTab"
         :data-index="2"
       >
         校园跑腿
         <view
           v-if="activeTab === 2"
-          class="absolute bottom-0 left-1-2 transform -translate-x-1-2 w-40 h-4 bg-primary rounded-full"
+          class="bg-primary rounded-full"
         ></view>
       </view>
       <view
-        class="flex-1 flex-center py-20 text-base text-regular relative transition min-w-25"
-        :class="activeTab === 3 ? 'text-primary font-medium' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular"
+        :class=""
         @click="switchTab"
         :data-index="3"
       >
         二手交易
         <view
           v-if="activeTab === 3"
-          class="absolute bottom-0 left-1-2 transform -translate-x-1-2 w-40 h-4 bg-primary rounded-full"
+          class="bg-primary rounded-full"
         ></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
     <view class="px-24 py-32" v-if="isLoading">
-      <view class="flex-center py-100">
+      <view class="flex-center">
         <text class="text-secondary">加载中...</text>
       </view>
     </view>
@@ -87,12 +87,12 @@
 
     <!-- 发布按钮 -->
     <view
-      class="fixed right-24 bottom-160 w-100 h-100 bg-primary rounded-full z-999 shadow-lg transition flex-center"
+      class="bg-primary rounded-full shadow-lg flex-center"
       @click="goPublish"
     >
       <image
         src="/static/icons/add.png"
-        class="w-48 h-48 icon-white"
+        class=""
         mode="aspectFit"
       ></image>
     </view>
@@ -166,8 +166,10 @@ onMounted(() => {
 });
 </script>
 
-<style lang="scss">
+<style scoped>
+
 /* 全局样式 */
+
 </style>
 
 <style scoped lang="scss">

@@ -1,20 +1,18 @@
 <template>
-  <view class="min-h-screen bg-page pb-40">
+  <view class="bg-page">
     <!-- 1. 发布类型选择 -->
     <view class="bg-white rounded-lg p-24 m-16 mx-24 shadow-sm">
       <view class="text-base font-medium text-primary mb-20">选择发布类型</view>
-      <view class="flex justify-between">
+      <view class="flex-between">
         <view
           v-for="(type, index) in typeList"
           :key="index"
-          class="flex-1 h-120 bg-light rounded-md flex flex-col items-center justify-center mr-12"
-          :class="{
-            'bg-primary text-white': activeType === index,
-          }"
+          class="flex-1 bg-light rounded-md flex-center flex-col mr-12"
+          :class=""
           @click="activeType = index"
         >
           <!-- 图标占位，去 iconfont 替换 -->
-          <image :src="type.icon" class="w-40 h-40 mb-12"></image>
+          <image :src="type.icon" class="mb-12"></image>
           <text class="text-xs">{{ type.name }}</text>
         </view>
       </view>
@@ -51,23 +49,23 @@
 
       <!-- 图片上传 -->
       <view class="w-full mt-32">
-        <view class="flex items-center justify-between mb-20">
+        <view class="flex-between mb-20">
           <text class="text-base font-medium text-primary"
             >上传图片 (最多3张)</text
           >
-          <text class="text-xs text-placeholder"
+          <text class="text-xs"
             >{{ form.images.length }}/3</text
           >
         </view>
-        <view class="flex flex-wrap">
+        <view class="flex-wrap">
           <view
             v-for="(img, index) in form.images"
             :key="index"
-            class="w-180 h-180 rounded-md overflow-hidden relative mr-20 mb-20"
+            class="rounded-md overflow-hidden mr-20 mb-20"
           >
-            <image :src="img" class="w-full h-full"></image>
+            <image :src="img" class="w-full"></image>
             <view
-              class="absolute top--10 right--10 w-36 h-36 bg-black-60 rounded-xl text-white text-center line-height-36 text-lg"
+              class="rounded-xl text-white text-center text-lg"
               @click="removeImage(index)"
               >×</view
             >
@@ -75,12 +73,12 @@
 
           <view
             v-if="form.images.length < 3"
-            class="w-180 h-180 rounded-md bg-light border-2 border-dashed border-light flex items-center justify-center mr-20 mb-20"
+            class="rounded-md bg-light border-light flex-center mr-20 mb-20"
             @click="chooseImage"
           >
             <image
               src="/static/icons/addDark.png"
-              class="w-48 h-48 opacity-50"
+              class="opacity-50"
             ></image>
           </view>
         </view>
@@ -89,14 +87,14 @@
 
     <!-- 协议 -->
     <view
-      class="text-center line-height-1-5 px-24 text-xs text-placeholder mt-32"
+      class="text-center px-24 text-xs mt-32"
     >
       发布即代表您已阅读并同意《校园社区文明公约》，请确保信息真实有效。
     </view>
 
     <!-- 发布按钮 -->
     <view class="px-24 mt-32">
-      <button class="btn btn-primary btn-lg w-full" @click="handlePublish">
+      <button class="btn w-full" @click="handlePublish">
         立即发布
       </button>
     </view>
@@ -252,15 +250,14 @@ const handlePublish = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
-.min-h-screen {
   min-height: 100vh;
 }
 
-.pb-40 {
   padding-bottom: $spacing-40;
 }
 
@@ -268,15 +265,12 @@ const handlePublish = async () => {
   box-shadow: $shadow-sm;
 }
 
-.h-120 {
   height: 120rpx;
 }
 
-.w-180 {
   width: 180rpx;
 }
 
-.h-180 {
   height: 180rpx;
 }
 
@@ -288,11 +282,9 @@ const handlePublish = async () => {
   margin-bottom: $spacing-12;
 }
 
-.w-40 {
   width: 40rpx;
 }
 
-.h-40 {
   height: 40rpx;
 }
 
@@ -324,7 +316,6 @@ const handlePublish = async () => {
   color: $text-primary;
 }
 
-.text-placeholder {
   color: $text-placeholder;
 }
 
@@ -332,7 +323,6 @@ const handlePublish = async () => {
   text-align: center;
 }
 
-.line-height-1-5 {
   line-height: 1.5;
 }
 
@@ -345,7 +335,6 @@ const handlePublish = async () => {
   margin-top: $spacing-32;
 }
 
-.relative {
   position: relative;
 }
 
@@ -353,27 +342,21 @@ const handlePublish = async () => {
   overflow: hidden;
 }
 
-.absolute {
   position: absolute;
 }
 
-.top--10 {
   top: -10rpx;
 }
 
-.right--10 {
   right: -10rpx;
 }
 
-.w-36 {
   width: 36rpx;
 }
 
-.h-36 {
   height: 36rpx;
 }
 
-.bg-black-60 {
   background-color: rgba(0, 0, 0, 0.6);
 }
 
@@ -389,7 +372,6 @@ const handlePublish = async () => {
   text-align: center;
 }
 
-.line-height-36 {
   line-height: 36rpx;
 }
 
@@ -397,11 +379,9 @@ const handlePublish = async () => {
   font-size: $font-size-lg;
 }
 
-.border-2 {
   border-width: 2rpx;
 }
 
-.border-dashed {
   border-style: dashed;
 }
 
@@ -409,11 +389,9 @@ const handlePublish = async () => {
   border-color: $border-light;
 }
 
-.w-48 {
   width: 48rpx;
 }
 
-.h-48 {
   height: 48rpx;
 }
 
@@ -441,15 +419,12 @@ const handlePublish = async () => {
   flex-direction: column;
 }
 
-.items-center {
   align-items: center;
 }
 
-.justify-center {
   justify-content: center;
 }
 
-.justify-between {
   justify-content: space-between;
 }
 
@@ -472,4 +447,5 @@ const handlePublish = async () => {
 .text-white {
   color: $text-white;
 }
+
 </style>

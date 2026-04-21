@@ -1,61 +1,61 @@
 <template>
-  <view class="favorites-page">
+  <view class="">
     <!-- 分类标签 -->
-    <view class="favorites-page__tabs">
+    <view class="">
       <view
         v-for="(tab, index) in tabs"
         :key="index"
-        class="favorites-page__tab"
-        :class="{ 'favorites-page__tab--active': activeTab === index }"
+        class=""
+        :class=""
         @click="switchTab(index)"
       >
-        <text class="favorites-page__tab-text">{{ tab.name }}</text>
+        <text class="">{{ tab.name }}</text>
       </view>
     </view>
 
     <!-- 收藏列表 -->
-    <view class="favorites-page__content">
-      <view v-if="isLoading" class="favorites-page__loading">
+    <view class="">
+      <view v-if="isLoading" class="">
         <text>加载中...</text>
       </view>
 
-      <view v-else-if="collections.length === 0" class="favorites-page__empty">
+      <view v-else-if="collections.length === 0" class="">
         <image
           src="/static/icons/empty.png"
-          class="favorites-page__empty-icon"
+          class=""
         ></image>
-        <text class="favorites-page__empty-text">暂无收藏</text>
+        <text class="">暂无收藏</text>
       </view>
 
-      <view v-else class="favorites-page__list">
+      <view v-else class="">
         <view
           v-for="(item, index) in collections"
           :key="item.id || index"
-          class="favorites-page__item"
+          class=""
           @click="goToDetail(item)"
         >
           <image
             :src="item.cover || '/static/goods/default.png'"
-            class="favorites-page__item-cover"
+            class=""
           ></image>
-          <view class="favorites-page__item-info">
-            <text class="favorites-page__item-title">{{ item.title }}</text>
-            <text class="favorites-page__item-time">{{
+          <view class="">
+            <text class="">{{ item.title }}</text>
+            <text class="">{{
               formatTime(item.create_time)
             }}</text>
-            <view class="favorites-page__item-footer">
-              <text class="favorites-page__item-type">{{
+            <view class="">
+              <text class="">{{
                 getTypeText(item.type)
               }}</text>
-              <text v-if="item.price > 0" class="favorites-page__item-price"
+              <text v-if="item.price > 0" class=""
                 >¥{{ item.price }}</text
               >
             </view>
           </view>
-          <view class="favorites-page__item-arrow">
+          <view class="">
             <image
               src="/static/icons/arrow-right.png"
-              class="favorites-page__item-arrow-icon"
+              class=""
             ></image>
           </view>
         </view>
@@ -139,10 +139,10 @@ const goToDetail = (item) => {
 const { collections, isLoading } = userStore;
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.favorites-page {
   min-height: 100vh;
   background-color: $bg-page;
 
@@ -161,7 +161,6 @@ const { collections, isLoading } = userStore;
     position: relative;
 
     &--active {
-      .favorites-page__tab-text {
         color: $primary;
         font-weight: $font-weight-medium;
       }
@@ -274,7 +273,6 @@ const { collections, isLoading } = userStore;
 
   &__item-price {
     font-size: $font-size-base;
-    color: $text-error;
     font-weight: $font-weight-medium;
   }
 
@@ -288,4 +286,5 @@ const { collections, isLoading } = userStore;
     opacity: 0.5;
   }
 }
+
 </style>

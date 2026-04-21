@@ -1,9 +1,9 @@
 <template>
-  <view class="min-h-screen bg-page pb-96">
+  <view class="bg-page">
     <!-- 加载状态 -->
     <view
       v-if="userStore.isLoading"
-      class="flex-center h-200 text-secondary pulse"
+      class="flex-center text-secondary"
     >
       <text>加载中...</text>
     </view>
@@ -51,7 +51,7 @@
       </view>
 
       <!-- 版本 -->
-      <view class="text-secondary text-center mb-48">
+      <view class="text-secondary text-center">
         加里敦大学 · Version 1.0.0
       </view>
     </view>
@@ -204,24 +204,21 @@ onLoad(async () => {
   }
 });
 </script>
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
-.min-h-screen {
   min-height: 100vh;
 }
 
-.pb-96 {
   padding-bottom: $spacing-96;
 }
 
-.h-200 {
   height: $spacing-160;
 }
 
 /* 动画 */
-.pulse {
   animation: pulse 1.5s infinite;
 }
 
@@ -236,4 +233,5 @@ onLoad(async () => {
     opacity: 0.6;
   }
 }
+
 </style>

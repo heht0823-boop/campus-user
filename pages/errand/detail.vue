@@ -1,68 +1,68 @@
 <template>
-  <view class="errand-detail-page">
+  <view class="">
     <!-- 顶部状态卡片 -->
-    <view class="errand-detail-page__card">
-      <view class="errand-detail-page__card-header">
-        <text class="errand-detail-page__card-title">订单状态</text>
-        <text class="errand-detail-page__status-tag">{{
+    <view class="">
+      <view class="">
+        <text class="">订单状态</text>
+        <text class="">{{
           orderInfo.status
         }}</text>
       </view>
       <!-- 互动按钮 -->
-      <view class="errand-detail-page__actions">
-        <view class="errand-detail-page__action-item" @click="handleLike">
+      <view class="">
+        <view class="" @click="handleLike">
           <image
             :src="
               isLiked
                 ? '/static/icons/like-active.png'
                 : '/static/icons/like.png'
             "
-            class="errand-detail-page__action-icon"
+            class=""
           />
-          <text class="errand-detail-page__action-text">{{ likesCount }}</text>
+          <text class="">{{ likesCount }}</text>
         </view>
-        <view class="errand-detail-page__action-item" @click="handleCollect">
+        <view class="" @click="handleCollect">
           <image
             :src="
               isCollected
                 ? '/static/icons/collect-active.png'
                 : '/static/icons/collect.png'
             "
-            class="errand-detail-page__action-icon"
+            class=""
           />
-          <text class="errand-detail-page__action-text">{{
+          <text class="">{{
             isCollected ? "已收藏" : "收藏"
           }}</text>
         </view>
       </view>
-      <view class="errand-detail-page__divider"></view>
-      <view class="errand-detail-page__price-section">
-        <text class="errand-detail-page__price">¥{{ orderInfo.price }}</text>
-        <text class="errand-detail-page__price-label">预计酬金</text>
+      <view class=""></view>
+      <view class="">
+        <text class="">¥{{ orderInfo.price }}</text>
+        <text class="">预计酬金</text>
       </view>
     </view>
 
     <!-- 任务详情卡片 -->
-    <view class="errand-detail-page__card">
-      <text class="errand-detail-page__card-title">任务详情</text>
-      <view class="errand-detail-page__divider"></view>
+    <view class="">
+      <text class="">任务详情</text>
+      <view class=""></view>
 
-      <view class="errand-detail-page__detail-section">
-        <view class="errand-detail-page__detail-item">
-          <text class="errand-detail-page__detail-label">任务标题</text>
-          <text class="errand-detail-page__detail-value">{{
+      <view class="">
+        <view class="">
+          <text class="">任务标题</text>
+          <text class="">{{
             orderInfo.title
           }}</text>
         </view>
-        <view class="errand-detail-page__detail-item">
-          <text class="errand-detail-page__detail-label">下单时间</text>
-          <text class="errand-detail-page__detail-value">{{
+        <view class="">
+          <text class="">下单时间</text>
+          <text class="">{{
             orderInfo.time
           }}</text>
         </view>
-        <view class="errand-detail-page__detail-item">
-          <text class="errand-detail-page__detail-label">取/送地址</text>
-          <text class="errand-detail-page__detail-value">{{
+        <view class="">
+          <text class="">取/送地址</text>
+          <text class="">{{
             orderInfo.address
           }}</text>
         </view>
@@ -70,32 +70,32 @@
     </view>
 
     <!-- 需求描述卡片 -->
-    <view class="errand-detail-page__card">
-      <text class="errand-detail-page__card-title">需求备注</text>
-      <view class="errand-detail-page__divider"></view>
-      <text class="errand-detail-page__remark">{{
+    <view class="">
+      <text class="">需求备注</text>
+      <view class=""></view>
+      <text class="">{{
         orderInfo.remark || "暂无额外备注"
       }}</text>
     </view>
 
     <!-- 发布人信息卡片 -->
-    <view class="errand-detail-page__card">
-      <text class="errand-detail-page__card-title">发布人信息</text>
-      <view class="errand-detail-page__divider"></view>
-      <view class="errand-detail-page__user-info">
+    <view class="">
+      <text class="">发布人信息</text>
+      <view class=""></view>
+      <view class="">
         <image
           :src="
             errandStore.errandDetail?.User?.avatar ||
             errandStore.errandDetail?.user_info?.avatar ||
             '/static/icons/avatar.png'
           "
-          class="errand-detail-page__user-avatar"
+          class=""
         ></image>
-        <view class="errand-detail-page__user-info-content">
-          <text class="errand-detail-page__user-name">{{
+        <view class="">
+          <text class="">{{
             orderInfo.nickName
           }}</text>
-          <view class="errand-detail-page__user-verified"
+          <view class=""
             >校园实名认证用户</view
           >
         </view>
@@ -103,11 +103,11 @@
     </view>
 
     <!-- 底部操作按钮区（根据状态显示不同按钮） -->
-    <view class="errand-detail-page__action">
+    <view class="">
       <!-- 待接单 -->
       <view
         v-if="orderInfo.status === '待接单'"
-        class="errand-detail-page__btn errand-detail-page__btn--primary"
+        class=""
         @click="acceptOrder"
       >
         立即接单
@@ -115,7 +115,7 @@
       <!-- 进行中 -->
       <view
         v-if="orderInfo.status === '进行中'"
-        class="errand-detail-page__btn errand-detail-page__btn--secondary"
+        class=""
         @click="finishOrder"
       >
         确认完成
@@ -123,7 +123,7 @@
       <!-- 已完成 显示评价按钮 -->
       <view
         v-if="orderInfo.status === '已完成'"
-        class="errand-detail-page__btn errand-detail-page__btn--primary"
+        class=""
         @click="showRateDialog"
       >
         评价订单
@@ -131,29 +131,29 @@
       <!-- 已关闭 无操作按钮 -->
       <view
         v-if="orderInfo.status === '已关闭'"
-        class="errand-detail-page__btn errand-detail-page__btn--disabled"
+        class=""
       >
         订单已结束
       </view>
     </view>
 
     <!-- 评价弹窗 -->
-    <view class="errand-detail-page__rate-dialog" v-if="rateDialogVisible">
-      <view class="errand-detail-page__rate-dialog-content">
-        <view class="errand-detail-page__rate-dialog-header">
-          <text class="errand-detail-page__rate-dialog-title">评价跑腿员</text>
+    <view class="" v-if="rateDialogVisible">
+      <view class="">
+        <view class="">
+          <text class="">评价跑腿员</text>
           <text
-            class="errand-detail-page__rate-dialog-close"
+            class=""
             @click="rateDialogVisible = false"
             >×</text
           >
         </view>
 
-        <view class="errand-detail-page__rate-dialog-body">
+        <view class="">
           <!-- 评分 -->
-          <view class="errand-detail-page__rate-score">
-            <text class="errand-detail-page__rate-score-label">评分</text>
-            <view class="errand-detail-page__rate-stars">
+          <view class="">
+            <text class="">评分</text>
+            <view class="">
               <image
                 v-for="i in 5"
                 :key="i"
@@ -162,33 +162,33 @@
                     ? '/static/icons/star-active.png'
                     : '/static/icons/star.png'
                 "
-                class="errand-detail-page__rate-star"
+                class=""
                 @click="rateScore = i"
               />
             </view>
           </view>
 
           <!-- 评论 -->
-          <view class="errand-detail-page__rate-comment">
-            <text class="errand-detail-page__rate-comment-label">评价内容</text>
+          <view class="">
+            <text class="">评价内容</text>
             <textarea
               v-model="rateComment"
-              class="errand-detail-page__rate-textarea"
+              class=""
               placeholder="请输入您的评价..."
               maxlength="200"
             />
           </view>
         </view>
 
-        <view class="errand-detail-page__rate-dialog-footer">
+        <view class="">
           <view
-            class="errand-detail-page__rate-dialog-btn errand-detail-page__rate-dialog-btn--cancel"
+            class=""
             @click="rateDialogVisible = false"
           >
             取消
           </view>
           <view
-            class="errand-detail-page__rate-dialog-btn errand-detail-page__rate-dialog-btn--confirm"
+            class=""
             @click="submitRate"
           >
             提交评价
@@ -199,7 +199,7 @@
   </view>
 
   <!-- 评论组件 -->
-  <view class="errand-detail-page__card">
+  <view class="">
     <comment-list
       :resource-id="orderInfo.id"
       :resource-type="'errand'"
@@ -410,10 +410,10 @@ const submitRate = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.errand-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding-bottom: 96rpx;
@@ -537,7 +537,6 @@ const submitRate = async () => {
     font-size: $font-size-sm;
     color: $text-primary;
     margin-top: $spacing-20;
-    line-height: $line-height;
   }
 
   &__user-info {
@@ -716,4 +715,5 @@ const submitRate = async () => {
     }
   }
 }
+
 </style>

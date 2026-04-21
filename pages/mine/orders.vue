@@ -1,27 +1,27 @@
 <template>
-  <view class="min-h-screen bg-page">
+  <view class="bg-page">
     <!-- 分类标签 -->
-    <view class="category-tabs">
+    <view class="">
       <view
         v-for="(category, index) in categories"
         :key="index"
-        class="category-tab"
-        :class="{ 'category-tab--active': activeCategory === index }"
+        class=""
+        :class=""
         @click="switchCategory(index)"
       >
-        <text class="category-tab__text">{{ category.name }}</text>
+        <text class="">{{ category.name }}</text>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="isLoading" class="loading-wrap">
-      <text class="loading-text">加载中...</text>
+    <view v-if="isLoading" class="">
+      <text class="">加载中...</text>
     </view>
 
     <!-- 订单列表 -->
-    <view v-else class="content">
-      <view v-if="filteredOrders.length === 0" class="empty-wrap">
-        <text class="empty-text">暂无订单</text>
+    <view v-else class="">
+      <view v-if="filteredOrders.length === 0" class="">
+        <text class="">暂无订单</text>
       </view>
 
       <view v-else>
@@ -84,14 +84,13 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.min-h-screen {
   min-height: 100vh;
 }
 
-.category-tabs {
   display: flex;
   background-color: $bg-white;
   border-bottom: $border-width solid $border-light;
@@ -100,7 +99,6 @@ onMounted(async () => {
   z-index: 9;
 }
 
-.category-tab {
   flex: 1;
   padding: $spacing-20 0;
   text-align: center;
@@ -108,7 +106,6 @@ onMounted(async () => {
   transition: $transition-base;
 
   &--active {
-    .category-tab__text {
       color: $primary;
       font-weight: $font-weight-medium;
     }
@@ -126,13 +123,11 @@ onMounted(async () => {
   }
 }
 
-.category-tab__text {
   font-size: $font-size-base;
   color: $text-secondary;
   transition: $transition-base;
 }
 
-.loading-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -141,23 +136,20 @@ onMounted(async () => {
   opacity: 0.8;
 }
 
-.loading-text {
   font-size: $font-size-base;
 }
 
-.content {
   padding: $spacing-24;
 }
 
-.empty-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 400rpx;
 }
 
-.empty-text {
   font-size: $font-size-base;
   color: $text-secondary;
 }
+
 </style>

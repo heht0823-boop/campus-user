@@ -1,15 +1,13 @@
 <template>
-  <view class="min-h-screen bg-page">
-    <view class="flex bg-white p-32 border-b border-light">
+  <view class="bg-page">
+    <view class="flex bg-white p-32 border-light">
       <!-- AI搜索按钮 -->
       <view
-        class="ai-search-btn rounded-full flex items-center justify-center px-32 py-20 mr-20"
-        :class="{ 'ai-search-btn--active': isAiSearchActive }"
+        class="rounded-full flex-center px-32 py-20 mr-20"
+        :class=""
         @click="toggleAiSearch"
       >
-        <text class="text-sm" :class="{ 'text-white': isAiSearchActive }"
-          >AI搜索</text
-        >
+        <text class="text-sm">AI搜索</text>
       </view>
       <view class="flex flex-1 bg-gray rounded-lg p-20">
         <image src="/static/icons/search.png" class="icon-size mr-16"></image>
@@ -28,9 +26,9 @@
       v-if="isAiSearching"
       class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
     >
-      <view class="flex items-center">
-        <view v-if="isAiLoading" class="ai-loading mr-20">
-          <view class="ai-loading__spinner"></view>
+      <view class="flex-center">
+        <view v-if="isAiLoading" class="mr-20">
+          <view class="w-full border-light rounded-full"></view>
         </view>
         <text class="text-secondary" v-if="isAiLoading">正在输入...</text>
         <text class="text-main" v-else-if="aiSearchResult.description">{{
@@ -57,7 +55,7 @@
     <!-- 搜索结果展示 -->
     <view v-if="hasSearched">
       <!-- 加载状态 -->
-      <view v-if="isLoading" class="flex justify-center items-center p-48">
+      <view v-if="isLoading" class="flex-center">
         <text class="text-secondary">搜索中...</text>
       </view>
 
@@ -68,14 +66,14 @@
           class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
         >
           <text class="text-xl font-bold text-primary">相关服务</text>
-          <view class="flex flex-wrap justify-between mt-20">
+          <view class="flex flex-wrap flex-between mt-20">
             <view
               class="flex-1 flex flex-col mx-8"
               v-for="item in resultData.services"
               :key="item.id"
               @click="goToService(item.path)"
             >
-              <image :src="getServiceIcon(item.icon)" class="w-64 h-64"></image>
+              <image :src="getServiceIcon(item.icon)" class=""></image>
               <text class="text-sm text-secondary mt-8">{{ item.name }}</text>
             </view>
           </view>
@@ -86,7 +84,7 @@
           v-if="resultData.articles?.length > 0"
           class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
         >
-          <view class="flex justify-between items-center">
+          <view class="flex-between">
             <text class="text-xl font-bold text-primary">相关公告</text>
             <text class="text-sm text-secondary" @click="viewMore('articles')"
               >更多内容</text
@@ -94,7 +92,7 @@
           </view>
           <view class="flex flex-col mt-20">
             <view
-              class="flex flex-col pb-20 border-b border-light"
+              class="flex flex-col border-light"
               v-for="item in resultData.articles"
               :key="item.id"
               @click="goToArticle(item.id)"
@@ -110,7 +108,7 @@
           v-if="resultData.lostFound?.length > 0"
           class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
         >
-          <view class="flex justify-between items-center">
+          <view class="flex-between">
             <text class="text-xl font-bold text-primary">失物招领</text>
             <text class="text-sm text-secondary" @click="viewMore('lostFound')"
               >更多内容</text
@@ -118,7 +116,7 @@
           </view>
           <view class="flex flex-col mt-20">
             <view
-              class="flex flex-col pb-20 border-b border-light"
+              class="flex flex-col border-light"
               v-for="item in resultData.lostFound"
               :key="item.id"
               @click="goToLostFound(item.id)"
@@ -139,7 +137,7 @@
           v-if="resultData.errands?.length > 0"
           class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
         >
-          <view class="flex justify-between items-center">
+          <view class="flex-between">
             <text class="text-xl font-bold text-primary">跑腿服务</text>
             <text class="text-sm text-secondary" @click="viewMore('errands')"
               >更多内容</text
@@ -147,13 +145,13 @@
           </view>
           <view class="flex flex-col mt-20">
             <view
-              class="flex flex-col pb-20 border-b border-light"
+              class="flex flex-col border-light"
               v-for="item in resultData.errands"
               :key="item.id"
               @click="goToErrand(item.id)"
             >
               <text class="text-base text-main">{{ item.title }}</text>
-              <view class="flex justify-between items-center mt-8">
+              <view class="flex-between mt-8">
                 <text class="text-xs text-secondary"
                   >{{ item.time }} · {{ item.address }}</text
                 >
@@ -168,7 +166,7 @@
           v-if="resultData.secondhand?.length > 0"
           class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20"
         >
-          <view class="flex justify-between items-center">
+          <view class="flex-between">
             <text class="text-xl font-bold text-primary">二手市场</text>
             <text class="text-sm text-secondary" @click="viewMore('secondhand')"
               >更多内容</text
@@ -176,19 +174,19 @@
           </view>
           <view class="flex flex-col mt-20">
             <view
-              class="flex pb-20 border-b border-light"
+              class="flex border-light"
               v-for="item in resultData.secondhand"
               :key="item.id"
               @click="goToSecondhand(item.id)"
             >
               <image
                 :src="item.cover"
-                class="w-120 h-120 rounded-md mr-20 shadow-sm"
+                class="rounded-md mr-20 shadow-sm"
                 mode="aspectFill"
               ></image>
               <view class="flex-1">
                 <text class="text-base text-main">{{ item.name }}</text>
-                <view class="flex justify-between items-center mt-8">
+                <view class="flex-between mt-8">
                   <text class="text-primary font-medium"
                     >¥{{ item.price }}</text
                   >
@@ -200,7 +198,7 @@
         </view>
 
         <!-- 无结果提示 -->
-        <view v-if="isEmptyResult" class="p-48">
+        <view v-if="isEmptyResult" class="">
           <empty content="暂无搜索结果" />
         </view>
       </view>
@@ -209,7 +207,7 @@
     <!-- 默认展示：搜索历史 + 推荐 -->
     <view v-else>
       <view class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20">
-        <view class="flex justify-between items-center">
+        <view class="flex-between">
           <text class="text-xl font-bold text-primary">搜索历史</text>
           <text
             v-if="historyList.length > 0"
@@ -219,9 +217,9 @@
           >
         </view>
 
-        <view class="flex flex-wrap gap-16 mt-20" v-if="historyList.length > 0">
+        <view class="flex flex-wrap mt-20" v-if="historyList.length > 0">
           <text
-            class="px-24 py-12 bg-gray rounded-full text-sm text-secondary"
+            class="px-24 py-12 bg-gray rounded-full text-sm text-secondary mr-16 mb-16"
             v-for="(item, index) in historyList"
             :key="index"
             @click="searchByKeyword(item)"
@@ -233,14 +231,14 @@
 
       <view class="bg-white rounded-lg shadow-sm p-20 mb-20 mt-20 mx-20">
         <text class="text-xl font-bold text-primary">服务推荐</text>
-        <view class="flex flex-wrap justify-between mt-20">
+        <view class="flex flex-wrap flex-between mt-20">
           <view
             class="flex-1 flex flex-col mx-8"
             v-for="item in recommendServices"
             :key="item.id"
             @click="goToService(item.path)"
           >
-            <image :src="item.icon" class="w-64 h-64"></image>
+            <image :src="item.icon" class=""></image>
             <text class="text-sm text-secondary mt-8">{{ item.name }}</text>
           </view>
         </view>
@@ -519,72 +517,8 @@ const goToSecondhand = (id) => {
 };
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.min-h-screen {
-  min-height: 100vh;
-}
-
-.w-60 {
-  width: 60rpx;
-}
-
-.w-64 {
-  width: 64rpx;
-}
-
-.h-64 {
-  height: 64rpx;
-}
-
-.w-120 {
-  width: $spacing-120;
-}
-
-.h-120 {
-  height: $spacing-120;
-}
-
-.p-48 {
-  padding: $spacing-48;
-}
-
-/* AI搜索按钮样式 */
-.ai-search-btn {
-  background-color: $bg-gray;
-  color: $text-secondary;
-  transition: $transition-base;
-  min-width: 120rpx;
-  text-align: center;
-
-  &--active {
-    background-color: $primary;
-    color: $text-white;
-  }
-}
-
-/* AI加载动画 */
-.ai-loading {
-  width: 32rpx;
-  height: 32rpx;
-
-  &__spinner {
-    width: 100%;
-    height: 100%;
-    border: 3rpx solid $border-light;
-    border-top-color: $primary;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
 </style>

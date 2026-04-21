@@ -1,38 +1,38 @@
 <template>
-  <view class="feedback-publish-page">
+  <view class="">
     <!-- 标题卡片 -->
-    <view class="feedback-publish-page__card">
-      <text class="feedback-publish-page__label">反馈标题</text>
+    <view class="">
+      <text class="">反馈标题</text>
       <input
         v-model="form.title"
-        class="feedback-publish-page__input"
+        class=""
         placeholder="请输入反馈标题（1-20字）"
       />
     </view>
 
     <!-- 内容卡片 -->
-    <view class="feedback-publish-page__card">
-      <text class="feedback-publish-page__label">反馈内容</text>
+    <view class="">
+      <text class="">反馈内容</text>
       <textarea
         v-model="form.content"
-        class="feedback-publish-page__textarea"
+        class=""
         placeholder="请详细描述问题或建议，我们会尽快处理"
       ></textarea>
     </view>
 
     <!-- 图片上传 -->
-    <view class="feedback-publish-page__card">
-      <text class="feedback-publish-page__label">上传图片（选填）</text>
-      <view class="feedback-publish-page__upload-area">
+    <view class="">
+      <text class="">上传图片（选填）</text>
+      <view class="">
         <!-- 已上传的图片 -->
         <view
           v-for="(img, index) in form.images"
           :key="index"
-          class="feedback-publish-page__image-item"
+          class=""
         >
-          <image :src="img" class="feedback-publish-page__uploaded-img"></image>
+          <image :src="img" class=""></image>
           <view
-            class="feedback-publish-page__delete-btn"
+            class=""
             @click="removeImage(index)"
             >×</view
           >
@@ -40,25 +40,25 @@
         <!-- 上传按钮 -->
         <view
           v-if="form.images.length < 3"
-          class="feedback-publish-page__upload-btn"
+          class=""
           @click="chooseImage"
         >
           <image
-            class="feedback-publish-page__upload-icon"
+            class=""
             src="/static/icons/addDark.png"
             mode="aspectFit"
           ></image>
         </view>
       </view>
-      <text class="feedback-publish-page__upload-hint"
+      <text class=""
         >最多上传3张，支持jpg/png格式</text
       >
     </view>
 
     <!-- 提交按钮 -->
-    <view class="feedback-publish-page__action">
+    <view class="">
       <view
-        class="feedback-publish-page__btn"
+        class=""
         @click="submitFeedback"
         :disabled="feedbackStore.isLoading"
       >
@@ -131,10 +131,10 @@ const submitFeedback = async () => {
 };
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.feedback-publish-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-24;
@@ -183,7 +183,6 @@ const submitFeedback = async () => {
     color: $text-primary;
     background-color: $bg-white;
     resize: none;
-    line-height: $line-height;
     box-sizing: border-box;
 
     &::placeholder {
@@ -282,4 +281,5 @@ const submitFeedback = async () => {
     }
   }
 }
+
 </style>

@@ -1,28 +1,26 @@
 <template>
-  <view class="min-h-screen bg-page pb-96">
+  <view class="bg-page">
     <!-- 加载状态 -->
-    <view v-if="cardStore.isLoading" class="flex-center py-100">
+    <view v-if="cardStore.isLoading" class="flex-center">
       <text class="text-secondary text-base">加载中...</text>
     </view>
 
     <view v-else class="p-24">
       <view class="bg-white rounded-lg shadow-sm p-24 mb-24">
         <text class="text-base font-medium text-primary">当前余额</text>
-        <view class="h-px bg-light my-20"></view>
-        <text class="text-40 font-bold text-main"
+        <view class="my-20"></view>
+        <text class="font-bold text-primary"
           >¥{{ cardStore.cardInfo?.balance || "0.00" }}</text
         >
       </view>
 
       <view class="bg-white rounded-lg shadow-sm p-24 mb-24">
         <text class="text-base font-medium text-primary">充值金额</text>
-        <view class="h-px bg-light my-20"></view>
-        <view class="flex flex-wrap -mx-8">
+        <view class="my-20"></view>
+        <view class="flex flex-wrap">
           <view
-            class="flex-1 flex-1-third m-8 p-16 rounded-md bg-gray text-desc text-center text-base transition"
-            :class="{
-              'bg-main text-white': selectMoney === item,
-            }"
+            class="flex-1 m-8 p-16 rounded-md text-secondary text-center text-base"
+            :class=""
             v-for="item in moneyList"
             :key="item"
             @click="selectMoney = item"
@@ -34,10 +32,10 @@
 
       <view class="bg-white rounded-lg shadow-sm p-24 mb-24">
         <text class="text-base font-medium text-primary">支付方式</text>
-        <view class="h-px bg-light my-20"></view>
-        <view class="flex items-center py-8">
+        <view class="my-20"></view>
+        <view class="flex py-8">
           <image
-            class="w-40 h-40 mr-16 flex-shrink-0"
+            class="mr-16"
             src="/static/icons/wechat.png"
             mode="widthFix"
           ></image>
@@ -47,9 +45,9 @@
 
       <view class="p-32">
         <view
-          class="bg-primary text-white rounded-lg p-20 text-center text-base font-medium transition"
+          class="bg-primary text-white rounded-lg p-20 text-center text-base font-medium"
           @click="toPay"
-          :class="{ 'opacity-60': cardStore.isLoading }"
+          :class=""
           :disabled="cardStore.isLoading"
           >确认充值 ¥{{ selectMoney }}</view
         >
@@ -96,15 +94,14 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
-.min-h-screen {
   min-height: 100vh;
 }
 
-.flex-1-third {
   flex: 1 1 33.333%;
 }
 
@@ -117,7 +114,6 @@ onMounted(async () => {
   margin-right: -$spacing-8;
 }
 
-.py-100 {
   padding: 100rpx 0;
 }
 
@@ -125,7 +121,6 @@ onMounted(async () => {
   padding: $spacing-8 0;
 }
 
-.h-px {
   height: 1rpx;
 }
 
@@ -134,11 +129,9 @@ onMounted(async () => {
   margin-bottom: $spacing-20;
 }
 
-.w-40 {
   width: 40rpx;
 }
 
-.h-40 {
   height: 40rpx;
 }
 
@@ -146,20 +139,17 @@ onMounted(async () => {
   margin-right: $spacing-16;
 }
 
-.text-40 {
   font-size: 40rpx;
 }
 
-.opacity-60 {
   opacity: 0.6;
 }
 
 /* 交互样式 */
-.transition {
   transition: $transition-base;
 }
 
-.transition:active {
   opacity: 0.8;
 }
+
 </style>

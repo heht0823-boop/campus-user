@@ -1,83 +1,83 @@
 <template>
   <!-- 全局页面容器 -->
-  <view class="exam-plan-page">
+  <view class="">
     <!-- 页面标题 -->
-    <view class="exam-plan-page__header">
-      <text class="exam-plan-page__title">考试安排</text>
+    <view class="">
+      <text class="">考试安排</text>
     </view>
 
     <!-- 顶部标签栏 -->
-    <view class="exam-plan-page__tab-header">
+    <view class="">
       <view
-        class="exam-plan-page__tab-item"
-        :class="{ 'exam-plan-page__tab-item--active': activeTab === 0 }"
+        class=""
+        :class=""
         @click="activeTab = 0"
       >
-        <text class="exam-plan-page__tab-text">即将考试</text>
+        <text class="">即将考试</text>
         <view
           v-if="activeTab === 0"
-          class="exam-plan-page__tab-indicator"
+          class=""
         ></view>
       </view>
       <view
-        class="exam-plan-page__tab-item"
-        :class="{ 'exam-plan-page__tab-item--active': activeTab === 1 }"
+        class=""
+        :class=""
         @click="activeTab = 1"
       >
-        <text class="exam-plan-page__tab-text">已结束</text>
+        <text class="">已结束</text>
         <view
           v-if="activeTab === 1"
-          class="exam-plan-page__tab-indicator"
+          class=""
         ></view>
       </view>
       <view
-        class="exam-plan-page__tab-item"
-        :class="{ 'exam-plan-page__tab-item--active': activeTab === 2 }"
+        class=""
+        :class=""
         @click="activeTab = 2"
       >
-        <text class="exam-plan-page__tab-text">全部考试</text>
+        <text class="">全部考试</text>
         <view
           v-if="activeTab === 2"
-          class="exam-plan-page__tab-indicator"
+          class=""
         ></view>
       </view>
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="examStore.isLoading" class="exam-plan-page__loading">
-      <text class="exam-plan-page__loading-text">加载中...</text>
+    <view v-if="examStore.isLoading" class="">
+      <text class="">加载中...</text>
     </view>
 
     <!-- 内容区域 -->
-    <view v-else class="exam-plan-page__content">
+    <view v-else class="">
       <!-- 即将考试 -->
       <view v-if="activeTab === 0">
         <view
           v-for="(item, index) in upcomingList"
           :key="item.id || index"
-          class="exam-plan-page__exam-item"
+          class=""
           @click="goDetail(item.id)"
         >
-          <view class="exam-plan-page__exam-header">
-            <text class="exam-plan-page__exam-title">{{
+          <view class="">
+            <text class="">{{
               item.course_name || item.courseName
             }}</text>
-            <text class="exam-plan-page__exam-type">{{
+            <text class="">{{
               item.exam_type || item.examType
             }}</text>
           </view>
-          <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text"
+          <view class="">
+            <text class=""
               >考试时间：{{ item.exam_time || item.examTime }}</text
             >
           </view>
-          <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text"
+          <view class="">
+            <text class=""
               >考试地点：{{ item.exam_place || item.examAddress }}</text
             >
           </view>
-          <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text"
+          <view class="">
+            <text class=""
               >监考老师：{{ item.teacher || item.teacherName }}</text
             >
           </view>
@@ -92,27 +92,27 @@
         <view
           v-for="(item, index) in endedList"
           :key="item.id || index"
-          class="exam-plan-page__exam-item"
+          class=""
           @click="goDetail(item.id)"
         >
-          <view class="exam-plan-page__exam-header">
-            <text class="exam-plan-page__exam-title">{{
+          <view class="">
+            <text class="">{{
               item.course_name || item.courseName
             }}</text>
-            <text class="exam-plan-page__exam-status--ended">已结束</text>
+            <text class="">已结束</text>
           </view>
-          <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text"
+          <view class="">
+            <text class=""
               >考试时间：{{ item.exam_time || item.examTime }}</text
             >
           </view>
-          <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text"
+          <view class="">
+            <text class=""
               >考试地点：{{ item.exam_place || item.examAddress }}</text
             >
           </view>
-          <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text"
+          <view class="">
+            <text class=""
               >成绩：{{ item.score || "未公布" }}</text
             >
           </view>
@@ -126,30 +126,26 @@
         <view
           v-for="(item, index) in examStore.examList"
           :key="item.id || index"
-          class="exam-plan-page__exam-item"
+          class=""
           @click="goDetail(item.id)"
         >
-          <view class="exam-plan-page__exam-header">
-            <text class="exam-plan-page__exam-title">{{
+          <view class="">
+            <text class="">{{
               item.course_name || item.courseName
             }}</text>
             <text
-              :class="
-                item.status === 1
-                  ? 'exam-plan-page__exam-status--ended'
-                  : 'exam-plan-page__exam-type'
-              "
+              :class=""
             >
               {{ item.status === 1 ? "已结束" : "待考试" }}
             </text>
           </view>
-          <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text"
+          <view class="">
+            <text class=""
               >考试时间：{{ item.exam_time || item.examTime }}</text
             >
           </view>
-          <view class="exam-plan-page__exam-info">
-            <text class="exam-plan-page__info-text"
+          <view class="">
+            <text class=""
               >考试地点：{{ item.exam_place || item.examAddress }}</text
             >
           </view>
@@ -202,10 +198,10 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.exam-plan-page {
   min-height: 100vh;
   background-color: $bg-page;
 
@@ -238,7 +234,6 @@ onMounted(async () => {
     transition: $transition-base;
 
     &--active {
-      .exam-plan-page__tab-text {
         color: $primary;
         font-weight: $font-weight-medium;
       }
@@ -336,4 +331,5 @@ onMounted(async () => {
     color: $text-secondary;
   }
 }
+
 </style>

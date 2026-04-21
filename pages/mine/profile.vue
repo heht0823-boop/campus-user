@@ -1,40 +1,40 @@
 <template>
-  <view class="profile-page">
+  <view class="">
     <!-- 保存操作栏 -->
-    <view class="profile-page__action-bar">
-      <view class="profile-page__header-right" @click="saveProfile">
-        <text class="profile-page__save">保存</text>
+    <view class="">
+      <view class="" @click="saveProfile">
+        <text class="">保存</text>
       </view>
     </view>
 
     <!-- 内容区域 -->
-    <view class="profile-page__content">
+    <view class="">
       <!-- 头像 -->
-      <view class="profile-page__section">
-        <text class="profile-page__section-title">头像</text>
-        <view class="profile-page__avatar-container">
+      <view class="">
+        <text class="">头像</text>
+        <view class="">
           <image
             :src="form.avatar || '/static/icons/avatar.png'"
-            class="profile-page__avatar"
+            class=""
           ></image>
-          <view class="profile-page__avatar-edit" @click="chooseAvatar">
+          <view class="" @click="chooseAvatar">
             <image
               src="/static/icons/edit.png"
-              class="profile-page__edit-icon"
+              class=""
             ></image>
           </view>
         </view>
       </view>
 
       <!-- 基本信息 -->
-      <view class="profile-page__section">
-        <text class="profile-page__section-title">基本信息</text>
+      <view class="">
+        <text class="">基本信息</text>
 
         <!-- 昵称 -->
-        <view class="profile-page__form-item">
-          <text class="profile-page__form-label">昵称</text>
+        <view class="">
+          <text class="">昵称</text>
           <input
-            class="profile-page__form-input"
+            class=""
             v-model="form.nickname"
             placeholder="请输入昵称"
             maxlength="20"
@@ -42,52 +42,46 @@
         </view>
 
         <!-- 性别 -->
-        <view class="profile-page__form-item">
-          <text class="profile-page__form-label">性别</text>
-          <view class="profile-page__gender-select">
+        <view class="">
+          <text class="">性别</text>
+          <view class="">
             <view
-              class="profile-page__gender-item"
-              :class="{
-                'profile-page__gender-item--active': form.gender === 'male',
-              }"
+              class=""
+              :class=""
               @click="form.gender = 'male'"
             >
-              <text class="profile-page__gender-text">男</text>
+              <text class="">男</text>
             </view>
             <view
-              class="profile-page__gender-item"
-              :class="{
-                'profile-page__gender-item--active': form.gender === 'female',
-              }"
+              class=""
+              :class=""
               @click="form.gender = 'female'"
             >
-              <text class="profile-page__gender-text">女</text>
+              <text class="">女</text>
             </view>
             <view
-              class="profile-page__gender-item"
-              :class="{
-                'profile-page__gender-item--active': form.gender === 'other',
-              }"
+              class=""
+              :class=""
               @click="form.gender = 'other'"
             >
-              <text class="profile-page__gender-text">其他</text>
+              <text class="">其他</text>
             </view>
           </view>
         </view>
 
         <!-- 学号 -->
-        <view class="profile-page__form-item profile-page__form-item--disabled">
-          <text class="profile-page__form-label">学号</text>
-          <text class="profile-page__form-value">{{
+        <view class="">
+          <text class="">学号</text>
+          <text class="">{{
             userStore.profile?.student_id || "未设置"
           }}</text>
         </view>
 
         <!-- 邮箱 -->
-        <view class="profile-page__form-item">
-          <text class="profile-page__form-label">邮箱</text>
+        <view class="">
+          <text class="">邮箱</text>
           <input
-            class="profile-page__form-input"
+            class=""
             v-model="form.email"
             placeholder="请输入邮箱"
             type="email"
@@ -95,10 +89,10 @@
         </view>
 
         <!-- 电话 -->
-        <view class="profile-page__form-item">
-          <text class="profile-page__form-label">电话</text>
+        <view class="">
+          <text class="">电话</text>
           <input
-            class="profile-page__form-input"
+            class=""
             v-model="form.phone"
             placeholder="请输入手机号码"
             type="number"
@@ -194,10 +188,10 @@ const saveProfile = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.profile-page {
   min-height: 100vh;
   background-color: $bg-page;
 
@@ -340,4 +334,5 @@ const saveProfile = async () => {
     }
   }
 }
+
 </style>

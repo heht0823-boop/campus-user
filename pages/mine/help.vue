@@ -1,10 +1,10 @@
 <template>
-  <view class="min-h-screen bg-page p-24">
+  <view class="bg-page p-24">
     <view class="bg-white rounded-xl p-32 shadow-sm">
-      <text class="text-xl font-bold text-primary mb-24 block">常见问题</text>
+      <text class="text-xl font-bold text-primary mb-24">常见问题</text>
       <view class="mb-16" v-for="(q, i) in faqs" :key="i">
-        <text class="font-medium text-base block mb-8">Q: {{ q.q }}</text>
-        <text class="text-secondary text-sm block">{{ q.a }}</text>
+        <text class="font-medium text-base mb-8">Q: {{ q.q }}</text>
+        <text class="text-secondary text-sm">{{ q.a }}</text>
       </view>
     </view>
   </view>
@@ -20,10 +20,10 @@ const faqs = [
 ];
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.min-h-screen {
   min-height: 100vh;
 }
 
@@ -63,7 +63,6 @@ const faqs = [
   margin-bottom: $spacing-24;
 }
 
-.block {
   display: block;
 }
 
@@ -90,4 +89,5 @@ const faqs = [
 .text-sm {
   font-size: $font-size-sm;
 }
+
 </style>

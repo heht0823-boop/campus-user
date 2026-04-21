@@ -1,23 +1,19 @@
 <template>
-  <view class="min-h-screen bg-page">
+  <view class="bg-page">
     <!-- 顶部标签栏（二级切换 规范使用） -->
-    <view class="flex border-b border-light bg-white sticky top-0 z-10">
+    <view class="flex border-light bg-white">
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="flex-1 flex-center py-20 text-base text-regular relative transition"
-        :class="{
-          'text-primary font-medium': activeTab === index,
-          'found-tab': index === 0,
-          'lost-tab': index === 1,
-        }"
+        class="flex-1 flex-center py-20 text-base text-regular"
+        :class=""
         @click="switchTab(index)"
       >
         {{ item }}
         <view
           v-if="activeTab === index"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 rounded-full"
-          :class="index === 0 ? 'bg-primary' : 'bg-success'"
+          class="rounded-full"
+          :class=""
         ></view>
       </view>
     </view>
@@ -27,7 +23,7 @@
       <!-- 加载状态 -->
       <view
         v-if="lostFoundStore.isLoading"
-        class="flex-center h-200 text-secondary pulse"
+        class="flex-center text-secondary"
       >
         <text>加载中...</text>
       </view>
@@ -58,7 +54,7 @@
       <!-- 加载状态 -->
       <view
         v-if="lostFoundStore.isLoading"
-        class="flex-center h-200 text-secondary pulse"
+        class="flex-center text-secondary"
       >
         <text>加载中...</text>
       </view>
@@ -83,7 +79,7 @@
     </view>
 
     <!-- 发布按钮（全局 btn 样式） -->
-    <view class="p-30" @click="goToCreateLost">
+    <view class="" @click="goToCreateLost">
       <view
         class="bg-primary rounded-xl flex-center py-24 text-white font-medium"
       >
@@ -190,8 +186,10 @@ const goToDetail = (e) => {
 };
 </script>
 
-<style lang="scss">
+<style scoped>
+
 /* 全局样式 */
+
 </style>
 
 <style scoped lang="scss">

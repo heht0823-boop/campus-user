@@ -1,0 +1,641 @@
+{
+  "totalPages": 13,
+  "processedPages": 13,
+  "pages": {
+    "D:\\uniapp项目\\campus-server\\pages\\life\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "border-b",
+          "sticky",
+          "top-0",
+          "relative",
+          "transition",
+          "activeTab",
+          "===",
+          "0",
+          "?",
+          "'text-primary",
+          "font-medium'",
+          ":",
+          "''",
+          "absolute",
+          "bottom-0",
+          "w-40",
+          "h-4",
+          "relative",
+          "transition",
+          "activeTab",
+          "===",
+          "1",
+          "?",
+          "'text-primary",
+          "font-medium'",
+          ":",
+          "''",
+          "absolute",
+          "bottom-0",
+          "w-40",
+          "h-4",
+          "relative",
+          "transition",
+          "activeTab",
+          "===",
+          "2",
+          "?",
+          "'text-primary",
+          "font-medium'",
+          ":",
+          "''",
+          "absolute",
+          "bottom-0",
+          "w-40",
+          "h-4",
+          "relative",
+          "transition",
+          "activeTab",
+          "===",
+          "3",
+          "?",
+          "'text-primary",
+          "font-medium'",
+          ":",
+          "''",
+          "absolute",
+          "bottom-0",
+          "w-40",
+          "h-4",
+          "py-100",
+          "fixed",
+          "right-24",
+          "bottom-160",
+          "w-100",
+          "h-100",
+          "transition",
+          "w-48",
+          "h-48",
+          "icon-white"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": []
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\life\\publish.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "pb-40",
+          "h-120",
+          "{",
+          "'bg-primary",
+          "text-white':",
+          "activeType",
+          "===",
+          "index,",
+          "}",
+          "w-40",
+          "h-40",
+          "w-180",
+          "h-180",
+          "relative",
+          "h-full",
+          "absolute",
+          "w-36",
+          "h-36",
+          "bg-gray-600",
+          "w-180",
+          "h-180",
+          "border-2",
+          "border-dashed",
+          "w-48",
+          "h-48",
+          "btn-primary",
+          "btn-lg"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".pb-40 {",
+          ".h-120 {",
+          ".w-180 {",
+          ".h-180 {",
+          ".w-40 {",
+          ".h-40 {",
+          ".text-placeholder {",
+          ".line-height-1-5 {",
+          ".relative {",
+          ".absolute {",
+          ".top--10 {",
+          ".right--10 {",
+          ".w-36 {",
+          ".h-36 {",
+          ".bg-black-60 {",
+          ".line-height-36 {",
+          ".border-2 {",
+          ".border-dashed {",
+          ".w-48 {",
+          ".h-48 {",
+          ".items-center {",
+          ".justify-center {",
+          ".justify-between {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\life\\goodsConfirm.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "pb-120",
+          "fixed",
+          "left-0",
+          "right-0",
+          "bottom-0",
+          "border-t",
+          "btn-primary",
+          "btn-lg"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".pb-120 {",
+          ".border-t {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\life\\runConfirm.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "pb-120",
+          "fixed",
+          "left-0",
+          "right-0",
+          "bottom-0",
+          "border-t",
+          "btn-primary",
+          "btn-lg"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".min-h-screen {",
+          ".pb-120 {",
+          ".border-t {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\lost\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "border-b",
+          "sticky",
+          "top-0",
+          "relative",
+          "transition",
+          "{",
+          "'text-primary",
+          "font-medium':",
+          "activeTab",
+          "===",
+          "index,",
+          "'found-tab':",
+          "index",
+          "===",
+          "0,",
+          "'lost-tab':",
+          "index",
+          "===",
+          "1,",
+          "}",
+          "absolute",
+          "bottom-0",
+          "w-40",
+          "h-4",
+          "index",
+          "===",
+          "0",
+          "?",
+          "'bg-primary'",
+          ":",
+          "'bg-success'",
+          "h-200",
+          "h-200",
+          "p-30"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": []
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\lost\\detail.vue": {
+      "template": {
+        "invalidClasses": [
+          "lost-detail-page",
+          "lost-detail-page__loading-container",
+          "lost-detail-page__card",
+          "lost-detail-page__flex-between",
+          "lost-detail-page__title",
+          "lost-detail-page__header-actions",
+          "lost-detail-page__tag",
+          "lost-detail-page__more-btn",
+          "lost-detail-page__more-icon",
+          "lost-detail-page__actions",
+          "lost-detail-page__action-item",
+          "lost-detail-page__action-icon",
+          "lost-detail-page__action-text",
+          "lost-detail-page__action-item",
+          "lost-detail-page__action-icon",
+          "lost-detail-page__action-text",
+          "lost-detail-page__divider",
+          "lost-detail-page__info-container",
+          "lost-detail-page__flex-between",
+          "lost-detail-page__info-item",
+          "lost-detail-page__desc",
+          "lost-detail-page__content",
+          "lost-detail-page__flex-between",
+          "lost-detail-page__info-item",
+          "lost-detail-page__desc",
+          "lost-detail-page__content",
+          "lost-detail-page__flex-between",
+          "lost-detail-page__info-item",
+          "lost-detail-page__desc",
+          "lost-detail-page__content",
+          "lost-detail-page__flex-between",
+          "lost-detail-page__info-item",
+          "lost-detail-page__desc",
+          "lost-detail-page__main-text",
+          "lost-detail-page__card",
+          "lost-detail-page__section-title",
+          "lost-detail-page__divider",
+          "lost-detail-page__content",
+          "lost-detail-page__desc-content",
+          "lost-detail-page__card",
+          "lost-detail-page__section-title",
+          "lost-detail-page__divider",
+          "lost-detail-page__image-list",
+          "lost-detail-page__item-image",
+          "lost-detail-page__card",
+          "lost-detail-page__section-title",
+          "lost-detail-page__divider",
+          "lost-detail-page__flex",
+          "lost-detail-page__contact-container",
+          "lost-detail-page__user-avatar",
+          "lost-detail-page__contact-info",
+          "lost-detail-page__content",
+          "lost-detail-page__desc",
+          "lost-detail-page__contact-item",
+          "lost-detail-page__desc",
+          "lost-detail-page__contact-item",
+          "lost-detail-page__card",
+          "lost-detail-page__btn-container",
+          "lost-detail-page__btn",
+          "lost-detail-page__more-menu",
+          "lost-detail-page__more-menu-content",
+          "lost-detail-page__more-menu-item",
+          "lost-detail-page__more-menu-text",
+          "lost-detail-page__more-menu-item",
+          "lost-detail-page__more-menu-text",
+          "lost-detail-page__report-dialog",
+          "lost-detail-page__report-dialog-content",
+          "lost-detail-page__report-dialog-header",
+          "lost-detail-page__report-dialog-title",
+          "lost-detail-page__report-dialog-close",
+          "lost-detail-page__report-dialog-body",
+          "lost-detail-page__report-dialog-label",
+          "lost-detail-page__report-dialog-textarea",
+          "lost-detail-page__report-dialog-footer",
+          "lost-detail-page__report-dialog-btn",
+          "lost-detail-page__report-dialog-btn--cancel",
+          "lost-detail-page__report-dialog-btn",
+          "lost-detail-page__report-dialog-btn--confirm"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".lost-detail-page {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\lost\\publish.vue": {
+      "template": {
+        "invalidClasses": [
+          "lost-publish-page",
+          "lost-publish-page__top-tabs",
+          "lost-publish-page__top-tab",
+          "{",
+          "'lost-publish-page__top-tab--active':",
+          "activeType",
+          "===",
+          "index",
+          "}",
+          "lost-publish-page__form-item",
+          "lost-publish-page__text-title",
+          "lost-publish-page__form-item",
+          "lost-publish-page__text-title",
+          "lost-publish-page__form-item",
+          "lost-publish-page__text-title",
+          "lost-publish-page__form-item",
+          "lost-publish-page__text-title",
+          "lost-publish-page__flex",
+          "lost-publish-page__image-item",
+          "lost-publish-page__uploaded-img",
+          "lost-publish-page__delete-btn",
+          "lost-publish-page__upload-box",
+          "lost-publish-page__icon-add",
+          "lost-publish-page__text-tip",
+          "lost-publish-page__btn-container"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".lost-publish-page {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\errand\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "border-b",
+          "sticky",
+          "top-0",
+          "relative",
+          "transition",
+          "activeTab",
+          "===",
+          "index",
+          "?",
+          "'text-primary",
+          "font-medium'",
+          ":",
+          "''",
+          "absolute",
+          "bottom-0",
+          "w-40",
+          "h-4",
+          "h-200",
+          "p-30"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": []
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\errand\\detail.vue": {
+      "template": {
+        "invalidClasses": [
+          "errand-detail-page",
+          "errand-detail-page__card",
+          "errand-detail-page__card-header",
+          "errand-detail-page__card-title",
+          "errand-detail-page__status-tag",
+          "errand-detail-page__actions",
+          "errand-detail-page__action-item",
+          "errand-detail-page__action-icon",
+          "errand-detail-page__action-text",
+          "errand-detail-page__action-item",
+          "errand-detail-page__action-icon",
+          "errand-detail-page__action-text",
+          "errand-detail-page__divider",
+          "errand-detail-page__price-section",
+          "errand-detail-page__price",
+          "errand-detail-page__price-label",
+          "errand-detail-page__card",
+          "errand-detail-page__card-title",
+          "errand-detail-page__divider",
+          "errand-detail-page__detail-section",
+          "errand-detail-page__detail-item",
+          "errand-detail-page__detail-label",
+          "errand-detail-page__detail-value",
+          "errand-detail-page__detail-item",
+          "errand-detail-page__detail-label",
+          "errand-detail-page__detail-value",
+          "errand-detail-page__detail-item",
+          "errand-detail-page__detail-label",
+          "errand-detail-page__detail-value",
+          "errand-detail-page__card",
+          "errand-detail-page__card-title",
+          "errand-detail-page__divider",
+          "errand-detail-page__remark",
+          "errand-detail-page__card",
+          "errand-detail-page__card-title",
+          "errand-detail-page__divider",
+          "errand-detail-page__user-info",
+          "errand-detail-page__user-avatar",
+          "errand-detail-page__user-info-content",
+          "errand-detail-page__user-name",
+          "errand-detail-page__user-verified",
+          "errand-detail-page__action",
+          "errand-detail-page__btn",
+          "errand-detail-page__btn--primary",
+          "errand-detail-page__btn",
+          "errand-detail-page__btn--secondary",
+          "errand-detail-page__btn",
+          "errand-detail-page__btn--primary",
+          "errand-detail-page__btn",
+          "errand-detail-page__btn--disabled",
+          "errand-detail-page__rate-dialog",
+          "errand-detail-page__rate-dialog-content",
+          "errand-detail-page__rate-dialog-header",
+          "errand-detail-page__rate-dialog-title",
+          "errand-detail-page__rate-dialog-close",
+          "errand-detail-page__rate-dialog-body",
+          "errand-detail-page__rate-score",
+          "errand-detail-page__rate-score-label",
+          "errand-detail-page__rate-stars",
+          "errand-detail-page__rate-star",
+          "errand-detail-page__rate-comment",
+          "errand-detail-page__rate-comment-label",
+          "errand-detail-page__rate-textarea",
+          "errand-detail-page__rate-dialog-footer",
+          "errand-detail-page__rate-dialog-btn",
+          "errand-detail-page__rate-dialog-btn--cancel",
+          "errand-detail-page__rate-dialog-btn",
+          "errand-detail-page__rate-dialog-btn--confirm",
+          "errand-detail-page__card"
+        ]
+      },
+      "style": {
+        "invalidVariables": [
+          "line-height: $line-height;"
+        ],
+        "invalidSelectors": [
+          ".errand-detail-page {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\errand\\publish.vue": {
+      "template": {
+        "invalidClasses": [
+          "errand-publish-page",
+          "errand-publish-page__loading",
+          "errand-publish-page__loading-text",
+          "errand-publish-page__content",
+          "errand-publish-page__form-item",
+          "errand-publish-page__label",
+          "errand-publish-page__type-tabs",
+          "errand-publish-page__type-tab",
+          "{",
+          "'errand-publish-page__type-tab--active':",
+          "form.type",
+          "===",
+          "index,",
+          "}",
+          "errand-publish-page__form-item",
+          "errand-publish-page__label",
+          "errand-publish-page__form-item",
+          "errand-publish-page__label",
+          "errand-publish-page__form-item",
+          "errand-publish-page__label",
+          "errand-publish-page__action"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".errand-publish-page {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\secondhand\\index.vue": {
+      "template": {
+        "invalidClasses": [
+          "min-h-screen",
+          "border-b",
+          "sticky",
+          "top-0",
+          "relative",
+          "transition",
+          "activeTab",
+          "===",
+          "index",
+          "?",
+          "'text-primary",
+          "font-medium'",
+          ":",
+          "''",
+          "absolute",
+          "bottom-0",
+          "w-40",
+          "h-4",
+          "h-200",
+          "p-30"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": []
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\secondhand\\detail.vue": {
+      "template": {
+        "invalidClasses": [
+          "secondhand-detail-page",
+          "secondhand-detail-page__loading-container",
+          "secondhand-detail-page__card",
+          "secondhand-detail-page__card--no-padding",
+          "secondhand-detail-page__detail-banner",
+          "secondhand-detail-page__card",
+          "secondhand-detail-page__header",
+          "secondhand-detail-page__header-info",
+          "secondhand-detail-page__price-text",
+          "secondhand-detail-page__title-text",
+          "secondhand-detail-page__desc-text",
+          "secondhand-detail-page__more-btn",
+          "secondhand-detail-page__more-icon",
+          "secondhand-detail-page__actions",
+          "secondhand-detail-page__action-item",
+          "secondhand-detail-page__action-icon",
+          "secondhand-detail-page__action-text",
+          "secondhand-detail-page__action-item",
+          "secondhand-detail-page__action-icon",
+          "secondhand-detail-page__action-text",
+          "secondhand-detail-page__card",
+          "secondhand-detail-page__section-title",
+          "secondhand-detail-page__divider",
+          "secondhand-detail-page__content-text",
+          "secondhand-detail-page__card",
+          "secondhand-detail-page__section-title",
+          "secondhand-detail-page__divider",
+          "secondhand-detail-page__user-row",
+          "secondhand-detail-page__user-avatar",
+          "secondhand-detail-page__user-info",
+          "secondhand-detail-page__content-text",
+          "secondhand-detail-page__user-status",
+          "secondhand-detail-page__card",
+          "secondhand-detail-page__btn-wrap",
+          "secondhand-detail-page__btn",
+          "secondhand-detail-page__btn",
+          "secondhand-detail-page__btn--disabled",
+          "secondhand-detail-page__more-menu",
+          "secondhand-detail-page__more-menu-content",
+          "secondhand-detail-page__more-menu-item",
+          "secondhand-detail-page__more-menu-text",
+          "secondhand-detail-page__more-menu-item",
+          "secondhand-detail-page__more-menu-text",
+          "secondhand-detail-page__report-dialog",
+          "secondhand-detail-page__report-dialog-content",
+          "secondhand-detail-page__report-dialog-header",
+          "secondhand-detail-page__report-dialog-title",
+          "secondhand-detail-page__report-dialog-close",
+          "secondhand-detail-page__report-dialog-body",
+          "secondhand-detail-page__report-dialog-label",
+          "secondhand-detail-page__report-dialog-textarea",
+          "secondhand-detail-page__report-dialog-footer",
+          "secondhand-detail-page__report-dialog-btn",
+          "secondhand-detail-page__report-dialog-btn--cancel",
+          "secondhand-detail-page__report-dialog-btn",
+          "secondhand-detail-page__report-dialog-btn--confirm"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".secondhand-detail-page {"
+        ]
+      }
+    },
+    "D:\\uniapp项目\\campus-server\\pages\\secondhand\\publish.vue": {
+      "template": {
+        "invalidClasses": [
+          "secondhand-publish-page",
+          "secondhand-publish-page__form-item",
+          "secondhand-publish-page__form-label",
+          "secondhand-publish-page__form-item",
+          "secondhand-publish-page__form-label",
+          "secondhand-publish-page__form-item",
+          "secondhand-publish-page__form-label",
+          "secondhand-publish-page__form-item",
+          "secondhand-publish-page__form-label",
+          "secondhand-publish-page__form-item",
+          "secondhand-publish-page__form-label",
+          "secondhand-publish-page__image-list",
+          "secondhand-publish-page__image-item",
+          "secondhand-publish-page__uploaded-img",
+          "secondhand-publish-page__delete-btn",
+          "secondhand-publish-page__upload-box",
+          "secondhand-publish-page__icon-add",
+          "secondhand-publish-page__btn-wrap"
+        ]
+      },
+      "style": {
+        "invalidVariables": [],
+        "invalidSelectors": [
+          ".secondhand-publish-page {"
+        ]
+      }
+    }
+  }
+}

@@ -1,36 +1,34 @@
 <template>
-  <view class="evaluate-page">
+  <view class="">
     <!-- 加载状态 -->
-    <view v-if="eduStore.isLoading" class="loading-wrap">
-      <text class="loading-text">加载中...</text>
+    <view v-if="eduStore.isLoading" class="">
+      <text class="">加载中...</text>
     </view>
 
     <view v-else-if="eduStore.courseDetail">
       <!-- 头部信息卡片 -->
-      <view class="evaluate-page__card">
-        <view class="evaluate-page__title">{{
+      <view class="">
+        <view class="">{{
           eduStore.courseDetail.course_name
         }}</view>
-        <view class="evaluate-page__teacher"
+        <view class=""
           >授课教师：{{ eduStore.courseDetail.teacher }}</view
         >
       </view>
 
       <!-- 评教题目列表 -->
       <view
-        class="evaluate-page__card evaluate-page__card--question"
+        class=""
         v-for="(item, index) in questionList"
         :key="index"
       >
-        <view class="evaluate-page__question-title"
+        <view class=""
           >{{ index + 1 }}. {{ item.title }}</view
         >
-        <view class="evaluate-page__options">
+        <view class="">
           <view
-            class="evaluate-page__option-item"
-            :class="{
-              'evaluate-page__option-item--selected': item.score === score,
-            }"
+            class=""
+            :class=""
             v-for="score in item.options"
             :key="score"
             @click="selectScore(item.id, score)"
@@ -41,14 +39,14 @@
       </view>
 
       <!-- 提交按钮 -->
-      <view class="evaluate-page__action">
-        <view class="evaluate-page__btn" @click="submitEvaluate">提交评教</view>
+      <view class="">
+        <view class="" @click="submitEvaluate">提交评教</view>
       </view>
     </view>
 
     <!-- 错误状态 -->
-    <view v-else class="error-wrap">
-      <text class="error-text">课程信息加载失败</text>
+    <view v-else class="">
+      <text class="">课程信息加载失败</text>
     </view>
   </view>
 </template>
@@ -146,10 +144,10 @@ const submitEvaluate = async () => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.evaluate-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-24;
@@ -163,7 +161,6 @@ const submitEvaluate = async () => {
     margin-bottom: $spacing-20;
 
     &--question {
-      .evaluate-page__question-title {
         margin-bottom: $spacing-32;
       }
     }
@@ -234,7 +231,6 @@ const submitEvaluate = async () => {
   }
 }
 
-.loading-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -243,19 +239,16 @@ const submitEvaluate = async () => {
   opacity: 0.8;
 }
 
-.loading-text {
   font-size: $font-size-base;
 }
 
-.error-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 400rpx;
-  color: $text-error;
 }
 
-.error-text {
   font-size: $font-size-base;
 }
+
 </style>

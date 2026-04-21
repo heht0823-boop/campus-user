@@ -1,25 +1,25 @@
 <template>
-  <view class="min-h-screen bg-page pb-96">
+  <view class="bg-page">
     <!-- 学期选择 -->
-    <view class="bg-white shadow-sm border-b border-light">
+    <view class="bg-white shadow-sm border-light">
       <picker
         mode="selector"
         :range="semesterOptions"
         :value="semesterIndex"
         @change="onSemesterChange"
       >
-        <view class="flex-between items-center px-24 py-20">
+        <view class="flex-between px-24 py-20">
           <text class="text-lg font-medium text-primary">{{
             currentSemester || "选择学期"
           }}</text>
-          <image class="w-8 h-8" src="/static/icons/arrow-down.png" />
+          <image class="" src="/static/icons/arrow-down.png" />
         </view>
       </picker>
     </view>
 
     <!-- 周数标题 -->
-    <view class="bg-white border-b border-light">
-      <view class="flex-between items-center px-24 py-20">
+    <view class="bg-white border-light">
+      <view class="flex-between px-24 py-20">
         <view>
           <text class="text-xl font-bold text-primary"
             >第{{ currentWeek }}周</text
@@ -27,13 +27,13 @@
         </view>
         <view class="flex">
           <image
-            class="w-10 h-10 mr-16"
+            class="mr-16"
             src="/static/icons/arrow-left.png"
             @click="prevWeek"
             mode="aspectFit"
           />
           <image
-            class="w-10 h-10"
+            class=""
             src="/static/icons/arrow-right.png"
             @click="nextWeek"
             mode="aspectFit"
@@ -44,11 +44,11 @@
 
     <!-- 日期栏 -->
     <view
-      class="bg-white shadow-sm flex justify-around py-12 border-b border-light"
+      class="bg-white shadow-sm flex flex-center py-12 border-light"
     >
       <view
-        class="flex-col-center px-16 py-12 rounded-md transition mx-8 min-w-80"
-        :class="item.active ? 'bg-primary text-white shadow-sm' : ''"
+        class="flex-col-center px-16 py-12 rounded-md mx-8"
+        :class="text-white"
         v-for="item in dayList"
         :key="item.day"
         @click="changeDay(item.day)"
@@ -57,7 +57,7 @@
         <text class="text-base font-bold">{{ item.date }}</text>
         <view
           v-if="item.active"
-          class="w-6 h-6 bg-white rounded-full mt-5"
+          class="bg-white rounded-full"
         ></view>
       </view>
     </view>
@@ -68,10 +68,10 @@
         <template v-for="item in timetableList" :key="item.id">
           <!-- 课程项 -->
           <view
-            class="bg-white rounded-xl shadow-sm mb-16 border border-light flex transition"
+            class="bg-white rounded-xl shadow-sm mb-16 border border-light flex"
           >
             <view
-              class="py-20 flex-col justify-center items-center min-w-120"
+              class="py-20 flex-col-center"
               :style="{
                 borderLeft: `6rpx solid ${item.color || primaryColor.value}`,
                 background: 'rgba(100, 181, 246, 0.05)',
@@ -85,7 +85,7 @@
               }}</text>
             </view>
             <view class="flex-1 p-20">
-              <text class="text-lg font-bold text-primary mb-12 block">{{
+              <text class="text-lg font-bold text-primary mb-12">{{
                 item.courseName
               }}</text>
               <view class="flex flex-wrap">
@@ -104,14 +104,14 @@
           <!-- 在 3-4 节后面 插入午休 -->
           <view
             v-if="item.section === '3-4' && showRest"
-            class="bg-white rounded-xl border border-dashed border-light mb-16 h-200 flex-col items-center justify-center transition"
+            class="bg-white rounded-xl border border-light mb-16 flex-col-center"
           >
             <image
-              class="w-12 h-12"
+              class=""
               src="/static/icons/functionIcon/休息图标.png"
               mode="aspectFit"
             />
-            <view class="text-base text-regular mt-10">午间休息</view>
+            <view class="text-base text-regular">午间休息</view>
             <view class="text-base text-primary mt-4 font-medium"
               >12:00-14:00</view
             >
@@ -124,13 +124,13 @@
     <!-- 底部按钮 -->
     <view class="px-24 pb-32 flex">
       <button
-        class="flex-1 mr-16 rounded-xl py-24 text-lg font-medium bg-white text-primary border border-primary shadow-sm transition"
+        class="flex-1 mr-16 rounded-xl py-24 text-lg font-medium bg-white text-primary border border-primary shadow-sm"
         @click="refresh"
       >
         一键刷新
       </button>
       <button
-        class="flex-1 rounded-xl py-24 text-lg font-medium bg-primary text-white shadow-sm transition"
+        class="flex-1 rounded-xl py-24 text-lg font-medium bg-primary text-white shadow-sm"
         @click="importCourse"
       >
         导入课表
@@ -299,50 +299,18 @@ const importCourse = () => {
 };
 </script>
 
-<style lang="scss">
+<style scoped>
+
 /* 全局样式 */
+
 </style>
 
 <style scoped lang="scss">
 @import "@/styles/variables.scss";
 
 /* 页面个性化样式 */
-.min-h-screen {
-  min-height: 100vh;
-}
-
 .pb-96 {
   padding-bottom: $spacing-96;
-}
-
-.border-b {
-  border-bottom: $border-width solid $border-light;
-}
-
-.border-light {
-  border-color: $border-light;
-}
-
-.px-24 {
-  padding-left: $spacing-24;
-  padding-right: $spacing-24;
-}
-
-.py-20 {
-  padding-top: $spacing-20;
-  padding-bottom: $spacing-20;
-}
-
-.text-lg {
-  font-size: $font-size-lg;
-}
-
-.font-medium {
-  font-weight: $font-weight-medium;
-}
-
-.text-primary {
-  color: $text-primary;
 }
 
 .w-8 {
@@ -353,18 +321,6 @@ const importCourse = () => {
   height: 8rpx;
 }
 
-.text-xl {
-  font-size: $font-size-xl;
-}
-
-.font-bold {
-  font-weight: $font-weight-bold;
-}
-
-.flex {
-  display: flex;
-}
-
 .w-10 {
   width: 10rpx;
 }
@@ -373,43 +329,8 @@ const importCourse = () => {
   height: 10rpx;
 }
 
-.mr-16 {
-  margin-right: $spacing-16;
-}
-
-.justify-around {
-  justify-content: space-around;
-}
-
-.py-12 {
-  padding-top: $spacing-12;
-  padding-bottom: $spacing-12;
-}
-
-.px-16 {
-  padding-left: $spacing-16;
-  padding-right: $spacing-16;
-}
-
-.rounded-md {
-  border-radius: $border-radius-md;
-}
-
-.mx-8 {
-  margin-left: $spacing-8;
-  margin-right: $spacing-8;
-}
-
 .min-w-80 {
   min-width: 80rpx;
-}
-
-.text-white {
-  color: $text-white;
-}
-
-.shadow-sm {
-  box-shadow: $shadow-sm;
 }
 
 .w-6 {
@@ -420,93 +341,12 @@ const importCourse = () => {
   height: 6rpx;
 }
 
-.rounded-full {
-  border-radius: $border-radius-xl;
-}
-
 .mt-5 {
   margin-top: 5rpx;
 }
 
-.py-16 {
-  padding-top: $spacing-16;
-  padding-bottom: $spacing-16;
-}
-
-.mb-16 {
-  margin-bottom: $spacing-16;
-}
-
-.border {
-  border: $border-width solid $border-base;
-}
-
-.flex-col {
-  flex-direction: column;
-}
-
-.justify-center {
-  justify-content: center;
-}
-
-.items-center {
-  align-items: center;
-}
-
 .min-w-120 {
   min-width: 120rpx;
-}
-
-.text-base {
-  font-size: $font-size-base;
-}
-
-.text-xs {
-  font-size: $font-size-xs;
-}
-
-.text-secondary {
-  color: $text-secondary;
-}
-
-.mt-4 {
-  margin-top: $spacing-4;
-}
-
-.flex-1 {
-  flex: 1;
-}
-
-.p-20 {
-  padding: $spacing-20;
-}
-
-.block {
-  display: block;
-}
-
-.mb-12 {
-  margin-bottom: $spacing-12;
-}
-
-.flex-wrap {
-  flex-wrap: wrap;
-}
-
-.mr-24 {
-  margin-right: $spacing-24;
-}
-
-.mb-8 {
-  margin-bottom: $spacing-8;
-}
-
-.text-sm {
-  font-size: $font-size-sm;
-}
-
-.text-regular {
-  color: $text-regular;
 }
 
 .h-200 {
@@ -517,40 +357,12 @@ const importCourse = () => {
   margin-top: $spacing-8;
 }
 
-.pb-32 {
-  padding-bottom: $spacing-32;
+.w-12 {
+  width: 12rpx;
 }
 
-.border-primary {
-  border-color: $primary;
-}
-
-.bg-white {
-  background-color: $bg-white;
-}
-
-.bg-primary {
-  background-color: $primary;
-}
-
-.text-white {
-  color: $text-white;
-}
-
-/* 动画 */
-.fade-in {
-  animation: fadeIn 0.5s ease-in-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20rpx);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.h-12 {
+  height: 12rpx;
 }
 
 /* 交互样式 */
@@ -559,7 +371,7 @@ button:active {
 }
 
 button.bg-primary:active {
-  background-color: darken($primary, 5%);
+  background-color: #004a8c;
 }
 
 button.bg-white:active {
@@ -568,10 +380,5 @@ button.bg-white:active {
 
 .border-dashed {
   border-style: dashed;
-}
-
-.border-dashed:hover {
-  border-color: $primary;
-  box-shadow: $shadow-sm;
 }
 </style>

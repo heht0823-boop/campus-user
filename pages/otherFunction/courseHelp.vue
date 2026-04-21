@@ -1,30 +1,30 @@
 <template>
-  <view class="course-help-page">
+  <view class="">
     <!-- 冲突检测卡片 -->
-    <view class="course-help-page__card">
-      <view class="course-help-page__card-title">冲突检测</view>
-      <view class="course-help-page__card-text">当前已选课程无时间冲突</view>
+    <view class="">
+      <view class="">冲突检测</view>
+      <view class="">当前已选课程无时间冲突</view>
     </view>
 
     <!-- 名额刷新卡片 -->
-    <view class="course-help-page__card">
-      <view class="course-help-page__card-title">名额刷新</view>
-      <view class="course-help-page__card-text">待抢课程</view>
-      <view class="course-help-page__course-list">
+    <view class="">
+      <view class="">名额刷新</view>
+      <view class="">待抢课程</view>
+      <view class="">
         <view
-          class="course-help-page__course-item"
+          class=""
           v-for="item in waitList"
           :key="item.id"
         >
-          <view class="course-help-page__course-row">
-            <view class="course-help-page__course-info">
-              <view class="course-help-page__course-name">{{ item.name }}</view>
-              <view class="course-help-page__course-quota"
+          <view class="">
+            <view class="">
+              <view class="">{{ item.name }}</view>
+              <view class=""
                 >剩余名额 {{ item.quota }}</view
               >
             </view>
             <view
-              class="course-help-page__refresh-btn"
+              class=""
               @click="refreshCourse(item.id)"
               >刷新</view
             >
@@ -71,10 +71,10 @@ const refreshCourse = async (courseId) => {
 };
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.course-help-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-24 $spacing-24 $spacing-16;
@@ -149,4 +149,5 @@ const refreshCourse = async (courseId) => {
     }
   }
 }
+
 </style>

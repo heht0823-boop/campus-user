@@ -1,9 +1,9 @@
 <template>
-  <view class="secondhand-publish-page">
+  <view class="">
     <view class="card">
       <!-- 商品名称 -->
-      <view class="secondhand-publish-page__form-item">
-        <text class="secondhand-publish-page__form-label">商品名称</text>
+      <view class="">
+        <text class="">商品名称</text>
         <input
           class="input input--small"
           v-model="form.name"
@@ -12,8 +12,8 @@
       </view>
 
       <!-- 价格 -->
-      <view class="secondhand-publish-page__form-item">
-        <text class="secondhand-publish-page__form-label">出售价格</text>
+      <view class="">
+        <text class="">出售价格</text>
         <input
           class="input input--small"
           v-model="form.price"
@@ -23,8 +23,8 @@
       </view>
 
       <!-- 商品描述 -->
-      <view class="secondhand-publish-page__form-item">
-        <text class="secondhand-publish-page__form-label">商品描述</text>
+      <view class="">
+        <text class="">商品描述</text>
         <textarea
           class="textarea"
           v-model="form.desc"
@@ -34,8 +34,8 @@
       </view>
 
       <!-- 地点 -->
-      <view class="secondhand-publish-page__form-item">
-        <text class="secondhand-publish-page__form-label">交易地点</text>
+      <view class="">
+        <text class="">交易地点</text>
         <input
           class="input input--small"
           v-model="form.location"
@@ -44,20 +44,20 @@
       </view>
 
       <!-- 上传图片 -->
-      <view class="secondhand-publish-page__form-item">
-        <text class="secondhand-publish-page__form-label">上传图片</text>
-        <view class="secondhand-publish-page__image-list">
+      <view class="">
+        <text class="">上传图片</text>
+        <view class="">
           <view
             v-for="(img, index) in form.images"
             :key="index"
-            class="secondhand-publish-page__image-item"
+            class=""
           >
             <image
               :src="img"
-              class="secondhand-publish-page__uploaded-img"
+              class=""
             ></image>
             <view
-              class="secondhand-publish-page__delete-btn"
+              class=""
               @click="removeImage(index)"
               >×</view
             >
@@ -65,19 +65,19 @@
 
           <view
             v-if="form.images.length < 3"
-            class="secondhand-publish-page__upload-box"
+            class=""
             @click="chooseImage"
           >
             <image
               src="/static/icons/add.png"
-              class="secondhand-publish-page__icon-add"
+              class=""
             ></image>
           </view>
         </view>
       </view>
     </view>
 
-    <view class="secondhand-publish-page__btn-wrap">
+    <view class="">
       <view class="btn" @click="submit">发布商品</view>
     </view>
   </view>
@@ -212,10 +212,10 @@ const submit = async () => {
 };
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.secondhand-publish-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-32 $spacing-32 0;
@@ -306,4 +306,5 @@ const submit = async () => {
     }
   }
 }
+
 </style>

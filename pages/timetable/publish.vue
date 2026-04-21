@@ -1,20 +1,23 @@
 <template>
-  <view class="timetable-publish-page">
+  <view class="bg-page p-20">
     <!-- 基础信息 -->
-    <view class="timetable-publish-page__card">
-      <view class="timetable-publish-page__section-title">基础信息</view>
-      <view class="timetable-publish-page__form-item">
-        <view class="timetable-publish-page__label">课程名</view>
+    <view class="bg-white rounded-lg p-24 mb-20">
+      <view class="text-base font-bold text-primary mb-32">
+        <view class="bg-primary rounded-full"></view>
+        基础信息
+      </view>
+      <view class="mb-32">
+        <view class="text-base text-primary mb-20">课程名</view>
         <input
-          class="timetable-publish-page__input"
+          class="w-full bg-light rounded-md px-20 text-base text-primary border border-light"
           v-model="formData.courseName"
           placeholder="请输入课程名称"
         />
       </view>
-      <view class="timetable-publish-page__form-item">
-        <view class="timetable-publish-page__label">授课老师</view>
+      <view class="mb-32">
+        <view class="text-base text-primary mb-20">授课老师</view>
         <input
-          class="timetable-publish-page__input"
+          class="w-full bg-light rounded-md px-20 text-base text-primary border border-light"
           v-model="formData.teacherName"
           placeholder="请输入老师姓名"
         />
@@ -22,27 +25,28 @@
     </view>
 
     <!-- 时间地点 -->
-    <view class="timetable-publish-page__card">
-      <view class="timetable-publish-page__section-title">时间地点</view>
-      <view class="timetable-publish-page__row">
+    <view class="bg-white rounded-lg p-24 mb-20">
+      <view class="text-base font-bold text-primary mb-32">
+        <view class="bg-primary rounded-full"></view>
+        时间地点
+      </view>
+      <view class="flex mb-32">
         <!-- 星期选择 -->
-        <view
-          class="timetable-publish-page__form-item timetable-publish-page__form-item--half"
-        >
-          <view class="timetable-publish-page__label">上课星期</view>
+        <view class="flex-1">
+          <view class="text-base text-primary mb-20">上课星期</view>
           <picker
             mode="selector"
             :range="weekOptions"
             :value="selectedWeekIndex"
             @change="onWeekChange"
-            class="timetable-publish-page__select-box"
+            class="w-full bg-light rounded-md px-20 border border-light"
           >
-            <view class="timetable-publish-page__select-inner">
-              <text class="timetable-publish-page__select-text">{{
+            <view class="flex w-full">
+              <text class="text-base text-primary">{{
                 selectedWeekText
               }}</text>
               <image
-                class="timetable-publish-page__icon-arrow"
+                class=""
                 src="/static/icons/arrow-down.png"
               />
             </view>
@@ -50,23 +54,21 @@
         </view>
 
         <!-- 节次选择 -->
-        <view
-          class="timetable-publish-page__form-item timetable-publish-page__form-item--half"
-        >
-          <view class="timetable-publish-page__label">上课节次</view>
+        <view class="flex-1">
+          <view class="text-base text-primary mb-20">上课节次</view>
           <picker
             mode="selector"
             :range="sectionOptions"
             :value="selectedSectionIndex"
             @change="onSectionChange"
-            class="timetable-publish-page__select-box"
+            class="w-full bg-light rounded-md px-20 border border-light"
           >
-            <view class="timetable-publish-page__select-inner">
-              <text class="timetable-publish-page__select-text"
+            <view class="flex w-full">
+              <text class="text-base text-primary"
                 >{{ selectedSectionText }}节</text
               >
               <image
-                class="timetable-publish-page__icon-arrow"
+                class=""
                 src="/static/icons/arrow-down.png"
               />
             </view>
@@ -74,56 +76,52 @@
         </view>
       </view>
 
-      <view class="timetable-publish-page__row">
+      <view class="flex mb-32">
         <!-- 开始时间 -->
-        <view
-          class="timetable-publish-page__form-item timetable-publish-page__form-item--half"
-        >
-          <view class="timetable-publish-page__label">开始时间</view>
+        <view class="flex-1">
+          <view class="text-base text-primary mb-20">开始时间</view>
           <input
-            class="timetable-publish-page__input"
+            class="w-full bg-light rounded-md px-20 text-base text-primary border border-light"
             v-model="formData.startTime"
             placeholder="如：08:00"
           />
         </view>
 
         <!-- 结束时间 -->
-        <view
-          class="timetable-publish-page__form-item timetable-publish-page__form-item--half"
-        >
-          <view class="timetable-publish-page__label">结束时间</view>
+        <view class="flex-1">
+          <view class="text-base text-primary mb-20">结束时间</view>
           <input
-            class="timetable-publish-page__input"
+            class="w-full bg-light rounded-md px-20 text-base text-primary border border-light"
             v-model="formData.endTime"
             placeholder="如：09:35"
           />
         </view>
       </view>
 
-      <view class="timetable-publish-page__form-item">
-        <view class="timetable-publish-page__label">上课地点</view>
+      <view class="mb-32">
+        <view class="text-base text-primary mb-20">上课地点</view>
         <input
-          class="timetable-publish-page__input"
+          class="w-full bg-light rounded-md px-20 text-base text-primary border border-light"
           v-model="formData.classroom"
           placeholder="如：10-501"
         />
       </view>
 
-      <view class="timetable-publish-page__form-item">
-        <view class="timetable-publish-page__label">学期</view>
+      <view class="mb-32">
+        <view class="text-base text-primary mb-20">学期</view>
         <picker
           mode="selector"
           :range="semesterOptions"
           :value="semesterIndex"
           @change="onSemesterChange"
-          class="timetable-publish-page__select-box"
+          class="w-full bg-light rounded-md px-20 border border-light"
         >
-          <view class="timetable-publish-page__select-inner">
-            <text class="timetable-publish-page__select-text">{{
+          <view class="flex w-full">
+            <text class="text-base text-primary">{{
               timetableStore.currentSemester || "选择学期"
             }}</text>
             <image
-              class="timetable-publish-page__icon-arrow"
+              class=""
               src="/static/icons/arrow-down.png"
             />
           </view>
@@ -132,43 +130,42 @@
     </view>
 
     <!-- 周次选择 -->
-    <view class="timetable-publish-page__card">
-      <view class="timetable-publish-page__section-header">
-        <view class="timetable-publish-page__section-title"
-          >周次选择（多选）</view
-        >
+    <view class="bg-white rounded-lg p-24 mb-20">
+      <view class="flex mb-32">
+        <view class="text-base font-bold text-primary">
+          <view class="bg-primary rounded-full"></view>
+          周次选择（多选）
+        </view>
         <view
-          class="timetable-publish-page__quick-btn"
+          class="px-20 py-12 rounded-full"
           @click="toggleSelectAll"
         >
-          <text class="timetable-publish-page__text-tip">快速全选</text>
+          <text class="text-sm text-secondary">快速全选</text>
         </view>
       </view>
-      <view class="timetable-publish-page__week-grid">
+      <view class="flex flex-wrap mb-32">
         <view
           v-for="week in weekList"
           :key="week"
-          class="timetable-publish-page__week-item"
-          :class="{
-            'timetable-publish-page__week-item--active':
-              selectedWeeks.includes(week),
-          }"
+          class="flex-col bg-light rounded-lg text-primary m-12"
+          :class=""
           @click="toggleWeek(week)"
         >
-          <text class="timetable-publish-page__week-num">{{ week }}</text>
-          <text class="timetable-publish-page__week-text">周</text>
+          <text class="text-lg font-bold">{{ week }}</text>
+          <text class="text-sm mt-4">周</text>
         </view>
       </view>
-      <view class="timetable-publish-page__tip-box">
-        <text class="timetable-publish-page__text-tip"
+      <view class="bg-light rounded-lg p-20">
+        <text class="text-sm text-secondary"
           >提示：选中的周次将自动生成到您的个人课表中，请核对排课安排。</text
         >
+
       </view>
     </view>
 
     <!-- 提交按钮 -->
-    <view class="timetable-publish-page__submit-box">
-      <view class="timetable-publish-page__btn" @click="handleSubmit"
+    <view class="p-32">
+      <view class="bg-primary rounded-lg p-24 text-white text-base font-medium text-center" @click="handleSubmit"
         >立即提交并同步</view
       >
     </view>
@@ -361,179 +358,112 @@ onMounted(async () => {
 <style scoped lang="scss">
 @import "@/styles/variables.scss";
 
-.timetable-publish-page {
-  min-height: 100vh;
-  background-color: $bg-page;
-  padding: $spacing-20;
-
-  &__card {
-    background-color: $bg-white;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-    margin-bottom: $spacing-20;
-  }
-
-  &__section-title {
-    font-size: $font-size-base;
-    font-weight: $font-weight-bold;
-    color: $text-primary;
-    position: relative;
-    padding-left: $spacing-20;
-    margin-bottom: $spacing-32;
-
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 6rpx;
-      height: 32rpx;
-      background: $primary;
-      border-radius: 3rpx;
-    }
-  }
-
-  &__section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  &__quick-btn {
-    background: rgba($primary, 0.1);
-    padding: $spacing-12 $spacing-20;
-    border-radius: 30rpx;
-  }
-
-  &__row {
-    display: flex;
-    gap: $spacing-20;
-  }
-
-  &__form-item {
-    flex: 1;
-    margin-bottom: $spacing-32;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-
-    &--half {
-      flex: 1;
-    }
-  }
-
-  &__label {
-    font-size: $font-size-base;
-    color: $text-primary;
-    margin-bottom: $spacing-20;
-    display: block;
-  }
-
-  &__input {
-    width: 100%;
-    height: 92rpx;
-    background-color: $bg-light;
-    border-radius: $border-radius-md;
-    padding: 0 $spacing-20;
-    font-size: $font-size-base;
-    color: $text-primary;
-    border: $border-width solid $border-light;
-    box-sizing: border-box;
-  }
-
-  &__select-box {
-    width: 100%;
-    height: 92rpx;
-    background-color: $bg-light;
-    border-radius: $border-radius-md;
-    padding: 0 $spacing-20;
-    border: $border-width solid $border-light;
-    box-sizing: border-box;
-    display: block;
-  }
-
-  &__select-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    height: 100%;
-  }
-
-  &__select-text {
-    color: $text-primary;
-    font-size: $font-size-base;
-  }
-
-  &__icon-arrow {
-    width: 8rpx;
-    height: 8rpx;
-  }
-
-  &__week-grid {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0 -$spacing-12;
-  }
-
-  &__week-item {
-    width: calc(20% - #{$spacing-20});
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: $bg-light;
-    border-radius: $border-radius-lg;
-    height: 120rpx;
-    color: $text-primary;
-    margin: $spacing-12;
-
-    &--active {
-      background: $primary;
-      color: $text-white;
-    }
-  }
-
-  &__week-num {
-    font-size: $font-size-lg;
-    font-weight: $font-weight-bold;
-  }
-
-  &__week-text {
-    font-size: $font-size-sm;
-    margin-top: $spacing-4;
-  }
-
-  &__tip-box {
-    background: $bg-light;
-    border-radius: $border-radius-lg;
-    padding: $spacing-20;
-  }
-
-  &__text-tip {
-    font-size: $font-size-sm;
-    color: $text-secondary;
-  }
-
-  &__submit-box {
-    padding: $spacing-32;
-  }
-
-  &__btn {
-    background-color: $primary;
-    border-radius: $border-radius-lg;
-    padding: $spacing-24;
-    color: $text-white;
-    font-size: $font-size-base;
-    font-weight: $font-weight-medium;
-    text-align: center;
-    transition: opacity $transition-base;
-
-    &:active {
-      opacity: 0.9;
-    }
-  }
+.h-92 {
+  height: 92rpx;
 }
-</style>
+
+.h-120 {
+  height: 120rpx;
+}
+
+.h-32 {
+  height: 32rpx;
+}
+
+.w-6 {
+  width: 6rpx;
+}
+
+.w-8 {
+  width: 8rpx;
+}
+
+.h-8 {
+  height: 8rpx;
+}
+
+.p-20 {
+  padding: 20rpx;
+}
+
+.mb-20 {
+  margin-bottom: 20rpx;
+}
+
+.mb-32 {
+  margin-bottom: 32rpx;
+}
+
+.pl-20 {
+  padding-left: 20rpx;
+}
+
+.relative {
+  position: relative;
+}
+
+.absolute {
+  position: absolute;
+}
+
+.left-0 {
+  left: 0;
+}
+
+.top-1/2 {
+  top: 50%;
+}
+
+.-translate-y-1/2 {
+  transform: translateY(-50%);
+}
+
+.-mx-12 {
+  margin-left: -12rpx;
+  margin-right: -12rpx;
+}
+
+.m-12 {
+  margin: 12rpx;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
+
+.block {
+  display: block;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.rounded-full {
+  border-radius: 9999rpx;
+}
+
+/* 交互样式 */
+.view:active {
+  opacity: 0.9;
+}

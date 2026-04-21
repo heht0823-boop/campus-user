@@ -1,45 +1,45 @@
 <template>
-  <view class="comments-page">
+  <view class="">
     <!-- 评论列表 -->
-    <view class="comments-page__content">
-      <view v-if="isLoading" class="comments-page__loading">
+    <view class="">
+      <view v-if="isLoading" class="">
         <text>加载中...</text>
       </view>
 
-      <view v-else-if="comments.length === 0" class="comments-page__empty">
+      <view v-else-if="comments.length === 0" class="">
         <image
           src="/static/icons/empty.png"
-          class="comments-page__empty-icon"
+          class=""
         ></image>
-        <text class="comments-page__empty-text">暂无评论</text>
+        <text class="">暂无评论</text>
       </view>
 
-      <view v-else class="comments-page__list">
+      <view v-else class="">
         <view
           v-for="(comment, index) in comments"
           :key="comment.id"
-          class="comments-page__item"
+          class=""
         >
           <!-- 评论内容 -->
-          <view class="comments-page__item-content">
-            <view class="comments-page__item-header">
-              <text class="comments-page__item-title">{{
+          <view class="">
+            <view class="">
+              <text class="">{{
                 getResourceTitle(comment)
               }}</text>
-              <text class="comments-page__item-time">{{
+              <text class="">{{
                 formatTime(comment.created_at)
               }}</text>
             </view>
-            <text class="comments-page__item-text">{{ comment.content }}</text>
+            <text class="">{{ comment.content }}</text>
           </view>
 
           <!-- 操作按钮 -->
-          <view class="comments-page__item-actions">
+          <view class="">
             <view
-              class="comments-page__item-action"
+              class=""
               @click="handleDelete(comment.id, index)"
             >
-              <text class="comments-page__item-action-text">删除</text>
+              <text class="">删除</text>
             </view>
           </view>
         </view>
@@ -125,10 +125,10 @@ const handleDelete = (commentId, index) => {
 // 返回上一页
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.comments-page {
   min-height: 100vh;
   background-color: $bg-page;
 
@@ -203,7 +203,6 @@ const handleDelete = (commentId, index) => {
   &__item-text {
     font-size: $font-size-base;
     color: $text-primary;
-    line-height: $line-height;
   }
 
   /* 操作按钮 */
@@ -220,7 +219,7 @@ const handleDelete = (commentId, index) => {
 
   &__item-action-text {
     font-size: $font-size-sm;
-    color: $text-error;
   }
 }
+
 </style>

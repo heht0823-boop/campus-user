@@ -1,10 +1,10 @@
 <template>
-  <view class="mine-identify-page bg-page min-h-screen">
+  <view class="bg-page">
     <!-- 顶部图标与标题 -->
-    <view class="flex-col-center py-60 px-32 pb-16">
+    <view class="flex-col-center px-32">
       <image
         src="/static/icons/实名认证.png"
-        class="w-120 h-120 bg-primary rounded-full p-16"
+        class="bg-primary rounded-full p-16"
       ></image>
       <view class="text-xl font-bold text-primary mt-20">学生身份验证</view>
       <view class="text-xs text-tip mt-12">
@@ -13,13 +13,13 @@
     </view>
 
     <!-- 加载状态 -->
-    <view v-if="userStore.isLoading" class="flex-center h-400 text-tip">
+    <view v-if="userStore.isLoading" class="flex-center text-tip">
       <text>加载中...</text>
     </view>
 
     <view v-else>
       <!-- 表单卡片 -->
-      <view class="bg-white rounded-lg p-24 m-20 mx-24 shadow-sm">
+      <view class="bg-white rounded-lg p-24 mx-24 shadow-sm">
         <input
           class="input"
           v-model="form.studentId"
@@ -35,42 +35,42 @@
         <!-- 院系选择 -->
         <view class="input flex-between" @click="openDeptPicker">
           <text
-            :class="form.dept ? 'text-base text-primary' : 'text-xs text-tip'"
+            :class=""
           >
             {{ form.dept || "请选择所属院系" }}
           </text>
           <image
             src="/static/icons/arrow-down.png"
-            class="icon-arrow opacity-60 mt-4 ml-8"
+            class="icon-arrow mt-4 ml-8"
           ></image>
         </view>
 
         <!-- 专业选择 -->
         <view class="input flex-between mt-20" @click="openMajorPicker">
           <text
-            :class="form.major ? 'text-base text-primary' : 'text-xs text-tip'"
+            :class=""
           >
             {{ form.major || "请选择所学专业" }}
           </text>
           <image
             src="/static/icons/arrow-down.png"
-            class="icon-arrow opacity-60 mt-4 ml-8"
+            class="icon-arrow mt-4 ml-8"
           ></image>
         </view>
       </view>
 
       <!-- 提示文本 -->
-      <view class="flex items-start text-tip m-20 mx-24">
-        <image src="/static/icons/info.png" class="w-32 h-32 mt-4"></image>
+      <view class="flex text-tip mx-24">
+        <image src="/static/icons/info.png" class="mt-4"></image>
         <text class="flex-1 ml-12">
           您的信息将仅用于校内身份校验，我们严格遵守《隐私保护政策》保护您的个人隐私安全。
         </text>
       </view>
 
       <!-- 底部按钮 -->
-      <view class="fixed bottom-80 left-24 right-24">
+      <view class="">
         <button
-          class="btn btn-primary btn-lg w-full"
+          class="btn w-full"
           @click="handleSubmit"
           :disabled="userStore.isLoading"
         >
@@ -183,35 +183,30 @@ onMounted(async () => {
 });
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.mine-identify-page {
   /* 保留页面容器样式，其他样式已使用全局工具类 */
 }
 
 /* 自定义样式 */
-.h-400 {
   height: 400rpx;
 }
 
-.w-120 {
   width: 120rpx;
 }
 
-.h-120 {
   height: 120rpx;
 }
 
-.w-32 {
   width: 32rpx;
 }
 
-.h-32 {
   height: 32rpx;
 }
 
-.bottom-80 {
   bottom: 80rpx;
 }
+
 </style>

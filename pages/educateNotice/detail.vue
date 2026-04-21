@@ -1,39 +1,39 @@
 <template>
-  <view class="educate-notice-detail-page">
+  <view class="">
     <!-- 公告标题 -->
-    <view class="educate-notice-detail-page__card">
-      <text class="educate-notice-detail-page__title">{{ detail.title }}</text>
-      <view class="educate-notice-detail-page__time">
-        <text class="educate-notice-detail-page__time-text"
+    <view class="">
+      <text class="">{{ detail.title }}</text>
+      <view class="">
+        <text class=""
           >发布时间：{{ detail.time }}</text
         >
       </view>
     </view>
 
     <!-- 公告内容 -->
-    <view class="educate-notice-detail-page__card">
-      <text class="educate-notice-detail-page__content">{{
+    <view class="">
+      <text class="">{{
         detail.content
       }}</text>
     </view>
 
     <!-- 附件（如果有） -->
     <view
-      class="educate-notice-detail-page__card"
+      class=""
       v-if="detail.attachments?.length > 0"
     >
-      <text class="educate-notice-detail-page__section-title">附件</text>
-      <view class="educate-notice-detail-page__divider"></view>
+      <text class="">附件</text>
+      <view class=""></view>
       <view
         v-for="(item, index) in detail.attachments"
         :key="index"
-        class="educate-notice-detail-page__attachment-item"
+        class=""
       >
         <image
           src="/static/icons/file.png"
-          class="educate-notice-detail-page__file-icon"
+          class=""
         ></image>
-        <text class="educate-notice-detail-page__file-name">{{
+        <text class="">{{
           item.name
         }}</text>
       </view>
@@ -91,10 +91,10 @@ const fetchDetail = async (id) => {
 };
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.educate-notice-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-20;
@@ -168,4 +168,5 @@ const fetchDetail = async (id) => {
     flex: 1;
   }
 }
+
 </style>

@@ -1,23 +1,19 @@
 <template>
-  <view class="feedback-detail-page">
+  <view class="">
     <!-- 加载状态 -->
-    <view v-if="feedbackStore.isLoading" class="feedback-detail-page__loading">
-      <text class="feedback-detail-page__loading-text">加载中...</text>
+    <view v-if="feedbackStore.isLoading" class="">
+      <text class="">加载中...</text>
     </view>
 
-    <view v-else class="feedback-detail-page__content">
+    <view v-else class="">
       <!-- 反馈信息卡片 -->
-      <view class="feedback-detail-page__card">
-        <view class="feedback-detail-page__header">
-          <text class="feedback-detail-page__title">{{
+      <view class="">
+        <view class="">
+          <text class="">{{
             feedbackStore.feedbackDetail?.title || "加载中"
           }}</text>
           <text
-            :class="
-              feedbackStore.feedbackDetail?.status === 'replied'
-                ? 'feedback-detail-page__status--replied'
-                : 'feedback-detail-page__status--pending'
-            "
+            :class=""
           >
             {{
               feedbackStore.feedbackDetail?.status === "replied"
@@ -26,11 +22,11 @@
             }}
           </text>
         </view>
-        <view class="feedback-detail-page__divider"></view>
-        <text class="feedback-detail-page__content-text">{{
+        <view class=""></view>
+        <text class="">{{
           feedbackStore.feedbackDetail?.content || "加载中"
         }}</text>
-        <view class="feedback-detail-page__meta">
+        <view class="">
           <text
             >提交时间：{{
               feedbackStore.feedbackDetail?.created_at || "加载中"
@@ -41,15 +37,15 @@
 
       <!-- 管理员回复（有则展示，无则隐藏） -->
       <view
-        class="feedback-detail-page__card feedback-detail-page__card--reply"
+        class=""
         v-if="feedbackStore.feedbackDetail?.admin_reply"
       >
-        <text class="feedback-detail-page__reply-title">官方回复</text>
-        <view class="feedback-detail-page__divider"></view>
-        <text class="feedback-detail-page__content-text">{{
+        <text class="">官方回复</text>
+        <view class=""></view>
+        <text class="">{{
           feedbackStore.feedbackDetail?.admin_reply
         }}</text>
-        <view class="feedback-detail-page__meta">
+        <view class="">
           <text
             >回复时间：{{
               feedbackStore.feedbackDetail?.reply_time || "加载中"
@@ -60,10 +56,10 @@
 
       <!-- 无回复提示 -->
       <view
-        class="feedback-detail-page__card feedback-detail-page__card--empty"
+        class=""
         v-else
       >
-        <text class="feedback-detail-page__empty-text"
+        <text class=""
           >暂无回复，请耐心等待</text
         >
       </view>
@@ -87,10 +83,10 @@ onLoad((options) => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
+
 @import "@/styles/variables.scss";
 
-.feedback-detail-page {
   min-height: 100vh;
   background-color: $bg-page;
   padding: $spacing-24;
@@ -168,7 +164,6 @@ onLoad((options) => {
   &__content-text {
     font-size: $font-size-base;
     color: $text-primary;
-    line-height: $line-height;
     margin-bottom: $spacing-32;
   }
 
@@ -190,4 +185,5 @@ onLoad((options) => {
     color: $text-desc;
   }
 }
+
 </style>

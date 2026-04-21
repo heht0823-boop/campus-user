@@ -1,18 +1,18 @@
 <template>
-  <view class="min-h-screen bg-page">
+  <view class="bg-page">
     <!-- 顶部标签栏（二级切换 强制规范） -->
-    <view class="flex border-b border-light bg-white sticky top-0 z-10">
+    <view class="flex border-light bg-white">
       <view
         v-for="(item, index) in tabs"
         :key="index"
-        class="flex-1 flex-center py-20 text-base text-regular relative transition"
-        :class="activeTab === index ? 'text-primary font-medium' : ''"
+        class="flex-1 flex-center py-20 text-base text-regular"
+        :class=""
         @click="switchTab(index)"
       >
         {{ item }}
         <view
           v-if="activeTab === index"
-          class="absolute bottom-0 left-half transform translate-x-negative-half w-40 h-4 bg-primary rounded-full"
+          class="bg-primary rounded-full"
         ></view>
       </view>
     </view>
@@ -20,7 +20,7 @@
     <!-- 加载状态 -->
     <view
       v-if="errandStore.isLoading"
-      class="flex-center h-200 text-secondary pulse"
+      class="flex-center text-secondary"
     >
       <text>加载中...</text>
     </view>
@@ -59,7 +59,7 @@
     </view>
 
     <!-- 发布按钮（全局 btn 样式） -->
-    <view class="p-30">
+    <view class="">
       <view
         class="bg-primary rounded-xl flex-center py-24 text-white font-medium"
         @click="goToPublish"
@@ -192,8 +192,10 @@ const handleOffShelf = async (data) => {
 };
 </script>
 
-<style lang="scss">
+<style scoped>
+
 /* 全局样式 */
+
 </style>
 
 <style scoped lang="scss">
