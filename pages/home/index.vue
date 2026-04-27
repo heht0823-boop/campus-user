@@ -15,7 +15,11 @@
         class="home-page__search flex-start"
         @tap="go('/pages/search/index')"
       >
-        <text class="home-page__search-icon">⌕</text>
+        <image
+          class="home-page__search-icon"
+          src="/static/icons/搜索.png"
+          mode="aspectFit"
+        />
         <text class="home-page__search-text">搜索功能、动态或公告</text>
       </view>
 
@@ -60,14 +64,14 @@
         <text class="home-page__notice-arrow">›</text>
       </view>
 
-      <view class="home-page__menu flex-wrap">
+      <view class="home-page__menu flex-center flex-wrap">
         <view
           v-for="item in menus"
           :key="item.text"
           class="home-page__menu-item flex-col-center"
           @tap="go(item.path)"
         >
-          <IconBox class="home-page__menu-icon" :glyph="item.glyph" />
+          <IconBox class="home-page__menu-icon" :src="item.src" />
           <text class="home-page__menu-text">{{ item.text }}</text>
         </view>
       </view>
@@ -109,14 +113,46 @@ const userStore = useUserStore();
 const announcements = computed(() => announcementStore.list);
 
 const menus = [
-  { text: "课表", glyph: "□", path: "/pages/timetable/index" },
-  { text: "成绩", glyph: "☆", path: "/pages/score/index" },
-  { text: "失物", glyph: "◇", path: "/pages/life/index" },
-  { text: "跑腿", glyph: "↗", path: "/pages/life/index" },
-  { text: "选课", glyph: "✓", path: "/pages/education/index" },
-  { text: "考场", glyph: "⌁", path: "/pages/education/index" },
-  { text: "评教", glyph: "✎", path: "/pages/education/index" },
-  { text: "班级", glyph: "☷", path: "/pages/education/index" },
+  {
+    text: "课表",
+    path: "/pages/timetable/index",
+    src: "/static/icons/课表.png",
+  },
+  {
+    text: "成绩",
+    path: "/pages/score/index",
+    src: "/static/icons/成绩.png",
+  },
+  {
+    text: "失物",
+    path: "/pages/life/index",
+    src: "/static/icons/失物.png",
+  },
+  {
+    text: "跑腿",
+    path: "/pages/life/index",
+    src: "/static/icons/跑腿.png",
+  },
+  {
+    text: "选课",
+    path: "/pages/education/index",
+    src: "/static/icons/选课.png",
+  },
+  {
+    text: "考场",
+    path: "/pages/education/index",
+    src: "/static/icons/考场.png",
+  },
+  {
+    text: "评教",
+    path: "/pages/education/index",
+    src: "/static/icons/评教.png",
+  },
+  {
+    text: "班级",
+    path: "/pages/education/index",
+    src: "/static/icons/班级.png",
+  },
 ];
 
 async function loadPage() {
@@ -186,6 +222,8 @@ onMounted(loadPage);
     margin-right: $spacing-16;
     color: $text-secondary;
     font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__search-text {

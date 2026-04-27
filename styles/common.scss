@@ -57,6 +57,17 @@ page {
   justify-content: center;
 }
 
+.flex-around {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+.flex-evenly {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
 .flex-between {
   display: flex;
   align-items: center;

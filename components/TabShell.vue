@@ -8,7 +8,10 @@
         :class="{ 'tab-shell__item--active': active === item.path }"
         @tap="go(item.path)"
       >
-        <text class="tab-shell__icon flex-center">{{ item.glyph }}</text>
+        <image
+          class="tab-shell__icon flex-center"
+          :src="active === item.path ? item.selectedIconPath : item.iconPath"
+        />
         <text class="tab-shell__text">{{ item.text }}</text>
       </view>
     </view>
@@ -26,10 +29,30 @@ defineProps({
 });
 
 const tabs = [
-  { text: "首页", path: "/pages/home/index", glyph: "⌂" },
-  { text: "教务", path: "/pages/education/index", glyph: "⌁" },
-  { text: "生活", path: "/pages/life/index", glyph: "▢" },
-  { text: "我的", path: "/pages/mine/index", glyph: "○" },
+  {
+    text: "首页",
+    path: "/pages/home/index",
+    iconPath: "/static/icons/首页(浅).png",
+    selectedIconPath: "/static/icons/首页(深).png",
+  },
+  {
+    text: "教务",
+    path: "/pages/education/index",
+    iconPath: "/static/icons/教务(浅).png",
+    selectedIconPath: "/static/icons/教务(深).png",
+  },
+  {
+    text: "生活",
+    path: "/pages/life/index",
+    iconPath: "/static/icons/生活(浅).png",
+    selectedIconPath: "/static/icons/生活(深).png",
+  },
+  {
+    text: "我的",
+    path: "/pages/mine/index",
+    iconPath: "/static/icons/我的(浅).png",
+    selectedIconPath: "/static/icons/我的(深).png",
+  },
 ];
 
 function go(path) {

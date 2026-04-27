@@ -2,12 +2,29 @@
   <view class="page-container search-page">
     <view class="page-header search-page__head" :style="headStyle">
       <view class="search-page__bar flex-between">
-        <view class="search-page__mode flex-center">
-          <text>AI</text>
+        <view class="search-page__mode flex-col-center p-8">
+          <image
+            src="/static/icons/openAI.png"
+            class="search-page__AI-icon"
+            mode="aspectFit"
+          />
+          <text>AI搜索</text>
         </view>
         <view class="search-page__box flex-start">
-          <text class="search-page__icon">⌕</text>
-          <input v-model="keyword" class="search-page__input" placeholder="寻找课程、失物或跑腿" confirm-type="search" @confirm="submit" />
+          <view class="flex-center">
+            <image
+              src="/static/icons/搜索.png"
+              class="search-page__icon"
+              mode="aspectFit"
+            />
+          </view>
+          <input
+            v-model="keyword"
+            class="search-page__input"
+            placeholder="随便搜点啥吧"
+            confirm-type="search"
+            @confirm="submit"
+          />
         </view>
         <text class="search-page__cancel" @tap="goBack">取消</text>
       </view>
@@ -15,15 +32,32 @@
 
     <view class="page-body search-page__body">
       <view v-if="searchStore.aiReply" class="search-page__ai">
-        <text class="search-page__ai-title">AI 智能分析中</text>
-        <text class="search-page__ai-text">{{ searchStore.aiReply.reply }}</text>
+        <view class="flex-start">
+          <image
+            src="/static/icons/AI装饰.png"
+            class="search-page__AI-icon"
+            mode="aspectFit"
+          />
+          <text class="search-page__ai-title ml-8">AI 智能分析中</text>
+        </view>
+        <text class="search-page__ai-text">{{
+          searchStore.aiReply.reply
+        }}</text>
       </view>
 
       <StateBlock
-        v-if="searchStore.isLoading || searchStore.error || (searchStore.keyword && !searchStore.list.length)"
+        v-if="
+          searchStore.isLoading ||
+          searchStore.error ||
+          (searchStore.keyword && !searchStore.list.length)
+        "
         :loading="searchStore.isLoading"
         :error="searchStore.error"
-        :empty="Boolean(searchStore.keyword) && !searchStore.isLoading && !searchStore.list.length"
+        :empty="
+          Boolean(searchStore.keyword) &&
+          !searchStore.isLoading &&
+          !searchStore.list.length
+        "
         empty-text="暂无搜索结果"
         @retry="submit"
       />
@@ -32,7 +66,11 @@
         <view class="search-page__tabs flex-end">
           <text>全部</text>
         </view>
-        <view v-for="item in searchStore.list" :key="`${item.type}-${item.id}`" class="search-page__result">
+        <view
+          v-for="item in searchStore.list"
+          :key="`${item.type}-${item.id}`"
+          class="search-page__result"
+        >
           <view class="search-page__thumb flex-center">
             <text>{{ item.typeText }}</text>
           </view>
@@ -42,7 +80,9 @@
               <text>{{ item.createTime }}</text>
             </view>
             <text class="search-page__title ellipsis-2">{{ item.title }}</text>
-            <text class="search-page__desc ellipsis-2">{{ item.description }}</text>
+            <text class="search-page__desc ellipsis-2">{{
+              item.description
+            }}</text>
           </view>
         </view>
       </view>
@@ -70,7 +110,9 @@ onMounted(() => {
     statusBarHeight.value = systemInfo.statusBarHeight || statusBarHeight.value;
     if (uni.getMenuButtonBoundingClientRect) {
       const menu = uni.getMenuButtonBoundingClientRect();
-      capsuleReserve.value = (menu.width || 0) + Math.max((systemInfo.windowWidth || 0) - (menu.right || 0), 0);
+      capsuleReserve.value =
+        (menu.width || 0) +
+        Math.max((systemInfo.windowWidth || 0) - (menu.right || 0), 0);
     }
   } catch (error) {}
 });
@@ -79,7 +121,10 @@ async function submit() {
   const value = keyword.value.trim();
   if (!value) return;
   try {
-    await Promise.all([searchStore.fetchList({ keyword: value, page: 1, pageSize: 20 }), searchStore.fetchAiReply(value)]);
+    await Promise.all([
+      searchStore.fetchList({ keyword: value, page: 1, pageSize: 20 }),
+      searchStore.fetchAiReply(value),
+    ]);
   } catch (error) {}
 }
 
@@ -106,14 +151,17 @@ function goBack() {
   }
 
   &__mode {
-    width: 64rpx;
-    height: 48rpx;
+    width: 88rpx;
+    height: 88rpx;
     border-radius: $radius-xl;
     background: $surface_container;
     color: $primary;
     font-size: $font-size-xs-rpx;
   }
-
+  &__AI-icon {
+    width: 70rpx;
+    height: 70rpx;
+  }
   &__box {
     flex: 1;
     height: 88rpx;
@@ -127,6 +175,8 @@ function goBack() {
     margin-right: $spacing-12;
     color: $text-secondary;
     font-size: $font-size-lg-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__input {
@@ -147,7 +197,7 @@ function goBack() {
   &__ai {
     padding: $spacing-32;
     border-radius: $radius-2xl;
-    background: rgba(237, 240, 255, 0.86);
+    background: rgba(245, 249, 253, 0.86);
     box-shadow: $shadow-ambient;
   }
 

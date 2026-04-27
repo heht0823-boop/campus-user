@@ -1,14 +1,7 @@
 <template>
   <view class="page-container mine-page">
     <view class="page-header">
-      <AppHeader title="个人中心">
-        <template #right>
-          <view class="mine-page__actions flex-end">
-            <text @tap="go('/pages/search/index')">⌕</text>
-            <text @tap="go('/pages/user/notify')">♧</text>
-          </view>
-        </template>
-      </AppHeader>
+      <AppHeader title="个人中心"> </AppHeader>
     </view>
 
     <view class="page-body mine-page__body">
@@ -23,7 +16,12 @@
 
       <template v-else>
         <view class="mine-page__profile">
-          <image v-if="userStore.detail.avatar" class="mine-page__avatar" :src="userStore.detail.avatar" mode="aspectFill" />
+          <image
+            v-if="userStore.detail.avatar"
+            class="mine-page__avatar"
+            :src="userStore.detail.avatar"
+            mode="aspectFill"
+          />
           <view v-else class="mine-page__avatar flex-center">
             <text>{{ userStore.detail.name?.slice(0, 1) || "我" }}</text>
           </view>
@@ -32,10 +30,16 @@
               <text class="mine-page__name">{{ userStore.detail.name }}</text>
               <text class="mine-page__auth">{{ authText }}</text>
             </view>
-            <text class="mine-page__meta">{{ userStore.detail.studentId }} · {{ onlineText }}</text>
-            <text class="mine-page__meta">{{ userStore.detail.college }} {{ userStore.detail.major }}</text>
+            <text class="mine-page__meta"
+              >{{ userStore.detail.studentId }} · {{ onlineText }}</text
+            >
+            <text class="mine-page__meta"
+              >{{ userStore.detail.college }} {{ userStore.detail.major }}</text
+            >
           </view>
-          <button class="mine-page__edit" @tap="go('/pages/user/profile')">✎</button>
+          <button class="mine-page__edit" @tap="go('/pages/user/profile')">
+            ✎
+          </button>
         </view>
 
         <view class="mine-page__stats flex-between">
@@ -114,7 +118,9 @@
         </view>
 
         <button class="mine-page__logout" @tap="logout">退出当前账号</button>
-        <text class="mine-page__version">Academic Atelier v2.4.1 (Stable Build)</text>
+        <text class="mine-page__version"
+          >Academic Atelier v2.4.1 (Stable Build)</text
+        >
       </template>
     </view>
     <TabShell active="/pages/mine/index" />
@@ -135,8 +141,12 @@ const authStore = useAuthStore();
 const userStore = useUserStore();
 const businessStore = useBusinessStore();
 
-const authText = computed(() => (userStore.detail?.authStatus === 2 ? "已实名" : "未实名"));
-const onlineText = computed(() => (userStore.detail?.isOnline === 1 ? "在线" : "离线"));
+const authText = computed(() =>
+  userStore.detail?.authStatus === 2 ? "已实名" : "未实名",
+);
+const onlineText = computed(() =>
+  userStore.detail?.isOnline === 1 ? "在线" : "离线",
+);
 const publishCount = computed(() => businessStore.publishes.length);
 const orderCount = computed(() => businessStore.orders.length);
 const favoriteCount = computed(() => businessStore.favorites.length);
@@ -147,7 +157,11 @@ async function loadPage() {
       userStore.fetchProfile(true),
       businessStore.fetchOrders({ page: 1, pageSize: 20 }),
       businessStore.fetchFavorites({ page: 1, pageSize: 20 }),
-      businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 20 }),
+      businessStore.fetchPublishes({
+        tabType: "publish",
+        page: 1,
+        pageSize: 20,
+      }),
     ]);
   } catch (error) {}
 }
@@ -174,12 +188,6 @@ onMounted(loadPage);
 
   &__body {
     padding: $spacing-16 $spacing-32 $spacing-48;
-  }
-
-  &__actions text {
-    margin-left: $spacing-24;
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
   }
 
   &__profile {

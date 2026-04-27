@@ -3,13 +3,19 @@
     <view class="page-header">
       <AppHeader title="生活服务">
         <template #right>
-          <text class="life-page__search" @tap="go('/pages/search/index')">⌕</text>
+          <view class="life-page__search" @tap="go('/pages/search/index')">
+            <image
+              src="/static/icons/搜索.png"
+              class="life-page__icon"
+              mode="aspectFit"
+            />
+          </view>
         </template>
       </AppHeader>
     </view>
 
     <view class="page-body life-page__body">
-      <view class="life-page__tabs flex-between">
+      <view class="life-page__tabs flex-around">
         <text
           v-for="item in tabs"
           :key="item.value"
@@ -21,7 +27,11 @@
       </view>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !businessStore.list.length"
+        v-if="
+          businessStore.isLoading ||
+          businessStore.error ||
+          !businessStore.list.length
+        "
         :loading="businessStore.isLoading"
         :error="businessStore.error"
         :empty="!businessStore.isLoading && !businessStore.list.length"
@@ -31,8 +41,16 @@
 
       <template v-else>
         <view v-if="hero" class="life-page__hero">
-          <image v-if="hero.image" class="life-page__hero-image" :src="hero.image" mode="aspectFill" />
-          <view v-else class="life-page__hero-image life-page__hero-image--empty flex-center">
+          <image
+            v-if="hero.image"
+            class="life-page__hero-image"
+            :src="hero.image"
+            mode="aspectFill"
+          />
+          <view
+            v-else
+            class="life-page__hero-image life-page__hero-image--empty flex-center"
+          >
             <text>{{ typeText(hero.moduleType) }}</text>
           </view>
           <view class="life-page__hero-content">
@@ -48,20 +66,37 @@
           class="life-page__card"
           :class="{ 'life-page__card--run': item.moduleType === 'run' }"
         >
-          <image v-if="item.image" class="life-page__card-image" :src="item.image" mode="aspectFill" />
+          <image
+            v-if="item.image"
+            class="life-page__card-image"
+            :src="item.image"
+            mode="aspectFill"
+          />
           <view v-else class="life-page__card-image flex-center">
             <text>{{ typeText(item.moduleType).slice(0, 2) }}</text>
           </view>
           <view class="life-page__card-content">
             <text class="life-page__tag">{{ typeText(item.moduleType) }}</text>
-            <text class="life-page__card-title ellipsis-2">{{ item.title }}</text>
-            <text class="life-page__card-desc ellipsis">{{ item.description || item.location }}</text>
-            <text v-if="item.price != null" class="life-page__price">¥{{ item.price }}</text>
+            <text class="life-page__card-title ellipsis-2">{{
+              item.title
+            }}</text>
+            <text class="life-page__card-desc ellipsis">{{
+              item.description || item.location
+            }}</text>
+            <text v-if="item.price != null" class="life-page__price"
+              >¥{{ item.price }}</text
+            >
           </view>
         </view>
       </template>
 
-      <button class="life-page__fab" @tap="go('/pages/life/publish')">＋</button>
+      <button class="life-page__fab" @tap="go('/pages/life/publish')">
+        <image
+          src="/static/icons/加号.png"
+          class="life-page__icon"
+          mode="aspectFit"
+        />
+      </button>
     </view>
     <TabShell active="/pages/life/index" />
   </view>
@@ -87,7 +122,11 @@ const tailList = computed(() => businessStore.list.slice(1));
 
 async function loadList() {
   try {
-    await businessStore.fetchList({ moduleType: moduleType.value, page: 1, pageSize: 20 });
+    await businessStore.fetchList({
+      moduleType: moduleType.value,
+      page: 1,
+      pageSize: 20,
+    });
   } catch (error) {}
 }
 
@@ -138,6 +177,10 @@ onMounted(loadList);
   &__search {
     color: $text-primary;
     font-size: $font-size-2xl-rpx;
+  }
+  &__icon {
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__tabs {

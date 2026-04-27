@@ -3,13 +3,19 @@
     <view class="page-header">
       <AppHeader title="教务中心">
         <template #right>
-          <text class="edu-page__search" @tap="go('/pages/search/index')">⌕</text>
+          <view class="edu-page__search" @tap="go('/pages/search/index')">
+            <image
+              src="/static/icons/搜索.png"
+              class="edu-page__icon"
+              mode="aspectFit"
+            />
+          </view>
         </template>
       </AppHeader>
     </view>
 
     <view class="page-body edu-page__body">
-      <view class="edu-page__tabs flex-between">
+      <view class="edu-page__tabs flex-around flex-1">
         <text class="edu-page__tab edu-page__tab--active">课表</text>
         <text class="edu-page__tab" @tap="go('/pages/score/quick')">成绩</text>
         <text class="edu-page__tab" @tap="go('/pages/exam/index')">考试</text>
@@ -19,8 +25,12 @@
       <view class="edu-page__next-card" @tap="go('/pages/timetable/index')">
         <view class="edu-page__next-kicker">WEEK 08 · TODAY</view>
         <text class="edu-page__next-label">下一节课</text>
-        <text class="edu-page__next-title ellipsis">{{ nextCourse?.courseName || "暂无课程" }}</text>
-        <text class="edu-page__next-place">{{ nextCourse?.location || "" }}</text>
+        <text class="edu-page__next-title ellipsis">{{
+          nextCourse?.courseName || "暂无课程"
+        }}</text>
+        <text class="edu-page__next-place">{{
+          nextCourse?.location || ""
+        }}</text>
         <view v-if="nextCourse" class="edu-page__next-time flex-between">
           <text>{{ nextCourse.section }}</text>
           <text>›</text>
@@ -29,32 +39,36 @@
 
       <text class="edu-page__section">教务工具</text>
       <view class="edu-page__tools flex-between">
-        <view v-for="item in tools" :key="item.text" class="edu-page__tool flex-col-center" @tap="go(item.path)">
-          <IconBox class="edu-page__tool-icon" :glyph="item.glyph" />
+        <view
+          v-for="item in tools"
+          :key="item.text"
+          class="edu-page__tool flex-col-center"
+          @tap="go(item.path)"
+        >
+          <IconBox class="edu-page__tool-icon" :src="item.icon" />
           <text>{{ item.text }}</text>
         </view>
       </view>
 
       <text class="edu-page__section">常用功能</text>
-      <view class="edu-page__feature" @tap="go('/pages/score/quick')">
-        <IconBox class="edu-page__feature-icon" glyph="↗" tone="green" />
-        <view class="edu-page__feature-content">
-          <text class="edu-page__feature-title">成绩一键查</text>
-          <text class="edu-page__feature-desc">快速获取本学期最新成绩明细</text>
+      <view v-for="item in features" :key="item.text">
+        <view class="edu-page__feature" @tap="go(item.path)">
+          <IconBox
+            class="edu-page__feature-icon"
+            tone="green"
+            :src="item.icon"
+          />
+          <view class="edu-page__feature-content">
+            <text class="edu-page__feature-title">{{ item.text }}</text>
+            <text class="edu-page__feature-desc">{{ item.desc }}</text>
+          </view>
+          <text class="edu-page__arrow">›</text>
         </view>
-        <text class="edu-page__arrow">›</text>
       </view>
-      <view class="edu-page__feature" @tap="go('/pages/course/assistant')">
-        <IconBox class="edu-page__feature-icon" glyph="+" />
-        <view class="edu-page__feature-content">
-          <text class="edu-page__feature-title">选课助手</text>
-          <text class="edu-page__feature-desc">基于课程数据的选课推荐</text>
-        </view>
-        <text class="edu-page__arrow">›</text>
-      </view>
-
       <text class="edu-page__disclaimer">DISCLAIMER</text>
-      <text class="edu-page__tip">数据来源于教务管理系统，如有出入请以官方发布的信息为准。</text>
+      <text class="edu-page__tip"
+        >数据来源于教务管理系统，如有出入请以官方发布的信息为准。</text
+      >
     </view>
     <TabShell active="/pages/education/index" />
   </view>
@@ -71,10 +85,40 @@ const timetableStore = useTimetableStore();
 const nextCourse = computed(() => timetableStore.dayCourses[0]);
 
 const tools = [
-  { text: "课表查询", glyph: "□", path: "/pages/timetable/index" },
-  { text: "成绩查询", glyph: "☆", path: "/pages/score/index" },
-  { text: "考试安排", glyph: "✓", path: "/pages/exam/index" },
-  { text: "教务公告", glyph: "!", path: "/pages/class/index" },
+  {
+    text: "课表查询",
+    path: "/pages/timetable/index",
+    icon: "/static/icons/课表.png",
+  },
+  {
+    text: "成绩查询",
+    path: "/pages/score/index",
+    icon: "/static/icons/成绩.png",
+  },
+  {
+    text: "考试安排",
+    path: "/pages/exam/index",
+    icon: "/static/icons/考试安排.png",
+  },
+  {
+    text: "教务公告",
+    path: "/pages/class/index",
+    icon: "/static/icons/教务公告.png",
+  },
+];
+const features = [
+  {
+    text: "成绩一键查",
+    path: "/pages/score/quick",
+    icon: "/static/icons/成绩一键查.png",
+    desc: "快速获取本学期最新成绩明细",
+  },
+  {
+    text: "选课助手",
+    path: "/pages/course/assistant",
+    icon: "/static/icons/选课助手.png",
+    desc: "基于课程数据的选课推荐",
+  },
 ];
 
 function go(path) {
@@ -104,6 +148,10 @@ onMounted(async () => {
     color: $text-primary;
     font-size: $font-size-2xl-rpx;
   }
+  &__icon {
+    width: 40rpx;
+    height: 40rpx;
+  }
 
   &__tabs {
     height: 80rpx;
@@ -111,11 +159,6 @@ onMounted(async () => {
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
   }
-
-  &__tab {
-    width: 25%;
-  }
-
   &__tab--active {
     color: $primary;
     font-weight: $font-weight-bold;

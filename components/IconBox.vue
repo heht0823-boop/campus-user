@@ -1,7 +1,6 @@
 <template>
   <view class="icon-box flex-center" :class="[`icon-box--${tone}`]">
-    <image v-if="src" class="icon-box__image" :src="src" mode="aspectFit" />
-    <text v-else class="icon-box__glyph">{{ glyph }}</text>
+    <image class="icon-box__image" :src="src" mode="aspectFit" />
   </view>
 </template>
 
@@ -10,10 +9,6 @@ defineProps({
   src: {
     type: String,
     default: "",
-  },
-  glyph: {
-    type: String,
-    default: "□",
   },
   tone: {
     type: String,
