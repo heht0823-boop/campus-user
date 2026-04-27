@@ -1,0 +1,28 @@
+<template>
+  <view class="page-container detail-page">
+    <view class="page-header"><AppHeader title="二手商品详情" show-back><template #right><image class="detail-page__avatar" src="http://default.png" mode="aspectFill"/></template></AppHeader></view>
+    <view class="page-body detail-page__body">
+      <StateBlock v-if="businessStore.isLoading || businessStore.error || !detail" :loading="businessStore.isLoading" :error="businessStore.error" :empty="!businessStore.isLoading && !detail" empty-text="未找到商品详情" @retry="loadDetail"/>
+      <template v-else>
+        <image class="detail-page__cover" :src="detail.image" mode="aspectFill"/>
+        <view class="detail-page__main"><text class="detail-page__price">¥{{ detail.price }}</text><text class="detail-page__title">{{ detail.title }}</text><view class="detail-page__tags"><text>二手闲置</text><text v-if="detail.statusText">{{ detail.statusText }}</text></view></view>
+        <view class="detail-page__info"><view><text>发布于</text><text>{{ detail.createTime }}</text></view><view><text>交易地点</text><text>{{ detail.location }}</text></view></view>
+        <view v-if="detail.publisherName || detail.userId" class="detail-page__seller" @tap="goProfile"><image :src="detail.publisherAvatar" mode="aspectFill"/><view><text>{{ detail.publisherName }}</text><text>查看主页</text></view><button>查看主页</button></view>
+        <text class="detail-page__section">商品详情</text><text class="detail-page__desc">{{ detail.description }}</text>
+        <view class="detail-page__comments" v-if="detail.comments.length"><text class="detail-page__section">大家都在问 ({{detail.comments.length}})</text><view v-for="item in detail.comments" :key="item.id" class="detail-page__comment"><image :src="item.userAvatar || 'http://default.png'" mode="aspectFill"/><view><text>{{item.userName}}</text><text>{{item.content}}</text></view></view></view>
+        <view class="detail-page__footer flex-between"><button @tap="goBuy">确认购买</button><button @tap="goChat">立即联系</button></view>
+      </template>
+    </view>
+  </view>
+</template>
+<script setup>
+import { computed,onMounted } from "vue";import { onLoad } from "@dcloudio/uni-app";import AppHeader from "@/components/AppHeader.vue";import StateBlock from "@/components/StateBlock.vue";import { useBusinessStore } from "@/store/business";
+const businessStore=useBusinessStore();let id="";const detail=computed(()=>businessStore.detail);
+async function loadDetail(){try{if(!businessStore.setDetail(id,"second")){await businessStore.fetchSecondHandList({page:1,pageSize:50});businessStore.setDetail(id,"second");}}catch(e){}}
+function goBuy(){uni.navigateTo({url:`/pages/life/buy-confirm?id=${detail.value.id}`});} function goProfile(){uni.navigateTo({url:"/pages/user/other"});} function goChat(){if(!detail.value.userId){uni.showToast({title:"接口数据缺少发布者ID",icon:"none"});return;}uni.navigateTo({url:`/pages/chat/index?targetUserId=${detail.value.userId}`});}
+onLoad(o=>{id=o?.id||""});onMounted(loadDetail);
+</script>
+<style lang="scss" scoped>
+@import "@/styles/variables.scss";
+.detail-page{min-height:100vh;background:$surface;&__body{padding:$spacing-32;padding-bottom:160rpx;}&__avatar{width:64rpx;height:64rpx;border-radius:$radius-full;}&__cover{width:100%;height:500rpx;border-radius:$radius-2xl;background:$surface_container;}&__main,&__info,&__seller{margin-top:$spacing-32;padding:$spacing-40;border-radius:$radius-2xl;background:$surface_container_lowest;box-shadow:$shadow-ambient;}&__price{display:block;color:$primary;font-size:$font-size-4xl-rpx;}&__title{display:block;margin-top:$spacing-20;color:$text-primary;font-size:$font-size-2xl-rpx;line-height:1.3;}&__tags text{display:inline-block;margin:$spacing-24 $spacing-12 0 0;padding:$spacing-8 $spacing-18;border-radius:$radius-xl;background:$bg-info;color:$primary;font-size:$font-size-xs-rpx;}&__info view{margin-bottom:$spacing-24;}.detail-page__info text:first-child{display:block;color:$text-secondary;font-size:$font-size-xs-rpx;}.detail-page__info text:last-child{display:block;margin-top:$spacing-8;color:$text-primary;font-size:$font-size-sm-rpx;}&__seller{display:flex;align-items:center;}.detail-page__seller image{width:88rpx;height:88rpx;margin-right:$spacing-24;border-radius:$radius-lg;}.detail-page__seller view{flex:1;}.detail-page__seller view text:first-child{display:block;color:$text-primary;font-size:$font-size-base-rpx;}.detail-page__seller view text:last-child{color:$text-secondary;font-size:$font-size-xs-rpx;}.detail-page__seller button{width:144rpx;height:64rpx;border-radius:$radius-xl;background:$surface_container_low;color:$primary;font-size:$font-size-xs-rpx;}&__section{display:block;margin:$spacing-40 0 $spacing-20;color:$text-primary;font-size:$font-size-lg-rpx;}&__desc{color:$text-secondary;font-size:$font-size-base-rpx;line-height:1.8;}&__comment{display:flex;margin-bottom:$spacing-20;}.detail-page__comment image{width:64rpx;height:64rpx;margin-right:$spacing-20;border-radius:$radius-full;}.detail-page__comment view text:first-child{display:block;color:$text-primary;font-size:$font-size-sm-rpx;}.detail-page__comment view text:last-child{color:$text-secondary;font-size:$font-size-sm-rpx;}&__footer{position:fixed;left:$spacing-32;right:$spacing-32;bottom:$spacing-32;padding:$spacing-20;border-radius:$radius-2xl;background:$surface_container_lowest;box-shadow:$shadow-lg;}.detail-page__footer button{width:48%;height:88rpx;border-radius:$radius-xl;background:$surface_container_low;color:$primary;font-size:$font-size-sm-rpx;}.detail-page__footer button:last-child{background:linear-gradient(135deg,$primary,$primary_container);color:$on_primary;}}
+</style>

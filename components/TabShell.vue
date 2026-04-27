@@ -1,0 +1,88 @@
+<template>
+  <view class="tab-shell">
+    <view class="tab-shell__inner flex-between">
+      <view
+        v-for="item in tabs"
+        :key="item.path"
+        class="tab-shell__item flex-col-center"
+        :class="{ 'tab-shell__item--active': active === item.path }"
+        @tap="go(item.path)"
+      >
+        <image class="tab-shell__icon" :src="item.icon" mode="aspectFit" />
+        <text class="tab-shell__text">{{ item.text }}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { onMounted } from "vue";
+
+defineProps({
+  active: {
+    type: String,
+    default: "",
+  },
+});
+
+const tabs = [
+  { text: "首页", path: "/pages/home/index", icon: "http://default.png" },
+  { text: "教务", path: "/pages/education/index", icon: "http://default.png" },
+  { text: "生活", path: "/pages/life/index", icon: "http://default.png" },
+  { text: "我的", path: "/pages/mine/index", icon: "http://default.png" },
+];
+
+function go(path) {
+  uni.switchTab({ url: path });
+}
+
+onMounted(() => {
+  uni.hideTabBar();
+});
+</script>
+
+<style lang="scss" scoped>
+@import "@/styles/variables.scss";
+
+.tab-shell {
+  position: fixed;
+  left: $spacing-24;
+  right: $spacing-24;
+  bottom: $spacing-24;
+  z-index: 10;
+
+  &__inner {
+    height: 112rpx;
+    padding: 0 $spacing-32;
+    border-radius: $radius-2xl;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: $shadow-lg;
+  }
+
+  &__item {
+    width: 112rpx;
+    height: 88rpx;
+    border-radius: $radius-xl;
+  }
+
+  &__item--active {
+    background: $surface_container_low;
+  }
+
+  &__item--active &__text {
+    color: $tertiary;
+    font-weight: $font-weight-bold;
+  }
+
+  &__icon {
+    width: 40rpx;
+    height: 40rpx;
+    margin-bottom: $spacing-4;
+  }
+
+  &__text {
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+}
+</style>

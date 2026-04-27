@@ -1,0 +1,167 @@
+import request from "@/utils/request";
+
+/**
+ * 获取业务广场列表。
+ * @param {Object} [params] 查询参数。
+ * @param {"all"|"lost"|"run"|"second"} [params.moduleType] 业务类型。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 业务分页。
+ */
+export function getBusinesses(params = {}) {
+  return request.get("/businesses", params);
+}
+
+/**
+ * 获取业务评论列表。
+ * @param {Object} params 查询参数。
+ * @param {number} params.bizId 业务 ID，必填。
+ * @param {"lost"|"run"|"second"} params.bizType 业务类型，必填。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 评论分页。
+ */
+export function getBusinessComments(params) {
+  return request.get("/businesses/comments", params);
+}
+
+/**
+ * 获取收藏业务列表。
+ * @param {Object} [params] 查询参数。
+ * @param {"all"|"lost"|"run"|"second"} [params.moduleType] 业务类型。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 收藏分页。
+ */
+export function getBusinessFavorites(params = {}) {
+  return request.get("/businesses/favorites", params);
+}
+
+/**
+ * 获取业务订单列表。
+ * @param {Object} [params] 查询参数。
+ * @param {"all"|"run"|"second"} [params.orderType] 订单类型。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 订单分页。
+ */
+export function getBusinessOrders(params = {}) {
+  return request.get("/businesses/orders", params);
+}
+
+/**
+ * 获取我的发布或接单记录。
+ * @param {Object} [params] 查询参数。
+ * @param {"publish"|"accept"} [params.tabType] 列表模式。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<Object>} 我的记录分页。
+ */
+export function getMyPublish(params = {}) {
+  return request.get("/businesses/my-publish", params);
+}
+
+/**
+ * 发布失物招领。
+ * @param {Object} data 请求体。
+ * @param {number} data.lostType 类型：1丢失 2拾取，必填。
+ * @param {string} data.name 物品名称，必填。
+ * @param {string} data.location 地点，必填。
+ * @param {string} data.lostTime 发生时间，必填。
+ * @param {string} data.content 描述，必填。
+ * @param {string} [data.remark] 备注。
+ * @param {Array<string>} [data.imageList] 图片 URL 数组，最多前三张写入。
+ * @returns {Promise<{id:number,type:string,message:string}>} 发布结果。
+ */
+export function publishLostFound(data) {
+  return request.post("/businesses/lost-found", data);
+}
+
+/**
+ * 发布跑腿订单。
+ * @param {Object} data 请求体。
+ * @param {string} data.runType 跑腿类型描述，必填。
+ * @param {string} data.description 内容，必填。
+ * @param {string} data.fromLocation 起点，必填。
+ * @param {string} data.toLocation 终点，必填。
+ * @param {number} data.reward 悬赏金额，必填。
+ * @param {string} data.deadline 截止时间，必填。
+ * @param {string} [data.remark] 备注。
+ * @param {Array<string>} [data.imageList] 图片 URL 数组。
+ * @returns {Promise<{id:number,type:string,message:string}>} 发布结果。
+ */
+export function publishErrand(data) {
+  return request.post("/businesses/errand", data);
+}
+
+/**
+ * 发布二手商品。
+ * @param {Object} data 请求体。
+ * @param {string} data.name 商品名称，必填。
+ * @param {number} data.price 价格，必填。
+ * @param {string} data.location 地点，必填。
+ * @param {string} data.description 描述，必填。
+ * @param {string} data.secondCategory 分类，必填。
+ * @param {Array<string>} [data.imageList] 图片 URL 数组。
+ * @returns {Promise<{id:number,type:string,message:string}>} 发布结果。
+ */
+export function publishSecondHand(data) {
+  return request.post("/businesses/second-hand", data);
+}
+
+/**
+ * 获取二手商品公开列表。
+ * @param {Object} [params] 查询参数。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 二手商品分页。
+ */
+export function getSecondHandList(params = {}) {
+  return request.get("/businesses/second-hand/list", params);
+}
+
+/**
+ * 获取我的二手商品。
+ * @param {Object} [params] 查询参数。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 我的二手商品分页。
+ */
+export function getMySecondHand(params = {}) {
+  return request.get("/businesses/second-hand/my", params);
+}
+
+/**
+ * 点赞业务。
+ * @param {Object} data 请求体。
+ * @param {number} data.targetId 目标业务 ID，必填。
+ * @param {number} data.targetType 目标类型：1跑腿 2二手 3失物，必填。
+ * @returns {Promise<{isLiked:boolean,message:string}>} 点赞结果。
+ */
+export function likeBusiness(data) {
+  return request.post("/businesses/like", data);
+}
+
+/**
+ * 收藏业务。
+ * @param {Object} data 请求体。
+ * @param {number} data.targetId 目标业务 ID，必填。
+ * @param {number} data.targetType 目标类型：1跑腿 2二手 3失物，必填。
+ * @returns {Promise<{isFavorited:boolean,message:string}>} 收藏结果。
+ */
+export function favoriteBusiness(data) {
+  return request.post("/businesses/favorite", data);
+}
+
+/**
+ * 发布业务评论。
+ * @param {Object} data 请求体。
+ * @param {number} data.targetId 目标业务 ID，必填。
+ * @param {number} data.targetType 目标类型：1跑腿 2二手 3失物，必填。
+ * @param {string} data.content 评论内容，必填。
+ * @param {number} [data.parentId] 回复评论 ID。
+ * @returns {Promise<Object>} 评论结果。
+ */
+export function commentBusiness(data) {
+  return request.post("/businesses/comment", data);
+}

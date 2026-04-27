@@ -1,99 +1,97 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
-import { getScoreList, getScoreSummary } from "@/apis/score";
+import { getScoreCheck, getScores } from "@/apis/score";
 
-/**
- * 成绩相关状态管理
- * 使用Pinia组合式API写法
- */
-export const useScoreStore = defineStore("score", () => {
-  // 状态
-  const scoreList = ref([]);
-  const scoreSummary = ref(null);
-  const isLoading = ref(false);
-  const error = ref(null);
+function toGrade(score) {
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "F";
+}
 
-  /**
-   * 获取成绩列表
-   * @param {object} params - 查询参数
-   * @returns {Promise} - 返回成绩列表
-   */
-  const fetchScoreList = async (params) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getScoreList(params);
-      // 处理新的数据结构
-      if (res && res.list) {
-        scoreList.value = res.list;
-        return res;
-      } else {
-        scoreList.value = [];
-        return {
-          semesterList: ["全部学期"],
-          activeSemester: "",
-          count: 0,
-          list: [],
-          totalGpa: 0,
-          totalCredits: 0,
-          requiredCredits: 0,
-        };
-      }
-    } catch (err) {
-      error.value = err.message || "获取成绩列表失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 获取成绩汇总
-   * @returns {Promise} - 返回绩点(GPA)、平均分、排名等汇总数据
-   */
-  const fetchScoreSummary = async () => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getScoreSummary();
-      // 处理新的数据结构
-      if (res) {
-        scoreSummary.value = res;
-        return res;
-      } else {
-        scoreSummary.value = {
-          semesterList: ["全部学期"],
-          activeSemester: "",
-          count: 0,
-          list: [],
-          totalGpa: 0,
-          totalCredits: 0,
-          requiredCredits: 0,
-        };
-        return {
-          semesterList: ["全部学期"],
-          activeSemester: "",
-          count: 0,
-          list: [],
-          totalGpa: 0,
-          totalCredits: 0,
-          requiredCredits: 0,
-        };
-      }
-    } catch (err) {
-      error.value = err.message || "获取成绩汇总失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
+function mapScore(item = {}) {
   return {
-    scoreList,
-    scoreSummary,
-    isLoading,
-    error,
-    fetchScoreList,
-    fetchScoreSummary,
+    id: item.id || item.courseId,
+    courseId: item.courseId,
+    courseName: item.courseName || "",
+    teacherId: item.teacherId,
+    semester: item.semester || "",
+    score: item.score,
+    gpa: item.gpa,
+    credit: item.credit,
+    usualScore: item.usualScore,
+    midScore: item.midScore,
+    finalScore: item.finalScore,
+    classRank: item.classRank,
+    teacherComment: item.teacherComment || "",
+    grade: toGrade(Number(item.score || 0)),
+    courseTypeName: item.courseType === 2 ? "选修课" : "必修课",
+    createTime: item.createTime || "",
   };
+}
+
+export const useScoreStore = defineStore("score", {
+  state: () => ({
+    list: [],
+    detail: null,
+    personalData: null,
+    recentScores: [],
+    semesters: [],
+    activeSemester: "",
+    isLoading: false,
+    error: null,
+    total: 0,
+    page: 1,
+    size: 20,
+  }),
+  getters: {
+    semesterScores(state) {
+      if (!state.activeSemester) return state.list;
+      return state.list.filter((item) => item.semester === state.activeSemester);
+    },
+  },
+  actions: {
+    syncSemesters(items) {
+      this.semesters = Array.from(new Set(items.map((item) => item.semester).filter(Boolean)));
+      if (!this.activeSemester && this.semesters.length) {
+        this.activeSemester = this.semesters[0];
+      }
+    },
+    async fetchCheck() {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const res = await getScoreCheck();
+        this.personalData = res.personalData || null;
+        this.recentScores = (res.recentScores || []).map(mapScore);
+        this.syncSemesters(this.recentScores);
+        return res;
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async fetchList(params = {}) {
+      const page = params.page || 1;
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const res = await getScores({ page, pageSize: params.pageSize || this.size });
+        const nextList = (res.list || []).map(mapScore);
+        this.list = page === 1 ? nextList : this.list.concat(nextList);
+        this.total = res.total || 0;
+        this.page = res.page || page;
+        this.size = res.pageSize || params.pageSize || this.size;
+        this.syncSemesters(this.list);
+        return res;
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+  },
 });

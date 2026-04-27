@@ -1,45 +1,36 @@
 import request from "@/utils/request";
 
 /**
- * 发布反馈
- * @param {object} data - 反馈信息
- * @param {string} data.title - 标题
- * @param {string} data.content - 内容
- * @param {Array} [data.images] - 图片URL数组
- * @param {string} [data.category] - 分类(facility/food/network等)
- * @returns {Promise} - 返回发布结果
+ * 获取反馈列表。
+ * @param {Object} [params] 查询参数。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 反馈分页。
+ */
+export function getFeedbacks(params = {}) {
+  return request.get("/feedbacks", params);
+}
+
+/**
+ * 提交反馈。
+ * @param {Object} data 请求体。
+ * @param {string} data.title 标题，必填。
+ * @param {string} data.content 内容，必填。
+ * @param {string} [data.feedbackType] 反馈类型，后端写入 handleDepartment。
+ * @param {Array<string>} [data.imageList] 图片 URL 数组。
+ * @returns {Promise<Object>} 提交结果。
  */
 export function createFeedback(data) {
-  return request.post("/feedback/create", data);
+  return request.post("/feedbacks", data);
 }
 
 /**
- * 反馈列表
- * @param {object} params - 查询参数
- * @param {number} [params.page] - 页码
- * @param {string} [params.status] - 状态
- * @returns {Promise} - 返回反馈列表及处理进度
+ * 提交反馈满意度。
+ * @param {Object} data 请求体。
+ * @param {number} data.feedbackId 反馈 ID，必填。
+ * @param {number} data.satisfaction 满意度值，必填。
+ * @returns {Promise<{id:number,satisfaction:number,message:string}>} 满意度提交结果。
  */
-export function getFeedbackList(params) {
-  return request.get("/feedback/list", params);
-}
-
-/**
- * 反馈详情
- * @param {string} id - 反馈ID
- * @returns {Promise} - 返回反馈详情，包含管理员回复内容
- */
-export function getFeedbackDetail(id) {
-  return request.get(`/feedback/${id}`);
-}
-
-/**
- * 评价处理结果
- * @param {string} id - 反馈ID
- * @param {object} data - 评价数据
- * @param {number} data.satisfaction - 满意度(1-5星)
- * @returns {Promise} - 返回评价结果
- */
-export function rateFeedback(id, data) {
-  return request.post(`/feedback/${id}/rate`, data);
+export function submitFeedbackSatisfaction(data) {
+  return request.put("/feedbacks/satisfaction", data);
 }

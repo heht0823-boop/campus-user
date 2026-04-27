@@ -81,7 +81,8 @@
   &--outline {
     background: transparent;
     color: $primary;
-    border: $border-width solid $primary;
+    border: none;
+    box-shadow: inset 0 0 0 $border-width $primary;
   }
 
   &--text {
@@ -114,26 +115,20 @@
       border: 2rpx solid $on_primary;
       border-top: 2rpx solid transparent;
       border-radius: $border-radius-full;
-      animation: spin 1s linear infinite;
     }
-  }
-}
-
-@keyframes spin {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
 /* 按钮组 */
 .btn-group {
   display: flex;
-  gap: $spacing-12;
 
   .btn {
     flex: 1;
+    margin-right: $spacing-12;
+  }
+
+  .btn:last-child {
+    margin-right: 0;
   }
 }

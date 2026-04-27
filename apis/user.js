@@ -1,118 +1,109 @@
 import request from "@/utils/request";
 
 /**
- * 获取我的评论列表
- * @param {object} params - 查询参数
- * @param {number} params.page - 页码
- * @param {number} params.limit - 每页数量
- * @returns {Promise} - 返回评论列表
+ * 获取当前用户资料。
+ * @returns {Promise<{user:Object,recentPosts:Array}>} 用户资料与近期动态。
  */
-export function getUserComments(params) {
-  return request.get("/user/comments", params);
+export function getProfile() {
+  return request.get("/users/profile");
 }
 
 /**
- * 删除我的评论
- * @param {string} commentId - 评论ID
- * @returns {Promise} - 返回删除结果
+ * 更新当前用户资料。
+ * @param {Object} data 请求体。
+ * @param {string} [data.avatar] 头像 URL。
+ * @param {string} [data.nickname] 昵称，后端会写入 name。
+ * @param {string} [data.phone] 手机号。
+ * @param {number} [data.gender] 性别：0女 1男 2未设置。
+ * @returns {Promise<Object>} 更新后的用户资料片段。
  */
-export function deleteUserComment(commentId) {
-  return request.delete(`/user/comments/${commentId}`);
+export function updateProfile(data) {
+  return request.put("/users/profile", data);
 }
 
 /**
- * 获取个人信息
- * @returns {Promise} - 返回用户详细信息
+ * 获取通知设置。
+ * @returns {Promise<{systemNotify:number,orderNotify:number,commentNotify:number,likeNotify:number}>} 通知设置。
  */
-export function getUserProfile() {
-  return request.get("/user/profile");
+export function getNotifySettings() {
+  return request.get("/users/notify-settings");
 }
 
 /**
- * 修改个人信息
- * @param {object} data - 用户信息
- * @param {string} data.nickname - 昵称
- * @param {string} data.avatar - 头像URL
- * @param {number} [data.gender] - 性别(0未知/1男/2女)
- * @param {string} [data.phone] - 手机号
- * @returns {Promise} - 返回更新结果
+ * 更新单项通知设置。
+ * @param {Object} data 请求体。
+ * @param {"systemNotify"|"orderNotify"|"commentNotify"|"likeNotify"} data.settingKey 设置键，必填。
+ * @param {boolean} data.status 是否开启，必填。
+ * @returns {Promise<Object>} 更新后的设置片段。
  */
-export function updateUserProfile(data) {
-  return request.put("/user/profile", data);
+export function updateNotifySetting(data) {
+  return request.put("/users/notify-settings", data);
 }
 
 /**
- * 提交实名认证
- * @param {object} data - 认证信息
- * @param {string} data.real_name - 真实姓名
- * @param {string} data.stu_id - 学号
- * @param {string} [data.id_card] - 身份证号
- * @param {string} [data.college] - 学院
- * @param {string} [data.major] - 专业
- * @returns {Promise} - 返回认证提交结果
+ * 提交实名认证。
+ * @param {Object} data 请求体。
+ * @param {string} data.realName 真实姓名，必填。
+ * @param {string} data.studentId 学号，必填。
+ * @param {string} data.idCard 身份证号，必填。
+ * @param {string} data.department 学院，必填。
+ * @param {string} data.major 专业，必填。
+ * @returns {Promise<{authStatus:number,message:string}>} 认证结果。
  */
-export function submitUserIdentify(data) {
-  return request.post("/user/identify", data);
+export function submitRealNameAuth(data) {
+  return request.post("/users/real-name-auth", data);
 }
 
 /**
- * 查询认证状态
- * @returns {Promise} - 返回认证状态(0未认证/1审核中/2已通过/3拒绝)
+ * 获取用户地址列表。
+ * @returns {Promise<{list:Array}>} 地址列表。
  */
-export function getUserIdentifyStatus() {
-  return request.get("/user/identify-status");
+export function getAddresses() {
+  return request.get("/users/addresses");
 }
 
 /**
- * 加入班级
- * @param {object} data - 班级信息
- * @param {string} data.class_id - 班级ID
- * @param {string} data.semester - 学期(如"2025-2026春")
- * @returns {Promise} - 返回加入结果
+ * 新增用户地址。
+ * @param {Object} data 请求体。
+ * @param {string} data.contactName 联系人，必填。
+ * @param {string} data.contactPhone 联系电话，必填。
+ * @param {string} data.province 省，必填。
+ * @param {string} data.city 市，必填。
+ * @param {string} data.district 区，必填。
+ * @param {string} data.detailAddress 详细地址，必填。
+ * @param {string} [data.tag] 地址标签。
+ * @param {number} [data.isDefault] 是否默认地址，1 表示默认。
+ * @returns {Promise<Object>} 新增地址。
  */
-export function userJoinClass(data) {
-  return request.post("/user/join-class", data);
+export function createAddress(data) {
+  return request.post("/users/addresses", data);
 }
 
 /**
- * 获取班级信息
- * @param {object} params - 查询参数
- * @param {string} [params.semester] - 学期，默认当前学期
- * @returns {Promise} - 返回班级详情
+ * 设置默认地址。
+ * @param {Object} data 请求体。
+ * @param {number} data.addressId 地址 ID，必填。
+ * @returns {Promise<{addressId:number,isDefault:number,message:string}>} 设置结果。
  */
-export function getUserClassInfo(params) {
-  return request.get("/user/class-info", params);
+export function setDefaultAddress(data) {
+  return request.put("/users/addresses/default", data);
 }
 
 /**
- * 获取用户订单列表
- * @param {object} params - 查询参数
- * @param {number} params.page - 页码
- * @param {number} params.limit - 每页数量
- * @param {string} [params.status] - 订单状态
- * @returns {Promise} - 返回订单列表
+ * 更新用户地址。
+ * @param {number|string} addressId 地址 ID，必填。
+ * @param {Object} data 请求体；字段同新增地址，均可选。
+ * @returns {Promise<Object>} 更新后的地址。
  */
-export function getUserOrders(params) {
-  return request.get("/user/orders", params);
+export function updateAddress(addressId, data) {
+  return request.put(`/users/addresses/${addressId}`, data);
 }
 
 /**
- * 获取订单详情
- * @param {string} id - 订单ID
- * @returns {Promise} - 返回订单详情
+ * 删除用户地址。
+ * @param {number|string} addressId 地址 ID，必填。
+ * @returns {Promise<{success:boolean,message:string}>} 删除结果。
  */
-export function getUserOrderDetail(id) {
-  return request.get(`/user/orders/${id}`);
-}
-
-/**
- * 聚合用户收藏
- * @param {object} params - 查询参数
- * @param {number} [params.page] - 页码，默认1
- * @param {number} [params.limit] - 每页数量，默认20
- * @param {string} [params.type] - 类型，可选值：lostFound/errand/secondhand（不填则返回所有类型）
- * @returns {Promise} - 返回收藏列表
- */
-export function getMyCollectList(params) {
-  return request.get("/api/user/collections", params);
+export function deleteAddress(addressId) {
+  return request.delete(`/users/addresses/${addressId}`);
 }

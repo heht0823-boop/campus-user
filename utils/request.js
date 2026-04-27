@@ -90,7 +90,7 @@ function request(options) {
               showCancel: false,
               success: () => {
                 uni.clearStorageSync();
-                uni.reLaunch({ url: "/pages/login/login" });
+                uni.reLaunch({ url: "/pages/login/index" });
               },
             });
             return reject(error);

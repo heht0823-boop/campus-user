@@ -1,19 +1,20 @@
 import request from "@/utils/request";
 
 /**
- * 获取成绩列表
- * @param {object} params - 查询参数
- * @param {string} [params.semester] - 学期，筛选特定学期的成绩
- * @returns {Promise} - 返回成绩列表
+ * 获取成绩概览。
+ * @returns {Promise<{personalData:Object,recentScores:Array}>} 绩点概览与近期成绩。
  */
-export function getScoreList(params) {
-  return request.get("/scores/list", params);
+export function getScoreCheck() {
+  return request.get("/scores/check");
 }
 
 /**
- * 成绩汇总
- * @returns {Promise} - 返回绩点(GPA)、平均分、排名等汇总数据
+ * 获取成绩分页列表。
+ * @param {Object} [params] 查询参数。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 成绩分页。
  */
-export function getScoreSummary() {
-  return request.get("/scores/summary");
+export function getScores(params = {}) {
+  return request.get("/scores", params);
 }

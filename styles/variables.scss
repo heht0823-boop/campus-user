@@ -35,6 +35,16 @@ $text-title: $on_surface;
 $text-desc: $on_surface_variant;
 $text-tip: $text-placeholder;
 $text-white: #ffffff;
+$text-success: $success-color;
+$text-warning: $warning-color;
+$text-error: $error-color;
+$text-info: $info-color;
+
+/* 柔和强调色 */
+$accent-blue: #006bb8;
+$accent-pink: #c5467a;
+$accent-yellow: #9a6a00;
+$accent-green: $tertiary;
 
 /* ==============================
    背景色 - 层次与深度
@@ -113,13 +123,18 @@ $body-sm: $font-size-sm-rpx;
    间距 - 8px 栅格系统
 ============================== */
 $spacing-4: 4rpx;
+$spacing-6: 6rpx;
 $spacing-8: 8rpx;
+$spacing-10: 10rpx;
 $spacing-12: 12rpx;
+$spacing-14: 14rpx;
 $spacing-16: 16rpx;
+$spacing-18: 18rpx;
 $spacing-20: 20rpx;
 $spacing-24: 24rpx;
 $spacing-28: 28rpx;
 $spacing-32: 32rpx;
+$spacing-36: 36rpx;
 $spacing-40: 40rpx;
 $spacing-48: 48rpx;
 $spacing-56: 56rpx;

@@ -1,165 +1,95 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
 import {
   getCardInfo,
   getCardRecords,
+  getConsumptionStats,
   rechargeCard,
   reportCardLoss,
-  getCardMonthStatistics,
-  unReportCardLoss,
 } from "@/apis/card";
 
-/**
- * 校园卡相关状态管理
- * 使用Pinia组合式API写法
- */
-export const useCardStore = defineStore("card", () => {
-  // 状态
-  const cardInfo = ref(null);
-  const records = ref([]);
-  const monthStatistics = ref(null);
-  const isLoading = ref(false);
-  const error = ref(null);
-
-  /**
-   * 获取校园卡信息
-   * @returns {Promise} - 返回校园卡信息
-   */
-  const fetchCardInfo = async () => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getCardInfo();
-      cardInfo.value = res;
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取校园卡信息失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 获取交易记录
-   * @param {object} params - 查询参数
-   * @returns {Promise} - 返回交易记录
-   */
-  const fetchCardRecords = async (params) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getCardRecords(params);
-      records.value = res.list;
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取交易记录失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 校园卡充值
-   * @param {object} data - 充值信息
-   * @returns {Promise} - 返回充值结果
-   */
-  const recharge = async (data) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await rechargeCard(data);
-      // 充值成功后刷新校园卡信息
-      await fetchCardInfo();
-      return res;
-    } catch (err) {
-      error.value = err.message || "充值失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 挂失校园卡
-   * @returns {Promise} - 返回挂失结果
-   */
-  const reportLoss = async () => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await reportCardLoss();
-      // 挂失成功后刷新校园卡信息
-      await fetchCardInfo();
-      return res;
-    } catch (err) {
-      error.value = err.message || "挂失失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 获取月度消费统计
-   * @param {object} params - 查询参数
-   * @returns {Promise} - 返回月度消费统计
-   */
-  const fetchMonthStatistics = async (params) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      // 如果没有传入参数，默认使用当前年月
-      const now = new Date();
-      const defaultParams = {
-        year: now.getFullYear(),
-        month: now.getMonth() + 1,
-      };
-      const finalParams = { ...defaultParams, ...params };
-      const res = await getCardMonthStatistics(finalParams);
-      monthStatistics.value = res;
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取月度消费统计失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 解除校园卡挂失
-   * @param {object} data - 解挂信息
-   * @returns {Promise} - 返回解挂结果
-   */
-  const unReportLoss = async (data) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await unReportCardLoss(data);
-      // 解挂成功后刷新校园卡信息
-      await fetchCardInfo();
-      return res;
-    } catch (err) {
-      error.value = err.message || "解挂失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
+function mapRecord(item = {}) {
   return {
-    cardInfo,
-    records,
-    monthStatistics,
-    isLoading,
-    error,
-    fetchCardInfo,
-    fetchCardRecords,
-    recharge,
-    reportLoss,
-    unReportLoss,
-    fetchMonthStatistics,
+    id: item.id,
+    amount: item.amount,
+    type: item.type,
+    typeText: item.type === 1 ? "充值" : "消费",
+    location: item.location || "",
+    orderNo: item.orderNo || "",
+    createTime: item.createTime || "",
   };
+}
+
+export const useCardStore = defineStore("card", {
+  state: () => ({
+    card: null,
+    consumptionStats: null,
+    records: [],
+    statsDetail: null,
+    isLoading: false,
+    error: null,
+    total: 0,
+    page: 1,
+    size: 20,
+  }),
+  actions: {
+    async runWithLoading(task) {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        return await task();
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async fetchInfo(params = {}) {
+      return this.runWithLoading(async () => {
+        const res = await getCardInfo({ page: params.page || 1, pageSize: params.pageSize || this.size });
+        this.card = res.card || null;
+        this.consumptionStats = res.consumptionStats || null;
+        const records = res.records || {};
+        this.records = (records.list || []).map(mapRecord);
+        this.total = records.total || 0;
+        this.page = records.page || 1;
+        this.size = records.pageSize || this.size;
+        return res;
+      });
+    },
+    async fetchRecords(params = {}) {
+      const page = params.page || 1;
+      return this.runWithLoading(async () => {
+        const res = await getCardRecords({ page, pageSize: params.pageSize || this.size });
+        const list = (res.list || []).map(mapRecord);
+        this.records = page === 1 ? list : this.records.concat(list);
+        this.total = res.total || 0;
+        this.page = res.page || page;
+        this.size = res.pageSize || params.pageSize || this.size;
+        return res;
+      });
+    },
+    async fetchStats(params = {}) {
+      return this.runWithLoading(async () => {
+        const res = await getConsumptionStats({ page: params.page || 1, pageSize: params.pageSize || this.size });
+        this.statsDetail = res;
+        this.records = (res.records?.list || []).map(mapRecord);
+        return res;
+      });
+    },
+    async recharge(data) {
+      return this.runWithLoading(async () => {
+        const res = await rechargeCard(data);
+        await this.fetchInfo({ page: 1, pageSize: this.size });
+        return res;
+      });
+    },
+    async lossReport(data) {
+      return this.runWithLoading(async () => {
+        const res = await reportCardLoss(data);
+        await this.fetchInfo({ page: 1, pageSize: this.size });
+        return res;
+      });
+    },
+  },
 });

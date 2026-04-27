@@ -1,18 +1,22 @@
 import request from "@/utils/request";
 
 /**
- * 微信登录
- * @param {string} code - 微信小程序登录code
- * @returns {Promise} - 返回登录结果，包含token等信息
+ * 微信一键登录。
+ * @param {Object} data 请求体。
+ * @param {string} data.code 微信登录凭证，必填；当前后端会将 code 作为 openid。
+ * @returns {Promise<{token:string,user:Object}>} 登录令牌与用户信息。
  */
-export function wxLogin(code) {
-  return request.post("/auth/wx-login", { code });
+export function loginByWechat(data) {
+  return request.post("/auth/wx-login", data);
 }
 
 /**
- * 刷新Token
- * @returns {Promise} - 返回新的token信息
+ * 学号/工号密码登录。
+ * @param {Object} data 请求体。
+ * @param {string} data.studentId 学号或工号，必填。
+ * @param {string} data.password 登录密码，必填。
+ * @returns {Promise<{token:string,user:Object}>} 登录令牌与用户信息。
  */
-export function refreshToken() {
-  return request.post("/auth/refresh-token");
+export function loginByPassword(data) {
+  return request.post("/auth/login", data);
 }

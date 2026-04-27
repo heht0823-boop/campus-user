@@ -1,21 +1,13 @@
-import request from '@/utils/request'
+import request from "@/utils/request";
 
 /**
- * 获取考试列表
- * @param {object} params - 查询参数
- * @param {string} [params.semester] - 学期
- * @param {number} [params.status] - 状态(0待考试/1已结束)
- * @returns {Promise} - 返回考试列表
+ * 获取学生考试安排。
+ * @param {Object} [params] 查询参数。
+ * @param {"all"|"upcoming"|"ended"} [params.filterType] 筛选类型。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 考试分页。
  */
-export function getExamList(params) {
-  return request.get('/exams/list', params)
-}
-
-/**
- * 获取考试详情
- * @param {string} id - 考试ID
- * @returns {Promise} - 返回考试详情，包含考场、座位、时间等信息
- */
-export function getExamDetail(id) {
-  return request.get(`/exams/${id}`)
+export function getExams(params = {}) {
+  return request.get("/exams", params);
 }

@@ -1,59 +1,21 @@
 import request from "@/utils/request";
 
 /**
- * 消息列表
- * @param {object} params - 查询参数
- * @param {number} [params.page] - 页码
- * @param {string} [params.type] - 消息类型
- * @returns {Promise} - 返回消息列表
+ * 获取消息列表。
+ * @param {Object} [params] 查询参数。
+ * @param {"all"|"system"|"order"|"互动"} [params.msgType] 消息类型。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 消息分页。
  */
-export function getMessageList(params) {
-  return request.get("/messages/list", params);
+export function getMessages(params = {}) {
+  return request.get("/messages", params);
 }
 
 /**
- * 全部标为已读
- * @returns {Promise} - 返回标记结果，所有消息is_read设为1
+ * 全部消息标记已读。
+ * @returns {Promise<{updatedCount:number,success:boolean}>} 操作结果。
  */
-export function readAllMessage() {
+export function readAllMessages() {
   return request.put("/messages/read-all");
-}
-
-/**
- * 未读数量
- * @returns {Promise} - 返回未读消息总数
- */
-export function getMessageUnreadCount() {
-  return request.get("/messages/unread-count");
-}
-
-/**
- * 获取消息详情
- * @param {string} id - 消息ID
- * @returns {Promise} - 返回消息详情
- */
-export function getMessageDetail(id) {
-  return request.get(`/messages/${id}`);
-}
-
-/**
- * 获取消息通知设置
- * @returns {Promise} - 返回通知设置
- */
-export function getNotificationSettings() {
-  return request.get("/api/messages/settings");
-}
-
-/**
- * 更新消息通知设置
- * @param {object} data - 设置信息
- * @param {boolean} [data.comment] - 是否接收评论通知（可选）
- * @param {boolean} [data.like] - 是否接收点赞通知（可选）
- * @param {boolean} [data.errand] - 是否接收跑腿通知（可选）
- * @param {boolean} [data.secondhand] - 是否接收二手交易通知（可选）
- * @param {boolean} [data.system] - 是否接收系统通知（可选）
- * @returns {Promise} - 返回更新结果
- */
-export function updateNotificationSettings(data) {
-  return request.post("/api/messages/settings", data);
 }

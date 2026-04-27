@@ -1,12 +1,13 @@
-import request from '@/utils/request'
+import request from "@/utils/request";
 
 /**
- * 全局搜索
- * @param {object} params - 查询参数
- * @param {string} params.keyword - 搜索关键词
- * @param {string} [params.type] - 搜索类型，限定模块
- * @returns {Promise} - 返回跨模块搜索结果
+ * 全局搜索。
+ * @param {Object} params 查询参数。
+ * @param {string} params.keyword 搜索关键词，必填。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 混合搜索分页。
  */
-export function globalSearch(params) {
-  return request.get('/search', params)
+export function searchAll(params) {
+  return request.get("/search", params);
 }

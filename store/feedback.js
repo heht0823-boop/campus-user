@@ -1,137 +1,76 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
-import {
-  getFeedbackList,
-  getFeedbackDetail,
-  createFeedback,
-  rateFeedback,
-} from "@/apis/feedback";
+import { createFeedback, getFeedbacks, submitFeedbackSatisfaction } from "@/apis/feedback";
 
-/**
- * 意见反馈相关状态管理
- * 使用Pinia组合式API写法
- */
-export const useFeedbackStore = defineStore("feedback", () => {
-  // 状态
-  const feedbackList = ref([]);
-  const myFeedbackList = ref([]);
-  const feedbackDetail = ref(null);
-  const isLoading = ref(false);
-  const error = ref(null);
-
-  /**
-   * 获取反馈列表
-   * @param {object} params - 查询参数
-   * @returns {Promise} - 返回反馈列表
-   */
-  const fetchFeedbackList = async (params) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getFeedbackList(params);
-      feedbackList.value = res.list;
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取反馈列表失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 获取反馈详情
-   * @param {string} feedbackId - 反馈ID
-   * @returns {Promise} - 返回反馈详情
-   */
-  const fetchFeedbackDetail = async (feedbackId) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getFeedbackDetail(feedbackId);
-      feedbackDetail.value = res;
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取反馈详情失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 创建反馈
-   * @param {object} data - 反馈信息
-   * @returns {Promise} - 返回创建结果
-   */
-  const create = async (data) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await createFeedback(data);
-      // 创建成功后刷新列表
-      await fetchFeedbackList({ page: 1, limit: 10 });
-      return res;
-    } catch (err) {
-      error.value = err.message || "创建反馈失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 评价处理结果
-   * @param {string} feedbackId - 反馈ID
-   * @param {object} data - 评价数据
-   * @returns {Promise} - 返回评价结果
-   */
-  const rate = async (feedbackId, data) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await rateFeedback(feedbackId, data);
-      // 评价成功后刷新详情
-      await fetchFeedbackDetail(feedbackId);
-      return res;
-    } catch (err) {
-      error.value = err.message || "评价处理结果失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  /**
-   * 获取我的反馈列表
-   * @param {object} params - 查询参数
-   * @returns {Promise} - 返回反馈列表
-   */
-  const fetchMyFeedbackList = async (params) => {
-    isLoading.value = true;
-    error.value = null;
-    try {
-      const res = await getFeedbackList({ ...params, is_my: true });
-      myFeedbackList.value = res.list;
-      return res;
-    } catch (err) {
-      error.value = err.message || "获取我的反馈列表失败";
-      throw err;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
+function mapFeedback(item = {}) {
   return {
-    feedbackList,
-    myFeedbackList,
-    feedbackDetail,
-    isLoading,
-    error,
-    fetchFeedbackList,
-    fetchMyFeedbackList,
-    fetchFeedbackDetail,
-    create,
-    rate,
+    id: item.id,
+    userId: item.userId,
+    userName: item.userName || "",
+    userAvatar: item.userAvatar || "http://default.png",
+    title: item.title || "",
+    content: item.content || "",
+    status: item.status,
+    statusText: item.status === 1 ? "已回复" : "处理中",
+    handleDepartment: item.handleDepartment || "",
+    handleContent: item.handleContent || "",
+    handleTime: item.handleTime || "",
+    satisfaction: item.satisfaction,
+    createTime: item.createTime || "",
   };
+}
+
+export const useFeedbackStore = defineStore("feedback", {
+  state: () => ({
+    list: [],
+    detail: null,
+    isLoading: false,
+    error: null,
+    total: 0,
+    page: 1,
+    size: 20,
+  }),
+  actions: {
+    async runWithLoading(task) {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        return await task();
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async fetchList(params = {}) {
+      const page = params.page || 1;
+      return this.runWithLoading(async () => {
+        const res = await getFeedbacks({ page, pageSize: params.pageSize || this.size });
+        const list = (res.list || []).map(mapFeedback);
+        this.list = page === 1 ? list : this.list.concat(list);
+        this.total = res.total || 0;
+        this.page = res.page || page;
+        this.size = res.pageSize || params.pageSize || this.size;
+        return res;
+      });
+    },
+    setDetail(id) {
+      this.detail = this.list.find((item) => String(item.id) === String(id)) || null;
+      return this.detail;
+    },
+    async publish(data) {
+      return this.runWithLoading(async () => {
+        const res = await createFeedback(data);
+        await this.fetchList({ page: 1, pageSize: this.size });
+        return res;
+      });
+    },
+    async submitSatisfaction(feedbackId, satisfaction) {
+      return this.runWithLoading(async () => {
+        const res = await submitFeedbackSatisfaction({ feedbackId, satisfaction });
+        await this.fetchList({ page: 1, pageSize: this.size });
+        return res;
+      });
+    },
+  },
 });

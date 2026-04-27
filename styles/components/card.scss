@@ -80,7 +80,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      border: $border-width solid $outline_variant;
+      box-shadow: inset 0 0 0 $border-width $outline_variant;
       border-radius: $radius-xl;
       pointer-events: none;
     }
@@ -102,7 +102,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      border: $border-width solid $outline_variant;
+      box-shadow: inset 0 0 0 $border-width $outline_variant;
       border-radius: $radius-xl;
       pointer-events: none;
     }
@@ -173,10 +173,13 @@
 .card-list {
   display: flex;
   flex-direction: column;
-  gap: $spacing-16;
 
   .card {
-    margin: 0;
+    margin: 0 0 $spacing-16 0;
+  }
+
+  .card:last-child {
+    margin-bottom: 0;
   }
 }
 
@@ -184,11 +187,10 @@
 .card-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: $spacing-16;
   margin: 0;
 
   .card {
-    margin: 0;
+    margin: 0 $spacing-16 $spacing-16 0;
     flex: 1 1 calc(50% - #{$spacing-8});
     min-width: 300rpx;
   }
