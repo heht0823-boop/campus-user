@@ -1,26 +1,40 @@
 <template>
   <view class="page-container home-page">
     <view class="page-header">
-      <AppHeader title="首页" icon="http://default.png">
+      <AppHeader title="首页">
         <template #right>
-          <text class="home-page__bell" @tap="go('/pages/message/index')">◔</text>
+          <view class="home-page__bell" @tap="go('/pages/message/index')">
+            <image src="/static/icons/消息通知.png" mode="aspectFit" />
+          </view>
         </template>
       </AppHeader>
     </view>
 
     <view class="page-body home-page__body">
-      <view class="home-page__search flex-start" @tap="go('/pages/search/index')">
+      <view
+        class="home-page__search flex-start"
+        @tap="go('/pages/search/index')"
+      >
         <text class="home-page__search-icon">⌕</text>
         <text class="home-page__search-text">搜索功能、动态或公告</text>
       </view>
 
-      <swiper v-if="announcements.length" class="home-page__banner" circular autoplay>
+      <swiper
+        v-if="announcements.length"
+        class="home-page__banner"
+        circular
+        autoplay
+      >
         <swiper-item v-for="item in announcements" :key="item.id">
           <view class="home-page__banner-item">
-            <image class="home-page__banner-image" src="http://default.png" mode="aspectFill" />
+            <view class="home-page__banner-image flex-center">
+              <text class="home-page__banner-mark">CAMPUS LIFE</text>
+            </view>
             <view class="home-page__banner-copy">
               <text class="home-page__banner-kicker">{{ item.type }}</text>
-              <text class="home-page__banner-title ellipsis-2">{{ item.title }}</text>
+              <text class="home-page__banner-title ellipsis-2">{{
+                item.title
+              }}</text>
             </view>
           </view>
         </swiper-item>
@@ -35,23 +49,34 @@
         @retry="loadPage"
       />
 
-      <view v-if="announcements[0]" class="home-page__notice flex-between" @tap="openAnnouncement(announcements[0])">
-        <text class="home-page__notice-title ellipsis">{{ announcements[0].title }}</text>
+      <view
+        v-if="announcements[0]"
+        class="home-page__notice flex-between"
+        @tap="openAnnouncement(announcements[0])"
+      >
+        <text class="home-page__notice-title ellipsis">{{
+          announcements[0].title
+        }}</text>
         <text class="home-page__notice-arrow">›</text>
       </view>
 
       <view class="home-page__menu flex-wrap">
-        <view v-for="item in menus" :key="item.text" class="home-page__menu-item flex-col-center" @tap="go(item.path)">
-          <view class="home-page__menu-icon flex-center">
-            <image class="home-page__menu-image" src="http://default.png" mode="aspectFit" />
-          </view>
+        <view
+          v-for="item in menus"
+          :key="item.text"
+          class="home-page__menu-item flex-col-center"
+          @tap="go(item.path)"
+        >
+          <IconBox class="home-page__menu-icon" :glyph="item.glyph" />
           <text class="home-page__menu-text">{{ item.text }}</text>
         </view>
       </view>
 
       <view class="home-page__section flex-between">
         <text class="home-page__section-title">最新动态</text>
-        <text class="home-page__section-link" @tap="go('/pages/message/index')">查看全部</text>
+        <text class="home-page__section-link" @tap="go('/pages/message/index')"
+          >查看全部</text
+        >
       </view>
 
       <view class="home-page__list">
@@ -72,6 +97,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import NoticeCard from "@/components/NoticeCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -83,24 +109,32 @@ const userStore = useUserStore();
 const announcements = computed(() => announcementStore.list);
 
 const menus = [
-  { text: "课表", path: "/pages/timetable/index" },
-  { text: "成绩", path: "/pages/score/index" },
-  { text: "失物", path: "/pages/life/index" },
-  { text: "跑腿", path: "/pages/life/index" },
-  { text: "选课", path: "/pages/education/index" },
-  { text: "考场", path: "/pages/education/index" },
-  { text: "评教", path: "/pages/education/index" },
-  { text: "班级", path: "/pages/education/index" },
+  { text: "课表", glyph: "□", path: "/pages/timetable/index" },
+  { text: "成绩", glyph: "☆", path: "/pages/score/index" },
+  { text: "失物", glyph: "◇", path: "/pages/life/index" },
+  { text: "跑腿", glyph: "↗", path: "/pages/life/index" },
+  { text: "选课", glyph: "✓", path: "/pages/education/index" },
+  { text: "考场", glyph: "⌁", path: "/pages/education/index" },
+  { text: "评教", glyph: "✎", path: "/pages/education/index" },
+  { text: "班级", glyph: "☷", path: "/pages/education/index" },
 ];
 
 async function loadPage() {
   try {
-    await Promise.all([announcementStore.fetchList({ page: 1, pageSize: 5 }), userStore.fetchProfile()]);
+    await Promise.all([
+      announcementStore.fetchList({ page: 1, pageSize: 5 }),
+      userStore.fetchProfile(),
+    ]);
   } catch (error) {}
 }
 
 function go(path) {
-  if (path.includes("/home/") || path.includes("/education/") || path.includes("/life/") || path.includes("/mine/")) {
+  if (
+    path.includes("/home/") ||
+    path.includes("/education/") ||
+    path.includes("/life/") ||
+    path.includes("/mine/")
+  ) {
     uni.switchTab({ url: path });
     return;
   }
@@ -108,7 +142,9 @@ function go(path) {
 }
 
 function openAnnouncement(item) {
-  uni.navigateTo({ url: `/pages/message/detail?id=${item.id}&source=announcement` });
+  uni.navigateTo({
+    url: `/pages/message/detail?id=${item.id}&source=announcement`,
+  });
 }
 
 onMounted(loadPage);
@@ -123,19 +159,27 @@ onMounted(loadPage);
   background: $surface;
 
   &__body {
-    padding: 0 $spacing-32;
+    padding: $spacing-16 $spacing-32 0;
   }
 
   &__bell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40rpx;
+    height: 40rpx;
+    border-radius: $radius-full;
+    background: $surface_container_low;
     color: $primary;
-    font-size: $font-size-2xl-rpx;
+    font-size: $font-size-sm-rpx;
+    font-weight: $font-weight-bold;
   }
 
   &__search {
     height: 96rpx;
     padding: 0 $spacing-28;
     border-radius: $radius-2xl;
-    background: #dbe5ff;
+    background: $surface_container_high;
   }
 
   &__search-icon {
@@ -167,6 +211,14 @@ onMounted(loadPage);
   &__banner-image {
     width: 100%;
     height: 384rpx;
+    background: linear-gradient(135deg, $primary_dim, $surface_container);
+  }
+
+  &__banner-mark {
+    color: $on_primary;
+    opacity: 0.72;
+    font-size: $font-size-xs-rpx;
+    letter-spacing: 2rpx;
   }
 
   &__banner-copy {
@@ -211,25 +263,17 @@ onMounted(loadPage);
 
   &__menu {
     margin-top: $spacing-32;
+    padding: 0 $spacing-4;
   }
 
   &__menu-item {
     width: 25%;
-    height: 152rpx;
+    height: 168rpx;
   }
 
   &__menu-icon {
-    width: 88rpx;
-    height: 88rpx;
     margin-bottom: $spacing-12;
-    border-radius: $radius-xl;
-    background: $surface_container_lowest;
     box-shadow: $shadow-ambient;
-  }
-
-  &__menu-image {
-    width: 48rpx;
-    height: 48rpx;
   }
 
   &__menu-text {

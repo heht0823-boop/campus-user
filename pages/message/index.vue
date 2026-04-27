@@ -12,7 +12,7 @@
       <view class="message-page__types flex-between">
         <view v-for="item in types" :key="item.value" class="message-page__type flex-col-center" @tap="switchType(item.value)">
           <view class="message-page__type-icon flex-center">
-            <image src="http://default.png" mode="aspectFit" />
+            <IconBox :glyph="item.glyph" :tone="item.tone" />
             <text v-if="item.value === '互动' && messageStore.unreadCount" class="message-page__dot">{{ messageStore.unreadCount }}</text>
           </view>
           <text>{{ item.text }}</text>
@@ -32,7 +32,9 @@
 
       <view v-else class="message-page__list">
         <view v-for="item in messageStore.list" :key="item.id" class="message-page__item" @tap="openDetail(item)">
-          <image class="message-page__avatar" :src="item.image" mode="aspectFill" />
+          <view class="message-page__avatar flex-center">
+            <text>{{ item.typeText.slice(0, 1) }}</text>
+          </view>
           <view class="message-page__content">
             <view class="message-page__line flex-between">
               <text class="message-page__title ellipsis">{{ item.title }}</text>
@@ -52,15 +54,16 @@
 <script setup>
 import { onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useMessageStore } from "@/store/message";
 
 const messageStore = useMessageStore();
 const types = [
-  { text: "系统通知", value: "system" },
-  { text: "服务订单", value: "order" },
-  { text: "互动提醒", value: "互动" },
+  { text: "系统通知", value: "system", glyph: "↯", tone: "blue" },
+  { text: "服务订单", value: "order", glyph: "▣", tone: "green" },
+  { text: "互动提醒", value: "互动", glyph: "■", tone: "blue" },
 ];
 
 async function loadMessages() {
@@ -102,7 +105,7 @@ onMounted(loadMessages);
   background: $surface;
 
   &__body {
-    padding: $spacing-24 $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__read {
@@ -126,16 +129,7 @@ onMounted(loadMessages);
 
   &__type-icon {
     position: relative;
-    width: 88rpx;
-    height: 88rpx;
     margin-bottom: $spacing-20;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
-  }
-
-  &__type-icon image {
-    width: 48rpx;
-    height: 48rpx;
   }
 
   &__dot {
@@ -177,6 +171,9 @@ onMounted(loadMessages);
     margin-right: $spacing-24;
     border-radius: $radius-full;
     background: $surface_container;
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+    flex-shrink: 0;
   }
 
   &__content {
@@ -209,7 +206,7 @@ onMounted(loadMessages);
     width: 14rpx;
     height: 14rpx;
     border-radius: $radius-full;
-    background: #c62828;
+    background: $error-color;
   }
 }
 </style>

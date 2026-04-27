@@ -64,3 +64,33 @@ export function importTimetables(data) {
 export function getEvaluations(params = {}) {
   return request.get("/courses/evaluations", params);
 }
+
+/**
+ * 获取课程详情。
+ * @param {number|string} courseId 课程 ID，必填。
+ * @returns {Promise<Object>} 课程详情。
+ */
+export function getCourseDetail(courseId) {
+  return request.get(`/courses/${courseId}`);
+}
+
+/**
+ * 选修课程。
+ * @param {number|string} courseId 课程 ID，必填。
+ * @returns {Promise<Object>} 选课结果。
+ */
+export function selectCourse(courseId) {
+  return request.post(`/courses/${courseId}/select`);
+}
+
+/**
+ * 提交课程评价。
+ * @param {number|string} courseId 课程 ID，必填。
+ * @param {Object} data 请求体。
+ * @param {number} data.score 评分，1-5。
+ * @param {string} [data.content] 评价内容。
+ * @returns {Promise<Object>} 评价结果。
+ */
+export function submitCourseEvaluation(courseId, data) {
+  return request.post(`/courses/${courseId}/evaluation`, data);
+}

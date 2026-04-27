@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="课程详情" show-back>
         <template #right>
-          <image class="course-detail__avatar" src="http://default.png" mode="aspectFill" />
+          <text class="course-detail__more">...</text>
         </template>
       </AppHeader>
     </view>
@@ -19,12 +19,15 @@
       />
 
       <template v-else>
-        <image class="course-detail__cover" :src="detail.image" mode="aspectFill" />
+        <image v-if="detail.image" class="course-detail__cover" :src="detail.image" mode="aspectFill" />
+        <view v-else class="course-detail__cover course-detail__cover--empty flex-center">
+          <text>{{ detail.college || "课程" }}</text>
+        </view>
         <text class="course-detail__college">{{ detail.college }}</text>
         <text class="course-detail__title">{{ detail.name }}</text>
 
         <view class="course-detail__teacher flex-start">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox glyph="□" />
           <view>
             <text>{{ detail.teacherName }}</text>
             <text>任课教师</text>
@@ -49,6 +52,10 @@
         <view class="course-detail__tags flex-wrap">
           <text v-for="tag in detail.tags" :key="tag">{{ tag }}</text>
         </view>
+
+        <button class="course-detail__button" :disabled="detail.isSelected" @tap="selectThisCourse">
+          {{ detail.isSelected ? "已选修" : "确认选修" }}
+        </button>
       </template>
     </view>
   </view>
@@ -58,6 +65,7 @@
 import { computed, onMounted } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useEducationStore } from "@/store/education";
 
@@ -67,10 +75,14 @@ const detail = computed(() => educationStore.courseDetail);
 
 async function loadDetail() {
   try {
-    if (!educationStore.setCourseDetail(courseId)) {
-      await educationStore.fetchElectives({ page: 1, pageSize: 50 });
-      educationStore.setCourseDetail(courseId);
-    }
+    await educationStore.fetchCourseDetail(courseId);
+  } catch (error) {}
+}
+
+async function selectThisCourse() {
+  try {
+    await educationStore.selectElective(courseId);
+    uni.showToast({ title: "选课成功", icon: "none" });
   } catch (error) {}
 }
 
@@ -89,19 +101,24 @@ onMounted(loadDetail);
   background: $surface;
 
   &__body {
-    padding: 0 $spacing-32 $spacing-48;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $text-secondary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__cover {
     width: 100%;
     height: 480rpx;
     background: $surface_container;
+  }
+
+  &__cover--empty {
+    color: $primary;
+    font-size: $font-size-lg-rpx;
+    letter-spacing: 4rpx;
   }
 
   &__college {
@@ -122,12 +139,8 @@ onMounted(loadDetail);
     margin-top: $spacing-32;
   }
 
-  &__teacher image {
-    width: 96rpx;
-    height: 96rpx;
+  &__teacher :deep(.icon-box) {
     margin-right: $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_low;
   }
 
   &__teacher view {
@@ -205,6 +218,16 @@ onMounted(loadDetail);
     background: $surface_container_low;
     color: $primary;
     font-size: $font-size-xs-rpx;
+  }
+
+  &__button {
+    height: 104rpx;
+    margin-top: $spacing-64;
+    border-radius: $radius-xl;
+    background: linear-gradient(135deg, $primary, $primary_container);
+    color: $on_primary;
+    font-size: $font-size-base-rpx;
+    box-shadow: $shadow-md;
   }
 }
 </style>

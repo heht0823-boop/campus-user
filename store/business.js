@@ -1,6 +1,9 @@
 import { defineStore } from "pinia";
 import {
+  acceptErrand,
+  createSecondHandOrder,
   getBusinesses,
+  getBusinessDetail,
   getBusinessFavorites,
   getBusinessOrders,
   getMyPublish,
@@ -21,7 +24,7 @@ function mapOrder(item = {}) {
     status: item.status,
     payStatus: item.payStatus,
     createTime: item.createTime || "",
-    image: "http://default.png",
+    image: item.image || "",
   };
 }
 
@@ -30,7 +33,7 @@ function mapFavorite(item = {}) {
     id: item.id,
     userId: item.userId,
     publisherName: item.publisherName || item.sellerName || "",
-    publisherAvatar: item.publisherAvatar || item.sellerAvatar || "http://default.png",
+    publisherAvatar: item.publisherAvatar || item.sellerAvatar || "",
     type: item.type || item.moduleType || "",
     moduleType: item.moduleType || item.type || "",
     title: item.title || item.name || "",
@@ -51,7 +54,8 @@ function mapFavorite(item = {}) {
     comments: Array.isArray(item.comments) ? item.comments : [],
     viewCount: item.viewCount || 0,
     createTime: item.createTime || "",
-    image: item.image || "http://default.png",
+    image: item.image || "",
+    imageList: Array.isArray(item.imageList) ? item.imageList : [],
   };
 }
 
@@ -106,6 +110,13 @@ export const useBusinessStore = defineStore("business", {
         return res;
       });
     },
+    async fetchDetail(moduleType, id) {
+      return this.runWithLoading(async () => {
+        const res = await getBusinessDetail(moduleType, id);
+        this.detail = mapFavorite(res);
+        return this.detail;
+      });
+    },
     async fetchSecondHandList(params = {}) {
       const page = params.page || 1;
       return this.runWithLoading(async () => {
@@ -115,7 +126,7 @@ export const useBusinessStore = defineStore("business", {
             ...item,
             moduleType: "second",
             type: "second",
-            image: "http://default.png",
+            image: "",
           })
         );
         this.secondHandList = page === 1 ? list : this.secondHandList.concat(list);
@@ -142,6 +153,20 @@ export const useBusinessStore = defineStore("business", {
       return this.runWithLoading(async () => {
         const res = await getMyPublish({ page, pageSize: params.pageSize || this.size, ...params });
         this.publishes = page === 1 ? res.list || [] : this.publishes.concat(res.list || []);
+        return res;
+      });
+    },
+    async acceptRunTask(id, data = {}) {
+      return this.runWithLoading(async () => {
+        const res = await acceptErrand(id, data);
+        await this.fetchOrders({ orderType: "run", page: 1, pageSize: this.size });
+        return res;
+      });
+    },
+    async createSecondOrder(id, data) {
+      return this.runWithLoading(async () => {
+        const res = await createSecondHandOrder(id, data);
+        await this.fetchOrders({ orderType: "second", page: 1, pageSize: this.size });
         return res;
       });
     },

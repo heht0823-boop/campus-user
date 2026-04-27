@@ -8,7 +8,7 @@
         :class="{ 'tab-shell__item--active': active === item.path }"
         @tap="go(item.path)"
       >
-        <image class="tab-shell__icon" :src="item.icon" mode="aspectFit" />
+        <text class="tab-shell__icon flex-center">{{ item.glyph }}</text>
         <text class="tab-shell__text">{{ item.text }}</text>
       </view>
     </view>
@@ -26,10 +26,10 @@ defineProps({
 });
 
 const tabs = [
-  { text: "首页", path: "/pages/home/index", icon: "http://default.png" },
-  { text: "教务", path: "/pages/education/index", icon: "http://default.png" },
-  { text: "生活", path: "/pages/life/index", icon: "http://default.png" },
-  { text: "我的", path: "/pages/mine/index", icon: "http://default.png" },
+  { text: "首页", path: "/pages/home/index", glyph: "⌂" },
+  { text: "教务", path: "/pages/education/index", glyph: "⌁" },
+  { text: "生活", path: "/pages/life/index", glyph: "▢" },
+  { text: "我的", path: "/pages/mine/index", glyph: "○" },
 ];
 
 function go(path) {
@@ -78,6 +78,8 @@ onMounted(() => {
     width: 40rpx;
     height: 40rpx;
     margin-bottom: $spacing-4;
+    color: $text-secondary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__text {

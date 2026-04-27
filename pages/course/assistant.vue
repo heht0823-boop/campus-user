@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="选课助手" show-back>
         <template #right>
-          <image class="assistant-page__avatar" src="http://default.png" mode="aspectFill" />
+          <text class="assistant-page__more">...</text>
         </template>
       </AppHeader>
     </view>
@@ -36,7 +36,7 @@
 
       <view v-else>
         <view v-for="item in educationStore.electives" :key="item.courseId" class="assistant-page__course">
-          <image class="assistant-page__icon" src="http://default.png" mode="aspectFit" />
+          <IconBox class="assistant-page__icon" glyph="+" />
           <view class="assistant-page__course-main" @tap="openCourse(item)">
             <text class="assistant-page__course-title ellipsis">{{ item.name }}</text>
             <text class="assistant-page__course-desc">{{ seatsText(item) }}</text>
@@ -63,6 +63,7 @@
 <script setup>
 import { onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -104,13 +105,12 @@ onMounted(loadCourses);
   background: $surface;
 
   &__body {
-    padding: $spacing-32 $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $text-secondary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__conflict {
@@ -124,7 +124,7 @@ onMounted(loadCourses);
   &__badge {
     padding: $spacing-8 $spacing-20;
     border-radius: $radius-xl;
-    background: rgba(255, 59, 48, 0.12);
+    background: $bg-warning;
     color: $error-color;
     font-size: $font-size-xs-rpx;
   }
@@ -180,8 +180,7 @@ onMounted(loadCourses);
     width: 80rpx;
     height: 80rpx;
     margin-right: $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
+    flex-shrink: 0;
   }
 
   &__course-main {

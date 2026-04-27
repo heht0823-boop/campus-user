@@ -2,9 +2,7 @@
   <view class="page-container card-page">
     <view class="page-header">
       <AppHeader title="校园卡" show-back>
-        <template #right>
-          <image class="card-page__avatar" src="http://default.png" mode="aspectFill" />
-        </template>
+        <template #right><text class="card-page__more">...</text></template>
       </AppHeader>
     </view>
     <view class="page-body card-page__body">
@@ -33,10 +31,10 @@
         </view>
 
         <view class="card-page__actions flex-between">
-          <view @tap="go('/pages/card/recharge')"><image src="http://default.png" mode="aspectFit" /><text>充值</text></view>
-          <view @tap="go('/pages/card/records')"><image src="http://default.png" mode="aspectFit" /><text>账单</text></view>
-          <view @tap="go('/pages/card/paycode')"><image src="http://default.png" mode="aspectFit" /><text>付款码</text></view>
-          <view @tap="go('/pages/card/loss')"><image src="http://default.png" mode="aspectFit" /><text>挂失</text></view>
+          <view @tap="go('/pages/card/recharge')"><IconBox class="card-page__action-icon" glyph="+" /><text>充值</text></view>
+          <view @tap="go('/pages/card/records')"><IconBox class="card-page__action-icon" glyph="≡" /><text>账单</text></view>
+          <view @tap="go('/pages/card/paycode')"><IconBox class="card-page__action-icon" glyph="□" /><text>付款码</text></view>
+          <view @tap="go('/pages/card/loss')"><IconBox class="card-page__action-icon" glyph="!" tone="red" /><text>挂失</text></view>
         </view>
 
         <view v-if="cardStore.consumptionStats" class="card-page__month">
@@ -61,7 +59,7 @@
           <text @tap="go('/pages/card/records')">全部流水</text>
         </view>
         <view v-for="item in cardStore.records" :key="item.id" class="card-page__record">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="card-page__record-icon" :glyph="item.type === 1 ? '+' : '□'" />
           <view>
             <text>{{ item.location || item.typeText }}</text>
             <text>{{ formatTime(item.createTime) }}</text>
@@ -77,6 +75,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
@@ -116,13 +115,12 @@ onMounted(loadInfo);
   background: $surface;
 
   &__body {
-    padding: $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $primary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__seg {
@@ -189,12 +187,10 @@ onMounted(loadInfo);
     font-size: $font-size-xs-rpx;
   }
 
-  &__actions image {
+  &__action-icon {
     width: 88rpx;
     height: 88rpx;
     margin-bottom: $spacing-12;
-    border-radius: $radius-xl;
-    background: $surface_container_lowest;
   }
 
   &__month,
@@ -275,7 +271,7 @@ onMounted(loadInfo);
     padding: $spacing-24;
   }
 
-  &__record image {
+  &__record-icon {
     width: 72rpx;
     height: 72rpx;
     margin-right: $spacing-24;

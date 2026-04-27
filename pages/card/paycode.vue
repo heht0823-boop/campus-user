@@ -6,17 +6,19 @@
       </AppHeader>
     </view>
     <view class="page-body paycode-page__body">
-      <StateBlock v-if="cardStore.isLoading || cardStore.error || !cardStore.card" :loading="cardStore.isLoading" :error="cardStore.error" :empty="!cardStore.isLoading && !cardStore.card" @retry="loadInfo" />
+      <StateBlock v-if="cardStore.isLoading || cardStore.error || !cardStore.payCode" :loading="cardStore.isLoading" :error="cardStore.error" :empty="!cardStore.isLoading && !cardStore.payCode" @retry="loadInfo" />
       <template v-else>
         <view class="paycode-page__panel">
           <view class="paycode-page__brand flex-between"><text>校园付</text><text>DIGITAL CAMPUS CARD</text></view>
-          <view class="paycode-page__barcode">{{ cardStore.card.cardNo }}</view>
-          <image class="paycode-page__qr" src="http://default.png" mode="aspectFit" />
+          <view class="paycode-page__barcode">{{ cardStore.payCode.barcode || cardStore.payCode.cardNo }}</view>
+          <view class="paycode-page__qr flex-center">
+            <text>{{ cardStore.payCode.qrCodeContent ? "QR" : "暂无二维码" }}</text>
+          </view>
           <text class="paycode-page__tip">请向扫描枪出示二维码</text>
         </view>
         <view class="paycode-page__info flex-between">
-          <view><text>校园卡号</text><text>{{ cardStore.card.cardNo }}</text></view>
-          <view><text>当前余额</text><text>¥ {{ money(cardStore.card.balance) }}</text></view>
+          <view><text>校园卡号</text><text>{{ cardStore.payCode.cardNo }}</text></view>
+          <view><text>当前余额</text><text>¥ {{ money(cardStore.payCode.balance) }}</text></view>
         </view>
         <view class="paycode-page__buttons flex-between">
           <button @tap="loadInfo">刷新二维码</button>
@@ -37,7 +39,7 @@ const cardStore = useCardStore();
 
 async function loadInfo() {
   try {
-    await cardStore.fetchInfo();
+    await cardStore.fetchPayCode();
   } catch (error) {}
 }
 
@@ -60,7 +62,7 @@ onMounted(loadInfo);
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__more {
@@ -105,7 +107,10 @@ onMounted(loadInfo);
   &__qr {
     width: 300rpx;
     height: 300rpx;
+    margin: 0 auto;
     background: $surface_container;
+    color: $primary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__tip {

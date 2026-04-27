@@ -1,5 +1,12 @@
 <template>
   <view class="page-container lost-page">
+    <view class="page-header">
+      <AppHeader title="失物招领" show-back>
+        <template #right>
+          <text class="lost-page__search">⌕</text>
+        </template>
+      </AppHeader>
+    </view>
     <view class="page-body lost-page__body">
       <view class="lost-page__seg flex-between">
         <text :class="{ 'lost-page__active': lostType === 2 }" @tap="lostType = 2">我捡到的</text>
@@ -20,7 +27,10 @@
 
       <view v-else>
         <view v-for="item in lostList" :key="item.id" class="lost-page__card" @tap="openDetail(item)">
-          <image class="lost-page__image" :src="item.image" mode="aspectFill" />
+          <image v-if="item.image" class="lost-page__image" :src="item.image" mode="aspectFill" />
+          <view v-else class="lost-page__image flex-center">
+            <text>{{ lostType === 2 ? "拾取" : "丢失" }}</text>
+          </view>
           <view class="lost-page__content">
             <text class="lost-page__card-title">{{ item.title }}</text>
             <text class="lost-page__location">{{ item.location }}</text>
@@ -37,6 +47,7 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
+import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
 
@@ -75,7 +86,12 @@ onMounted(loadList);
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-48;
+  }
+
+  &__search {
+    color: $primary;
+    font-size: $font-size-xl-rpx;
   }
 
   &__seg {
@@ -132,6 +148,8 @@ onMounted(loadList);
     margin-right: $spacing-28;
     border-radius: $radius-lg;
     background: $surface_container;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__content {
@@ -168,7 +186,7 @@ onMounted(loadList);
     height: 96rpx;
     margin-top: $spacing-48;
     border-radius: $radius-xl;
-    background: linear-gradient(135deg, $primary, #1f56b6);
+    background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     font-size: $font-size-base-rpx;
   }

@@ -2,7 +2,7 @@
   <view class="page-container recharge-page">
     <view class="page-header">
       <AppHeader title="充值中心" show-back>
-        <template #right><image class="recharge-page__avatar" src="http://default.png" mode="aspectFill" /></template>
+        <template #right><text class="recharge-page__more">...</text></template>
       </AppHeader>
     </view>
     <view class="page-body recharge-page__body">
@@ -36,7 +36,7 @@
         <text class="recharge-page__section">支付方式</text>
         <view class="recharge-page__pay flex-between">
           <view class="flex-start">
-            <image src="http://default.png" mode="aspectFit" />
+            <IconBox class="recharge-page__pay-icon" glyph="微" tone="green" />
             <view><text>微信支付</text><text>WeChat Pay</text></view>
           </view>
           <text>●</text>
@@ -50,6 +50,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useCardStore } from "@/store/card";
 
@@ -87,13 +88,12 @@ onMounted(loadInfo);
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $primary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__kicker {
@@ -112,7 +112,7 @@ onMounted(loadInfo);
   &__balance {
     padding: $spacing-56;
     border-radius: $radius-2xl;
-    background: linear-gradient(135deg, $primary, #00528f);
+    background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
   }
 
@@ -173,7 +173,7 @@ onMounted(loadInfo);
     box-shadow: $shadow-ambient;
   }
 
-  &__pay image {
+  &__pay-icon {
     width: 72rpx;
     height: 72rpx;
     margin-right: $spacing-24;

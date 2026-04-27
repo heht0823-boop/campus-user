@@ -13,6 +13,24 @@ export function getMessages(params = {}) {
 }
 
 /**
+ * 获取消息详情，后端会自动标记为已读。
+ * @param {number|string} id 消息 ID，必填。
+ * @returns {Promise<Object>} 消息详情。
+ */
+export function getMessageDetail(id) {
+  return request.get(`/messages/${id}`);
+}
+
+/**
+ * 标记单条消息已读。
+ * @param {number|string} id 消息 ID，必填。
+ * @returns {Promise<{id:number,isRead:number,success:boolean}>} 操作结果。
+ */
+export function readMessage(id) {
+  return request.put(`/messages/${id}/read`);
+}
+
+/**
  * 全部消息标记已读。
  * @returns {Promise<{updatedCount:number,success:boolean}>} 操作结果。
  */

@@ -2,7 +2,7 @@
   <view class="page-container loss-page">
     <view class="page-header">
       <AppHeader title="挂失服务" show-back>
-        <template #right><image class="loss-page__avatar" src="http://default.png" mode="aspectFill" /></template>
+        <template #right><text class="loss-page__more">...</text></template>
       </AppHeader>
     </view>
     <view class="page-body loss-page__body">
@@ -62,13 +62,12 @@ onMounted(() => cardStore.fetchInfo());
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $primary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__intro {
@@ -122,7 +121,7 @@ onMounted(() => cardStore.fetchInfo());
     height: 104rpx;
     padding: 0 $spacing-32;
     border-radius: $radius-lg;
-    background: #d8e2ff;
+    background: $surface_container_high;
     color: $text-primary;
     font-size: $font-size-sm-rpx;
   }

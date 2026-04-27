@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="评教详情" show-back>
         <template #right>
-          <image class="eval-detail__avatar" src="http://default.png" mode="aspectFill" />
+          <text class="eval-detail__more">...</text>
         </template>
       </AppHeader>
     </view>
@@ -24,7 +24,8 @@
             <text class="eval-detail__term">评价学期：{{ detail.semester }}</text>
             <text class="eval-detail__title">{{ detail.name }}</text>
             <view class="eval-detail__teacher flex-start">
-              <image :src="detail.teacherAvatar" mode="aspectFill" />
+              <image v-if="detail.teacherAvatar" :src="detail.teacherAvatar" mode="aspectFill" />
+              <view v-else class="eval-detail__teacher-avatar flex-center">{{ detail.teacherName.slice(0, 1) || "师" }}</view>
               <text>{{ detail.teacherName }}</text>
             </view>
           </view>
@@ -37,7 +38,16 @@
         <view class="eval-detail__question">
           <text class="eval-detail__num">01</text>
           <text class="eval-detail__question-title">课程目标和学习成果在开始时是否清晰传达？</text>
-          <text class="eval-detail__answer">{{ scoreText }}</text>
+          <view class="eval-detail__answers flex-wrap">
+            <text
+              v-for="item in scoreOptions"
+              :key="item.value"
+              :class="{ 'eval-detail__answer--active': formScore === item.value }"
+              @tap="formScore = item.value"
+            >
+              {{ item.text }}
+            </text>
+          </view>
         </view>
 
         <view class="eval-detail__question">
@@ -45,20 +55,22 @@
           <text class="eval-detail__question-title">您对本课程的评价反馈</text>
           <textarea
             class="eval-detail__textarea"
-            :value="detail.evaluationContent"
-            disabled
+            v-model="formContent"
+            :disabled="detail.evaluationStatus === 1"
             placeholder="暂无评价内容"
           />
         </view>
 
-        <button class="eval-detail__submit" disabled>提交评价</button>
+        <button class="eval-detail__submit" :disabled="detail.evaluationStatus === 1" @tap="submitEvaluation">
+          {{ detail.evaluationStatus === 1 ? "已完成评价" : "提交评价" }}
+        </button>
       </template>
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -67,14 +79,14 @@ import { useEducationStore } from "@/store/education";
 const educationStore = useEducationStore();
 let courseId = "";
 const detail = computed(() => educationStore.evaluationDetail);
-const scoreText = computed(() => {
-  const score = Number(detail.value?.evaluationScore || 0);
-  if (!score) return "暂无评分";
-  if (score >= 5) return "极好";
-  if (score >= 4) return "良好";
-  if (score >= 3) return "一般";
-  return "不足";
-});
+const formScore = ref(5);
+const formContent = ref("");
+const scoreOptions = [
+  { text: "极好", value: 5 },
+  { text: "良好", value: 4 },
+  { text: "一般", value: 3 },
+  { text: "不足", value: 2 },
+];
 
 async function loadDetail() {
   try {
@@ -82,6 +94,16 @@ async function loadDetail() {
       await educationStore.fetchEvaluations({ filterType: "all", page: 1, pageSize: 50 });
       educationStore.setEvaluationDetail(courseId);
     }
+    formScore.value = Number(detail.value?.evaluationScore || 5);
+    formContent.value = detail.value?.evaluationContent || "";
+  } catch (error) {}
+}
+
+async function submitEvaluation() {
+  try {
+    await educationStore.submitEvaluation(courseId, { score: formScore.value, content: formContent.value });
+    uni.showToast({ title: "提交成功", icon: "none" });
+    uni.navigateBack({ delta: 1 });
   } catch (error) {}
 }
 
@@ -100,13 +122,12 @@ onMounted(loadDetail);
   background: $surface;
 
   &__body {
-    padding: $spacing-32 $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $text-secondary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__hero {
@@ -132,18 +153,22 @@ onMounted(loadDetail);
     margin-top: $spacing-20;
   }
 
-  &__teacher image {
+  &__teacher image,
+  &__teacher-avatar {
     width: 56rpx;
     height: 56rpx;
     margin-right: $spacing-16;
     border-radius: $radius-lg;
+    background: $surface_container_lowest;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__score {
     width: 96rpx;
     height: 128rpx;
     border-radius: $radius-xl;
-    background: rgba(255, 255, 255, 0.18);
+    background: $surface_container_low;
   }
 
   &__score text:first-child {
@@ -160,7 +185,7 @@ onMounted(loadDetail);
   }
 
   &__num {
-    color: rgba(0, 93, 167, 0.18);
+    color: $surface_container;
     font-size: $font-size-3xl-rpx;
     margin-right: $spacing-20;
   }
@@ -171,17 +196,26 @@ onMounted(loadDetail);
     line-height: 1.4;
   }
 
-  &__answer {
-    display: block;
+  &__answers {
+    margin-top: $spacing-24;
+  }
+
+  &__answers text {
     width: 140rpx;
     height: 72rpx;
-    margin-top: $spacing-24;
+    margin-right: $spacing-16;
+    margin-bottom: $spacing-16;
     border-radius: $radius-lg;
-    background: $primary;
-    color: $on_primary;
+    background: $surface_container;
+    color: $text-secondary;
     font-size: $font-size-sm-rpx;
     line-height: 72rpx;
     text-align: center;
+  }
+
+  &__answer--active {
+    background: $primary !important;
+    color: $on_primary !important;
   }
 
   &__textarea {

@@ -76,7 +76,7 @@ async function submit() {
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__hero {

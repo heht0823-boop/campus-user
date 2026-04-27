@@ -1,9 +1,11 @@
 <template>
   <view class="page-container publish-page">
-    <view class="page-header publish-page__header flex-between">
-      <image class="publish-page__avatar" src="http://default.png" mode="aspectFill" />
-      <text class="publish-page__title">发布信息</text>
-      <text class="publish-page__close" @tap="back">×</text>
+    <view class="page-header">
+      <AppHeader title="发布信息" show-back>
+        <template #right>
+          <text class="publish-page__close" @tap="back">×</text>
+        </template>
+      </AppHeader>
     </view>
     <view class="page-body publish-page__body">
       <text class="publish-page__label">选择发布类型</text>
@@ -15,7 +17,7 @@
           :class="{ 'publish-page__type--active': activePath === item.path }"
           @tap="activePath = item.path"
         >
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="publish-page__type-icon" :glyph="item.glyph" />
           <text>{{ item.title }}</text>
           <text>{{ item.subtitle }}</text>
         </view>
@@ -43,13 +45,15 @@
 
 <script setup>
 import { reactive, ref } from "vue";
+import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 
 const activePath = ref("/pages/life/publish-lost");
 const preview = reactive({ title: "", content: "", location: "" });
 const types = [
-  { title: "失物招领", subtitle: "Lost & Found", path: "/pages/life/publish-lost" },
-  { title: "校园跑腿", subtitle: "Campus Runner", path: "/pages/life/publish-errand" },
-  { title: "二手交易", subtitle: "Pre-loved", path: "/pages/life/publish-second" },
+  { title: "失物招领", subtitle: "Lost & Found", glyph: "□", path: "/pages/life/publish-lost" },
+  { title: "校园跑腿", subtitle: "Campus Runner", glyph: "↗", path: "/pages/life/publish-errand" },
+  { title: "二手交易", subtitle: "Pre-loved", glyph: "▣", path: "/pages/life/publish-second" },
 ];
 
 function goNext() {
@@ -68,31 +72,13 @@ function back() {
   min-height: 100vh;
   background: $surface;
 
-  &__header {
-    height: 96rpx;
-    padding: 0 $spacing-40;
-  }
-
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
-  }
-
-  &__title {
-    flex: 1;
-    margin-left: $spacing-24;
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
-  }
-
   &__close {
     color: $primary;
     font-size: $font-size-3xl-rpx;
   }
 
   &__body {
-    padding: $spacing-32 $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__label {
@@ -122,7 +108,7 @@ function back() {
     box-shadow: inset 0 0 0 4rpx $primary_container;
   }
 
-  &__type image {
+  &__type-icon {
     width: 56rpx;
     height: 56rpx;
     margin-bottom: $spacing-20;

@@ -1,7 +1,7 @@
 <template>
   <view class="page-container life-page">
     <view class="page-header">
-      <AppHeader title="生活服务" icon="http://default.png">
+      <AppHeader title="生活服务">
         <template #right>
           <text class="life-page__search" @tap="go('/pages/search/index')">⌕</text>
         </template>
@@ -31,7 +31,10 @@
 
       <template v-else>
         <view v-if="hero" class="life-page__hero">
-          <image class="life-page__hero-image" :src="hero.image" mode="aspectFill" />
+          <image v-if="hero.image" class="life-page__hero-image" :src="hero.image" mode="aspectFill" />
+          <view v-else class="life-page__hero-image life-page__hero-image--empty flex-center">
+            <text>{{ typeText(hero.moduleType) }}</text>
+          </view>
           <view class="life-page__hero-content">
             <text class="life-page__tag">{{ typeText(hero.moduleType) }}</text>
             <text class="life-page__hero-title ellipsis">{{ hero.title }}</text>
@@ -45,7 +48,10 @@
           class="life-page__card"
           :class="{ 'life-page__card--run': item.moduleType === 'run' }"
         >
-          <image class="life-page__card-image" :src="item.image" mode="aspectFill" />
+          <image v-if="item.image" class="life-page__card-image" :src="item.image" mode="aspectFill" />
+          <view v-else class="life-page__card-image flex-center">
+            <text>{{ typeText(item.moduleType).slice(0, 2) }}</text>
+          </view>
           <view class="life-page__card-content">
             <text class="life-page__tag">{{ typeText(item.moduleType) }}</text>
             <text class="life-page__card-title ellipsis-2">{{ item.title }}</text>
@@ -126,7 +132,7 @@ onMounted(loadList);
 
   &__body {
     position: relative;
-    padding: $spacing-24 $spacing-32 $spacing-48;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__search {
@@ -157,6 +163,12 @@ onMounted(loadList);
     width: 100%;
     height: 360rpx;
     background: $surface_container;
+  }
+
+  &__hero-image--empty,
+  &__card-image {
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__hero-content {

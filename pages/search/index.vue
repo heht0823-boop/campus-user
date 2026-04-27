@@ -1,14 +1,16 @@
 <template>
   <view class="page-container search-page">
-    <view class="page-header search-page__head flex-between">
-      <view class="search-page__mode flex-center">
-        <text>AI 模式</text>
+    <view class="page-header search-page__head" :style="headStyle">
+      <view class="search-page__bar flex-between">
+        <view class="search-page__mode flex-center">
+          <text>AI</text>
+        </view>
+        <view class="search-page__box flex-start">
+          <text class="search-page__icon">⌕</text>
+          <input v-model="keyword" class="search-page__input" placeholder="寻找课程、失物或跑腿" confirm-type="search" @confirm="submit" />
+        </view>
+        <text class="search-page__cancel" @tap="goBack">取消</text>
       </view>
-      <view class="search-page__box flex-start">
-        <text class="search-page__icon">⌕</text>
-        <input v-model="keyword" class="search-page__input" placeholder="寻找课程、失物或跑腿" confirm-type="search" @confirm="submit" />
-      </view>
-      <text class="search-page__cancel" @tap="goBack">取消</text>
     </view>
 
     <view class="page-body search-page__body">
@@ -18,7 +20,7 @@
       </view>
 
       <StateBlock
-        v-if="searchStore.isLoading || searchStore.error || !searchStore.list.length"
+        v-if="searchStore.isLoading || searchStore.error || (searchStore.keyword && !searchStore.list.length)"
         :loading="searchStore.isLoading"
         :error="searchStore.error"
         :empty="Boolean(searchStore.keyword) && !searchStore.isLoading && !searchStore.list.length"
@@ -31,7 +33,9 @@
           <text>全部</text>
         </view>
         <view v-for="item in searchStore.list" :key="`${item.type}-${item.id}`" class="search-page__result">
-          <image class="search-page__thumb" :src="item.image" mode="aspectFill" />
+          <view class="search-page__thumb flex-center">
+            <text>{{ item.typeText }}</text>
+          </view>
           <view class="search-page__content">
             <view class="search-page__meta flex-start">
               <text class="search-page__tag">{{ item.type }}</text>
@@ -47,12 +51,29 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useSearchStore } from "@/store/search";
 
 const searchStore = useSearchStore();
 const keyword = ref("");
+const statusBarHeight = ref(24);
+const capsuleReserve = ref(0);
+const headStyle = computed(() => {
+  const right = capsuleReserve.value ? capsuleReserve.value + 16 : 0;
+  return `padding-top:${statusBarHeight.value}px;${right ? `padding-right:${right}px;` : ""}`;
+});
+
+onMounted(() => {
+  try {
+    const systemInfo = uni.getSystemInfoSync();
+    statusBarHeight.value = systemInfo.statusBarHeight || statusBarHeight.value;
+    if (uni.getMenuButtonBoundingClientRect) {
+      const menu = uni.getMenuButtonBoundingClientRect();
+      capsuleReserve.value = (menu.width || 0) + Math.max((systemInfo.windowWidth || 0) - (menu.right || 0), 0);
+    }
+  } catch (error) {}
+});
 
 async function submit() {
   const value = keyword.value.trim();
@@ -75,12 +96,18 @@ function goBack() {
   background: $surface;
 
   &__head {
-    padding: $spacing-32;
+    padding-left: $spacing-32;
+    padding-right: $spacing-32;
+    padding-bottom: $spacing-16;
+  }
+
+  &__bar {
+    height: 88rpx;
   }
 
   &__mode {
-    width: 96rpx;
-    height: 56rpx;
+    width: 64rpx;
+    height: 48rpx;
     border-radius: $radius-xl;
     background: $surface_container;
     color: $primary;
@@ -93,7 +120,7 @@ function goBack() {
     margin: 0 $spacing-16;
     padding: 0 $spacing-24;
     border-radius: 44rpx;
-    background: #dbe5ff;
+    background: $surface_container_high;
   }
 
   &__icon {
@@ -158,6 +185,9 @@ function goBack() {
     margin-right: $spacing-24;
     border-radius: $radius-lg;
     background: $surface_container;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
+    flex-shrink: 0;
   }
 
   &__content {

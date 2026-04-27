@@ -27,7 +27,10 @@
 
       <view v-else>
         <view v-for="item in businessStore.favorites" :key="`${item.moduleType}-${item.id}`" class="favorites-page__card" @tap="openFavorite(item)">
-          <image class="favorites-page__image" :src="item.image" mode="aspectFill" />
+          <image v-if="item.image" class="favorites-page__image" :src="item.image" mode="aspectFill" />
+          <view v-else class="favorites-page__image flex-center">
+            <text>{{ typeText(item.moduleType).slice(0, 2) }}</text>
+          </view>
           <view class="favorites-page__content">
             <text class="favorites-page__tag">{{ typeText(item.moduleType) }}</text>
             <text class="favorites-page__title ellipsis-2">{{ item.title }}</text>
@@ -99,7 +102,7 @@ onMounted(loadFavorites);
   background: $surface;
 
   &__body {
-    padding: $spacing-24 $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__bell {
@@ -151,6 +154,8 @@ onMounted(loadFavorites);
     margin-right: $spacing-28;
     border-radius: $radius-lg;
     background: $surface_container;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__content {

@@ -9,7 +9,7 @@
     </view>
     <view class="page-body settings-page__body">
       <view class="settings-page__hero flex-start">
-        <image src="http://default.png" mode="aspectFit" />
+        <IconBox class="settings-page__hero-icon" glyph="⚙" />
         <view>
           <text>设置</text>
           <text>定制您的校园一站式服务体验</text>
@@ -19,12 +19,12 @@
       <text class="settings-page__label">账户与个人</text>
       <view class="settings-page__group">
         <view class="settings-page__row" @tap="go('/pages/user/auth')">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="settings-page__row-icon" glyph="✓" />
           <view><text>账号与安全</text><text>保护您的校园数字身份</text></view>
           <text>›</text>
         </view>
         <view class="settings-page__row" @tap="go('/pages/user/profile')">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="settings-page__row-icon" glyph="+" tone="green" />
           <view><text>个人中心设置</text><text>管理名片、勋章与个人展示</text></view>
           <text>›</text>
         </view>
@@ -33,12 +33,12 @@
       <text class="settings-page__label">应用配置</text>
       <view class="settings-page__group">
         <view class="settings-page__row" @tap="go('/pages/user/notify')">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="settings-page__row-icon" glyph="!" />
           <view><text>通知设置</text><text>系统公告、订单与互动提醒</text></view>
           <text>›</text>
         </view>
         <view class="settings-page__row" @tap="go('/pages/user/about')">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="settings-page__row-icon" glyph="i" />
           <view><text>关于我们</text><text>应用版本与联系方式</text></view>
           <text>›</text>
         </view>
@@ -59,6 +59,7 @@
 
 <script setup>
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useAuthStore } from "@/store/auth";
 
@@ -87,7 +88,7 @@ function logout() {
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__search {
@@ -99,22 +100,20 @@ function logout() {
     margin-bottom: $spacing-56;
   }
 
-  &__hero image {
+  &__hero-icon {
     width: 112rpx;
     height: 112rpx;
     margin-right: $spacing-32;
-    border-radius: $radius-xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
   }
 
-  &__hero text:first-child {
+  &__hero > view text:first-child {
     display: block;
     color: $text-primary;
     font-size: $font-size-2xl-rpx;
     font-weight: $font-weight-bold;
   }
 
-  &__hero text:last-child,
+  &__hero > view text:last-child,
   &__label {
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
@@ -138,10 +137,10 @@ function logout() {
     align-items: center;
     min-height: 128rpx;
     padding: 0 $spacing-32;
-    box-shadow: inset 0 -1rpx 0 rgba(74, 85, 104, 0.08);
+    box-shadow: inset 0 -1rpx 0 $border-light;
   }
 
-  &__row image {
+  &__row-icon {
     width: 64rpx;
     height: 64rpx;
     margin-right: $spacing-24;
@@ -206,7 +205,7 @@ function logout() {
   }
 
   &__logout {
-    background: rgba(255, 59, 48, 0.08);
+    background: $bg-warning;
     color: $error-color;
   }
 }

@@ -1,36 +1,50 @@
 <template>
   <view class="page-container chat-page">
-    <view class="page-header">
-      <AppHeader title="学术工作协助" show-back>
-        <template #right><image class="chat-page__avatar" src="http://default.png" mode="aspectFill" /></template>
-      </AppHeader>
-    </view>
+    <AppHeader :title="title" show-back>
+      <template #right><text class="chat-page__bell">♧</text></template>
+    </AppHeader>
+
     <view class="page-body chat-page__body">
       <StateBlock v-if="!targetUserId" empty empty-text="缺少会话对象，无法发起私信" />
       <template v-else>
-        <text class="chat-page__tip">接口文档暂未提供消息历史列表，本页仅支持创建会话并发送新消息。</text>
-        <view v-for="message in chatStore.sentMessages" :key="message.id || message.createTime" class="chat-page__bubble chat-page__bubble--mine">
-          {{ message.content }}
+        <view class="chat-page__status">
+          <text>在线</text>
+        </view>
+        <view class="chat-page__notice">
+          <IconBox class="chat-page__notice-icon" glyph="i" />
+          <text>接口文档目前仅提供会话创建与发送消息能力，历史消息会在后端补齐接口后自动接入。</text>
+        </view>
+        <view v-for="message in chatStore.sentMessages" :key="message.id || message.createTime" class="chat-page__row chat-page__row--mine">
+          <view class="chat-page__bubble chat-page__bubble--mine">
+            <text>{{ message.content }}</text>
+            <text v-if="message.createTime">{{ message.createTime }}</text>
+          </view>
+          <IconBox class="chat-page__avatar" glyph="我" tone="blue" />
         </view>
       </template>
     </view>
-    <view class="chat-page__input flex-between">
-      <input v-model="content" placeholder="输入消息..." />
-      <button :loading="chatStore.isLoading" @tap="send">发送</button>
+
+    <view class="chat-page__input">
+      <button class="chat-page__tool">＋</button>
+      <input v-model="content" placeholder="输入消息..." confirm-type="send" @confirm="send" />
+      <button class="chat-page__send" :loading="chatStore.isLoading" @tap="send">发送</button>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useChatStore } from "@/store/chat";
 
 const targetUserId = ref("");
+const targetName = ref("");
 const content = ref("");
 const chatStore = useChatStore();
+const title = computed(() => targetName.value || "私信对话");
 
 async function send() {
   if (!targetUserId.value || !content.value.trim()) return;
@@ -43,11 +57,156 @@ async function send() {
 
 onLoad((options) => {
   targetUserId.value = options?.targetUserId || "";
+  targetName.value = options?.targetName || "";
   if (options?.sessionId) chatStore.setSession(options.sessionId);
 });
 </script>
 
 <style lang="scss" scoped>
 @import "@/styles/variables.scss";
-.chat-page{min-height:100vh;background:$surface;&__avatar{width:64rpx;height:64rpx;border-radius:$radius-full;}&__body{padding:$spacing-40;padding-bottom:180rpx;}&__tip{display:block;margin:0 auto $spacing-40;padding:$spacing-24;border-radius:$radius-xl;background:$surface_container_low;color:$text-secondary;font-size:$font-size-xs-rpx;text-align:center;line-height:1.6;}&__bubble{max-width:540rpx;margin-left:auto;margin-bottom:$spacing-24;padding:$spacing-28;border-radius:$radius-2xl;background:$primary;color:$on_primary;font-size:$font-size-base-rpx;line-height:1.6;}&__input{position:fixed;left:$spacing-32;right:$spacing-32;bottom:$spacing-32;padding:$spacing-20;border-radius:$radius-2xl;background:$surface_container_lowest;box-shadow:$shadow-lg;}.chat-page__input input{flex:1;height:72rpx;padding:0 $spacing-24;border-radius:$radius-lg;background:$surface_container_low;color:$text-primary;font-size:$font-size-sm-rpx;}.chat-page__input button{width:116rpx;height:72rpx;margin-left:$spacing-16;border-radius:$radius-lg;background:$primary;color:$on_primary;font-size:$font-size-sm-rpx;}}
+
+.chat-page {
+  min-height: 100vh;
+  padding-bottom: 150rpx;
+  background: $surface;
+
+  &__bell {
+    color: $text-secondary;
+    font-size: $font-size-lg-rpx;
+  }
+
+  &__body {
+    padding: $spacing-16 $spacing-32 $spacing-56;
+  }
+
+  &__status {
+    display: flex;
+    justify-content: center;
+    margin-bottom: $spacing-28;
+  }
+
+  &__status text {
+    padding: $spacing-8 $spacing-20;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
+    color: $tertiary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__notice {
+    display: flex;
+    align-items: center;
+    margin-bottom: $spacing-40;
+    padding: $spacing-24;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
+  }
+
+  &__notice-icon {
+    flex-shrink: 0;
+    width: 56rpx;
+    height: 56rpx;
+    margin-right: $spacing-16;
+  }
+
+  &__notice text {
+    flex: 1;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    line-height: 1.6;
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: $spacing-28;
+  }
+
+  &__row--mine {
+    justify-content: flex-end;
+  }
+
+  &__bubble {
+    max-width: 520rpx;
+    padding: $spacing-24 $spacing-28;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: $shadow-ambient;
+  }
+
+  &__bubble--mine {
+    margin-right: $spacing-16;
+    background: $primary;
+  }
+
+  &__bubble text:first-child,
+  &__bubble text:last-child {
+    display: block;
+  }
+
+  &__bubble text:first-child {
+    color: $on_primary;
+    font-size: $font-size-base-rpx;
+    line-height: 1.6;
+  }
+
+  &__bubble text:last-child {
+    margin-top: $spacing-10;
+    color: $surface_container_high;
+    font-size: $font-size-xs-rpx;
+    text-align: right;
+  }
+
+  &__avatar {
+    width: 64rpx;
+    height: 64rpx;
+    border-radius: $radius-full;
+  }
+
+  &__input {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    padding: $spacing-20 $spacing-32 calc(#{$spacing-20} + env(safe-area-inset-bottom));
+    background: $surface_container_lowest;
+    box-shadow: $shadow-lg;
+  }
+
+  &__tool,
+  &__send {
+    flex-shrink: 0;
+    border-radius: $radius-lg;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__tool {
+    width: 72rpx;
+    height: 72rpx;
+    margin-right: $spacing-16;
+    background: $surface_container_low;
+    color: $primary;
+    line-height: 72rpx;
+  }
+
+  input {
+    flex: 1;
+    height: 72rpx;
+    padding: 0 $spacing-24;
+    border-radius: $radius-lg;
+    background: $surface_container_high;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__send {
+    width: 116rpx;
+    height: 72rpx;
+    margin-left: $spacing-16;
+    background: $primary;
+    color: $on_primary;
+  }
+}
 </style>

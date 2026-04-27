@@ -11,3 +11,12 @@ import request from "@/utils/request";
 export function getExams(params = {}) {
   return request.get("/exams", params);
 }
+
+/**
+ * 获取考试详情。
+ * @param {number|string} id 考试 ID，必填。
+ * @returns {Promise<Object>} 考试详情。
+ */
+export function getExamDetail(id) {
+  return request.get(`/exams/${id}`);
+}

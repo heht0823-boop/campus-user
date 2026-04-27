@@ -3,7 +3,9 @@
     <view class="page-header">
       <AppHeader :title="educationStore.classInfo ? '班级主页' : '班级管理'" show-back>
         <template #right>
-          <image v-if="educationStore.classInfo" class="class-page__avatar" src="http://default.png" mode="aspectFill" />
+          <view v-if="educationStore.classInfo" class="class-page__avatar flex-center">
+            <text>{{ educationStore.classInfo.name.slice(0, 1) }}</text>
+          </view>
           <text v-else class="class-page__bell">♧</text>
         </template>
       </AppHeader>
@@ -19,7 +21,9 @@
 
       <template v-else-if="!educationStore.classInfo">
         <view class="class-page__empty-image">
-          <image src="http://default.png" mode="aspectFill" />
+          <view class="class-page__empty-art flex-center">
+            <text>CLASS</text>
+          </view>
         </view>
         <text class="class-page__empty-title">暂未加入班级</text>
         <text class="class-page__empty-desc">开启你的学术之旅，请先与你的班级组织建立联系。</text>
@@ -32,7 +36,9 @@
 
       <template v-else>
         <view class="class-page__hero">
-          <image class="class-page__hero-image" :src="educationStore.classInfo.avatar" mode="aspectFill" />
+          <view class="class-page__hero-image flex-center">
+            <text>{{ educationStore.classInfo.college.slice(0, 2) || "班级" }}</text>
+          </view>
           <view class="class-page__hero-content">
             <text class="class-page__hero-tag">{{ educationStore.classInfo.semester }}</text>
             <text class="class-page__hero-title ellipsis">{{ educationStore.classInfo.name }}</text>
@@ -61,7 +67,7 @@
           class="class-page__notice"
           @tap="openNotice(notice)"
         >
-          <image class="class-page__notice-icon" src="http://default.png" mode="aspectFit" />
+          <IconBox class="class-page__notice-icon" glyph="!" />
           <view class="class-page__notice-content">
             <text class="class-page__notice-title ellipsis">{{ notice.title }}</text>
             <text class="class-page__notice-desc ellipsis-2">{{ notice.content }}</text>
@@ -73,7 +79,10 @@
           <text>工作室成员</text>
         </view>
         <view v-for="student in educationStore.classStudents" :key="student.id" class="class-page__member">
-          <image class="class-page__member-avatar" :src="student.avatar || 'http://default.png'" mode="aspectFill" />
+          <image v-if="student.avatar" class="class-page__member-avatar" :src="student.avatar" mode="aspectFill" />
+          <view v-else class="class-page__member-avatar flex-center">
+            <text>{{ student.name?.slice(0, 1) || "同" }}</text>
+          </view>
           <view class="class-page__member-content">
             <text class="class-page__member-name">{{ student.name }}</text>
             <text class="class-page__member-desc">{{ student.studentId }}</text>
@@ -89,6 +98,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -134,13 +144,16 @@ onMounted(loadClass);
   background: $surface;
 
   &__body {
-    padding: $spacing-24 $spacing-32 $spacing-48;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__avatar {
     width: 64rpx;
     height: 64rpx;
     border-radius: $radius-full;
+    background: $surface_container_low;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__bell {
@@ -158,9 +171,13 @@ onMounted(loadClass);
     box-shadow: $shadow-ambient;
   }
 
-  &__empty-image image {
+  &__empty-art {
     width: 100%;
     height: 100%;
+    background: linear-gradient(135deg, $surface_container, $surface_container_lowest);
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+    letter-spacing: 4rpx;
   }
 
   &__empty-title,
@@ -187,7 +204,7 @@ onMounted(loadClass);
     height: 112rpx;
     padding: 0 $spacing-32;
     border-radius: 56rpx;
-    background: #d8e2ff;
+    background: $surface_container_high;
   }
 
   &__key {
@@ -229,6 +246,9 @@ onMounted(loadClass);
     height: 140rpx;
     margin-right: $spacing-40;
     border-radius: $radius-lg;
+    background: $surface_container_lowest;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__hero-content {
@@ -239,7 +259,7 @@ onMounted(loadClass);
   &__hero-tag {
     padding: $spacing-4 $spacing-20;
     border-radius: $radius-xl;
-    background: rgba(255, 255, 255, 0.24);
+    background: $surface_container_high;
     color: $on_primary;
     font-size: $font-size-xs-rpx;
   }
@@ -319,6 +339,8 @@ onMounted(loadClass);
     margin-right: $spacing-24;
     border-radius: $radius-lg;
     background: $surface_container_lowest;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__notice-content,

@@ -54,7 +54,7 @@ onMounted(() => userStore.fetchProfile(true));
   background: $surface;
 
   &__body {
-    padding: $spacing-72 $spacing-40;
+    padding: $spacing-56 $spacing-32;
     text-align: center;
   }
 
@@ -92,7 +92,7 @@ onMounted(() => userStore.fetchProfile(true));
 
   &__row {
     padding: $spacing-24 0;
-    box-shadow: inset 0 -1rpx 0 rgba(74, 85, 104, 0.08);
+    box-shadow: inset 0 -1rpx 0 $border-light;
   }
 
   &__row text:first-child {

@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { getMessages, readAllMessages } from "@/apis/message";
+import { getMessageDetail, getMessages, readAllMessages, readMessage } from "@/apis/message";
 
 const TYPE_TEXT = {
   1: "系统通知",
@@ -17,7 +17,8 @@ function mapMessage(item = {}) {
     relatedId: item.relatedId,
     isRead: Number(item.isRead || 0),
     createTime: item.createTime || "",
-    image: "http://default.png",
+    cover: item.cover || "",
+    relatedType: item.relatedType || null,
   };
 }
 
@@ -64,6 +65,38 @@ export const useMessageStore = defineStore("message", {
     setDetailById(id) {
       this.detail = this.list.find((item) => String(item.id) === String(id)) || null;
       return this.detail;
+    },
+    async fetchDetail(id) {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const res = await getMessageDetail(id);
+        this.detail = mapMessage(res);
+        this.list = this.list.map((item) => (String(item.id) === String(id) ? { ...item, isRead: 1 } : item));
+        return this.detail;
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async fetchRead(id) {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const res = await readMessage(id);
+        this.list = this.list.map((item) => (String(item.id) === String(id) ? { ...item, isRead: 1 } : item));
+        if (this.detail && String(this.detail.id) === String(id)) {
+          this.detail = { ...this.detail, isRead: 1 };
+        }
+        return res;
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
     },
     async fetchReadAll() {
       this.isLoading = true;

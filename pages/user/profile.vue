@@ -9,7 +9,10 @@
     </view>
     <view class="page-body profile-page__body">
       <view class="profile-page__avatar-wrap flex-col-center">
-        <image class="profile-page__avatar" :src="form.avatar || 'http://default.png'" mode="aspectFill" />
+        <image v-if="form.avatar" class="profile-page__avatar" :src="form.avatar" mode="aspectFill" />
+        <view v-else class="profile-page__avatar flex-center">
+          <text>{{ form.nickname?.slice(0, 1) || "我" }}</text>
+        </view>
         <text>点击更改头像</text>
       </view>
 
@@ -39,7 +42,7 @@
       </view>
 
       <view class="profile-page__security" @tap="goAuth">
-        <image src="http://default.png" mode="aspectFit" />
+        <IconBox class="profile-page__security-icon" glyph="✓" tone="green" />
         <view>
           <text>账户安全</text>
           <text>修改密码与双重认证</text>
@@ -53,6 +56,7 @@
 <script setup>
 import { onMounted, reactive, watch } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import { useUserStore } from "@/store/user";
 
 const userStore = useUserStore();
@@ -107,7 +111,7 @@ onMounted(() => {
   background: $surface;
 
   &__body {
-    padding: $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__save {
@@ -132,6 +136,8 @@ onMounted(() => {
     border-radius: $radius-full;
     background: $surface_container;
     box-shadow: inset 0 0 0 8rpx $tertiary_container;
+    color: $primary;
+    font-size: $font-size-2xl-rpx;
   }
 
   &__readonly,
@@ -199,7 +205,7 @@ onMounted(() => {
     box-shadow: $shadow-ambient;
   }
 
-  &__security image {
+  &__security-icon {
     width: 72rpx;
     height: 72rpx;
     margin-right: $spacing-24;

@@ -1,5 +1,6 @@
 <template>
   <view class="page-container login-page">
+    <view class="login-page__safe" :style="safeStyle"></view>
     <view class="page-header login-page__hero flex-col-center">
       <view class="login-page__logo flex-center">
         <text class="login-page__logo-icon">⌂</text>
@@ -45,13 +46,21 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useAuthStore } from "@/store/auth";
 
 const authStore = useAuthStore();
 const studentId = ref("");
 const password = ref("");
 const agreed = ref(false);
+const statusBarHeight = ref(24);
+const safeStyle = computed(() => `height:${statusBarHeight.value}px;`);
+
+onMounted(() => {
+  try {
+    statusBarHeight.value = uni.getSystemInfoSync().statusBarHeight || statusBarHeight.value;
+  } catch (error) {}
+});
 
 function ensureAgreement() {
   if (agreed.value) return true;
@@ -85,11 +94,15 @@ async function handleWechatLogin() {
 
 .login-page {
   min-height: 100vh;
-  padding: $spacing-80 $spacing-48 $spacing-32;
+  padding: 0 $spacing-48 $spacing-32;
   background: $surface;
 
+  &__safe {
+    flex-shrink: 0;
+  }
+
   &__hero {
-    height: 300rpx;
+    height: 320rpx;
   }
 
   &__logo {
@@ -186,7 +199,7 @@ async function handleWechatLogin() {
 
   &__footer {
     margin-top: $spacing-56;
-    color: #7c8aad;
+    color: $text-secondary;
     font-size: 20rpx;
     text-align: center;
     letter-spacing: 2rpx;

@@ -13,6 +13,16 @@ export function getBusinesses(params = {}) {
 }
 
 /**
+ * 获取业务详情。
+ * @param {"lost"|"run"|"second"} moduleType 业务类型，必填。
+ * @param {number|string} id 业务 ID，必填。
+ * @returns {Promise<Object>} 业务详情。
+ */
+export function getBusinessDetail(moduleType, id) {
+  return request.get(`/businesses/${moduleType}/${id}`);
+}
+
+/**
  * 获取业务评论列表。
  * @param {Object} params 查询参数。
  * @param {number} params.bizId 业务 ID，必填。
@@ -59,6 +69,31 @@ export function getBusinessOrders(params = {}) {
  */
 export function getMyPublish(params = {}) {
   return request.get("/businesses/my-publish", params);
+}
+
+/**
+ * 接受跑腿任务。
+ * @param {number|string} id 跑腿任务 ID，必填。
+ * @param {Object} [data] 请求体。
+ * @param {string} [data.remark] 接单备注。
+ * @returns {Promise<Object>} 订单信息。
+ */
+export function acceptErrand(id, data = {}) {
+  return request.post(`/businesses/errand/${id}/accept`, data);
+}
+
+/**
+ * 创建二手商品购买订单。
+ * @param {number|string} id 二手商品 ID，必填。
+ * @param {Object} data 请求体。
+ * @param {string} data.contactName 收货人姓名，必填。
+ * @param {string} data.contactPhone 联系电话，必填。
+ * @param {string} data.address 校内收货/见面地址，必填。
+ * @param {string} [data.remark] 购买备注。
+ * @returns {Promise<Object>} 订单信息。
+ */
+export function createSecondHandOrder(id, data) {
+  return request.post(`/businesses/second-hand/${id}/orders`, data);
 }
 
 /**

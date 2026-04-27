@@ -1,12 +1,12 @@
 import { defineStore } from "pinia";
-import { createFeedback, getFeedbacks, submitFeedbackSatisfaction } from "@/apis/feedback";
+import { createFeedback, getFeedbackDetail, getFeedbacks, submitFeedbackSatisfaction } from "@/apis/feedback";
 
 function mapFeedback(item = {}) {
   return {
     id: item.id,
     userId: item.userId,
     userName: item.userName || "",
-    userAvatar: item.userAvatar || "http://default.png",
+    userAvatar: item.userAvatar || "",
     title: item.title || "",
     content: item.content || "",
     status: item.status,
@@ -15,6 +15,7 @@ function mapFeedback(item = {}) {
     handleContent: item.handleContent || "",
     handleTime: item.handleTime || "",
     satisfaction: item.satisfaction,
+    imageList: Array.isArray(item.imageList) ? item.imageList : [],
     createTime: item.createTime || "",
   };
 }
@@ -57,6 +58,13 @@ export const useFeedbackStore = defineStore("feedback", {
     setDetail(id) {
       this.detail = this.list.find((item) => String(item.id) === String(id)) || null;
       return this.detail;
+    },
+    async fetchDetail(id) {
+      return this.runWithLoading(async () => {
+        const res = await getFeedbackDetail(id);
+        this.detail = mapFeedback(res);
+        return this.detail;
+      });
     },
     async publish(data) {
       return this.runWithLoading(async () => {

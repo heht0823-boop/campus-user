@@ -23,6 +23,14 @@ export function getCardRecords(params = {}) {
 }
 
 /**
+ * 获取校园卡付款码。
+ * @returns {Promise<Object>} 付款码信息。
+ */
+export function getCardPayCode() {
+  return request.get("/cards/pay-code");
+}
+
+/**
  * 校园卡挂失。
  * @param {Object} data 请求体。
  * @param {string} data.phone 绑定手机号，必填。

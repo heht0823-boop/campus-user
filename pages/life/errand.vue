@@ -1,5 +1,12 @@
 <template>
   <view class="page-container errand-page">
+    <view class="page-header">
+      <AppHeader title="跑腿列表" show-back>
+        <template #right>
+          <text class="errand-page__search">⌕</text>
+        </template>
+      </AppHeader>
+    </view>
     <view class="page-body errand-page__body">
       <view class="errand-page__seg flex-between">
         <text class="errand-page__active">全部订单</text>
@@ -28,7 +35,7 @@
           <text class="errand-page__meta">{{ item.location }}</text>
           <view class="errand-page__footer flex-between">
             <text>{{ timeText(item.createTime) }}</text>
-            <button @tap="showNoApi">立即接单</button>
+            <button @tap.stop="acceptTask(item)">立即接单</button>
           </view>
         </view>
       </view>
@@ -41,6 +48,7 @@
 
 <script setup>
 import { computed, onMounted } from "vue";
+import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -58,8 +66,11 @@ function go(path) {
   uni.navigateTo({ url: path });
 }
 
-function showNoApi() {
-  uni.showToast({ title: "接口文档未提供接单接口", icon: "none" });
+async function acceptTask(item) {
+  try {
+    await businessStore.acceptRunTask(item.id);
+    uni.showToast({ title: "接单成功", icon: "none" });
+  } catch (error) {}
 }
 
 function openDetail(item) {
@@ -83,7 +94,12 @@ onMounted(loadList);
   background: $surface;
 
   &__body {
-    padding: $spacing-40 $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-48;
+  }
+
+  &__search {
+    color: $primary;
+    font-size: $font-size-xl-rpx;
   }
 
   &__seg {
@@ -158,7 +174,7 @@ onMounted(loadList);
   &__footer {
     margin-top: $spacing-32;
     padding-top: $spacing-28;
-    box-shadow: inset 0 1rpx 0 rgba(74, 85, 104, 0.08);
+    box-shadow: inset 0 1rpx 0 $border-light;
   }
 
   &__footer > text {

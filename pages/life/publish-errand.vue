@@ -7,7 +7,7 @@
       <text class="publish-errand__label">选择服务类型</text>
       <view class="publish-errand__types flex-wrap">
         <view v-for="item in types" :key="item" class="publish-errand__type" :class="{ 'publish-errand__type--active': form.runType === item }" @tap="form.runType = item">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="publish-errand__type-icon" glyph="□" />
           <text>{{ item }}</text>
         </view>
       </view>
@@ -50,6 +50,7 @@
 <script setup>
 import { reactive } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import PhotoSlots from "@/components/PhotoSlots.vue";
 import { useBusinessStore } from "@/store/business";
 
@@ -86,7 +87,7 @@ async function submit() {
   background: $surface;
 
   &__body {
-    padding: $spacing-32 $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__label {
@@ -114,7 +115,7 @@ async function submit() {
     box-shadow: inset 0 0 0 4rpx $primary;
   }
 
-  &__type image {
+  &__type-icon {
     width: 56rpx;
     height: 56rpx;
     margin-bottom: $spacing-16;
@@ -148,7 +149,7 @@ async function submit() {
     width: 100%;
     padding: 0 $spacing-28;
     border-radius: $radius-lg;
-    background: #d8e2ff;
+    background: $surface_container_high;
     color: $text-primary;
     font-size: $font-size-sm-rpx;
   }

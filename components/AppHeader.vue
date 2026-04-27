@@ -1,19 +1,23 @@
 <template>
-  <view class="app-header flex-between">
-    <view class="app-header__side flex-start" @tap="handleBack">
-      <text v-if="showBack" class="app-header__icon">‹</text>
-      <image v-else-if="icon" class="app-header__logo" :src="icon" mode="aspectFill" />
-    </view>
-    <text class="app-header__title ellipsis">{{ title }}</text>
-    <view class="app-header__side flex-end">
-      <slot name="right">
-        <text v-if="rightText" class="app-header__right-text">{{ rightText }}</text>
-      </slot>
+  <view class="app-header" :style="headerStyle">
+    <view class="app-header__bar flex-between" :style="barStyle">
+      <view class="app-header__side flex-start" @tap="handleBack">
+        <text v-if="showBack" class="app-header__icon">‹</text>
+        <image v-else-if="icon" class="app-header__logo" :src="icon" mode="aspectFill" />
+      </view>
+      <text class="app-header__title ellipsis">{{ title }}</text>
+      <view class="app-header__side flex-end">
+        <slot name="right">
+          <text v-if="rightText" class="app-header__right-text">{{ rightText }}</text>
+        </slot>
+      </view>
     </view>
   </view>
 </template>
 
 <script setup>
+import { computed, onMounted, ref } from "vue";
+
 const props = defineProps({
   title: {
     type: String,
@@ -34,6 +38,28 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["back"]);
+const statusBarHeight = ref(24);
+const capsuleWidth = ref(0);
+const capsuleRight = ref(0);
+
+const headerStyle = computed(() => `padding-top:${statusBarHeight.value}px;`);
+const barStyle = computed(() => {
+  const reserve = capsuleWidth.value + capsuleRight.value + 12;
+  return reserve ? `padding-right:${reserve}px;` : "";
+});
+
+onMounted(() => {
+  try {
+    const systemInfo = uni.getSystemInfoSync();
+    statusBarHeight.value = systemInfo.statusBarHeight || statusBarHeight.value;
+
+    if (uni.getMenuButtonBoundingClientRect) {
+      const menu = uni.getMenuButtonBoundingClientRect();
+      capsuleWidth.value = menu.width || 0;
+      capsuleRight.value = Math.max((systemInfo.windowWidth || 0) - (menu.right || 0), 0);
+    }
+  } catch (error) {}
+});
 
 function handleBack() {
   if (!props.showBack) return;
@@ -46,17 +72,24 @@ function handleBack() {
 @import "@/styles/variables.scss";
 
 .app-header {
-  height: 88rpx;
-  padding: 0 $spacing-24;
   color: $text-primary;
 
-  &__side {
-    width: 120rpx;
+  &__bar {
     height: 88rpx;
+    padding-left: $spacing-32;
+    padding-right: $spacing-32;
+  }
+
+  &__side {
+    width: 132rpx;
+    height: 88rpx;
+    flex-shrink: 0;
   }
 
   &__title {
-    max-width: 430rpx;
+    flex: 1;
+    min-width: 0;
+    padding: 0 $spacing-16;
     font-family: $font-family-display;
     font-size: $font-size-lg-rpx;
     font-weight: $font-weight-medium;

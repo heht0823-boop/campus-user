@@ -6,7 +6,7 @@
     </view>
     <view class="photo-slots__list flex-between">
       <view v-for="index in 3" :key="index" class="photo-slots__slot flex-col-center">
-        <image src="http://default.png" mode="aspectFit" />
+        <text class="photo-slots__icon">+</text>
         <text v-if="index === 1">添加照片</text>
       </view>
     </view>
@@ -37,14 +37,14 @@
     width: 31%;
     height: 180rpx;
     border-radius: $radius-lg;
-    background: #d8e2ff;
-    box-shadow: inset 0 0 0 2rpx rgba(0, 93, 167, 0.14);
+    background: $surface_container_high;
+    box-shadow: inset 0 0 0 2rpx $outline_variant;
   }
 
-  &__slot image {
-    width: 48rpx;
-    height: 48rpx;
+  &__icon {
     margin-bottom: $spacing-8;
+    color: $primary;
+    font-size: $font-size-xl-rpx;
   }
 
   &__slot text {

@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="考试详情" show-back>
         <template #right>
-          <image class="exam-detail__avatar" src="http://default.png" mode="aspectFill" />
+          <text class="exam-detail__more">...</text>
         </template>
       </AppHeader>
     </view>
@@ -46,6 +46,11 @@
           <text class="exam-detail__label">地点</text>
           <text class="exam-detail__place-main">{{ detail.location }}</text>
         </view>
+
+        <view v-if="detail.rules?.length" class="exam-detail__rules">
+          <text class="exam-detail__rules-title">考场规则</text>
+          <text v-for="rule in detail.rules" :key="rule" class="exam-detail__rule">{{ rule }}</text>
+        </view>
       </template>
     </view>
   </view>
@@ -64,10 +69,7 @@ const detail = computed(() => educationStore.examDetail);
 
 async function loadDetail() {
   try {
-    if (!educationStore.setExamDetail(examId)) {
-      await educationStore.fetchExams({ filterType: "all", page: 1, pageSize: 50 });
-      educationStore.setExamDetail(examId);
-    }
+    await educationStore.fetchExamDetail(examId);
   } catch (error) {}
 }
 
@@ -86,13 +88,12 @@ onMounted(loadDetail);
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $text-secondary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__tag {
@@ -156,6 +157,28 @@ onMounted(loadDetail);
 
   &__place {
     background: $surface_container_low;
+  }
+
+  &__rules {
+    margin-top: $spacing-40;
+    padding: $spacing-40;
+    border-radius: $radius-xl;
+    background: $bg-success;
+  }
+
+  &__rules-title {
+    display: block;
+    margin-bottom: $spacing-24;
+    color: $tertiary;
+    font-size: $font-size-lg-rpx;
+  }
+
+  &__rule {
+    display: block;
+    margin-top: $spacing-16;
+    color: $tertiary;
+    font-size: $font-size-sm-rpx;
+    line-height: 1.6;
   }
 }
 </style>

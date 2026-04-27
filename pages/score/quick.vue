@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="一键查分" show-back>
         <template #right>
-          <image class="quick-score__avatar" src="http://default.png" mode="aspectFill" />
+          <text class="quick-score__more">...</text>
         </template>
       </AppHeader>
     </view>
@@ -43,7 +43,7 @@
           <text class="quick-score__link" @tap="goList">查看成绩单</text>
         </view>
         <view v-for="item in scoreStore.recentScores" :key="item.id" class="quick-score__item" @tap="openDetail(item)">
-          <image class="quick-score__icon" src="http://default.png" mode="aspectFit" />
+          <IconBox class="quick-score__icon" glyph="□" />
           <view class="quick-score__content">
             <text class="quick-score__name ellipsis">{{ item.courseName }}</text>
             <text class="quick-score__desc">{{ item.semester }}</text>
@@ -62,6 +62,7 @@
 <script setup>
 import { onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useScoreStore } from "@/store/score";
@@ -99,19 +100,18 @@ onMounted(loadScores);
   background: $surface;
 
   &__body {
-    padding: $spacing-32 $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $text-secondary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__hero {
     padding: $spacing-56;
     border-radius: $radius-2xl;
-    background: linear-gradient(135deg, #0d73c2, $primary_container);
+    background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     box-shadow: $shadow-md;
   }
@@ -191,8 +191,7 @@ onMounted(loadScores);
     width: 80rpx;
     height: 80rpx;
     margin-right: $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_high;
+    flex-shrink: 0;
   }
 
   &__content {

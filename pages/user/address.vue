@@ -97,7 +97,7 @@ onMounted(loadAddresses);
   background: $surface;
 
   &__body {
-    padding: $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__bell {
@@ -114,7 +114,7 @@ onMounted(loadAddresses);
     padding: $spacing-40;
     border-radius: $radius-2xl;
     background: $surface_container_low;
-    box-shadow: inset 0 0 0 1rpx rgba(74, 85, 104, 0.08);
+    box-shadow: inset 0 0 0 $border-width $border-light;
   }
 
   &__summary text:first-child {
@@ -171,7 +171,7 @@ onMounted(loadAddresses);
   &__actions {
     margin-top: $spacing-32;
     padding-top: $spacing-28;
-    box-shadow: inset 0 1rpx 0 rgba(74, 85, 104, 0.08);
+    box-shadow: inset 0 1rpx 0 $border-light;
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
   }

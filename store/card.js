@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import {
   getCardInfo,
+  getCardPayCode,
   getCardRecords,
   getConsumptionStats,
   rechargeCard,
@@ -22,6 +23,7 @@ function mapRecord(item = {}) {
 export const useCardStore = defineStore("card", {
   state: () => ({
     card: null,
+    payCode: null,
     consumptionStats: null,
     records: [],
     statsDetail: null,
@@ -66,6 +68,19 @@ export const useCardStore = defineStore("card", {
         this.total = res.total || 0;
         this.page = res.page || page;
         this.size = res.pageSize || params.pageSize || this.size;
+        return res;
+      });
+    },
+    async fetchPayCode() {
+      return this.runWithLoading(async () => {
+        const res = await getCardPayCode();
+        this.payCode = res;
+        this.card = {
+          ...(this.card || {}),
+          cardId: res.cardId,
+          cardNo: res.cardNo,
+          balance: res.balance,
+        };
         return res;
       });
     },

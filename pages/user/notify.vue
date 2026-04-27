@@ -26,9 +26,11 @@
             <text>{{ item.title }}</text>
             <text>{{ item.desc }}</text>
           </view>
-          <switch :checked="Boolean(settings[item.key])" color="#1296db" @change="change(item.key, $event)" />
+          <switch :checked="Boolean(settings[item.key])" :color="switchColor" @change="change(item.key, $event)" />
         </view>
-        <image class="notify-page__image" src="http://default.png" mode="aspectFill" />
+        <view class="notify-page__image flex-center">
+          <text>CAMPUS NOTICE</text>
+        </view>
         <button class="notify-page__button" @tap="saveToast">保存设置</button>
       </view>
     </view>
@@ -43,6 +45,7 @@ import { useUserStore } from "@/store/user";
 
 const userStore = useUserStore();
 const settings = computed(() => userStore.notifySettings);
+const switchColor = "rgb(0, 93, 167)";
 const items = [
   { key: "commentNotify", title: "评论通知", desc: "当有人评论您的动态时通知我" },
   { key: "likeNotify", title: "点赞通知", desc: "收到的点赞与互动实时提醒" },
@@ -77,7 +80,7 @@ onMounted(loadSettings);
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__gear {
@@ -132,6 +135,9 @@ onMounted(loadSettings);
     margin-top: $spacing-56;
     border-radius: $radius-xl;
     background: $surface_container;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
+    letter-spacing: 4rpx;
   }
 
   &__button {

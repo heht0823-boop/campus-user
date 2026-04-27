@@ -3,9 +3,19 @@ import { searchAll } from "@/apis/search";
 import { chatWithAi } from "@/apis/ai";
 
 function mapResult(item = {}) {
+  const typeMap = {
+    lost: "失物",
+    run: "跑腿",
+    second: "二手",
+    feedback: "反馈",
+    post: "动态",
+    course: "课程",
+  };
+  const type = item.type || "";
   return {
     id: item.id,
-    type: item.type || "",
+    type,
+    typeText: typeMap[type] || "结果",
     title: item.title || item.name || "",
     description: item.description || item.content || "",
     location: item.location || item.startLocation || item.endLocation || "",
@@ -16,7 +26,7 @@ function mapResult(item = {}) {
     college: item.college || "",
     tags: item.tags || "",
     createTime: item.createTime || "",
-    image: "http://default.png",
+    image: item.image || "",
   };
 }
 

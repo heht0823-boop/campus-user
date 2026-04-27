@@ -26,15 +26,13 @@
           </view>
           <text class="notice-detail__title">{{ detail.title }}</text>
           <view class="notice-detail__publisher flex-start">
-            <image src="http://default.png" mode="aspectFit" />
+            <IconBox glyph="□" />
             <view>
               <text>{{ detail.publisherName }}</text>
               <text>{{ detail.location }}</text>
             </view>
           </view>
         </view>
-
-        <image class="notice-detail__image" src="http://default.png" mode="aspectFill" />
 
         <view class="notice-detail__content">
           <text class="notice-detail__section">通知内容</text>
@@ -49,6 +47,7 @@
 import { computed, onMounted } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useEducationStore } from "@/store/education";
 
@@ -58,10 +57,7 @@ const detail = computed(() => educationStore.noticeDetail);
 
 async function loadDetail() {
   try {
-    if (!educationStore.setNoticeDetail(noticeId)) {
-      await educationStore.fetchClassHome({ page: 1, pageSize: 50 });
-      educationStore.setNoticeDetail(noticeId);
-    }
+    await educationStore.fetchNoticeDetail(noticeId);
   } catch (error) {}
 }
 
@@ -84,7 +80,7 @@ onMounted(loadDetail);
   background: $surface;
 
   &__body {
-    padding: $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__share {
@@ -121,31 +117,19 @@ onMounted(loadDetail);
     margin-top: $spacing-32;
   }
 
-  &__publisher image {
-    width: 72rpx;
-    height: 72rpx;
+  &__publisher :deep(.icon-box) {
     margin-right: $spacing-20;
-    border-radius: $radius-full;
-    background: $surface_container_low;
   }
 
-  &__publisher text:first-child {
+  &__publisher view text:first-child {
     display: block;
     color: $text-primary;
     font-size: $font-size-sm-rpx;
   }
 
-  &__publisher text:last-child {
+  &__publisher view text:last-child {
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
-  }
-
-  &__image {
-    width: 100%;
-    height: 320rpx;
-    margin-top: $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container;
   }
 
   &__content {

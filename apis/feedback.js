@@ -12,6 +12,15 @@ export function getFeedbacks(params = {}) {
 }
 
 /**
+ * 获取反馈详情。
+ * @param {number|string} id 反馈 ID，必填。
+ * @returns {Promise<Object>} 反馈详情。
+ */
+export function getFeedbackDetail(id) {
+  return request.get(`/feedbacks/${id}`);
+}
+
+/**
  * 提交反馈。
  * @param {Object} data 请求体。
  * @param {string} data.title 标题，必填。

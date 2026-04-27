@@ -35,7 +35,7 @@
 
         <text class="score-detail__section">成绩构成</text>
         <view class="score-detail__part">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="score-detail__part-icon" glyph="□" />
           <view class="score-detail__part-content">
             <text>平时成绩</text>
             <text>权重 {{ detail.usualWeight || "-" }}%</text>
@@ -43,7 +43,7 @@
           <text class="score-detail__part-score">{{ detail.usualScore || "-" }}</text>
         </view>
         <view class="score-detail__part">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="score-detail__part-icon" glyph="≡" />
           <view class="score-detail__part-content">
             <text>期中考试</text>
             <text>权重 {{ detail.midWeight || "-" }}%</text>
@@ -51,7 +51,7 @@
           <text class="score-detail__part-score">{{ detail.midScore || "-" }}</text>
         </view>
         <view class="score-detail__part">
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="score-detail__part-icon" glyph="☆" tone="green" />
           <view class="score-detail__part-content">
             <text>期末考试</text>
             <text>权重 {{ detail.finalWeight || "-" }}%</text>
@@ -74,6 +74,7 @@
 import { computed, onMounted } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useScoreStore } from "@/store/score";
@@ -83,10 +84,8 @@ let scoreId = "";
 const detail = computed(() => scoreStore.detail);
 
 async function loadDetail() {
-  if (scoreStore.detail) return;
   try {
-    await scoreStore.fetchList({ page: 1, pageSize: 50 });
-    scoreStore.detail = scoreStore.list.find((item) => String(item.id) === String(scoreId)) || null;
+    await scoreStore.fetchDetail(scoreId);
   } catch (error) {}
 }
 
@@ -106,7 +105,7 @@ onMounted(loadDetail);
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__share {
@@ -181,12 +180,11 @@ onMounted(loadDetail);
     background: $surface_container_low;
   }
 
-  &__part image {
+  &__part-icon {
     width: 88rpx;
     height: 88rpx;
     margin-right: $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
+    flex-shrink: 0;
   }
 
   &__part-content {
@@ -231,7 +229,7 @@ onMounted(loadDetail);
     position: absolute;
     right: $spacing-32;
     top: $spacing-24;
-    color: rgba(29, 46, 81, 0.06);
+    color: $surface_container;
     font-size: 100rpx;
     font-weight: $font-weight-bold;
   }

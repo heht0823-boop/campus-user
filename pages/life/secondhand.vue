@@ -1,5 +1,12 @@
 <template>
   <view class="page-container second-page">
+    <view class="page-header">
+      <AppHeader title="二手列表" show-back>
+        <template #right>
+          <text class="second-page__search">⌕</text>
+        </template>
+      </AppHeader>
+    </view>
     <view class="page-body second-page__body">
       <view class="second-page__seg flex-start">
         <text class="second-page__seg-active">全部商品</text>
@@ -17,7 +24,10 @@
 
       <view v-else class="second-page__grid flex-wrap">
         <view v-for="item in businessStore.secondHandList" :key="item.id" class="second-page__item" @tap="openDetail(item)">
-          <image class="second-page__image" :src="item.image" mode="aspectFill" />
+          <image v-if="item.image" class="second-page__image" :src="item.image" mode="aspectFill" />
+          <view v-else class="second-page__image flex-center">
+            <text>二手</text>
+          </view>
           <text class="second-page__title ellipsis-2">{{ item.title }}</text>
           <text class="second-page__desc ellipsis">{{ item.description }}</text>
           <view class="second-page__foot flex-between">
@@ -35,6 +45,7 @@
 
 <script setup>
 import { onMounted } from "vue";
+import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -72,7 +83,12 @@ onMounted(loadList);
   background: $surface;
 
   &__body {
-    padding: $spacing-40 $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-48;
+  }
+
+  &__search {
+    color: $primary;
+    font-size: $font-size-xl-rpx;
   }
 
   &__seg {
@@ -113,6 +129,8 @@ onMounted(loadList);
     width: 100%;
     height: 250rpx;
     background: $surface_container;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__title,

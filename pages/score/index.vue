@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="学术工坊" show-back>
         <template #right>
-          <image class="score-page__avatar" :src="userStore.detail?.avatar || 'http://default.png'" mode="aspectFill" />
+          <image v-if="userStore.detail?.avatar" class="score-page__avatar" :src="userStore.detail.avatar" mode="aspectFill" />
         </template>
       </AppHeader>
     </view>

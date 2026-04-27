@@ -10,7 +10,7 @@ function mapSession(item = {}) {
     lastMessage: item.lastMessage || "",
     lastMessageTime: item.lastMessageTime || "",
     createTime: item.createTime || "",
-    avatar: item.avatar || "http://default.png",
+    avatar: item.avatar || "",
     nickname: item.nickname || item.username || "",
   };
 }

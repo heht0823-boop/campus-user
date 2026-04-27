@@ -27,7 +27,7 @@
         <view v-for="item in businessStore.orders" :key="item.id" class="orders-page__card">
           <view class="orders-page__head flex-between">
             <view class="flex-start">
-              <image src="http://default.png" mode="aspectFit" />
+              <IconBox class="orders-page__icon" :glyph="item.businessType === 'second' ? '▣' : '□'" />
               <view>
                 <text class="orders-page__title">{{ item.businessTitle }}</text>
                 <text class="orders-page__no">订单号: {{ item.orderNo }}</text>
@@ -50,6 +50,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -86,7 +87,7 @@ onMounted(loadOrders);
   background: $surface;
 
   &__body {
-    padding: $spacing-24 $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__bell {
@@ -125,11 +126,10 @@ onMounted(loadOrders);
     box-shadow: $shadow-ambient;
   }
 
-  &__head image {
+  &__icon {
     width: 80rpx;
     height: 80rpx;
     margin-right: $spacing-24;
-    border-radius: $radius-full;
   }
 
   &__title {
@@ -161,7 +161,7 @@ onMounted(loadOrders);
   &__footer {
     margin-top: $spacing-32;
     padding-top: $spacing-28;
-    box-shadow: inset 0 1rpx 0 rgba(74, 85, 104, 0.08);
+    box-shadow: inset 0 1rpx 0 $border-light;
   }
 
   &__footer text:first-child {

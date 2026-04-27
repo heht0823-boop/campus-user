@@ -18,3 +18,12 @@ export function getScoreCheck() {
 export function getScores(params = {}) {
   return request.get("/scores", params);
 }
+
+/**
+ * 获取成绩详情。
+ * @param {number|string} id 成绩 ID，必填。
+ * @returns {Promise<Object>} 成绩详情。
+ */
+export function getScoreDetail(id) {
+  return request.get(`/scores/${id}`);
+}

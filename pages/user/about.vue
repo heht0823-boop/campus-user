@@ -9,7 +9,7 @@
     </view>
     <view class="page-body about-page__body">
       <view class="about-page__logo flex-center">
-        <image src="http://default.png" mode="aspectFit" />
+        <text>□</text>
       </view>
       <text class="about-page__title">校园一站式服务</text>
       <text class="about-page__version">Version 2.4.0 (Build 2024)</text>
@@ -26,7 +26,7 @@
 
       <view class="about-page__developer flex-between">
         <view class="flex-start">
-          <image src="http://default.png" mode="aspectFill" />
+          <IconBox class="about-page__developer-icon" glyph="人" />
           <view>
             <text>一个小菜鸡</text>
             <text>个人独立开发</text>
@@ -37,12 +37,12 @@
 
       <view class="about-page__features flex-between">
         <view>
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="about-page__feature-icon" glyph="✓" tone="green" />
           <text>安全认证</text>
           <text>多重加密防护</text>
         </view>
         <view>
-          <image src="http://default.png" mode="aspectFit" />
+          <IconBox class="about-page__feature-icon" glyph="○" />
           <text>全球同步</text>
           <text>支持 12 种语言</text>
         </view>
@@ -72,6 +72,7 @@
 
 <script setup>
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import TabShell from "@/components/TabShell.vue";
 </script>
 
@@ -84,7 +85,7 @@ import TabShell from "@/components/TabShell.vue";
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-48;
     text-align: center;
   }
 
@@ -102,9 +103,9 @@ import TabShell from "@/components/TabShell.vue";
     box-shadow: $shadow-md;
   }
 
-  &__logo image {
-    width: 72rpx;
-    height: 72rpx;
+  &__logo text {
+    color: $on_primary;
+    font-size: $font-size-3xl-rpx;
   }
 
   &__title {
@@ -162,11 +163,10 @@ import TabShell from "@/components/TabShell.vue";
     text-align: left;
   }
 
-  &__developer image {
+  &__developer-icon {
     width: 80rpx;
     height: 80rpx;
     margin-right: $spacing-24;
-    border-radius: $radius-full;
   }
 
   &__developer view view text:first-child {
@@ -192,7 +192,7 @@ import TabShell from "@/components/TabShell.vue";
     text-align: left;
   }
 
-  &__features image {
+  &__feature-icon {
     width: 48rpx;
     height: 48rpx;
     margin-bottom: $spacing-20;
@@ -224,7 +224,7 @@ import TabShell from "@/components/TabShell.vue";
   &__contact view {
     min-height: 96rpx;
     padding: 0 $spacing-32;
-    box-shadow: inset 0 -1rpx 0 rgba(74, 85, 104, 0.08);
+    box-shadow: inset 0 -1rpx 0 $border-light;
     color: $text-primary;
     font-size: $font-size-sm-rpx;
   }

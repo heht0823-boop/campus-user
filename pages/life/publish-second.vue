@@ -68,7 +68,7 @@ async function submit() {
   background: $surface;
 
   &__body {
-    padding: $spacing-32 $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__search {
@@ -105,7 +105,7 @@ async function submit() {
     width: 100%;
     padding: 0 $spacing-28;
     border-radius: $radius-lg;
-    background: #d8e2ff;
+    background: $surface_container_high;
     color: $text-primary;
     font-size: $font-size-sm-rpx;
   }

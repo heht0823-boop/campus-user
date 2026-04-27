@@ -1,6 +1,9 @@
 <template>
   <view class="notice-card" @tap="$emit('select', notice)">
-    <image class="notice-card__image" :src="image" mode="aspectFill" />
+    <image v-if="image" class="notice-card__image" :src="image" mode="aspectFill" />
+    <view v-else class="notice-card__image notice-card__image--empty flex-center">
+      <text>公告</text>
+    </view>
     <view class="notice-card__content flex-col">
       <view class="notice-card__meta flex-start">
         <text class="notice-card__tag">{{ notice.type || "公告" }}</text>
@@ -22,7 +25,7 @@ const props = defineProps({
   },
   image: {
     type: String,
-    default: "http://default.png",
+    default: "",
   },
 });
 
@@ -52,6 +55,11 @@ const timeText = computed(() => {
     margin-right: $spacing-24;
     border-radius: $radius-lg;
     background: $surface_container;
+  }
+
+  &__image--empty {
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__content {

@@ -51,3 +51,12 @@ export function joinClass(data) {
 export function publishClassNotice(data) {
   return request.post("/classes/notice", data);
 }
+
+/**
+ * 获取班级通知详情。
+ * @param {number|string} noticeId 通知 ID，必填。
+ * @returns {Promise<Object>} 通知详情。
+ */
+export function getClassNoticeDetail(noticeId) {
+  return request.get(`/classes/notices/${noticeId}`);
+}

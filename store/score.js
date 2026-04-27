@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { getScoreCheck, getScores } from "@/apis/score";
+import { getScoreCheck, getScoreDetail, getScores } from "@/apis/score";
 
 function toGrade(score) {
   if (score >= 90) return "A";
@@ -86,6 +86,20 @@ export const useScoreStore = defineStore("score", {
         this.size = res.pageSize || params.pageSize || this.size;
         this.syncSemesters(this.list);
         return res;
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async fetchDetail(id) {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const res = await getScoreDetail(id);
+        this.detail = mapScore(res);
+        return this.detail;
       } catch (error) {
         this.error = error;
         throw error;

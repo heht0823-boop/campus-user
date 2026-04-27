@@ -2,16 +2,18 @@ import { defineStore } from "pinia";
 import {
   createAddress,
   deleteAddress,
+  followUser,
   getAddresses,
   getNotifySettings,
   getProfile,
+  getPublicProfile,
   setDefaultAddress,
   submitRealNameAuth,
   updateNotifySetting,
   updateProfile,
 } from "@/apis/user";
 
-const DEFAULT_IMAGE = "http://default.png";
+const DEFAULT_IMAGE = "";
 
 function mapUser(user = {}) {
   return {
@@ -39,6 +41,8 @@ export const useUserStore = defineStore("user", {
     recentPosts: [],
     notifySettings: null,
     addresses: [],
+    publicProfile: null,
+    publicPosts: [],
     isLoading: false,
     error: null,
   }),
@@ -66,6 +70,44 @@ export const useUserStore = defineStore("user", {
       try {
         const res = await getNotifySettings();
         this.notifySettings = res;
+        return res;
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async fetchPublicProfile(userId) {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const res = await getPublicProfile(userId);
+        this.publicProfile = mapUser(res.user);
+        this.publicProfile = {
+          ...this.publicProfile,
+          bio: res.user?.bio || "",
+          isFollowed: Boolean(res.user?.isFollowed),
+          publishCount: res.user?.publishCount || 0,
+          likeCount: res.user?.likeCount || 0,
+        };
+        this.publicPosts = Array.isArray(res.posts) ? res.posts : [];
+        return this.publicProfile;
+      } catch (error) {
+        this.error = error;
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async toggleFollow(userId) {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const res = await followUser(userId);
+        if (this.publicProfile && String(this.publicProfile.id) === String(userId)) {
+          this.publicProfile = { ...this.publicProfile, isFollowed: Boolean(res.isFollowed) };
+        }
         return res;
       } catch (error) {
         this.error = error;

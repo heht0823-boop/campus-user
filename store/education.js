@@ -1,10 +1,10 @@
 import { defineStore } from "pinia";
-import { getElectives, getEvaluations, checkCourseConflict } from "@/apis/course";
-import { getExams } from "@/apis/exam";
-import { getClassDetail, joinClass } from "@/apis/classes";
+import { getCourseDetail, getElectives, getEvaluations, checkCourseConflict, selectCourse, submitCourseEvaluation } from "@/apis/course";
+import { getExamDetail, getExams } from "@/apis/exam";
+import { getClassDetail, getClassNoticeDetail, joinClass } from "@/apis/classes";
 import { getProfile } from "@/apis/user";
 
-const DEFAULT_IMAGE = "http://default.png";
+const DEFAULT_IMAGE = "";
 
 function mapCourse(item = {}) {
   return {
@@ -29,7 +29,10 @@ function mapCourse(item = {}) {
     evaluationScore: item.evaluationScore,
     evaluationContent: item.evaluationContent || "",
     evaluationTime: item.evaluationTime || "",
-    image: DEFAULT_IMAGE,
+    isSelected: Boolean(item.isSelected),
+    location: item.location || "",
+    timeText: item.timeText || "",
+    image: item.image || DEFAULT_IMAGE,
   };
 }
 
@@ -44,6 +47,8 @@ function mapExam(item = {}) {
     seat: item.seat || "",
     status: item.status || "",
     attendStatus: item.attendStatus,
+    rules: item.rules || [],
+    mapImage: item.mapImage || "",
     createTime: item.createTime || "",
   };
 }
@@ -189,6 +194,27 @@ export const useEducationStore = defineStore("education", {
         return res;
       });
     },
+    async fetchCourseDetail(id) {
+      return this.runWithLoading(async () => {
+        const res = await getCourseDetail(id);
+        this.courseDetail = mapCourse(res);
+        return this.courseDetail;
+      });
+    },
+    async fetchExamDetail(id) {
+      return this.runWithLoading(async () => {
+        const res = await getExamDetail(id);
+        this.examDetail = mapExam(res);
+        return this.examDetail;
+      });
+    },
+    async fetchNoticeDetail(id) {
+      return this.runWithLoading(async () => {
+        const res = await getClassNoticeDetail(id);
+        this.noticeDetail = mapClassNotice(res);
+        return this.noticeDetail;
+      });
+    },
     setCourseDetail(id) {
       this.courseDetail =
         this.electives.find((item) => String(item.courseId) === String(id)) ||
@@ -212,6 +238,20 @@ export const useEducationStore = defineStore("education", {
       return this.runWithLoading(async () => {
         const res = await checkCourseConflict({ courseId });
         this.conflict = res;
+        return res;
+      });
+    },
+    async selectElective(courseId) {
+      return this.runWithLoading(async () => {
+        const res = await selectCourse(courseId);
+        await this.fetchCourseDetail(courseId);
+        return res;
+      });
+    },
+    async submitEvaluation(courseId, data) {
+      return this.runWithLoading(async () => {
+        const res = await submitCourseEvaluation(courseId, data);
+        await this.fetchEvaluations({ filterType: "all", page: 1, pageSize: this.size });
         return res;
       });
     },

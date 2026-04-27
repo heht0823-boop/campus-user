@@ -1,7 +1,7 @@
 <template>
   <view class="page-container edu-page">
     <view class="page-header">
-      <AppHeader title="教务中心" icon="http://default.png">
+      <AppHeader title="教务中心">
         <template #right>
           <text class="edu-page__search" @tap="go('/pages/search/index')">⌕</text>
         </template>
@@ -30,16 +30,14 @@
       <text class="edu-page__section">教务工具</text>
       <view class="edu-page__tools flex-between">
         <view v-for="item in tools" :key="item.text" class="edu-page__tool flex-col-center" @tap="go(item.path)">
-          <view class="edu-page__tool-icon flex-center">
-            <image src="http://default.png" mode="aspectFit" />
-          </view>
+          <IconBox class="edu-page__tool-icon" :glyph="item.glyph" />
           <text>{{ item.text }}</text>
         </view>
       </view>
 
       <text class="edu-page__section">常用功能</text>
       <view class="edu-page__feature" @tap="go('/pages/score/quick')">
-        <image class="edu-page__feature-icon" src="http://default.png" mode="aspectFit" />
+        <IconBox class="edu-page__feature-icon" glyph="↗" tone="green" />
         <view class="edu-page__feature-content">
           <text class="edu-page__feature-title">成绩一键查</text>
           <text class="edu-page__feature-desc">快速获取本学期最新成绩明细</text>
@@ -47,7 +45,7 @@
         <text class="edu-page__arrow">›</text>
       </view>
       <view class="edu-page__feature" @tap="go('/pages/course/assistant')">
-        <image class="edu-page__feature-icon" src="http://default.png" mode="aspectFit" />
+        <IconBox class="edu-page__feature-icon" glyph="+" />
         <view class="edu-page__feature-content">
           <text class="edu-page__feature-title">选课助手</text>
           <text class="edu-page__feature-desc">基于课程数据的选课推荐</text>
@@ -65,6 +63,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import IconBox from "@/components/IconBox.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useTimetableStore } from "@/store/timetable";
 
@@ -72,10 +71,10 @@ const timetableStore = useTimetableStore();
 const nextCourse = computed(() => timetableStore.dayCourses[0]);
 
 const tools = [
-  { text: "课表查询", path: "/pages/timetable/index" },
-  { text: "成绩查询", path: "/pages/score/index" },
-  { text: "考试安排", path: "/pages/exam/index" },
-  { text: "教务公告", path: "/pages/class/index" },
+  { text: "课表查询", glyph: "□", path: "/pages/timetable/index" },
+  { text: "成绩查询", glyph: "☆", path: "/pages/score/index" },
+  { text: "考试安排", glyph: "✓", path: "/pages/exam/index" },
+  { text: "教务公告", glyph: "!", path: "/pages/class/index" },
 ];
 
 function go(path) {
@@ -98,7 +97,7 @@ onMounted(async () => {
   background: $surface;
 
   &__body {
-    padding: 0 $spacing-32 $spacing-48;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__search {
@@ -126,7 +125,7 @@ onMounted(async () => {
     min-height: 352rpx;
     padding: $spacing-40;
     border-radius: $radius-2xl;
-    background: linear-gradient(135deg, #0b67b5, #1d62bd);
+    background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     box-shadow: $shadow-lg;
   }
@@ -160,7 +159,7 @@ onMounted(async () => {
   &__next-time {
     margin-top: $spacing-32;
     padding-top: $spacing-24;
-    box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1rpx 0 $outline_variant;
     font-size: $font-size-lg-rpx;
   }
 
@@ -185,14 +184,11 @@ onMounted(async () => {
     width: 72rpx;
     height: 72rpx;
     margin-bottom: $spacing-12;
-    border-radius: $radius-xl;
-    background: $surface_container_lowest;
   }
 
-  &__tool-icon image,
   &__feature-icon {
-    width: 44rpx;
-    height: 44rpx;
+    flex-shrink: 0;
+    margin-right: $spacing-24;
   }
 
   &__feature {
@@ -207,11 +203,6 @@ onMounted(async () => {
   }
 
   &__feature-icon {
-    width: 72rpx;
-    height: 72rpx;
-    margin-right: $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_low;
   }
 
   &__feature-content {

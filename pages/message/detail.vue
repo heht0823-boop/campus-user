@@ -29,7 +29,7 @@
         </view>
 
         <view class="detail-page__content">
-          <image class="detail-page__image" src="http://default.png" mode="aspectFill" />
+          <image v-if="detail.cover" class="detail-page__image" :src="detail.cover" mode="aspectFill" />
           <text class="detail-page__text">{{ detail.content }}</text>
         </view>
       </template>
@@ -68,10 +68,7 @@ async function loadDetail() {
       await announcementStore.fetchDetail(query.id);
       return;
     }
-    if (!messageStore.setDetailById(query.id)) {
-      await messageStore.fetchList({ page: 1, pageSize: 20 });
-      messageStore.setDetailById(query.id);
-    }
+    await messageStore.fetchDetail(query.id);
   } catch (error) {}
 }
 
@@ -90,7 +87,7 @@ onMounted(loadDetail);
   background: $surface;
 
   &__body {
-    padding: $spacing-32;
+    padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
   &__more {

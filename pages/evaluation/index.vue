@@ -35,7 +35,10 @@
               <text class="evaluation-page__title ellipsis">{{ item.name }}</text>
               <text class="evaluation-page__teacher">{{ item.teacherName }}</text>
             </view>
-            <image class="evaluation-page__avatar" :src="item.teacherAvatar" mode="aspectFill" />
+            <image v-if="item.teacherAvatar" class="evaluation-page__avatar" :src="item.teacherAvatar" mode="aspectFill" />
+            <view v-else class="evaluation-page__avatar flex-center">
+              <text>{{ item.teacherName.slice(0, 1) || "师" }}</text>
+            </view>
           </view>
           <button class="evaluation-page__button" @tap="openDetail(item)">
             {{ item.evaluationStatus === 1 ? "查看评价" : "立即评教" }} ›
@@ -86,7 +89,7 @@ onMounted(loadEvaluations);
   background: $surface;
 
   &__body {
-    padding: $spacing-40;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
   &__bell {
@@ -167,6 +170,9 @@ onMounted(loadEvaluations);
     width: 72rpx;
     height: 72rpx;
     border-radius: $radius-full;
+    background: $surface_container_low;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__button {

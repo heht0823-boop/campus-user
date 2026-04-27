@@ -9,6 +9,24 @@ export function getProfile() {
 }
 
 /**
+ * 获取用户公开主页。
+ * @param {number|string} userId 目标用户 ID，必填。
+ * @returns {Promise<{user:Object,posts:Array}>} 用户公开资料与动态。
+ */
+export function getPublicProfile(userId) {
+  return request.get(`/users/${userId}/public-profile`);
+}
+
+/**
+ * 关注或取消关注用户。
+ * @param {number|string} userId 目标用户 ID，必填。
+ * @returns {Promise<{userId:number,isFollowed:boolean,message:string}>} 关注状态。
+ */
+export function followUser(userId) {
+  return request.post(`/users/${userId}/follow`);
+}
+
+/**
  * 更新当前用户资料。
  * @param {Object} data 请求体。
  * @param {string} [data.avatar] 头像 URL。

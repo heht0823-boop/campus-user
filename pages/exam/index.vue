@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="考试安排" show-back>
         <template #right>
-          <image class="exam-page__avatar" src="http://default.png" mode="aspectFill" />
+          <text class="exam-page__more">...</text>
         </template>
       </AppHeader>
     </view>
@@ -105,13 +105,12 @@ onMounted(loadExams);
   background: $surface;
 
   &__body {
-    padding: $spacing-24 $spacing-40 $spacing-48;
+    padding: $spacing-16 $spacing-32 $spacing-48;
   }
 
-  &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+  &__more {
+    color: $text-secondary;
+    font-size: $font-size-lg-rpx;
   }
 
   &__seg {
