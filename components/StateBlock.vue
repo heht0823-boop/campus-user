@@ -56,6 +56,8 @@ defineEmits(["retry"]);
     margin-top: $spacing-20;
     padding: 0 $spacing-32;
     height: 64rpx;
+    line-height: 64rpx;
+    text-align: center;
     border-radius: $radius-xl;
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;

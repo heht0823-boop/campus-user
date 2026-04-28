@@ -1,7 +1,17 @@
 <template>
   <view class="page-container mine-page">
     <view class="page-header">
-      <AppHeader title="个人中心"> </AppHeader>
+      <AppHeader title="个人中心">
+        <template #right>
+          <view class="mine-page__icon" @tap="go('/pages/search/index')">
+            <image
+              src="/static/icons/搜索.png"
+              class="mine-page__icon"
+              mode="aspectFit"
+            />
+          </view>
+        </template>
+      </AppHeader>
     </view>
 
     <view class="page-body mine-page__body">
@@ -27,14 +37,18 @@
           </view>
           <view class="mine-page__info">
             <view class="mine-page__name-line flex-start">
-              <text class="mine-page__name">{{ userStore.detail.name }}</text>
-              <text class="mine-page__auth">{{ authText }}</text>
+              <text class="mine-page__name">{{
+                userStore.detail.name || "***"
+              }}</text>
+              <view class="mine-page__auth">{{ authText }}</view>
             </view>
-            <text class="mine-page__meta"
-              >{{ userStore.detail.studentId }} · {{ onlineText }}</text
+            <view class="mine-page__meta"
+              >{{ userStore.detail.studentId }}
+
+              {{ onlineText }}</view
             >
-            <text class="mine-page__meta"
-              >{{ userStore.detail.college }} {{ userStore.detail.major }}</text
+            <view class="mine-page__meta"
+              >{{ userStore.detail.college }} {{ userStore.detail.major }}</view
             >
           </view>
           <button class="mine-page__edit" @tap="go('/pages/user/profile')">
@@ -60,7 +74,10 @@
         <text class="mine-page__section">学业概览</text>
         <view class="mine-page__list">
           <view class="mine-page__row" @tap="go('/pages/timetable/index')">
-            <IconBox class="mine-page__row-icon" glyph="□" />
+            <IconBox
+              class="mine-page__row-icon"
+              :src="/static/icons/课表.png"
+            />
             <text>我的课表</text>
             <text>›</text>
           </view>
@@ -185,6 +202,14 @@ onMounted(loadPage);
   min-height: 100vh;
   padding-bottom: 160rpx;
   background: $surface;
+  &__icon {
+    width: 40rpx;
+    height: 40rpx;
+  }
+  &__online_icon {
+    width: 4rpx;
+    height: 4rpx;
+  }
 
   &__body {
     padding: $spacing-16 $spacing-32 $spacing-48;
