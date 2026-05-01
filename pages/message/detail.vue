@@ -3,17 +3,17 @@
     <view class="page-header">
       <AppHeader title="消息详情" show-back>
         <template #right>
-          <text class="detail-page__more">⋮</text>
+          <image class="detail-page__more" src="/static/icons/three_bot.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
 
     <view class="page-body detail-page__body">
       <StateBlock
-        v-if="messageStore.isLoading || messageStore.error || !detail"
-        :loading="messageStore.isLoading"
-        :error="messageStore.error"
-        :empty="!messageStore.isLoading && !detail"
+        v-if="activeLoading || activeError || !detail"
+        :loading="activeLoading"
+        :error="activeError"
+        :empty="!activeLoading && !detail"
         empty-text="未找到消息详情"
         @retry="loadDetail"
       />
@@ -22,10 +22,16 @@
         <view class="detail-page__head">
           <view class="detail-page__chips flex-between">
             <text class="detail-page__tag">{{ detail.typeText }}</text>
-            <text class="detail-page__read">{{ detail.isRead ? "已读" : "未读" }}</text>
+            <view class="detail-page__read" :class="{ 'detail-page__read--unread': !detail.isRead }">
+              <view></view>
+              <text>{{ detail.isRead ? "已读" : "未读" }}</text>
+            </view>
           </view>
           <text class="detail-page__title">{{ detail.title }}</text>
-          <text class="detail-page__time">{{ detail.createTime }}</text>
+          <view class="detail-page__time">
+            <image src="/static/icons/timer.png" mode="aspectFit" />
+            <text>{{ formatTime(detail.createTime) }}</text>
+          </view>
         </view>
 
         <view class="detail-page__content">
@@ -38,7 +44,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -47,10 +53,13 @@ import { useMessageStore } from "@/store/message";
 
 const messageStore = useMessageStore();
 const announcementStore = useAnnouncementStore();
-let query = {};
+const query = ref({});
+const isAnnouncement = computed(() => query.value.source === "announcement");
+const activeLoading = computed(() => (isAnnouncement.value ? announcementStore.isLoading : messageStore.isLoading));
+const activeError = computed(() => (isAnnouncement.value ? announcementStore.error : messageStore.error));
 
 const detail = computed(() => {
-  if (query.source === "announcement") {
+  if (isAnnouncement.value) {
     const item = announcementStore.detail;
     if (!item) return null;
     return {
@@ -64,19 +73,27 @@ const detail = computed(() => {
 
 async function loadDetail() {
   try {
-    if (query.source === "announcement") {
-      await announcementStore.fetchDetail(query.id);
+    if (!query.value.id) return;
+    if (isAnnouncement.value) {
+      const cached = announcementStore.list.find((item) => String(item.id) === String(query.value.id));
+      if (cached) {
+        announcementStore.detail = cached;
+      }
+      await announcementStore.fetchDetail(query.value.id);
       return;
     }
-    await messageStore.fetchDetail(query.id);
+    await messageStore.fetchDetail(query.value.id);
   } catch (error) {}
 }
 
-onLoad((options) => {
-  query = options || {};
-});
+function formatTime(value) {
+  return value ? String(value).replace("T", " ").slice(0, 16) : "";
+}
 
-onMounted(loadDetail);
+onLoad((options) => {
+  query.value = options || {};
+  loadDetail();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -87,41 +104,59 @@ onMounted(loadDetail);
   background: $surface;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-56;
+    padding: $spacing-40 $spacing-32 $spacing-56;
   }
 
   &__more {
-    color: $text-secondary;
-    font-size: $font-size-2xl-rpx;
+    width: 42rpx;
+    height: 42rpx;
   }
 
-  &__head,
-  &__content {
+  &__head {
     padding: $spacing-40;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
   }
 
   &__chips {
-    margin-bottom: $spacing-24;
-  }
-
-  &__tag,
-  &__read {
-    padding: $spacing-6 $spacing-20;
-    border-radius: $radius-xl;
-    font-size: $font-size-xs-rpx;
+    margin-bottom: $spacing-28;
   }
 
   &__tag {
+    padding: $spacing-6 $spacing-20;
+    border-radius: $radius-xl;
     background: $bg-info;
     color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__read {
+    display: flex;
+    align-items: center;
+    height: 44rpx;
+    padding: 0 $spacing-20;
+    border-radius: 22rpx;
     background: $bg-success;
     color: $tertiary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__read view {
+    width: 10rpx;
+    height: 10rpx;
+    margin-right: $spacing-10;
+    border-radius: $radius-full;
+    background: $tertiary;
+  }
+
+  &__read--unread {
+    background: $bg-warning;
+    color: $error-color;
+  }
+
+  &__read--unread view {
+    background: $error-color;
   }
 
   &__title {
@@ -133,20 +168,30 @@ onMounted(loadDetail);
   }
 
   &__time {
-    display: block;
+    display: flex;
+    align-items: center;
     margin-top: $spacing-20;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
   }
 
+  &__time image {
+    width: 30rpx;
+    height: 30rpx;
+    margin-right: $spacing-12;
+  }
+
   &__content {
-    margin-top: $spacing-40;
+    margin-top: $spacing-48;
+    padding: $spacing-48;
+    border-radius: $radius-2xl;
+    background: $surface_container_low;
   }
 
   &__image {
     width: 100%;
-    height: 320rpx;
-    margin-bottom: $spacing-32;
+    height: 300rpx;
+    margin-bottom: $spacing-40;
     border-radius: $radius-xl;
     background: $surface_container;
   }
@@ -154,7 +199,8 @@ onMounted(loadDetail);
   &__text {
     color: $text-secondary;
     font-size: $font-size-base-rpx;
-    line-height: 1.8;
+    line-height: 1.9;
+    white-space: pre-line;
   }
 }
 </style>

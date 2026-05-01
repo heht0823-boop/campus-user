@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="发布二手" show-back>
         <template #right>
-          <text class="publish-second__search">⌕</text>
+          <image class="publish-second__search" src="/static/icons/search.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
@@ -72,8 +72,8 @@ async function submit() {
   }
 
   &__search {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__title {

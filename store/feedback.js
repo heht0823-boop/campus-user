@@ -1,5 +1,16 @@
 import { defineStore } from "pinia";
+import { ref } from "vue";
 import { createFeedback, getFeedbackDetail, getFeedbacks, submitFeedbackSatisfaction } from "@/apis/feedback";
+
+function normalizeImageList(value) {
+  if (Array.isArray(value)) return value.filter(Boolean);
+  if (typeof value !== "string" || !value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) return parsed.filter(Boolean);
+  } catch (error) {}
+  return value.split(",").map((item) => item.trim()).filter(Boolean);
+}
 
 function mapFeedback(item = {}) {
   return {
@@ -10,75 +21,82 @@ function mapFeedback(item = {}) {
     title: item.title || "",
     content: item.content || "",
     status: item.status,
-    statusText: item.status === 1 ? "已回复" : "处理中",
+    statusText: item.status === 1 || item.handleContent ? "已回复" : "处理中",
     handleDepartment: item.handleDepartment || "",
     handleContent: item.handleContent || "",
     handleTime: item.handleTime || "",
     satisfaction: item.satisfaction,
-    imageList: Array.isArray(item.imageList) ? item.imageList : [],
+    imageList: normalizeImageList(item.imageList),
     createTime: item.createTime || "",
   };
 }
 
-export const useFeedbackStore = defineStore("feedback", {
-  state: () => ({
-    list: [],
-    detail: null,
-    isLoading: false,
-    error: null,
-    total: 0,
-    page: 1,
-    size: 20,
-  }),
-  actions: {
-    async runWithLoading(task) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        return await task();
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
+export const useFeedbackStore = defineStore("feedback", () => {
+  const list = ref([]);
+  const detail = ref(null);
+  const isLoading = ref(false);
+  const error = ref(null);
+  const total = ref(0);
+  const page = ref(1);
+  const size = ref(20);
+
+  async function runWithLoading(task) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await task();
+    } catch (err) {
+      error.value = err;
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function fetchList(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getFeedbacks({ page: nextPage, pageSize: params.pageSize || size.value });
+      const nextList = (res.list || []).map(mapFeedback);
+      list.value = nextPage === 1 ? nextList : list.value.concat(nextList);
+      total.value = res.total || 0;
+      page.value = res.page || nextPage;
+      size.value = res.pageSize || params.pageSize || size.value;
+      return res;
+    });
+  }
+
+  function setDetail(id) {
+    detail.value = list.value.find((item) => String(item.id) === String(id)) || null;
+    return detail.value;
+  }
+
+  async function fetchDetail(id) {
+    return runWithLoading(async () => {
+      const res = await getFeedbackDetail(id);
+      detail.value = mapFeedback(res);
+      return detail.value;
+    });
+  }
+
+  async function publish(data) {
+    return runWithLoading(async () => {
+      const res = await createFeedback(data);
+      await fetchList({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function submitSatisfaction(feedbackId, satisfaction) {
+    return runWithLoading(async () => {
+      const res = await submitFeedbackSatisfaction({ feedbackId, satisfaction });
+      if (detail.value && String(detail.value.id) === String(feedbackId)) {
+        detail.value = { ...detail.value, satisfaction };
       }
-    },
-    async fetchList(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getFeedbacks({ page, pageSize: params.pageSize || this.size });
-        const list = (res.list || []).map(mapFeedback);
-        this.list = page === 1 ? list : this.list.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    setDetail(id) {
-      this.detail = this.list.find((item) => String(item.id) === String(id)) || null;
-      return this.detail;
-    },
-    async fetchDetail(id) {
-      return this.runWithLoading(async () => {
-        const res = await getFeedbackDetail(id);
-        this.detail = mapFeedback(res);
-        return this.detail;
-      });
-    },
-    async publish(data) {
-      return this.runWithLoading(async () => {
-        const res = await createFeedback(data);
-        await this.fetchList({ page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-    async submitSatisfaction(feedbackId, satisfaction) {
-      return this.runWithLoading(async () => {
-        const res = await submitFeedbackSatisfaction({ feedbackId, satisfaction });
-        await this.fetchList({ page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-  },
+      await fetchList({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  return { list, detail, isLoading, error, total, page, size, runWithLoading, fetchList, setDetail, fetchDetail, publish, submitSatisfaction };
 });

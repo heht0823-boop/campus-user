@@ -32,26 +32,26 @@ const tabs = [
   {
     text: "首页",
     path: "/pages/home/index",
-    iconPath: "/static/icons/首页(浅).png",
-    selectedIconPath: "/static/icons/首页(深).png",
+    iconPath: "/static/icons/home_light.png",
+    selectedIconPath: "/static/icons/home_dark.png",
   },
   {
     text: "教务",
     path: "/pages/education/index",
-    iconPath: "/static/icons/教务(浅).png",
-    selectedIconPath: "/static/icons/教务(深).png",
+    iconPath: "/static/icons/academic_light.png",
+    selectedIconPath: "/static/icons/academic_dark.png",
   },
   {
     text: "生活",
     path: "/pages/life/index",
-    iconPath: "/static/icons/生活(浅).png",
-    selectedIconPath: "/static/icons/生活(深).png",
+    iconPath: "/static/icons/life_light.png",
+    selectedIconPath: "/static/icons/life_dark.png",
   },
   {
     text: "我的",
     path: "/pages/mine/index",
-    iconPath: "/static/icons/我的(浅).png",
-    selectedIconPath: "/static/icons/我的(深).png",
+    iconPath: "/static/icons/profile_light.png",
+    selectedIconPath: "/static/icons/profile_dark.png",
   },
 ];
 
@@ -60,7 +60,9 @@ function go(path) {
 }
 
 onMounted(() => {
-  uni.hideTabBar();
+  uni.hideTabBar({
+    fail: () => {},
+  });
 });
 </script>
 

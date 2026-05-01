@@ -3,13 +3,15 @@
     <view class="page-header">
       <AppHeader title="系统设置" show-back>
         <template #right>
-          <text class="settings-page__search">⌕</text>
+          <image class="settings-page__search" src="/static/icons/search.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
     <view class="page-body settings-page__body">
       <view class="settings-page__hero flex-start">
-        <IconBox class="settings-page__hero-icon" glyph="⚙" />
+        <view class="settings-page__hero-icon flex-center">
+          <image src="/static/icons/system_settings.png" mode="aspectFit" />
+        </view>
         <view>
           <text>设置</text>
           <text>定制您的校园一站式服务体验</text>
@@ -18,39 +20,66 @@
 
       <text class="settings-page__label">账户与个人</text>
       <view class="settings-page__group">
-        <view class="settings-page__row" @tap="go('/pages/user/auth')">
-          <IconBox class="settings-page__row-icon" glyph="✓" />
-          <view><text>账号与安全</text><text>保护您的校园数字身份</text></view>
-          <text>›</text>
+        <view class="settings-page__row" @tap="featureUnavailable">
+          <view class="settings-page__row-main flex-start">
+            <view class="settings-page__row-icon settings-page__row-icon--blue flex-center">
+              <image src="/static/icons/system_safe.png" mode="aspectFit" />
+            </view>
+            <view class="settings-page__row-copy"><text>账号与安全</text><text>保护您的校园数字身份</text></view>
+          </view>
+          <image class="settings-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
-        <view class="settings-page__row" @tap="go('/pages/user/profile')">
-          <IconBox class="settings-page__row-icon" glyph="+" tone="green" />
-          <view><text>个人中心设置</text><text>管理名片、勋章与个人展示</text></view>
-          <text>›</text>
+        <view class="settings-page__row" @tap="featureUnavailable">
+          <view class="settings-page__row-main flex-start">
+            <view class="settings-page__row-icon settings-page__row-icon--green flex-center">
+              <image src="/static/icons/system_profile.png" mode="aspectFit" />
+            </view>
+            <view class="settings-page__row-copy"><text>个人中心设置</text><text>管理名片、勋章与个人展示</text></view>
+          </view>
+          <image class="settings-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
       </view>
 
       <text class="settings-page__label">应用配置</text>
       <view class="settings-page__group">
-        <view class="settings-page__row" @tap="go('/pages/user/notify')">
-          <IconBox class="settings-page__row-icon" glyph="!" />
-          <view><text>通知设置</text><text>系统公告、订单与互动提醒</text></view>
-          <text>›</text>
+        <view class="settings-page__row" @tap="featureUnavailable">
+          <view class="settings-page__row-main flex-start">
+            <view class="settings-page__row-icon settings-page__row-icon--blue-light flex-center">
+              <image src="/static/icons/system_common.png" mode="aspectFit" />
+            </view>
+            <view class="settings-page__row-copy"><text>通用设置</text><text>语言、主题、多端同步</text></view>
+          </view>
+          <image class="settings-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
-        <view class="settings-page__row" @tap="go('/pages/user/about')">
-          <IconBox class="settings-page__row-icon" glyph="i" />
-          <view><text>关于我们</text><text>应用版本与联系方式</text></view>
-          <text>›</text>
+        <view class="settings-page__row" @tap="featureUnavailable">
+          <view class="settings-page__row-main flex-start">
+            <view class="settings-page__row-icon settings-page__row-icon--red flex-center">
+              <image src="/static/icons/system_private.png" mode="aspectFit" />
+            </view>
+            <view class="settings-page__row-copy"><text>隐私管理</text><text>权限可见性与数据脱敏</text></view>
+          </view>
+          <image class="settings-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
       </view>
 
       <view class="settings-page__version">
-        <text>版本更新检测</text>
-        <text>当前版本: v2.4.8 (Stable)</text>
-        <button @tap="checkVersion">立即检查更新</button>
+        <view class="settings-page__version-head flex-between">
+          <view>
+            <text class="settings-page__badge">NEW VERSION AVAILABLE</text>
+            <text class="settings-page__version-title">版本更新检测</text>
+            <text class="settings-page__version-desc">当前版本: v2.4.8 (Stable)</text>
+          </view>
+          <view class="settings-page__rocket flex-center">
+            <image src="/static/icons/system_rocket.png" mode="aspectFit" />
+          </view>
+        </view>
+        <button @tap="checkVersion">
+          <text>立即检查更新</text>
+          <image src="/static/icons/export_icon.png" mode="aspectFit" />
+        </button>
       </view>
 
-      <button class="settings-page__switch">切换账号</button>
+      <button class="settings-page__switch" @tap="featureUnavailable">切换账号</button>
       <button class="settings-page__logout" @tap="logout">退出当前登录</button>
     </view>
     <TabShell active="/pages/mine/index" />
@@ -59,18 +88,17 @@
 
 <script setup>
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useAuthStore } from "@/store/auth";
 
 const authStore = useAuthStore();
 
-function go(path) {
-  uni.navigateTo({ url: path });
+function featureUnavailable() {
+  uni.showToast({ title: "该功能暂未开通", icon: "none" });
 }
 
 function checkVersion() {
-  uni.showToast({ title: "当前已是最新版本", icon: "none" });
+  featureUnavailable();
 }
 
 function logout() {
@@ -92,8 +120,8 @@ function logout() {
   }
 
   &__search {
-    color: $text-secondary;
-    font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__hero {
@@ -104,6 +132,14 @@ function logout() {
     width: 112rpx;
     height: 112rpx;
     margin-right: $spacing-32;
+    border-radius: $radius-xl;
+    background: linear-gradient(135deg, #0b6ead, #63aefe);
+    box-shadow: 0 14rpx 28rpx rgba(0, 103, 182, 0.18);
+  }
+
+  &__hero-icon image {
+    width: 56rpx;
+    height: 56rpx;
   }
 
   &__hero > view text:first-child {
@@ -132,57 +168,124 @@ function logout() {
     overflow: hidden;
   }
 
+  &__group {
+    margin-bottom: $spacing-40;
+  }
+
   &__row {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     min-height: 128rpx;
     padding: 0 $spacing-32;
     box-shadow: inset 0 -1rpx 0 $border-light;
+  }
+
+  &__row-main {
+    flex: 1;
+    min-width: 0;
   }
 
   &__row-icon {
     width: 64rpx;
     height: 64rpx;
     margin-right: $spacing-24;
+    flex-shrink: 0;
+    border-radius: $radius-lg;
+    background: $surface_container_low;
   }
 
-  &__row view {
+  &__row-icon image {
+    width: 36rpx;
+    height: 36rpx;
+  }
+
+  &__row-icon--blue {
+    background: #e9f2fb;
+  }
+
+  &__row-icon--green {
+    background: #edf8e9;
+  }
+
+  &__row-icon--blue-light {
+    background: #eef4ff;
+  }
+
+  &__row-icon--red {
+    background: #fff0f2;
+  }
+
+  &__row-copy {
     flex: 1;
+    min-width: 0;
   }
 
-  &__row view text:first-child {
+  &__row-copy text:first-child {
     display: block;
     color: $text-primary;
     font-size: $font-size-base-rpx;
   }
 
-  &__row view text:last-child {
+  &__row-copy text:last-child {
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
   }
 
-  &__row > text {
-    color: $text-secondary;
-    font-size: $font-size-xl-rpx;
+  &__arrow {
+    width: 24rpx;
+    height: 24rpx;
+    margin-left: $spacing-24;
   }
 
   &__version {
     margin-top: $spacing-56;
     padding: $spacing-40;
-    background: $surface_container_low;
+    background: #eaf0ff;
   }
 
-  &__version text:first-child {
+  &__version-head {
+    align-items: flex-start;
+  }
+
+  &__badge,
+  &__version-title,
+  &__version-desc {
     display: block;
+  }
+
+  &__badge {
+    width: fit-content;
+    padding: $spacing-4 $spacing-16;
+    border-radius: $radius-xl;
+    background: $primary;
+    color: $on_primary;
+    font-size: 18rpx;
+  }
+
+  &__version-title {
+    margin-top: $spacing-20;
     color: $text-primary;
     font-size: $font-size-lg-rpx;
   }
 
-  &__version text:nth-child(2) {
-    display: block;
+  &__version-desc {
     margin-top: $spacing-12;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
+  }
+
+  &__rocket {
+    flex-shrink: 0;
+    width: 92rpx;
+    height: 92rpx;
+    border-radius: $radius-xl;
+    background: $surface_container_lowest;
+  }
+
+  &__rocket image {
+    width: 48rpx;
+    height: 48rpx;
   }
 
   &__version button,
@@ -195,8 +298,19 @@ function logout() {
   }
 
   &__version button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: $primary;
     color: $on_primary;
+    font-size: $font-size-base-rpx;
+  }
+
+  &__version button image {
+    width: 24rpx;
+    height: 24rpx;
+    margin-left: $spacing-10;
+    filter: brightness(0) invert(1);
   }
 
   &__switch {

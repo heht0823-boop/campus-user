@@ -1,9 +1,11 @@
 import { defineStore } from "pinia";
+import { ref } from "vue";
 import {
   getCardInfo,
   getCardPayCode,
   getCardRecords,
   getConsumptionStats,
+  cancelCardLoss,
   rechargeCard,
   reportCardLoss,
 } from "@/apis/card";
@@ -20,91 +22,123 @@ function mapRecord(item = {}) {
   };
 }
 
-export const useCardStore = defineStore("card", {
-  state: () => ({
-    card: null,
-    payCode: null,
-    consumptionStats: null,
-    records: [],
-    statsDetail: null,
-    isLoading: false,
-    error: null,
-    total: 0,
-    page: 1,
-    size: 20,
-  }),
-  actions: {
-    async runWithLoading(task) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        return await task();
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async fetchInfo(params = {}) {
-      return this.runWithLoading(async () => {
-        const res = await getCardInfo({ page: params.page || 1, pageSize: params.pageSize || this.size });
-        this.card = res.card || null;
-        this.consumptionStats = res.consumptionStats || null;
-        const records = res.records || {};
-        this.records = (records.list || []).map(mapRecord);
-        this.total = records.total || 0;
-        this.page = records.page || 1;
-        this.size = records.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchRecords(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getCardRecords({ page, pageSize: params.pageSize || this.size });
-        const list = (res.list || []).map(mapRecord);
-        this.records = page === 1 ? list : this.records.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchPayCode() {
-      return this.runWithLoading(async () => {
-        const res = await getCardPayCode();
-        this.payCode = res;
-        this.card = {
-          ...(this.card || {}),
-          cardId: res.cardId,
-          cardNo: res.cardNo,
-          balance: res.balance,
-        };
-        return res;
-      });
-    },
-    async fetchStats(params = {}) {
-      return this.runWithLoading(async () => {
-        const res = await getConsumptionStats({ page: params.page || 1, pageSize: params.pageSize || this.size });
-        this.statsDetail = res;
-        this.records = (res.records?.list || []).map(mapRecord);
-        return res;
-      });
-    },
-    async recharge(data) {
-      return this.runWithLoading(async () => {
-        const res = await rechargeCard(data);
-        await this.fetchInfo({ page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-    async lossReport(data) {
-      return this.runWithLoading(async () => {
-        const res = await reportCardLoss(data);
-        await this.fetchInfo({ page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-  },
+export const useCardStore = defineStore("card", () => {
+  const card = ref(null);
+  const payCode = ref(null);
+  const consumptionStats = ref(null);
+  const records = ref([]);
+  const statsDetail = ref(null);
+  const isLoading = ref(false);
+  const error = ref(null);
+  const total = ref(0);
+  const page = ref(1);
+  const size = ref(20);
+
+  async function runWithLoading(task) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await task();
+    } catch (err) {
+      error.value = err;
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function fetchInfo(params = {}) {
+    return runWithLoading(async () => {
+      const res = await getCardInfo({ page: params.page || 1, pageSize: params.pageSize || size.value });
+      card.value = res.card || null;
+      consumptionStats.value = res.consumptionStats || null;
+      const recordData = res.records || {};
+      records.value = (recordData.list || []).map(mapRecord);
+      total.value = recordData.total || 0;
+      page.value = recordData.page || 1;
+      size.value = recordData.pageSize || size.value;
+      return res;
+    });
+  }
+
+  async function fetchRecords(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getCardRecords({ page: nextPage, pageSize: params.pageSize || size.value });
+      const list = (res.list || []).map(mapRecord);
+      records.value = nextPage === 1 ? list : records.value.concat(list);
+      total.value = res.total || 0;
+      page.value = res.page || nextPage;
+      size.value = res.pageSize || params.pageSize || size.value;
+      return res;
+    });
+  }
+
+  async function fetchPayCode() {
+    return runWithLoading(async () => {
+      const res = await getCardPayCode();
+      payCode.value = res;
+      card.value = {
+        ...(card.value || {}),
+        cardId: res.cardId,
+        cardNo: res.cardNo,
+        balance: res.balance,
+      };
+      return res;
+    });
+  }
+
+  async function fetchStats(params = {}) {
+    return runWithLoading(async () => {
+      const res = await getConsumptionStats({ page: params.page || 1, pageSize: params.pageSize || size.value });
+      statsDetail.value = res;
+      records.value = (res.records?.list || []).map(mapRecord);
+      return res;
+    });
+  }
+
+  async function recharge(data) {
+    return runWithLoading(async () => {
+      const res = await rechargeCard(data);
+      await fetchInfo({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function lossReport(data) {
+    return runWithLoading(async () => {
+      const res = await reportCardLoss(data);
+      await fetchInfo({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function lossCancel(data) {
+    return runWithLoading(async () => {
+      const res = await cancelCardLoss(data);
+      await fetchInfo({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  return {
+    card,
+    payCode,
+    consumptionStats,
+    records,
+    statsDetail,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    runWithLoading,
+    fetchInfo,
+    fetchRecords,
+    fetchPayCode,
+    fetchStats,
+    recharge,
+    lossReport,
+    lossCancel,
+  };
 });

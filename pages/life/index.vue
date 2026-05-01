@@ -5,7 +5,7 @@
         <template #right>
           <view class="life-page__search" @tap="go('/pages/search/index')">
             <image
-              src="/static/icons/搜索.png"
+              src="/static/icons/search.png"
               class="life-page__icon"
               mode="aspectFit"
             />
@@ -92,7 +92,7 @@
 
       <button class="life-page__fab" @tap="go('/pages/life/publish')">
         <image
-          src="/static/icons/加号.png"
+          src="/static/icons/plus.png"
           class="life-page__icon"
           mode="aspectFit"
         />

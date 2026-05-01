@@ -1,14 +1,16 @@
 import { defineStore } from "pinia";
+import { ref } from "vue";
 import {
-  createAddress,
-  deleteAddress,
+  createAddress as createAddressApi,
+  deleteAddress as deleteAddressApi,
   followUser,
   getAddresses,
   getNotifySettings,
   getProfile,
   getPublicProfile,
-  setDefaultAddress,
+  setDefaultAddress as setDefaultAddressApi,
   submitRealNameAuth,
+  updateAddress as updateAddressApi,
   updateNotifySetting,
   updateProfile,
 } from "@/apis/user";
@@ -35,185 +37,158 @@ function mapUser(user = {}) {
   };
 }
 
-export const useUserStore = defineStore("user", {
-  state: () => ({
-    detail: null,
-    recentPosts: [],
-    notifySettings: null,
-    addresses: [],
-    publicProfile: null,
-    publicPosts: [],
-    isLoading: false,
-    error: null,
-  }),
-  actions: {
-    async fetchProfile(force = false) {
-      if (this.detail && !force) return this.detail;
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await getProfile();
-        this.detail = mapUser(res.user);
-        this.recentPosts = Array.isArray(res.recentPosts) ? res.recentPosts : [];
-        return this.detail;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
+export const useUserStore = defineStore("user", () => {
+  const detail = ref(null);
+  const recentPosts = ref([]);
+  const notifySettings = ref(null);
+  const addresses = ref([]);
+  const publicProfile = ref(null);
+  const publicPosts = ref([]);
+  const isLoading = ref(false);
+  const error = ref(null);
+
+  async function runWithLoading(task) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await task();
+    } catch (err) {
+      error.value = err;
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function fetchProfile(force = false) {
+    if (detail.value && !force) return detail.value;
+    return runWithLoading(async () => {
+      const res = await getProfile();
+      detail.value = mapUser(res.user);
+      recentPosts.value = Array.isArray(res.recentPosts) ? res.recentPosts : [];
+      return detail.value;
+    });
+  }
+
+  async function fetchNotifySettings(force = false) {
+    if (notifySettings.value && !force) return notifySettings.value;
+    return runWithLoading(async () => {
+      const res = await getNotifySettings();
+      notifySettings.value = res;
+      return res;
+    });
+  }
+
+  async function fetchPublicProfile(userId) {
+    return runWithLoading(async () => {
+      const res = await getPublicProfile(userId);
+      publicProfile.value = {
+        ...mapUser(res.user),
+        bio: res.user?.bio || "",
+        isFollowed: Boolean(res.user?.isFollowed),
+        publishCount: res.user?.publishCount || 0,
+        likeCount: res.user?.likeCount || 0,
+      };
+      publicPosts.value = Array.isArray(res.posts) ? res.posts : [];
+      return publicProfile.value;
+    });
+  }
+
+  async function toggleFollow(userId) {
+    return runWithLoading(async () => {
+      const res = await followUser(userId);
+      if (publicProfile.value && String(publicProfile.value.id) === String(userId)) {
+        publicProfile.value = { ...publicProfile.value, isFollowed: Boolean(res.isFollowed) };
       }
-    },
-    async fetchNotifySettings(force = false) {
-      if (this.notifySettings && !force) return this.notifySettings;
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await getNotifySettings();
-        this.notifySettings = res;
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async fetchPublicProfile(userId) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await getPublicProfile(userId);
-        this.publicProfile = mapUser(res.user);
-        this.publicProfile = {
-          ...this.publicProfile,
-          bio: res.user?.bio || "",
-          isFollowed: Boolean(res.user?.isFollowed),
-          publishCount: res.user?.publishCount || 0,
-          likeCount: res.user?.likeCount || 0,
-        };
-        this.publicPosts = Array.isArray(res.posts) ? res.posts : [];
-        return this.publicProfile;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async toggleFollow(userId) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await followUser(userId);
-        if (this.publicProfile && String(this.publicProfile.id) === String(userId)) {
-          this.publicProfile = { ...this.publicProfile, isFollowed: Boolean(res.isFollowed) };
-        }
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async saveProfile(data) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await updateProfile(data);
-        this.detail = mapUser({ ...this.detail, ...res });
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async fetchAddresses(force = false) {
-      if (this.addresses.length && !force) return this.addresses;
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await getAddresses();
-        this.addresses = Array.isArray(res.list) ? res.list : [];
-        return this.addresses;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async createAddress(data) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await createAddress(data);
-        await this.fetchAddresses(true);
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async setDefaultAddress(addressId) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await setDefaultAddress({ addressId });
-        await this.fetchAddresses(true);
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async deleteAddress(addressId) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await deleteAddress(addressId);
-        await this.fetchAddresses(true);
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async saveNotifySetting(settingKey, status) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await updateNotifySetting({ settingKey, status });
-        this.notifySettings = { ...(this.notifySettings || {}), [settingKey]: status ? 1 : 0, ...res };
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async submitAuth(data) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await submitRealNameAuth(data);
-        await this.fetchProfile(true);
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-  },
+      return res;
+    });
+  }
+
+  async function saveProfile(data) {
+    return runWithLoading(async () => {
+      const res = await updateProfile(data);
+      detail.value = mapUser({ ...detail.value, ...res });
+      return res;
+    });
+  }
+
+  async function fetchAddresses(force = false) {
+    if (addresses.value.length && !force) return addresses.value;
+    return runWithLoading(async () => {
+      const res = await getAddresses();
+      addresses.value = Array.isArray(res.list) ? res.list : [];
+      return addresses.value;
+    });
+  }
+
+  async function createAddress(data) {
+    return runWithLoading(async () => {
+      const res = await createAddressApi(data);
+      await fetchAddresses(true);
+      return res;
+    });
+  }
+
+  async function setDefaultAddress(addressId) {
+    return runWithLoading(async () => {
+      const res = await setDefaultAddressApi({ addressId });
+      await fetchAddresses(true);
+      return res;
+    });
+  }
+
+  async function updateAddress(addressId, data) {
+    return runWithLoading(async () => {
+      const res = await updateAddressApi(addressId, data);
+      await fetchAddresses(true);
+      return res;
+    });
+  }
+
+  async function deleteAddress(addressId) {
+    return runWithLoading(async () => {
+      const res = await deleteAddressApi(addressId);
+      await fetchAddresses(true);
+      return res;
+    });
+  }
+
+  async function saveNotifySetting(settingKey, status) {
+    return runWithLoading(async () => {
+      const res = await updateNotifySetting({ settingKey, status });
+      notifySettings.value = { ...(notifySettings.value || {}), [settingKey]: status ? 1 : 0, ...res };
+      return res;
+    });
+  }
+
+  async function submitAuth(data) {
+    return runWithLoading(async () => {
+      const res = await submitRealNameAuth(data);
+      await fetchProfile(true);
+      return res;
+    });
+  }
+
+  return {
+    detail,
+    recentPosts,
+    notifySettings,
+    addresses,
+    publicProfile,
+    publicPosts,
+    isLoading,
+    error,
+    fetchProfile,
+    fetchNotifySettings,
+    fetchPublicProfile,
+    toggleFollow,
+    saveProfile,
+    fetchAddresses,
+    createAddress,
+    setDefaultAddress,
+    updateAddress,
+    deleteAddress,
+    saveNotifySetting,
+    submitAuth,
+  };
 });

@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="失物招领" show-back>
         <template #right>
-          <text class="lost-page__search">⌕</text>
+          <image class="lost-page__search" src="/static/icons/search.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
@@ -40,7 +40,10 @@
         </view>
       </view>
 
-      <button class="lost-page__publish" @tap="goPublish">＋ 发布失物招领</button>
+      <button class="lost-page__publish" @tap="goPublish">
+        <image src="/static/icons/plus.png" mode="aspectFit" />
+        <text>发布失物招领</text>
+      </button>
     </view>
   </view>
 </template>
@@ -90,8 +93,8 @@ onMounted(loadList);
   }
 
   &__search {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__seg {
@@ -183,12 +186,22 @@ onMounted(loadList);
   }
 
   &__publish {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 96rpx;
     margin-top: $spacing-48;
+    padding: 0;
     border-radius: $radius-xl;
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     font-size: $font-size-base-rpx;
+  }
+
+  &__publish image {
+    width: 34rpx;
+    height: 34rpx;
+    margin-right: $spacing-12;
   }
 }
 </style>

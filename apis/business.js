@@ -1,4 +1,28 @@
 import request from "@/utils/request";
+import { splitUploadFiles } from "@/utils/upload";
+
+function publishWithImages(url, data = {}) {
+  const { imageList, images, files, ...restData } = data;
+  const candidates = Array.isArray(files)
+    ? files
+    : Array.isArray(images)
+      ? images
+      : Array.isArray(imageList)
+        ? imageList
+        : [];
+  const { localFiles, remoteUrls } = splitUploadFiles(candidates);
+  if (localFiles.length) {
+    return request.upload(url, {
+      ...restData,
+      imageList: remoteUrls.length ? JSON.stringify(remoteUrls) : undefined,
+      files: localFiles.slice(0, 3),
+    });
+  }
+  return request.post(url, {
+    ...restData,
+    imageList: Array.isArray(imageList) ? imageList : remoteUrls,
+  });
+}
 
 /**
  * 获取业务广场列表。
@@ -60,6 +84,15 @@ export function getBusinessOrders(params = {}) {
 }
 
 /**
+ * 获取业务订单详情。
+ * @param {number|string} orderId 订单 ID，必填。
+ * @returns {Promise<Object>} 订单详情。
+ */
+export function getBusinessOrderDetail(orderId) {
+  return request.get(`/businesses/orders/${orderId}`);
+}
+
+/**
  * 获取我的发布或接单记录。
  * @param {Object} [params] 查询参数。
  * @param {"publish"|"accept"} [params.tabType] 列表模式。
@@ -109,7 +142,7 @@ export function createSecondHandOrder(id, data) {
  * @returns {Promise<{id:number,type:string,message:string}>} 发布结果。
  */
 export function publishLostFound(data) {
-  return request.post("/businesses/lost-found", data);
+  return publishWithImages("/businesses/lost-found", data);
 }
 
 /**
@@ -126,7 +159,7 @@ export function publishLostFound(data) {
  * @returns {Promise<{id:number,type:string,message:string}>} 发布结果。
  */
 export function publishErrand(data) {
-  return request.post("/businesses/errand", data);
+  return publishWithImages("/businesses/errand", data);
 }
 
 /**
@@ -141,7 +174,7 @@ export function publishErrand(data) {
  * @returns {Promise<{id:number,type:string,message:string}>} 发布结果。
  */
 export function publishSecondHand(data) {
-  return request.post("/businesses/second-hand", data);
+  return publishWithImages("/businesses/second-hand", data);
 }
 
 /**

@@ -1,9 +1,12 @@
 <template>
   <view class="page-container message-page">
     <view class="page-header">
-      <AppHeader title="消息中心" show-back right-text="全部已读" @tap="markAllRead">
+      <AppHeader title="消息中心" show-back>
         <template #right>
-          <text class="message-page__read" @tap="markAllRead">全部已读</text>
+          <view class="message-page__actions">
+            <text class="message-page__read" @tap="markAllRead">全部已读</text>
+            <image class="message-page__settings" src="/static/icons/settings.png" mode="aspectFit" @tap="goSettings" />
+          </view>
         </template>
       </AppHeader>
     </view>
@@ -12,8 +15,11 @@
       <view class="message-page__types flex-between">
         <view v-for="item in types" :key="item.value" class="message-page__type flex-col-center" @tap="switchType(item.value)">
           <view class="message-page__type-icon flex-center">
-            <IconBox :glyph="item.glyph" :tone="item.tone" />
-            <text v-if="item.value === '互动' && messageStore.unreadCount" class="message-page__dot">{{ messageStore.unreadCount }}</text>
+            <image class="message-page__type-image" :src="item.icon" mode="aspectFit" />
+            <view v-if="unreadByType[item.type] > 0" class="message-page__badge">
+              <image src="/static/icons/notice_number.png" mode="aspectFit" />
+              <text>{{ badgeText(unreadByType[item.type]) }}</text>
+            </view>
           </view>
           <text>{{ item.text }}</text>
         </view>
@@ -33,16 +39,17 @@
       <view v-else class="message-page__list">
         <view v-for="item in messageStore.list" :key="item.id" class="message-page__item" @tap="openDetail(item)">
           <view class="message-page__avatar flex-center">
-            <text>{{ item.typeText.slice(0, 1) }}</text>
+            <image v-if="item.cover" class="message-page__avatar-cover" :src="item.cover" mode="aspectFill" />
+            <image v-else class="message-page__avatar-icon" :src="messageIcon(item)" mode="aspectFit" />
           </view>
           <view class="message-page__content">
             <view class="message-page__line flex-between">
-              <text class="message-page__title ellipsis">{{ item.title }}</text>
+              <text class="message-page__title">{{ displayTitle(item.title) }}</text>
               <text class="message-page__time">{{ formatTime(item.createTime) }}</text>
             </view>
-            <text class="message-page__desc ellipsis-2">{{ item.content }}</text>
+            <text class="message-page__desc">{{ displayContent(item.content) }}</text>
           </view>
-          <view v-if="item.isRead === 0" class="message-page__unread"></view>
+          <image v-if="item.isRead === 0" class="message-page__unread" src="/static/icons/notice_mark.png" mode="aspectFit" />
         </view>
       </view>
     </view>
@@ -52,19 +59,30 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useMessageStore } from "@/store/message";
 
 const messageStore = useMessageStore();
 const types = [
-  { text: "系统通知", value: "system", glyph: "↯", tone: "blue" },
-  { text: "服务订单", value: "order", glyph: "▣", tone: "green" },
-  { text: "互动提醒", value: "互动", glyph: "■", tone: "blue" },
+  { text: "系统通知", value: "system", type: 1, icon: "/static/icons/system_notice.png" },
+  { text: "服务订单", value: "order", type: 2, icon: "/static/icons/server_order.png" },
+  { text: "互动提醒", value: "互动", type: 3, icon: "/static/icons/interact_notice.png" },
 ];
+
+const unreadByType = computed(() => {
+  return messageStore.list.reduce(
+    (counts, item) => {
+      if (item.isRead === 0) {
+        counts[item.type] = (counts[item.type] || 0) + 1;
+      }
+      return counts;
+    },
+    { 1: 0, 2: 0, 3: 0 }
+  );
+});
 
 async function loadMessages() {
   try {
@@ -75,6 +93,10 @@ async function loadMessages() {
 function switchType(value) {
   messageStore.msgType = value;
   loadMessages();
+}
+
+function goSettings() {
+  uni.navigateTo({ url: "/pages/user/settings" });
 }
 
 async function markAllRead() {
@@ -93,6 +115,28 @@ function formatTime(value) {
   return value ? String(value).slice(11, 16) : "";
 }
 
+function messageIcon(item) {
+  const match = types.find((type) => type.type === item.type);
+  return match?.icon || "/static/icons/system_notice.png";
+}
+
+function badgeText(value) {
+  return value > 99 ? "99+" : String(value);
+}
+
+function truncate(value, maxLength) {
+  const text = String(value || "").trim();
+  return text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
+}
+
+function displayTitle(value) {
+  return truncate(value, 18);
+}
+
+function displayContent(value) {
+  return truncate(value, 32);
+}
+
 onMounted(loadMessages);
 </script>
 
@@ -108,9 +152,23 @@ onMounted(loadMessages);
     padding: $spacing-16 $spacing-32 $spacing-56;
   }
 
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $spacing-24;
+  }
+
   &__read {
+    flex-shrink: 0;
     color: $primary;
     font-size: $font-size-sm-rpx;
+  }
+
+  &__settings {
+    flex-shrink: 0;
+    width: 42rpx;
+    height: 42rpx;
   }
 
   &__types {
@@ -127,86 +185,152 @@ onMounted(loadMessages);
     font-size: $font-size-sm-rpx;
   }
 
-  &__type-icon {
-    position: relative;
-    margin-bottom: $spacing-20;
+  &__type > text {
+    margin-top: $spacing-18;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
   }
 
-  &__dot {
+  &__type-icon {
+    position: relative;
+    width: 96rpx;
+    height: 96rpx;
+    border-radius: $radius-2xl;
+    background: $surface_container_low;
+  }
+
+  &__type-image {
+    width: 52rpx;
+    height: 52rpx;
+  }
+
+  &__badge {
     position: absolute;
-    right: -6rpx;
-    top: -6rpx;
-    min-width: 32rpx;
-    height: 32rpx;
-    padding: 0 $spacing-8;
-    border-radius: 16rpx;
-    background: $error-color;
+    right: -12rpx;
+    top: -12rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38rpx;
+    height: 38rpx;
+  }
+
+  &__badge image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__badge text {
+    position: relative;
+    z-index: 1;
+    min-width: 38rpx;
+    height: 38rpx;
     color: $on_primary;
     font-size: 20rpx;
+    font-weight: $font-weight-bold;
+    line-height: 38rpx;
     text-align: center;
-    line-height: 32rpx;
   }
 
   &__section {
     display: block;
-    margin-bottom: $spacing-24;
+    margin-bottom: $spacing-28;
     color: $text-primary;
     font-size: $font-size-lg-rpx;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-28;
+    padding-bottom: $spacing-48;
   }
 
   &__item {
     position: relative;
     display: flex;
-    min-height: 144rpx;
-    margin-bottom: $spacing-24;
-    padding: $spacing-24;
+    align-items: center;
+    width: 100%;
+    height: 176rpx;
+    padding: $spacing-28;
+    box-sizing: border-box;
     border-radius: $radius-xl;
     background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    box-shadow: 0 10rpx 32rpx rgba(42, 78, 148, 0.08);
+    overflow: hidden;
   }
 
   &__avatar {
-    width: 88rpx;
-    height: 88rpx;
-    margin-right: $spacing-24;
+    width: 92rpx;
+    height: 92rpx;
+    margin-right: $spacing-28;
     border-radius: $radius-full;
     background: $surface_container;
-    color: $primary;
-    font-size: $font-size-sm-rpx;
+    overflow: hidden;
     flex-shrink: 0;
+  }
+
+  &__avatar-cover {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__avatar-icon {
+    width: 52rpx;
+    height: 52rpx;
   }
 
   &__content {
     flex: 1;
     min-width: 0;
+    height: 112rpx;
+    overflow: hidden;
+  }
+
+  &__line {
+    height: 42rpx;
+    overflow: hidden;
   }
 
   &__title {
-    max-width: 330rpx;
+    flex: 1;
+    min-width: 0;
+    height: 42rpx;
     color: $text-primary;
     font-size: $font-size-base-rpx;
+    font-weight: $font-weight-medium;
+    line-height: 42rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__time {
+    flex-shrink: 0;
+    margin-left: $spacing-20;
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
+    line-height: 42rpx;
   }
 
   &__desc {
-    margin-top: $spacing-8;
+    display: block;
+    height: 64rpx;
+    margin-top: $spacing-6;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
-    line-height: 1.45;
+    line-height: 32rpx;
+    overflow: hidden;
   }
 
   &__unread {
     position: absolute;
-    right: $spacing-24;
+    right: $spacing-28;
     bottom: $spacing-24;
-    width: 14rpx;
-    height: 14rpx;
-    border-radius: $radius-full;
-    background: $error-color;
+    width: 18rpx;
+    height: 18rpx;
   }
 }
 </style>

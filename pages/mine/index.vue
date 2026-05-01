@@ -3,12 +3,8 @@
     <view class="page-header">
       <AppHeader title="个人中心">
         <template #right>
-          <view class="mine-page__icon" @tap="go('/pages/search/index')">
-            <image
-              src="/static/icons/搜索.png"
-              class="mine-page__icon"
-              mode="aspectFit"
-            />
+          <view class="mine-page__header-action" @tap="go('/pages/user/settings')">
+            <image src="/static/icons/settings.png" mode="aspectFit" />
           </view>
         </template>
       </AppHeader>
@@ -32,112 +28,97 @@
             :src="userStore.detail.avatar"
             mode="aspectFill"
           />
-          <view v-else class="mine-page__avatar flex-center">
+          <view v-else class="mine-page__avatar mine-page__avatar--text flex-center">
             <text>{{ userStore.detail.name?.slice(0, 1) || "我" }}</text>
           </view>
+
           <view class="mine-page__info">
-            <view class="mine-page__name-line flex-start">
-              <text class="mine-page__name">{{
-                userStore.detail.name || "***"
-              }}</text>
-              <view class="mine-page__auth">{{ authText }}</view>
+            <view class="mine-page__name-line">
+              <view class="mine-page__identity">
+                <text class="mine-page__name ellipsis">{{ userStore.detail.name || "未命名用户" }}</text>
+                <view
+                  class="mine-page__status"
+                  :class="{ 'mine-page__status--done': isAuthed, 'mine-page__status--clickable': !isAuthed }"
+                  @tap="goAuthIfNeeded"
+                >
+                  <image :src="authStatusIcon" mode="aspectFit" />
+                  <text>{{ authText }}</text>
+                </view>
+                <view class="mine-page__online">
+                  <image :src="onlineIcon" mode="aspectFit" />
+                  <text>{{ onlineText }}</text>
+                </view>
+              </view>
+              <button class="mine-page__edit flex-center" @tap="go('/pages/user/profile')">
+                <image src="/static/icons/edit.png" mode="aspectFit" />
+              </button>
             </view>
-            <view class="mine-page__meta"
-              >{{ userStore.detail.studentId }}
+            <view class="mine-page__identity-card">
+              <view class="mine-page__identity-row">
+                <text>学号</text>
+                <text class="ellipsis">{{ userStore.detail.studentId || "待完善" }}</text>
+              </view>
+              <view class="mine-page__identity-row">
+                <text>学院</text>
+                <text class="ellipsis">{{ userStore.detail.college || "待完善" }}</text>
+              </view>
+              <view class="mine-page__identity-row">
+                <text>专业</text>
+                <text class="ellipsis">{{ userStore.detail.major || "待完善" }}</text>
+              </view>
+            </view>
+          </view>
+        </view>
 
-              {{ onlineText }}</view
+        <view class="mine-page__stats">
+          <view
+            v-for="item in stats"
+            :key="item.text"
+            class="mine-page__stat"
+            @tap="go(item.path)"
+          >
+            <text class="mine-page__stat-value">{{ item.value }}</text>
+            <text class="mine-page__stat-label">{{ item.text }}</text>
+          </view>
+        </view>
+
+        <view class="mine-page__quick-grid">
+          <view
+            v-for="item in quickMenus"
+            :key="item.text"
+            class="mine-page__quick-item"
+            @tap="go(item.path)"
+          >
+            <IconBox class="mine-page__quick-icon" :src="item.icon" />
+            <text>{{ item.text }}</text>
+          </view>
+        </view>
+
+        <view v-for="section in menuSections" :key="section.title" class="mine-page__section">
+          <text class="mine-page__section-title">{{ section.title }}</text>
+          <view class="mine-page__list">
+            <view
+              v-for="item in section.items"
+              :key="item.text"
+              class="mine-page__row"
+              @tap="go(item.path)"
             >
-            <view class="mine-page__meta"
-              >{{ userStore.detail.college }} {{ userStore.detail.major }}</view
-            >
-          </view>
-          <button class="mine-page__edit" @tap="go('/pages/user/profile')">
-            ✎
-          </button>
-        </view>
-
-        <view class="mine-page__stats flex-between">
-          <view class="mine-page__stat">
-            <text>{{ publishCount }}</text>
-            <text>我的发布</text>
-          </view>
-          <view class="mine-page__stat">
-            <text>{{ orderCount }}</text>
-            <text>我的接单</text>
-          </view>
-          <view class="mine-page__stat">
-            <text>{{ favoriteCount }}</text>
-            <text>收藏夹</text>
-          </view>
-        </view>
-
-        <text class="mine-page__section">学业概览</text>
-        <view class="mine-page__list">
-          <view class="mine-page__row" @tap="go('/pages/timetable/index')">
-            <IconBox
-              class="mine-page__row-icon"
-              :src="/static/icons/课表.png"
-            />
-            <text>我的课表</text>
-            <text>›</text>
-          </view>
-          <view class="mine-page__row" @tap="go('/pages/score/index')">
-            <IconBox class="mine-page__row-icon" glyph="☆" tone="green" />
-            <text>我的成绩</text>
-            <text>›</text>
-          </view>
-          <view class="mine-page__row" @tap="go('/pages/exam/index')">
-            <IconBox class="mine-page__row-icon" glyph="✓" />
-            <text>考试计划</text>
-            <text>›</text>
-          </view>
-        </view>
-
-        <text class="mine-page__section">生活服务</text>
-        <view class="mine-page__cards flex-between">
-          <view class="mine-page__service" @tap="go('/pages/user/orders')">
-            <IconBox class="mine-page__service-icon" glyph="▣" tone="green" />
-            <text>我的订单</text>
-            <text>查看购买与交易记录</text>
-          </view>
-          <view class="mine-page__service" @tap="go('/pages/user/favorites')">
-            <IconBox class="mine-page__service-icon" glyph="☆" />
-            <text>我的收藏</text>
-            <text>收藏内容管理</text>
-          </view>
-        </view>
-        <view class="mine-page__address" @tap="go('/pages/user/address')">
-          <IconBox class="mine-page__row-icon" glyph="⌖" />
-          <view>
-            <text>地址管理</text>
-            <text>常用的收货与宿舍地址</text>
-          </view>
-          <text>›</text>
-        </view>
-
-        <text class="mine-page__section">系统与反馈</text>
-        <view class="mine-page__list">
-          <view class="mine-page__row" @tap="go('/pages/user/settings')">
-            <IconBox class="mine-page__row-icon" glyph="⚙" />
-            <text>设置</text>
-            <text>›</text>
-          </view>
-          <view class="mine-page__row" @tap="go('/pages/user/auth')">
-            <IconBox class="mine-page__row-icon" glyph="✓" tone="green" />
-            <text>实名认证</text>
-            <text>›</text>
-          </view>
-          <view class="mine-page__row" @tap="go('/pages/user/about')">
-            <IconBox class="mine-page__row-icon" glyph="i" />
-            <text>关于我们</text>
-            <text>›</text>
+              <view class="mine-page__row-icon-cell">
+                <IconBox class="mine-page__row-icon" :src="item.icon" />
+              </view>
+              <view class="mine-page__row-copy">
+                <text class="mine-page__row-title">{{ item.text }}</text>
+              </view>
+              <view v-if="item.badge" class="mine-page__row-badge" :class="{ 'mine-page__row-badge--done': isAuthed }">
+                <text>{{ item.badge }}</text>
+              </view>
+              <image class="mine-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
+            </view>
           </view>
         </view>
 
         <button class="mine-page__logout" @tap="logout">退出当前账号</button>
-        <text class="mine-page__version"
-          >Academic Atelier v2.4.1 (Stable Build)</text
-        >
+        <text class="mine-page__version">Academic Atelier v2.4.1</text>
       </template>
     </view>
     <TabShell active="/pages/mine/index" />
@@ -158,15 +139,107 @@ const authStore = useAuthStore();
 const userStore = useUserStore();
 const businessStore = useBusinessStore();
 
-const authText = computed(() =>
-  userStore.detail?.authStatus === 2 ? "已实名" : "未实名",
-);
-const onlineText = computed(() =>
-  userStore.detail?.isOnline === 1 ? "在线" : "离线",
+const isAuthed = computed(() => userStore.detail?.authStatus === 2);
+const authText = computed(() => (isAuthed.value ? "已实名" : "未实名"));
+const authStatusIcon = computed(() => (isAuthed.value ? "/static/icons/safe.png" : "/static/icons/identify_safe.png"));
+const onlineText = computed(() => (userStore.detail?.isOnline === 1 ? "在线" : "离线"));
+const onlineIcon = computed(() =>
+  userStore.detail?.isOnline === 1 ? "/static/icons/online.png" : "/static/icons/offline.png",
 );
 const publishCount = computed(() => businessStore.publishes.length);
 const orderCount = computed(() => businessStore.orders.length);
 const favoriteCount = computed(() => businessStore.favorites.length);
+
+const stats = computed(() => [
+  {
+    text: "我的发布",
+    value: publishCount.value,
+    path: "/pages/user/publishes",
+  },
+  {
+    text: "我的订单",
+    value: orderCount.value,
+    path: "/pages/user/orders",
+  },
+  {
+    text: "我的收藏",
+    value: favoriteCount.value,
+    path: "/pages/user/favorites",
+  },
+]);
+
+const quickMenus = [
+  {
+    text: "我的课表",
+    path: "/pages/timetable/index",
+    icon: "/static/icons/home_timetable.png",
+  },
+  {
+    text: "成绩查询",
+    path: "/pages/score/index",
+    icon: "/static/icons/score_green.png",
+  },
+  {
+    text: "考试计划",
+    path: "/pages/exam/index",
+    icon: "/static/icons/exam_plan.png",
+  },
+  {
+    text: "我要发布",
+    path: "/pages/life/publish",
+    icon: "/static/icons/publish.png",
+  },
+];
+
+const menuSections = computed(() => [
+  {
+    title: "生活服务",
+    items: [
+      {
+        text: "我的订单",
+        desc: "查看购买、接单与交易记录",
+        path: "/pages/user/orders",
+        icon: "/static/icons/order.png",
+      },
+      {
+        text: "地址管理",
+        desc: "维护常用收货与宿舍地址",
+        path: "/pages/user/address",
+        icon: "/static/icons/address.png",
+      },
+    ],
+  },
+  {
+    title: "账号服务",
+    items: [
+      {
+        text: "实名认证",
+        desc: isAuthed.value ? "已完成校园身份认证" : "认证后可使用完整校园服务",
+        path: "/pages/user/auth",
+        icon: "/static/icons/edit.png",
+        badge: authText.value,
+      },
+      {
+        text: "系统设置",
+        desc: "账号、安全与通知偏好",
+        path: "/pages/user/settings",
+        icon: "/static/icons/settings.png",
+      },
+      {
+        text: "意见反馈",
+        desc: "提交建议或查看处理进度",
+        path: "/pages/feedback/index",
+        icon: "/static/icons/feedback.png",
+      },
+      {
+        text: "关于我们",
+        desc: "版本信息与服务说明",
+        path: "/pages/user/about",
+        icon: "/static/icons/about_us.png",
+      },
+    ],
+  },
+]);
 
 async function loadPage() {
   try {
@@ -187,6 +260,11 @@ function go(path) {
   uni.navigateTo({ url: path });
 }
 
+function goAuthIfNeeded() {
+  if (isAuthed.value) return;
+  go("/pages/user/auth");
+}
+
 function logout() {
   authStore.logout();
   uni.reLaunch({ url: "/pages/login/index" });
@@ -202,13 +280,18 @@ onMounted(loadPage);
   min-height: 100vh;
   padding-bottom: 160rpx;
   background: $surface;
-  &__icon {
+
+  &__header-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44rpx;
+    height: 44rpx;
+  }
+
+  &__header-action image {
     width: 40rpx;
     height: 40rpx;
-  }
-  &__online_icon {
-    width: 4rpx;
-    height: 4rpx;
   }
 
   &__body {
@@ -218,16 +301,26 @@ onMounted(loadPage);
   &__profile {
     display: flex;
     align-items: center;
+    padding: $spacing-32;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: $shadow-ambient;
   }
 
   &__avatar {
-    width: 144rpx;
-    height: 144rpx;
-    margin-right: $spacing-32;
+    flex: 0 0 132rpx;
+    width: 132rpx;
+    height: 132rpx;
+    margin-right: $spacing-28;
     border-radius: $radius-full;
     background: $surface_container;
+    overflow: hidden;
+  }
+
+  &__avatar--text {
     color: $primary;
     font-size: $font-size-xl-rpx;
+    font-weight: $font-weight-bold;
   }
 
   &__info {
@@ -235,152 +328,267 @@ onMounted(loadPage);
     min-width: 0;
   }
 
+  &__name-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: $spacing-8;
+  }
+
   &__name {
+    max-width: 220rpx;
     color: $text-primary;
     font-size: $font-size-xl-rpx;
-    font-weight: $font-weight-medium;
+    font-weight: $font-weight-bold;
   }
 
-  &__auth {
+  &__status,
+  &__row-badge {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
     margin-left: $spacing-16;
-    padding: $spacing-4 $spacing-16;
+    padding: $spacing-6 $spacing-16;
     border-radius: $radius-xl;
+    background: $bg-warning;
+    color: $warning-color;
+    font-size: $font-size-xs-rpx;
+    line-height: 1;
+  }
+
+  &__status image {
+    width: 24rpx;
+    height: 24rpx;
+    margin-right: $spacing-6;
+  }
+
+  &__status--clickable {
+    box-shadow: inset 0 0 0 1rpx rgba(245, 158, 11, 0.2);
+  }
+
+  &__status--done,
+  &__row-badge--done {
     background: $bg-success;
     color: $tertiary;
-    font-size: $font-size-xs-rpx;
   }
 
-  &__meta {
-    display: block;
-    margin-top: $spacing-10;
+  &__identity-card {
+    margin-top: $spacing-16;
+    padding: $spacing-16 $spacing-18;
+    border-radius: $radius-xl;
+    background: linear-gradient(135deg, #f7f9ff, #eef4ff);
+    box-shadow:
+      inset 0 0 0 1rpx rgba(0, 93, 167, 0.06),
+      0 8rpx 22rpx rgba(56, 80, 130, 0.06);
+  }
+
+  &__identity-row {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+    padding: $spacing-6 0;
+  }
+
+  &__identity-row > text:first-child {
+    flex: 0 0 64rpx;
+    color: rgba(0, 93, 167, 0.72);
+    font-size: $font-size-xs-rpx;
+    line-height: 1.45;
+  }
+
+  &__identity-row > text:last-child {
+    flex: 1;
+    min-width: 0;
     color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    font-size: $font-size-xs-rpx;
+    line-height: 1.45;
+  }
+
+  &__online {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: $spacing-12;
+    padding: $spacing-6 $spacing-14;
+    border-radius: $radius-xl;
+    background: $bg-success;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    line-height: 1;
+  }
+
+  &__online image {
+    width: 16rpx;
+    height: 16rpx;
+    margin-right: $spacing-6;
   }
 
   &__edit {
-    width: 72rpx;
-    height: 72rpx;
+    flex-shrink: 0;
+    width: 64rpx;
+    height: 64rpx;
+    margin-left: $spacing-16;
+    padding: 0;
     border-radius: $radius-full;
     background: $surface_container_low;
-    color: $primary;
-    font-size: $font-size-lg-rpx;
+  }
+
+  &__edit image {
+    width: 32rpx;
+    height: 32rpx;
   }
 
   &__stats {
-    margin-top: $spacing-56;
+    display: flex;
+    gap: $spacing-20;
+    margin-top: $spacing-28;
   }
 
   &__stat {
-    width: 30%;
-    padding: $spacing-32 0;
+    flex: 1;
+    min-width: 0;
+    padding: $spacing-28 $spacing-8;
     border-radius: $radius-xl;
     background: $surface_container_lowest;
     text-align: center;
-    box-shadow: $shadow-ambient;
+    box-shadow: $shadow-sm;
   }
 
-  &__stat text:first-child {
+  &__stat-value,
+  &__stat-label {
     display: block;
+  }
+
+  &__stat-value {
     color: $primary;
     font-size: $font-size-2xl-rpx;
+    font-weight: $font-weight-bold;
   }
 
-  &__stat text:last-child {
-    display: block;
+  &__stat-label {
     margin-top: $spacing-8;
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
   }
 
+  &__quick-grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: $spacing-32;
+    padding: $spacing-20 0;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: $shadow-sm;
+  }
+
+  &__quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 25%;
+    padding: $spacing-16 0;
+    color: $text-primary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__quick-icon {
+    margin-bottom: $spacing-12;
+  }
+
   &__section {
+    margin-top: $spacing-40;
+  }
+
+  &__section-title {
     display: block;
-    margin: $spacing-56 0 $spacing-24;
+    margin-bottom: $spacing-20;
     color: $text-primary;
     font-size: $font-size-lg-rpx;
     font-weight: $font-weight-medium;
   }
 
-  &__list,
-  &__address {
+  &__list {
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    box-shadow: $shadow-sm;
     overflow: hidden;
   }
 
-  &__row,
-  &__address {
+  &__row {
     display: flex;
     align-items: center;
-    min-height: 112rpx;
-    padding: 0 $spacing-32;
+    min-height: 168rpx;
+    padding: 0 $spacing-32 0 $spacing-28;
     box-shadow: inset 0 -1rpx 0 $border-light;
   }
 
+  &__row:last-child {
+    box-shadow: none;
+  }
+
   &__row-icon {
-    width: 56rpx;
-    height: 56rpx;
-    margin-right: $spacing-24;
+    flex-shrink: 0;
+    width: 92rpx;
+    height: 92rpx;
   }
 
-  &__row text:nth-child(2),
-  &__address view {
+  &__row-icon-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 96rpx;
+    width: 96rpx;
+  }
+
+  &__row-copy {
     flex: 1;
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
+    min-width: 0;
+    margin-left: $spacing-32;
+    margin-right: $spacing-32;
   }
 
-  &__row text:last-child,
-  &__address > text {
-    color: $primary_container;
-    font-size: $font-size-2xl-rpx;
-  }
-
-  &__cards {
-    margin-bottom: $spacing-24;
-  }
-
-  &__service {
-    width: 48%;
-    min-height: 184rpx;
-    padding: $spacing-32;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
-  }
-
-  &__service-icon {
-    width: 56rpx;
-    height: 56rpx;
-    margin-bottom: $spacing-24;
-  }
-
-  &__service text:nth-child(2),
-  &__address view text:first-child {
+  &__row-title {
     display: block;
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
   }
 
-  &__service text:last-child,
-  &__address view text:last-child {
-    display: block;
-    margin-top: $spacing-8;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+  &__row-title {
+    color: $text-primary;
+    font-size: $font-size-lg-rpx;
+    line-height: 1.2;
+  }
+
+  &__arrow {
+    flex-shrink: 0;
+    width: 28rpx;
+    height: 28rpx;
+    margin-left: $spacing-16;
   }
 
   &__logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 88rpx;
-    margin-top: $spacing-56;
+    margin-top: $spacing-48;
+    padding: 0;
     border-radius: $radius-xl;
     background: $bg-warning;
     color: $error-color;
     font-size: $font-size-sm-rpx;
+    line-height: 88rpx;
   }
 
   &__version {
     display: block;
-    margin-top: $spacing-40;
+    margin-top: $spacing-32;
     color: $text-placeholder;
     font-size: $font-size-xs-rpx;
     text-align: center;

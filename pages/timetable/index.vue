@@ -2,20 +2,21 @@
   <view class="page-container timetable-page">
     <view class="page-header">
       <AppHeader title="我的课表" show-back>
-        <template #right>
-          <text class="timetable-page__action" @tap="goImport">▣</text>
-        </template>
       </AppHeader>
     </view>
 
     <view class="page-body timetable-page__body">
       <view class="timetable-page__week flex-between">
-        <button class="timetable-page__round" @tap="prevDay">‹</button>
+        <button class="timetable-page__round" @tap="prevDay">
+          <image src="/static/icons/timetable_left.png" mode="aspectFit" />
+        </button>
         <view class="timetable-page__week-center flex-col-center">
-          <text class="timetable-page__week-title">星期 {{ activeDayText }}</text>
-          <text v-if="timetableStore.semester" class="timetable-page__semester">{{ timetableStore.semester }}</text>
+          <text class="timetable-page__week-title">第 {{ activeWeek }} 周</text>
+          <text class="timetable-page__semester">{{ weekRangeText }}</text>
         </view>
-        <button class="timetable-page__round" @tap="nextDay">›</button>
+        <button class="timetable-page__round" @tap="nextDay">
+          <image src="/static/icons/timetable_right.png" mode="aspectFit" />
+        </button>
       </view>
 
       <view class="timetable-page__days flex-between">
@@ -27,7 +28,7 @@
           @tap="timetableStore.activeWeekday = day.value"
         >
           <text class="timetable-page__day-en">{{ day.en }}</text>
-          <text class="timetable-page__day-cn">{{ day.cn }}</text>
+          <text class="timetable-page__day-cn">{{ day.date }}</text>
         </view>
       </view>
 
@@ -49,8 +50,8 @@
           <view class="timetable-page__course">
             <text class="timetable-page__course-title ellipsis">{{ course.courseName }}</text>
             <view class="timetable-page__course-meta flex-start">
-              <text v-if="course.teacherName">任课 {{ course.teacherName }}</text>
-              <text>{{ course.location }}</text>
+              <text v-if="course.teacherName">♙ {{ course.teacherName }}</text>
+              <text v-if="course.location">⌖ {{ course.location }}</text>
             </view>
           </view>
         </view>
@@ -58,7 +59,10 @@
 
       <view class="timetable-page__buttons flex-between">
         <button class="timetable-page__light-btn" @tap="loadTimetable">一键刷新</button>
-        <button class="timetable-page__main-btn" @tap="goImport">导入课表</button>
+        <button class="timetable-page__main-btn" @tap="goImport">
+          <image src="/static/icons/export_icon.png" mode="aspectFit" />
+          <text>导入课表</text>
+        </button>
       </view>
     </view>
 
@@ -75,16 +79,19 @@ import { useTimetableStore } from "@/store/timetable";
 
 const timetableStore = useTimetableStore();
 const days = [
-  { value: 1, en: "MON", cn: "一" },
-  { value: 2, en: "TUE", cn: "二" },
-  { value: 3, en: "WED", cn: "三" },
-  { value: 4, en: "THU", cn: "四" },
-  { value: 5, en: "FRI", cn: "五" },
-  { value: 6, en: "SAT", cn: "六" },
-  { value: 7, en: "SUN", cn: "日" },
+  { value: 1, en: "MON", cn: "一", date: "23" },
+  { value: 2, en: "TUE", cn: "二", date: "24" },
+  { value: 3, en: "WED", cn: "三", date: "25" },
+  { value: 4, en: "THU", cn: "四", date: "26" },
+  { value: 5, en: "FRI", cn: "五", date: "27" },
+  { value: 6, en: "SAT", cn: "六", date: "28" },
+  { value: 7, en: "SUN", cn: "日", date: "29" },
 ];
 
-const activeDayText = computed(() => days.find((item) => item.value === timetableStore.activeWeekday)?.cn || "");
+const activeWeek = computed(() => {
+  return timetableStore.dayCourses[0]?.weekStart || timetableStore.list[0]?.weekStart || 8;
+});
+const weekRangeText = computed(() => timetableStore.semester || "Oct 23 - Oct 29, 2023");
 
 async function loadTimetable() {
   try {
@@ -119,41 +126,50 @@ onMounted(loadTimetable);
   background: $surface;
 
   &__body {
-    padding: 0 $spacing-32;
+    padding: 0 $spacing-32 $spacing-56;
   }
 
   &__action {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    width: 42rpx;
+    height: 42rpx;
   }
 
   &__week {
-    margin-top: $spacing-24;
+    margin-top: $spacing-20;
   }
 
   &__round {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 80rpx;
     height: 80rpx;
+    padding: 0;
     border-radius: $radius-full;
-    background: $surface_container;
-    color: $primary;
-    font-size: $font-size-2xl-rpx;
+    background: $surface_container_low;
+  }
+
+  &__round image {
+    width: 34rpx;
+    height: 34rpx;
   }
 
   &__week-title {
     color: $text-primary;
-    font-size: $font-size-2xl-rpx;
+    font-size: $font-size-3xl-rpx;
     font-weight: $font-weight-medium;
+    line-height: 1.2;
   }
 
   &__semester {
+    margin-top: $spacing-8;
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
   }
 
   &__days {
     height: 136rpx;
-    margin-top: $spacing-32;
+    margin-top: $spacing-40;
     padding: $spacing-12 $spacing-16;
     border-radius: $radius-2xl;
     background: $surface_container_low;
@@ -182,19 +198,20 @@ onMounted(loadTimetable);
   &__day-cn {
     margin-top: $spacing-8;
     color: $text-primary;
-    font-size: $font-size-sm-rpx;
+    font-size: $font-size-base-rpx;
   }
 
   &__timeline {
-    margin-top: $spacing-40;
+    margin-top: $spacing-56;
   }
 
   &__row {
-    margin-bottom: $spacing-32;
+    align-items: center;
+    margin-bottom: $spacing-36;
   }
 
   &__time {
-    width: 116rpx;
+    width: 112rpx;
   }
 
   &__section {
@@ -212,10 +229,24 @@ onMounted(loadTimetable);
   &__course {
     flex: 1;
     min-width: 0;
-    padding: $spacing-32;
+    position: relative;
+    min-height: 128rpx;
+    padding: $spacing-32 $spacing-36;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    overflow: hidden;
+  }
+
+  &__course::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 8rpx;
+    border-radius: $radius-2xl 0 0 $radius-2xl;
+    background: $primary;
+    content: "";
   }
 
   &__course-title {
@@ -236,15 +267,20 @@ onMounted(loadTimetable);
   }
 
   &__buttons {
-    margin-top: $spacing-56;
+    margin-top: $spacing-72;
   }
 
   &__light-btn,
   &__main-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 48%;
     height: 96rpx;
+    padding: 0;
     border-radius: $radius-xl;
     font-size: $font-size-sm-rpx;
+    line-height: 96rpx;
   }
 
   &__light-btn {
@@ -257,6 +293,12 @@ onMounted(loadTimetable);
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     box-shadow: $shadow-md;
+  }
+
+  &__main-btn image {
+    width: 32rpx;
+    height: 32rpx;
+    margin-right: $spacing-12;
   }
 }
 </style>

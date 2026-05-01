@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { ref } from "vue";
 import {
   acceptErrand,
   createSecondHandOrder,
@@ -15,7 +16,7 @@ import {
 
 function mapOrder(item = {}) {
   return {
-    id: item.id,
+    id: item.id || item.orderId,
     orderNo: item.orderNo || "",
     businessType: item.businessType || "",
     businessId: item.businessId,
@@ -28,14 +29,26 @@ function mapOrder(item = {}) {
   };
 }
 
+function normalizeImageList(value) {
+  if (Array.isArray(value)) return value.filter(Boolean);
+  if (typeof value !== "string" || !value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) return parsed.filter(Boolean);
+  } catch (error) {}
+  return value.split(",").map((item) => item.trim()).filter(Boolean);
+}
+
 function mapFavorite(item = {}) {
+  const imageList = normalizeImageList(item.imageList);
+  const moduleType = item.moduleType || item.type || "";
   return {
     id: item.id,
     userId: item.userId,
     publisherName: item.publisherName || item.sellerName || "",
     publisherAvatar: item.publisherAvatar || item.sellerAvatar || "",
-    type: item.type || item.moduleType || "",
-    moduleType: item.moduleType || item.type || "",
+    type: item.type || moduleType,
+    moduleType,
     title: item.title || item.name || "",
     name: item.name || item.title || "",
     description: item.description || "",
@@ -54,152 +67,185 @@ function mapFavorite(item = {}) {
     comments: Array.isArray(item.comments) ? item.comments : [],
     viewCount: item.viewCount || 0,
     createTime: item.createTime || "",
-    image: item.image || "",
-    imageList: Array.isArray(item.imageList) ? item.imageList : [],
+    image: item.image || imageList[0] || "",
+    imageList,
   };
 }
 
-export const useBusinessStore = defineStore("business", {
-  state: () => ({
-    list: [],
-    secondHandList: [],
-    orders: [],
-    favorites: [],
-    publishes: [],
-    detail: null,
-    isLoading: false,
-    error: null,
-    total: 0,
-    page: 1,
-    size: 20,
-  }),
-  actions: {
-    async runWithLoading(task) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        return await task();
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async fetchOrders(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getBusinessOrders({ page, pageSize: params.pageSize || this.size, ...params });
-        const list = (res.list || []).map(mapOrder);
-        this.orders = page === 1 ? list : this.orders.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchList(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getBusinesses({ page, pageSize: params.pageSize || this.size, ...params });
-        const list = (res.list || []).map(mapFavorite);
-        this.list = page === 1 ? list : this.list.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchDetail(moduleType, id) {
-      return this.runWithLoading(async () => {
-        const res = await getBusinessDetail(moduleType, id);
-        this.detail = mapFavorite(res);
-        return this.detail;
-      });
-    },
-    async fetchSecondHandList(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getSecondHandList({ page, pageSize: params.pageSize || this.size });
-        const list = (res.list || []).map((item) =>
-          mapFavorite({
-            ...item,
-            moduleType: "second",
-            type: "second",
-            image: "",
-          })
-        );
-        this.secondHandList = page === 1 ? list : this.secondHandList.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchFavorites(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getBusinessFavorites({ page, pageSize: params.pageSize || this.size, ...params });
-        const list = (res.list || []).map(mapFavorite);
-        this.favorites = page === 1 ? list : this.favorites.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchPublishes(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getMyPublish({ page, pageSize: params.pageSize || this.size, ...params });
-        this.publishes = page === 1 ? res.list || [] : this.publishes.concat(res.list || []);
-        return res;
-      });
-    },
-    async acceptRunTask(id, data = {}) {
-      return this.runWithLoading(async () => {
-        const res = await acceptErrand(id, data);
-        await this.fetchOrders({ orderType: "run", page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-    async createSecondOrder(id, data) {
-      return this.runWithLoading(async () => {
-        const res = await createSecondHandOrder(id, data);
-        await this.fetchOrders({ orderType: "second", page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-    setDetail(id, moduleType = "") {
-      const pools = [this.list, this.secondHandList, this.favorites, this.publishes];
-      this.detail =
-        pools
-          .flat()
-          .map((item) => (item.moduleType ? item : mapFavorite(item)))
-          .find((item) => String(item.id) === String(id) && (!moduleType || item.moduleType === moduleType || item.type === moduleType)) ||
-        null;
-      return this.detail;
-    },
-    async createLostFound(data) {
-      return this.runWithLoading(async () => {
-        const res = await publishLostFound(data);
-        await this.fetchList({ moduleType: "lost", page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-    async createErrand(data) {
-      return this.runWithLoading(async () => {
-        const res = await publishErrand(data);
-        await this.fetchList({ moduleType: "run", page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-    async createSecondHand(data) {
-      return this.runWithLoading(async () => {
-        const res = await publishSecondHand(data);
-        await this.fetchSecondHandList({ page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-  },
+export const useBusinessStore = defineStore("business", () => {
+  const list = ref([]);
+  const secondHandList = ref([]);
+  const orders = ref([]);
+  const favorites = ref([]);
+  const publishes = ref([]);
+  const detail = ref(null);
+  const isLoading = ref(false);
+  const error = ref(null);
+  const total = ref(0);
+  const page = ref(1);
+  const size = ref(20);
+
+  async function runWithLoading(task) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await task();
+    } catch (err) {
+      error.value = err;
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  function syncPagination(res, nextPage, pageSize) {
+    total.value = res.total || 0;
+    page.value = res.page || nextPage;
+    size.value = res.pageSize || pageSize || size.value;
+  }
+
+  async function fetchOrders(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getBusinessOrders({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const nextList = (res.list || []).map(mapOrder);
+      orders.value = nextPage === 1 ? nextList : orders.value.concat(nextList);
+      syncPagination(res, nextPage, params.pageSize);
+      return res;
+    });
+  }
+
+  async function fetchList(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getBusinesses({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const nextList = (res.list || []).map(mapFavorite);
+      list.value = nextPage === 1 ? nextList : list.value.concat(nextList);
+      syncPagination(res, nextPage, params.pageSize);
+      return res;
+    });
+  }
+
+  async function fetchDetail(moduleType, id) {
+    return runWithLoading(async () => {
+      const res = await getBusinessDetail(moduleType, id);
+      detail.value = mapFavorite(res);
+      return detail.value;
+    });
+  }
+
+  async function fetchSecondHandList(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getSecondHandList({ page: nextPage, pageSize: params.pageSize || size.value });
+      const nextList = (res.list || []).map((item) =>
+        mapFavorite({
+          ...item,
+          moduleType: "second",
+          type: "second",
+        }),
+      );
+      secondHandList.value = nextPage === 1 ? nextList : secondHandList.value.concat(nextList);
+      syncPagination(res, nextPage, params.pageSize);
+      return res;
+    });
+  }
+
+  async function fetchFavorites(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getBusinessFavorites({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const nextList = (res.list || []).map(mapFavorite);
+      favorites.value = nextPage === 1 ? nextList : favorites.value.concat(nextList);
+      syncPagination(res, nextPage, params.pageSize);
+      return res;
+    });
+  }
+
+  async function fetchPublishes(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getMyPublish({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      publishes.value = nextPage === 1 ? res.list || [] : publishes.value.concat(res.list || []);
+      return res;
+    });
+  }
+
+  async function acceptRunTask(id, data = {}) {
+    return runWithLoading(async () => {
+      const res = await acceptErrand(id, data);
+      await fetchOrders({ orderType: "run", page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function createSecondOrder(id, data) {
+    return runWithLoading(async () => {
+      const res = await createSecondHandOrder(id, data);
+      await fetchOrders({ orderType: "second", page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  function setDetail(id, moduleType = "") {
+    const pools = [list.value, secondHandList.value, favorites.value, publishes.value];
+    detail.value =
+      pools
+        .flat()
+        .map((item) => (item.moduleType ? item : mapFavorite(item)))
+        .find((item) => String(item.id) === String(id) && (!moduleType || item.moduleType === moduleType || item.type === moduleType)) ||
+      null;
+    return detail.value;
+  }
+
+  async function createLostFound(data) {
+    return runWithLoading(async () => {
+      const res = await publishLostFound(data);
+      await fetchList({ moduleType: "lost", page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function createErrand(data) {
+    return runWithLoading(async () => {
+      const res = await publishErrand(data);
+      await fetchList({ moduleType: "run", page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function createSecondHand(data) {
+    return runWithLoading(async () => {
+      const res = await publishSecondHand(data);
+      await fetchSecondHandList({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  return {
+    list,
+    secondHandList,
+    orders,
+    favorites,
+    publishes,
+    detail,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    runWithLoading,
+    fetchOrders,
+    fetchList,
+    fetchDetail,
+    fetchSecondHandList,
+    fetchFavorites,
+    fetchPublishes,
+    acceptRunTask,
+    createSecondOrder,
+    setDetail,
+    createLostFound,
+    createErrand,
+    createSecondHand,
+  };
 });

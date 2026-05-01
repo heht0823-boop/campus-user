@@ -3,14 +3,14 @@
     <view class="page-header">
       <AppHeader title="跑腿列表" show-back>
         <template #right>
-          <text class="errand-page__search">⌕</text>
+          <image class="errand-page__search" src="/static/icons/search.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
     <view class="page-body errand-page__body">
       <view class="errand-page__seg flex-between">
         <text class="errand-page__active">全部订单</text>
-        <text @tap="go('/pages/user/favorites')">我的发布</text>
+        <text @tap="go('/pages/user/publishes')">我的发布</text>
       </view>
 
       <StateBlock
@@ -40,7 +40,10 @@
         </view>
       </view>
 
-      <button class="errand-page__publish" @tap="go('/pages/life/publish-errand')">＋ 发布跑腿代办</button>
+      <button class="errand-page__publish" @tap="go('/pages/life/publish-errand')">
+        <image src="/static/icons/plus.png" mode="aspectFit" />
+        <text>发布跑腿代办</text>
+      </button>
     </view>
     <TabShell active="/pages/life/index" />
   </view>
@@ -98,8 +101,8 @@ onMounted(loadList);
   }
 
   &__search {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__seg {
@@ -183,8 +186,12 @@ onMounted(loadList);
   }
 
   &__footer button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 160rpx;
     height: 64rpx;
+    padding: 0;
     border-radius: 32rpx;
     background: $primary;
     color: $on_primary;
@@ -192,12 +199,22 @@ onMounted(loadList);
   }
 
   &__publish {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 96rpx;
     margin-top: $spacing-40;
+    padding: 0;
     border-radius: $radius-xl;
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     font-size: $font-size-base-rpx;
+  }
+
+  &__publish image {
+    width: 34rpx;
+    height: 34rpx;
+    margin-right: $spacing-12;
   }
 }
 </style>

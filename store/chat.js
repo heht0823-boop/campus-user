@@ -1,17 +1,22 @@
 import { defineStore } from "pinia";
-import { createChatSession, getChatSessions, sendChatMessage } from "@/apis/chat";
+import { ref } from "vue";
+import { createChatSession, getChatSessionMessages, getChatSessions, readChatSession, sendChatMessage } from "@/apis/chat";
 
 function mapSession(item = {}) {
   return {
     sessionId: item.sessionId || item.id,
     userId1: item.userId1,
     userId2: item.userId2,
-    targetUserId: item.targetUserId,
+    targetUserId: item.targetUserId || item.otherUserId,
+    otherUserId: item.otherUserId || item.targetUserId,
+    otherUserName: item.otherUserName || item.nickname || item.username || "",
+    otherUserAvatar: item.otherUserAvatar || item.avatar || "",
     lastMessage: item.lastMessage || "",
     lastMessageTime: item.lastMessageTime || "",
     createTime: item.createTime || "",
-    avatar: item.avatar || "",
-    nickname: item.nickname || item.username || "",
+    unreadCount: item.unreadCount || 0,
+    avatar: item.avatar || item.otherUserAvatar || "",
+    nickname: item.nickname || item.username || item.otherUserName || "",
   };
 }
 
@@ -27,62 +32,107 @@ function mapMessage(item = {}) {
   };
 }
 
-export const useChatStore = defineStore("chat", {
-  state: () => ({
-    sessions: [],
-    currentSession: null,
-    sentMessages: [],
-    isLoading: false,
-    error: null,
-    total: 0,
-    page: 1,
-    size: 20,
-  }),
-  actions: {
-    async runWithLoading(task) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        return await task();
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async fetchSessions(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getChatSessions({ page, pageSize: params.pageSize || this.size, ...params });
-        const list = (res.list || []).map(mapSession);
-        this.sessions = page === 1 ? list : this.sessions.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
+export const useChatStore = defineStore("chat", () => {
+  const sessions = ref([]);
+  const currentSession = ref(null);
+  const messages = ref([]);
+  const sentMessages = ref([]);
+  const isLoading = ref(false);
+  const error = ref(null);
+  const total = ref(0);
+  const page = ref(1);
+  const size = ref(20);
+
+  async function runWithLoading(task) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await task();
+    } catch (err) {
+      error.value = err;
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function fetchSessions(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getChatSessions({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const list = (res.list || []).map(mapSession);
+      sessions.value = nextPage === 1 ? list : sessions.value.concat(list);
+      total.value = res.total || 0;
+      page.value = res.page || nextPage;
+      size.value = res.pageSize || params.pageSize || size.value;
+      return res;
+    });
+  }
+
+  async function ensureSession(targetUserId) {
+    if (currentSession.value?.sessionId) return currentSession.value.sessionId;
+    return runWithLoading(async () => {
+      const res = await createChatSession({ targetUserId: Number(targetUserId) });
+      currentSession.value = mapSession(res);
+      return currentSession.value.sessionId;
+    });
+  }
+
+  function setSession(sessionId) {
+    currentSession.value = { sessionId: Number(sessionId) };
+    messages.value = [];
+    sentMessages.value = [];
+  }
+
+  async function fetchMessages(sessionId, params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getChatSessionMessages(sessionId, {
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+        ...(params.beforeId ? { beforeId: params.beforeId } : {}),
       });
-    },
-    async ensureSession(targetUserId) {
-      if (this.currentSession?.sessionId) return this.currentSession.sessionId;
-      return this.runWithLoading(async () => {
-        const res = await createChatSession({ targetUserId: Number(targetUserId) });
-        this.currentSession = mapSession(res);
-        return this.currentSession.sessionId;
-      });
-    },
-    setSession(sessionId) {
-      this.currentSession = { sessionId: Number(sessionId) };
-      this.sentMessages = [];
-    },
-    async sendText(targetUserId, content) {
-      return this.runWithLoading(async () => {
-        const sessionId = await this.ensureSession(targetUserId);
-        const res = await sendChatMessage({ sessionId, msgType: 1, content });
-        const message = mapMessage({ ...res, content, sessionId, msgType: 1, isMine: true });
-        this.sentMessages = this.sentMessages.concat(message);
-        return message;
-      });
-    },
-  },
+      if (res.session) currentSession.value = mapSession(res.session);
+      const list = (res.list || []).map(mapMessage);
+      messages.value = nextPage === 1 ? list : list.concat(messages.value);
+      total.value = res.total || 0;
+      page.value = res.page || nextPage;
+      size.value = res.pageSize || params.pageSize || size.value;
+      return res;
+    });
+  }
+
+  async function markRead(sessionId) {
+    return runWithLoading(() => readChatSession(sessionId));
+  }
+
+  async function sendText(targetUserId, content) {
+    return runWithLoading(async () => {
+      const sessionId = await ensureSession(targetUserId);
+      const res = await sendChatMessage({ sessionId, msgType: 1, content });
+      const message = mapMessage({ ...res, content, sessionId, msgType: 1, isMine: true });
+      messages.value = messages.value.concat(message);
+      sentMessages.value = sentMessages.value.concat(message);
+      return message;
+    });
+  }
+
+  return {
+    sessions,
+    currentSession,
+    messages,
+    sentMessages,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    runWithLoading,
+    fetchSessions,
+    ensureSession,
+    setSession,
+    fetchMessages,
+    markRead,
+    sendText,
+  };
 });

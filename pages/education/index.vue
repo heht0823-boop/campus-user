@@ -5,7 +5,7 @@
         <template #right>
           <view class="edu-page__search" @tap="go('/pages/search/index')">
             <image
-              src="/static/icons/搜索.png"
+              src="/static/icons/search.png"
               class="edu-page__icon"
               mode="aspectFit"
             />
@@ -88,35 +88,35 @@ const tools = [
   {
     text: "课表查询",
     path: "/pages/timetable/index",
-    icon: "/static/icons/课表.png",
+    icon: "/static/icons/home_timetable.png",
   },
   {
     text: "成绩查询",
     path: "/pages/score/index",
-    icon: "/static/icons/成绩.png",
+    icon: "/static/icons/course_score.png",
   },
   {
     text: "考试安排",
     path: "/pages/exam/index",
-    icon: "/static/icons/考试安排.png",
+    icon: "/static/icons/exam_address.png",
   },
   {
     text: "教务公告",
     path: "/pages/class/index",
-    icon: "/static/icons/教务公告.png",
+    icon: "/static/icons/academic_announcement.png",
   },
 ];
 const features = [
   {
     text: "成绩一键查",
     path: "/pages/score/quick",
-    icon: "/static/icons/成绩一键查.png",
+    icon: "/static/icons/quick_score_check.png",
     desc: "快速获取本学期最新成绩明细",
   },
   {
     text: "选课助手",
     path: "/pages/course/assistant",
-    icon: "/static/icons/选课助手.png",
+    icon: "/static/icons/course_choice.png",
     desc: "基于课程数据的选课推荐",
   },
 ];
@@ -227,11 +227,23 @@ onMounted(async () => {
     width: 72rpx;
     height: 72rpx;
     margin-bottom: $spacing-12;
+    background: transparent;
+  }
+
+  &__tool-icon :deep(.icon-box__image) {
+    width: 64rpx;
+    height: 64rpx;
   }
 
   &__feature-icon {
     flex-shrink: 0;
     margin-right: $spacing-24;
+    background: transparent;
+  }
+
+  &__feature-icon :deep(.icon-box__image) {
+    width: 72rpx;
+    height: 72rpx;
   }
 
   &__feature {
@@ -243,9 +255,6 @@ onMounted(async () => {
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
     box-shadow: $shadow-ambient;
-  }
-
-  &__feature-icon {
   }
 
   &__feature-content {

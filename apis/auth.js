@@ -7,7 +7,7 @@ import request from "@/utils/request";
  * @returns {Promise<{token:string,user:Object}>} 登录令牌与用户信息。
  */
 export function loginByWechat(data) {
-  return request.post("/auth/wx-login", data);
+  return request.post("/auth/wx-login", data, { authRequired: false });
 }
 
 /**
@@ -18,5 +18,5 @@ export function loginByWechat(data) {
  * @returns {Promise<{token:string,user:Object}>} 登录令牌与用户信息。
  */
 export function loginByPassword(data) {
-  return request.post("/auth/login", data);
+  return request.post("/auth/login", data, { authRequired: false });
 }

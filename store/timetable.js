@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { computed, ref } from "vue";
 import { getMyTimetables, importTimetables } from "@/apis/course";
 
 const WEEKDAY_MAP = {
@@ -34,57 +35,67 @@ function mapTimetable(item = {}) {
   };
 }
 
-export const useTimetableStore = defineStore("timetable", {
-  state: () => ({
-    list: [],
-    detail: null,
-    isLoading: false,
-    error: null,
-    total: 0,
-    page: 1,
-    size: 20,
-    semester: "",
-    activeWeekday: 1,
-  }),
-  getters: {
-    dayCourses(state) {
-      return state.list
-        .filter((item) => item.weekday === state.activeWeekday)
-        .sort((a, b) => a.sectionStart - b.sectionStart);
-    },
-    semesters(state) {
-      return Array.from(new Set(state.list.map((item) => item.semester).filter(Boolean)));
-    },
-  },
-  actions: {
-    async fetchList(params = {}) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await getMyTimetables({ semester: params.semester || this.semester });
-        this.list = (res.list || []).map(mapTimetable);
-        this.total = this.list.length;
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async importList(courseData) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await importTimetables({ courseData });
-        await this.fetchList({ semester: this.semester });
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-  },
+export const useTimetableStore = defineStore("timetable", () => {
+  const list = ref([]);
+  const detail = ref(null);
+  const isLoading = ref(false);
+  const error = ref(null);
+  const total = ref(0);
+  const page = ref(1);
+  const size = ref(20);
+  const semester = ref("");
+  const activeWeekday = ref(1);
+
+  const dayCourses = computed(() =>
+    list.value
+      .filter((item) => item.weekday === activeWeekday.value)
+      .sort((a, b) => a.sectionStart - b.sectionStart),
+  );
+  const semesters = computed(() => Array.from(new Set(list.value.map((item) => item.semester).filter(Boolean))));
+
+  async function runWithLoading(task) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await task();
+    } catch (err) {
+      error.value = err;
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function fetchList(params = {}) {
+    return runWithLoading(async () => {
+      const res = await getMyTimetables({ semester: params.semester || semester.value });
+      list.value = (res.list || []).map(mapTimetable);
+      total.value = list.value.length;
+      return res;
+    });
+  }
+
+  async function importList(courseData) {
+    return runWithLoading(async () => {
+      const res = await importTimetables({ courseData });
+      await fetchList({ semester: semester.value });
+      return res;
+    });
+  }
+
+  return {
+    list,
+    detail,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    semester,
+    activeWeekday,
+    dayCourses,
+    semesters,
+    fetchList,
+    importList,
+  };
 });

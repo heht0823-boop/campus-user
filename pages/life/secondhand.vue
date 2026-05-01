@@ -3,14 +3,14 @@
     <view class="page-header">
       <AppHeader title="二手列表" show-back>
         <template #right>
-          <text class="second-page__search">⌕</text>
+          <image class="second-page__search" src="/static/icons/search.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
     <view class="page-body second-page__body">
       <view class="second-page__seg flex-start">
         <text class="second-page__seg-active">全部商品</text>
-        <text @tap="go('/pages/user/favorites')">我的发布</text>
+        <text @tap="go('/pages/user/publishes')">我的发布</text>
       </view>
 
       <StateBlock
@@ -37,7 +37,10 @@
         </view>
       </view>
 
-      <button class="second-page__publish" @tap="go('/pages/life/publish-second')">＋ 发布二手商品</button>
+      <button class="second-page__publish" @tap="go('/pages/life/publish-second')">
+        <image src="/static/icons/plus.png" mode="aspectFit" />
+        <text>发布二手商品</text>
+      </button>
     </view>
     <TabShell active="/pages/life/index" />
   </view>
@@ -87,8 +90,8 @@ onMounted(loadList);
   }
 
   &__search {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__seg {
@@ -171,6 +174,9 @@ onMounted(loadList);
     position: fixed;
     right: $spacing-32;
     bottom: 180rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 88rpx;
     padding: 0 $spacing-32;
     border-radius: 44rpx;
@@ -178,6 +184,12 @@ onMounted(loadList);
     color: $on_primary;
     font-size: $font-size-sm-rpx;
     box-shadow: $shadow-lg;
+  }
+
+  &__publish image {
+    width: 32rpx;
+    height: 32rpx;
+    margin-right: $spacing-12;
   }
 }
 </style>

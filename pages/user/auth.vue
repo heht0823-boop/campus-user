@@ -5,7 +5,9 @@
     </view>
     <view class="page-body auth-page__body">
       <view class="auth-page__hero flex-col-center">
-        <view class="auth-page__logo flex-center">✓</view>
+        <view class="auth-page__logo flex-center">
+          <image src="/static/icons/identify_safe.png" mode="aspectFit" />
+        </view>
         <text class="auth-page__title">实名认证</text>
         <text class="auth-page__desc">请填写您的真实信息以开启更多校园服务</text>
       </view>
@@ -84,13 +86,19 @@ async function submit() {
   }
 
   &__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 128rpx;
     height: 128rpx;
     border-radius: $radius-2xl;
     background: linear-gradient(135deg, $primary, $primary_container);
-    color: $on_primary;
-    font-size: $font-size-2xl-rpx;
     box-shadow: $shadow-ambient;
+  }
+
+  &__logo image {
+    width: 72rpx;
+    height: 72rpx;
   }
 
   &__title {
@@ -146,11 +154,16 @@ async function submit() {
   }
 
   &__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 104rpx;
+    padding: 0;
     border-radius: 52rpx;
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     font-size: $font-size-base-rpx;
+    line-height: 104rpx;
   }
 }
 </style>

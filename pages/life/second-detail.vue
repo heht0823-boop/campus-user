@@ -1,7 +1,7 @@
 <template>
   <view class="page-container detail-page">
     <AppHeader title="二手商品详情" show-back>
-      <template #right><text class="detail-page__search">⌕</text></template>
+      <template #right><image class="detail-page__search" src="/static/icons/search.png" mode="aspectFit" /></template>
     </AppHeader>
 
     <view class="page-body detail-page__body">
@@ -153,8 +153,8 @@ onMounted(loadDetail);
   background: $surface;
 
   &__search {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__body {

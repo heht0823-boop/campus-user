@@ -1,253 +1,212 @@
 import request from "@/utils/request";
+import { createClass } from "@/apis/classes";
+
+function toClassPayload(data = {}) {
+  return {
+    ...data,
+    className: data.className || data.name,
+  };
+}
 
 /**
- * 获取当前老师管理的班级。
- * @returns {Promise<{list:Array}>} 班级列表。
+ * 获取当前老师关联的班级。
+ * 文档未提供独立教师班级列表端点，这里通过当前用户 profile 中的 classId 读取班级详情。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 班级列表。
  */
-export function getTeacherClasses() {
-  return request.get("/teacher/classes/my");
+export async function getTeacherClasses() {
+  const profile = await request.get("/users/profile");
+  const classId = profile.user?.classId;
+  if (!classId) return { list: [], total: 0, page: 1, pageSize: 20 };
+  const detail = await request.get(`/classes/${classId}`);
+  const item = detail.classInfo || detail;
+  return { list: item?.id ? [item] : [], total: item?.id ? 1 : 0, page: 1, pageSize: 20 };
 }
 
 /**
  * 老师创建班级。
  * @param {Object} data 请求体。
- * @param {string} data.name 班级名称，必填。
- * @param {string} data.major 专业，必填。
- * @param {string} data.semester 学期，必填。
- * @param {string} data.college 学院，必填。
- * @param {string} [data.avatar] 班级头像。
- * @param {number} [data.useLimit] 邀请码使用上限。
- * @param {string} [data.expireTime] 邀请码过期时间。
+ * @param {string} data.className 班级名称，必填；兼容旧调用的 name。
  * @returns {Promise<Object>} 创建结果。
  */
 export function createTeacherClass(data) {
-  return request.post("/teacher/classes/create", data);
+  return createClass(toClassPayload(data));
 }
 
 /**
- * 获取老师班级详情。
+ * 获取班级详情。
  * @param {number|string} classId 班级 ID，必填。
+ * @param {Object} [params] 查询参数。
  * @returns {Promise<Object>} 班级详情。
  */
-export function getTeacherClassDetail(classId) {
-  return request.get(`/teacher/classes/${classId}`);
+export function getTeacherClassDetail(classId, params = {}) {
+  return request.get(`/classes/${classId}`, params);
 }
 
 /**
- * 更新老师班级。
- * @param {number|string} classId 班级 ID，必填。
- * @param {Object} data 请求体，字段均可选。
- * @returns {Promise<Object>} 更新后的班级。
+ * 文档未提供班级更新端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function updateTeacherClass(classId, data) {
-  return request.put(`/teacher/classes/${classId}`, data);
+export function updateTeacherClass() {
+  return Promise.resolve({ success: false, message: "接口文档未提供班级更新端点" });
 }
 
 /**
- * 重置老师班级邀请码。
- * @param {number|string} classId 班级 ID，必填。
- * @returns {Promise<{success:boolean,message:string,inviteCode:string}>} 重置结果。
+ * 文档未提供重置邀请码端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function resetTeacherClassInviteCode(classId) {
-  return request.put(`/teacher/classes/${classId}/reset-invite-code`);
+export function resetTeacherClassInviteCode() {
+  return Promise.resolve({ success: false, message: "接口文档未提供重置邀请码端点" });
 }
 
 /**
  * 获取班级学生。
  * @param {number|string} classId 班级 ID，必填。
  * @param {Object} [params] 查询参数。
- * @param {number} [params.page=1] 页码。
- * @param {number} [params.pageSize=20] 每页数量。
- * @param {string} [params.keyword] 姓名或学号关键词。
  * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 学生分页。
  */
-export function getTeacherClassStudents(classId, params = {}) {
-  return request.get(`/teacher/classes/${classId}/students`, params);
+export async function getTeacherClassStudents(classId, params = {}) {
+  const res = await request.get(`/classes/${classId}`, params);
+  const list = Array.isArray(res.studentList) ? res.studentList : [];
+  return { list, total: res.total || list.length, page: res.page || params.page || 1, pageSize: res.pageSize || params.pageSize || 20 };
 }
 
 /**
  * 获取班级通知。
  * @param {number|string} classId 班级 ID，必填。
  * @param {Object} [params] 查询参数。
- * @param {number} [params.page=1] 页码。
- * @param {number} [params.pageSize=20] 每页数量。
  * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 通知分页。
  */
-export function getTeacherClassNotices(classId, params = {}) {
-  return request.get(`/teacher/notices/class/${classId}`, params);
+export async function getTeacherClassNotices(classId, params = {}) {
+  const res = await request.get(`/classes/${classId}`, params);
+  const list = Array.isArray(res.noticeList) ? res.noticeList : [];
+  return { list, total: res.total || list.length, page: res.page || params.page || 1, pageSize: res.pageSize || params.pageSize || 20 };
 }
 
 /**
  * 发布班级通知。
  * @param {number|string} classId 班级 ID，必填。
  * @param {Object} data 请求体。
- * @param {string} data.title 标题，必填。
- * @param {string} data.content 内容，必填。
- * @param {string} [data.type] 通知类型。
- * @param {string} [data.location] 地点。
  * @returns {Promise<Object>} 发布结果。
  */
 export function createTeacherClassNotice(classId, data) {
-  return request.post(`/teacher/notices/class/${classId}`, data);
+  return request.post("/classes/notice", { ...data, classId: Number(classId) });
 }
 
 /**
- * 获取老师通知详情。
+ * 获取班级通知详情。
  * @param {number|string} noticeId 通知 ID，必填。
  * @returns {Promise<Object>} 通知详情。
  */
 export function getTeacherNoticeDetail(noticeId) {
-  return request.get(`/teacher/notices/${noticeId}`);
+  return request.get(`/classes/notices/${noticeId}`);
 }
 
 /**
- * 更新老师通知。
- * @param {number|string} noticeId 通知 ID，必填。
- * @param {Object} data 请求体，字段均可选。
- * @returns {Promise<Object>} 更新后的通知。
+ * 文档未提供通知更新端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function updateTeacherNotice(noticeId, data) {
-  return request.put(`/teacher/notices/${noticeId}`, data);
+export function updateTeacherNotice() {
+  return Promise.resolve({ success: false, message: "接口文档未提供通知更新端点" });
 }
 
 /**
- * 删除老师通知。
- * @param {number|string} noticeId 通知 ID，必填。
- * @returns {Promise<{success:boolean,message:string}>} 删除结果。
+ * 文档未提供通知删除端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function deleteTeacherNotice(noticeId) {
-  return request.delete(`/teacher/notices/${noticeId}`);
+export function deleteTeacherNotice() {
+  return Promise.resolve({ success: false, message: "接口文档未提供通知删除端点" });
 }
 
 /**
- * 获取班级成绩。
- * @param {number|string} classId 班级 ID，必填。
+ * 获取成绩列表。文档未提供教师按班级成绩端点，使用成绩列表端点。
+ * @param {number|string} classId 班级 ID，保留兼容。
  * @param {Object} [params] 查询参数。
- * @param {number} [params.page=1] 页码。
- * @param {number} [params.pageSize=20] 每页数量。
- * @param {number} [params.courseId] 课程 ID。
- * @param {string} [params.keyword] 学生姓名或学号关键词。
  * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 成绩分页。
  */
 export function getTeacherClassScores(classId, params = {}) {
-  return request.get(`/teacher/scores/class/${classId}`, params);
+  return request.get("/scores", params);
 }
 
 /**
- * 新增班级成绩。
- * @param {number|string} classId 班级 ID，必填。
- * @param {Object} data 请求体。
- * @param {number} data.userId 学生用户 ID，必填。
- * @param {number} data.courseId 课程 ID，必填。
- * @param {string} data.semester 学期，必填。
- * @param {number} [data.score] 总评成绩。
- * @param {number} [data.credit] 学分，不传默认取课程学分。
- * @param {number} [data.usualScore] 平时成绩。
- * @param {number} [data.midScore] 期中成绩。
- * @param {number} [data.finalScore] 期末成绩。
- * @param {number} [data.usualWeight] 平时权重。
- * @param {number} [data.midWeight] 期中权重。
- * @param {number} [data.finalWeight] 期末权重。
- * @param {number} [data.classRank] 班级排名。
- * @param {string} [data.teacherComment] 教师评语。
- * @returns {Promise<Object>} 新增成绩。
+ * 文档未提供教师新增成绩端点。
+ * @param {number|string} classId 班级 ID，保留兼容。
+ * @param {Object} data 请求体，保留兼容。
+ * @returns {Promise<Object>} 空结果。
  */
-export function createTeacherScore(classId, data) {
-  return request.post(`/teacher/scores/class/${classId}`, data);
+export function createTeacherScore() {
+  return Promise.resolve({ success: false, message: "接口文档未提供教师新增成绩端点" });
 }
 
 /**
- * 更新老师成绩。
- * @param {number|string} scoreId 成绩 ID，必填。
- * @param {Object} data 请求体，字段同新增成绩，均可选。
- * @returns {Promise<Object>} 更新后的成绩。
+ * 文档未提供教师更新成绩端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function updateTeacherScore(scoreId, data) {
-  return request.put(`/teacher/scores/${scoreId}`, data);
+export function updateTeacherScore() {
+  return Promise.resolve({ success: false, message: "接口文档未提供教师更新成绩端点" });
 }
 
 /**
- * 删除老师成绩。
- * @param {number|string} scoreId 成绩 ID，必填。
- * @returns {Promise<{success:boolean,message:string}>} 删除结果。
+ * 文档未提供教师删除成绩端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function deleteTeacherScore(scoreId) {
-  return request.delete(`/teacher/scores/${scoreId}`);
+export function deleteTeacherScore() {
+  return Promise.resolve({ success: false, message: "接口文档未提供教师删除成绩端点" });
 }
 
 /**
- * 获取班级单个学生成绩汇总。
- * @param {number|string} classId 班级 ID，必填。
- * @param {number|string} userId 学生用户 ID，必填。
- * @returns {Promise<{student:Object,scores:Array,statistics:Object}>} 学生成绩汇总。
+ * 文档未提供教师学生成绩汇总端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function getTeacherStudentScores(classId, userId) {
-  return request.get(`/teacher/scores/class/${classId}/student/${userId}`);
+export function getTeacherStudentScores() {
+  return Promise.resolve({ student: null, scores: [], statistics: null });
 }
 
 /**
- * 获取老师考试安排。
+ * 获取考试安排。
  * @param {Object} [params] 查询参数。
- * @param {number} [params.page=1] 页码。
- * @param {number} [params.pageSize=20] 每页数量。
- * @param {number} [params.courseId] 课程 ID。
- * @param {"upcoming"|"ended"} [params.status] 考试状态。
  * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 考试分页。
  */
 export function getTeacherExams(params = {}) {
-  return request.get("/teacher/exams/my", params);
+  return request.get("/exams", params);
 }
 
 /**
- * 老师创建考试。
- * @param {Object} data 请求体。
- * @param {number} data.courseId 课程 ID，必填。
- * @param {string} data.examDate 考试日期，必填。
- * @param {string} data.examTime 考试时间段，必填。
- * @param {string} data.location 考试地点，必填。
- * @param {number} [data.classId] 班级 ID。
- * @returns {Promise<Object>} 创建结果。
+ * 文档未提供教师创建考试端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function createTeacherExam(data) {
-  return request.post("/teacher/exams/create", data);
+export function createTeacherExam() {
+  return Promise.resolve({ success: false, message: "接口文档未提供教师创建考试端点" });
 }
 
 /**
- * 获取老师考试详情。
+ * 获取考试详情。
  * @param {number|string} examId 考试 ID，必填。
  * @returns {Promise<Object>} 考试详情。
  */
 export function getTeacherExamDetail(examId) {
-  return request.get(`/teacher/exams/${examId}`);
+  return request.get(`/exams/${examId}`);
 }
 
 /**
- * 更新老师考试。
- * @param {number|string} examId 考试 ID，必填。
- * @param {Object} data 请求体，字段均可选。
- * @returns {Promise<Object>} 更新后的考试。
+ * 文档未提供教师更新考试端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function updateTeacherExam(examId, data) {
-  return request.put(`/teacher/exams/${examId}`, data);
+export function updateTeacherExam() {
+  return Promise.resolve({ success: false, message: "接口文档未提供教师更新考试端点" });
 }
 
 /**
- * 删除老师考试。
- * @param {number|string} examId 考试 ID，必填。
- * @returns {Promise<{success:boolean,message:string}>} 删除结果。
+ * 文档未提供教师删除考试端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function deleteTeacherExam(examId) {
-  return request.delete(`/teacher/exams/${examId}`);
+export function deleteTeacherExam() {
+  return Promise.resolve({ success: false, message: "接口文档未提供教师删除考试端点" });
 }
 
 /**
- * 批量更新考试学生信息。
- * @param {number|string} examId 考试 ID，必填。
- * @param {Object} data 请求体。
- * @param {Array<Object>} [data.scores] 与 records 二选一。
- * @param {Array<Object>} [data.records] 与 scores 二选一。
- * @returns {Promise<{success:boolean,message:string,updatedCount:number}>} 更新结果。
+ * 文档未提供批量更新考试学生信息端点。
+ * @returns {Promise<Object>} 空结果。
  */
-export function updateTeacherExamScores(examId, data) {
-  return request.post(`/teacher/exams/${examId}/scores`, data);
+export function updateTeacherExamScores() {
+  return Promise.resolve({ success: false, message: "接口文档未提供批量更新考试学生信息端点" });
 }

@@ -1,7 +1,7 @@
 <template>
   <view class="page-container lost-detail">
     <AppHeader title="失物招领详情" show-back>
-      <template #right><text class="lost-detail__search">⌕</text></template>
+      <template #right><image class="lost-detail__search" src="/static/icons/search.png" mode="aspectFit" /></template>
     </AppHeader>
 
     <view class="page-body lost-detail__body">
@@ -126,8 +126,8 @@ onMounted(loadDetail);
   background: $surface;
 
   &__search {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__body {

@@ -1,91 +1,119 @@
 <template>
   <view class="page-container search-page">
     <view class="page-header search-page__head" :style="headStyle">
-      <view class="search-page__bar flex-between">
-        <view class="search-page__mode flex-col-center p-8">
-          <image
-            src="/static/icons/openAI.png"
-            class="search-page__AI-icon"
-            mode="aspectFit"
-          />
-          <text>AI搜索</text>
-        </view>
+      <view class="search-page__titlebar">
+        <button class="search-page__back flex-center" @tap="goBack">
+          <image src="/static/icons/arrow_left.png" mode="aspectFit" />
+        </button>
+        <text>搜索</text>
+      </view>
+
+      <view class="search-page__control">
         <view class="search-page__box flex-start">
-          <view class="flex-center">
-            <image
-              src="/static/icons/搜索.png"
-              class="search-page__icon"
-              mode="aspectFit"
-            />
-          </view>
+          <image src="/static/icons/search.png" class="search-page__icon" mode="aspectFit" />
           <input
             v-model="keyword"
             class="search-page__input"
-            placeholder="随便搜点啥吧"
+            placeholder="寻找课程、失物或跑腿"
             confirm-type="search"
             @confirm="submit"
           />
         </view>
-        <text class="search-page__cancel" @tap="goBack">取消</text>
+
+        <view class="search-page__mode flex-col-center" @tap="toggleAiMode">
+          <view class="search-page__mode-switch" :class="{ 'search-page__mode-switch--active': aiMode }">
+            <image :src="aiModeIcon" class="search-page__mode-icon" mode="aspectFit" />
+          </view>
+          <text>AI 模式</text>
+        </view>
       </view>
     </view>
 
     <view class="page-body search-page__body">
-      <view v-if="searchStore.aiReply" class="search-page__ai">
-        <view class="flex-start">
-          <image
-            src="/static/icons/AI装饰.png"
-            class="search-page__AI-icon"
-            mode="aspectFit"
-          />
-          <text class="search-page__ai-title ml-8">AI 智能分析中</text>
+      <view v-if="aiMode" class="search-page__ai">
+        <view class="search-page__ai-head flex-start">
+          <view class="search-page__ai-icon flex-center">
+            <image src="/static/icons/ai_decoration.png" mode="aspectFit" />
+          </view>
+          <view>
+            <text class="search-page__ai-title">{{ aiTitle }}</text>
+            <text class="search-page__ai-subtitle">{{ aiSubtitle }}</text>
+          </view>
         </view>
-        <text class="search-page__ai-text">{{
-          searchStore.aiReply.reply
-        }}</text>
+        <view class="search-page__ai-bubble">
+          <text>{{ aiText }}</text>
+        </view>
+      </view>
+
+      <view class="search-page__section-head flex-between">
+        <text>最近搜索</text>
+        <image
+          v-if="hasDeleteIcon"
+          class="search-page__delete"
+          :src="deleteIcon"
+          mode="aspectFit"
+          @tap="clearHistory"
+        />
+        <text v-else class="search-page__clear" @tap="clearHistory">清空</text>
+      </view>
+      <view v-if="historyList.length" class="search-page__history">
+        <text v-for="item in historyList" :key="item" @tap="searchHistory(item)">{{ item }}</text>
+      </view>
+      <view v-else class="search-page__empty">暂无搜索历史</view>
+
+      <view class="search-page__section-head">
+        <text>热门推荐</text>
+      </view>
+      <view v-if="hotItems.length" class="search-page__hot">
+        <view v-for="item in hotItems" :key="item.text" class="search-page__hot-item flex-col-center" @tap="go(item.path)">
+          <view class="search-page__hot-icon flex-center">
+            <image :src="item.icon" mode="aspectFit" />
+          </view>
+          <text>{{ item.text }}</text>
+        </view>
+      </view>
+      <view v-else class="search-page__empty">暂无热门推荐</view>
+
+      <view class="search-page__feed-head flex-between">
+        <text>全站动态</text>
+        <view class="search-page__tabs flex-end">
+          <text
+            v-for="tab in tabs"
+            :key="tab.value"
+            :class="{ 'search-page__tab--active': activeTab === tab.value }"
+            @tap="activeTab = tab.value"
+          >
+            {{ tab.text }}
+          </text>
+        </view>
       </view>
 
       <StateBlock
-        v-if="
-          searchStore.isLoading ||
-          searchStore.error ||
-          (searchStore.keyword && !searchStore.list.length)
-        "
+        v-if="searchStore.isLoading || searchStore.error"
         :loading="searchStore.isLoading"
         :error="searchStore.error"
-        :empty="
-          Boolean(searchStore.keyword) &&
-          !searchStore.isLoading &&
-          !searchStore.list.length
-        "
-        empty-text="暂无搜索结果"
+        :empty="false"
         @retry="submit"
       />
 
-      <view v-if="searchStore.list.length" class="search-page__results">
-        <view class="search-page__tabs flex-end">
-          <text>全部</text>
-        </view>
-        <view
-          v-for="item in searchStore.list"
-          :key="`${item.type}-${item.id}`"
-          class="search-page__result"
-        >
-          <view class="search-page__thumb flex-center">
-            <text>{{ item.typeText }}</text>
+      <view v-else-if="filteredFeed.length" class="search-page__results">
+        <view v-for="item in filteredFeed" :key="`${item.type}-${item.id}`" class="search-page__result" @tap="openResult(item)">
+          <image v-if="item.image" class="search-page__thumb" :src="item.image" mode="aspectFill" />
+          <view v-else class="search-page__thumb search-page__thumb--empty flex-center">
+            <image :src="resultIcon(item)" mode="aspectFit" />
           </view>
           <view class="search-page__content">
             <view class="search-page__meta flex-start">
-              <text class="search-page__tag">{{ item.type }}</text>
-              <text>{{ item.createTime }}</text>
+              <text class="search-page__tag">{{ item.typeText }}</text>
+              <text>{{ formatTime(item.createTime) }}</text>
             </view>
-            <text class="search-page__title ellipsis-2">{{ item.title }}</text>
-            <text class="search-page__desc ellipsis-2">{{
-              item.description
-            }}</text>
+            <text class="search-page__title">{{ displayTitle(item.title) }}</text>
+            <text class="search-page__desc">{{ displayDesc(item.description) }}</text>
           </view>
         </view>
+        <text class="search-page__more">查看更多搜索结果⌄</text>
       </view>
+      <view v-else class="search-page__empty search-page__empty--feed">暂无全站动态</view>
     </view>
   </view>
 </template>
@@ -95,41 +123,153 @@ import { computed, onMounted, ref } from "vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useSearchStore } from "@/store/search";
 
+const HISTORY_KEY = "campus_search_history";
 const searchStore = useSearchStore();
 const keyword = ref("");
+const historyList = ref([]);
+const activeTab = ref("all");
+const aiMode = ref(false);
 const statusBarHeight = ref(24);
-const capsuleReserve = ref(0);
+const hasDeleteIcon = false;
+const deleteIcon = "/static/icons/" + "delete.png";
+
+const tabs = [
+  { text: "全部", value: "all" },
+  { text: "失物", value: "lost" },
+  { text: "跑腿", value: "run" },
+];
+
+const hotItems = [
+  { text: "校园跑腿", path: "/pages/life/errand", icon: "/static/icons/errand.png" },
+  { text: "失物招领", path: "/pages/life/lost", icon: "/static/icons/lost_found.png" },
+  { text: "官方公告", path: "/pages/education/index", icon: "/static/icons/announcement.png" },
+  { text: "课表查询", path: "/pages/timetable/index", icon: "/static/icons/home_timetable.png" },
+];
+
 const headStyle = computed(() => {
-  const right = capsuleReserve.value ? capsuleReserve.value + 16 : 0;
-  return `padding-top:${statusBarHeight.value}px;${right ? `padding-right:${right}px;` : ""}`;
+  return `padding-top:${statusBarHeight.value}px;`;
+});
+
+const aiModeIcon = computed(() => (aiMode.value ? "/static/icons/open_ai.png" : "/static/icons/close_ai.png"));
+const aiTitle = computed(() => (searchStore.aiStreaming ? "AI 智能分析中" : "AI 智能分析"));
+const aiSubtitle = computed(() => {
+  if (searchStore.aiStreaming) return "正在根据输入内容生成分析...";
+  if (searchStore.aiReply?.reply) return "已完成本次校园信息分析";
+  return "输入关键词并回车后为你分析校园信息";
+});
+const aiText = computed(() => {
+  if (searchStore.aiReply?.reply) return searchStore.aiReply.reply;
+  return "开启 AI 模式后，输入你想搜索的课程、失物、跑腿或公告，我会帮你整理相关线索。";
+});
+
+const feedSource = computed(() => searchStore.list);
+const filteredFeed = computed(() => {
+  if (activeTab.value === "all") return feedSource.value;
+  return feedSource.value.filter((item) => item.type === activeTab.value);
 });
 
 onMounted(() => {
+  loadHistory();
   try {
     const systemInfo = uni.getSystemInfoSync();
     statusBarHeight.value = systemInfo.statusBarHeight || statusBarHeight.value;
-    if (uni.getMenuButtonBoundingClientRect) {
-      const menu = uni.getMenuButtonBoundingClientRect();
-      capsuleReserve.value =
-        (menu.width || 0) +
-        Math.max((systemInfo.windowWidth || 0) - (menu.right || 0), 0);
-    }
   } catch (error) {}
 });
 
 async function submit() {
   const value = keyword.value.trim();
   if (!value) return;
+  addHistory(value);
   try {
-    await Promise.all([
-      searchStore.fetchList({ keyword: value, page: 1, pageSize: 20 }),
-      searchStore.fetchAiReply(value),
-    ]);
+    await searchStore.fetchList({ keyword: value, page: 1, pageSize: 20 });
+    if (aiMode.value) {
+      await searchStore.streamAiReply(value);
+    }
   } catch (error) {}
+}
+
+function toggleAiMode() {
+  aiMode.value = !aiMode.value;
+  if (!aiMode.value) {
+    searchStore.aiReply = null;
+  }
+}
+
+function loadHistory() {
+  try {
+    const value = uni.getStorageSync(HISTORY_KEY);
+    historyList.value = Array.isArray(value) ? value : [];
+  } catch (error) {
+    historyList.value = [];
+  }
+}
+
+function addHistory(value) {
+  historyList.value = [value, ...historyList.value.filter((item) => item !== value)].slice(0, 8);
+  uni.setStorageSync(HISTORY_KEY, historyList.value);
+}
+
+function clearHistory() {
+  historyList.value = [];
+  uni.removeStorageSync(HISTORY_KEY);
+}
+
+function searchHistory(value) {
+  keyword.value = value;
+  submit();
+}
+
+function go(path) {
+  const tabPages = ["/pages/home/index", "/pages/education/index", "/pages/life/index", "/pages/mine/index"];
+  if (tabPages.includes(path)) {
+    uni.switchTab({ url: path });
+    return;
+  }
+  uni.navigateTo({ url: path });
+}
+
+function openResult(item) {
+  if (item.type === "lost") {
+    uni.navigateTo({ url: `/pages/life/lost-detail?id=${item.id}` });
+  } else if (item.type === "run") {
+    uni.navigateTo({ url: `/pages/life/run-detail?id=${item.id}` });
+  } else if (item.type === "second") {
+    uni.navigateTo({ url: `/pages/life/second-detail?id=${item.id}` });
+  }
 }
 
 function goBack() {
   uni.navigateBack({ delta: 1 });
+}
+
+function resultIcon(item) {
+  const map = {
+    lost: "/static/icons/lost_found.png",
+    run: "/static/icons/errand.png",
+    second: "/static/icons/order.png",
+    post: "/static/icons/announcement.png",
+    course: "/static/icons/home_timetable.png",
+  };
+  return map[item.type] || "/static/icons/search.png";
+}
+
+function formatTime(value) {
+  if (!value) return "";
+  if (String(value).includes("前")) return value;
+  return String(value).slice(0, 16).replace("T", " ");
+}
+
+function truncate(value, maxLength) {
+  const text = String(value || "").trim();
+  return text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
+}
+
+function displayTitle(value) {
+  return truncate(value, 30);
+}
+
+function displayDesc(value) {
+  return truncate(value, 34);
 }
 </script>
 
@@ -146,37 +286,86 @@ function goBack() {
     padding-bottom: $spacing-16;
   }
 
-  &__bar {
+  &__titlebar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 88rpx;
   }
 
-  &__mode {
-    width: 88rpx;
+  &__titlebar > text {
+    color: $text-primary;
+    font-size: $font-size-lg-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__back {
+    position: absolute;
+    left: 0;
+    top: 0;
+    flex-shrink: 0;
+    width: 64rpx;
     height: 88rpx;
-    border-radius: $radius-xl;
-    background: $surface_container;
+    border-radius: $radius-full;
+    background: transparent;
+  }
+
+  &__back image {
+    width: 34rpx;
+    height: 34rpx;
+  }
+
+  &__control {
+    display: flex;
+    align-items: center;
+    margin-top: $spacing-16;
+  }
+
+  &__mode {
+    flex-shrink: 0;
+    width: 136rpx;
+    height: 88rpx;
     color: $primary;
     font-size: $font-size-xs-rpx;
   }
-  &__AI-icon {
-    width: 70rpx;
-    height: 70rpx;
+
+  &__mode-switch {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 116rpx;
+    height: 56rpx;
+    padding: 0 $spacing-12;
+    border-radius: 32rpx;
+    background: $surface_container_high;
+    box-sizing: border-box;
   }
+
+  &__mode-switch--active {
+    justify-content: flex-end;
+    background: rgba(0, 93, 167, 0.14);
+  }
+
+  &__mode-icon {
+    width: 48rpx;
+    height: 48rpx;
+  }
+
   &__box {
     flex: 1;
     height: 88rpx;
-    margin: 0 $spacing-16;
+    margin-right: $spacing-20;
     padding: 0 $spacing-24;
     border-radius: 44rpx;
     background: $surface_container_high;
   }
 
   &__icon {
-    margin-right: $spacing-12;
-    color: $text-secondary;
-    font-size: $font-size-lg-rpx;
+    flex-shrink: 0;
     width: 40rpx;
     height: 40rpx;
+    margin-right: $spacing-12;
   }
 
   &__input {
@@ -185,72 +374,197 @@ function goBack() {
     font-size: $font-size-sm-rpx;
   }
 
-  &__cancel {
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
-  }
-
   &__body {
-    padding: 0 $spacing-32 $spacing-56;
+    padding: $spacing-16 $spacing-32 $spacing-64;
   }
 
   &__ai {
     padding: $spacing-32;
+    border: 2rpx solid $primary;
     border-radius: $radius-2xl;
     background: rgba(245, 249, 253, 0.86);
-    box-shadow: $shadow-ambient;
+  }
+
+  &__ai-icon {
+    width: 64rpx;
+    height: 64rpx;
+    margin-right: $spacing-20;
+    border-radius: $radius-lg;
+    background: $surface_container_high;
+  }
+
+  &__ai-icon image {
+    width: 40rpx;
+    height: 40rpx;
+  }
+
+  &__ai-title,
+  &__ai-subtitle {
+    display: block;
   }
 
   &__ai-title {
-    display: block;
     color: $text-primary;
     font-size: $font-size-base-rpx;
-    margin-bottom: $spacing-16;
   }
 
-  &__ai-text {
+  &__ai-subtitle {
+    margin-top: $spacing-6;
     color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 1.7;
+    font-size: $font-size-xs-rpx;
   }
 
-  &__tabs {
-    margin: $spacing-32 0 $spacing-24;
+  &__ai-bubble {
+    margin-top: $spacing-28;
+    padding: $spacing-28;
+    border-left: 6rpx solid $primary;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
+  }
+
+  &__ai-bubble text {
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+    line-height: 1.8;
+  }
+
+  &__section-head,
+  &__feed-head {
+    margin-top: $spacing-40;
+    margin-bottom: $spacing-24;
+    color: $text-primary;
+    font-size: $font-size-lg-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__delete {
+    width: 32rpx;
+    height: 32rpx;
+  }
+
+  &__clear {
     color: $primary;
     font-size: $font-size-sm-rpx;
+  }
+
+  &__history {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-20 $spacing-20;
+  }
+
+  &__history text {
+    max-width: 288rpx;
+    height: 64rpx;
+    padding: 0 $spacing-28;
+    border-radius: 32rpx;
+    background: $surface_container_lowest;
+    color: $text-secondary;
+    font-size: $font-size-sm-rpx;
+    line-height: 64rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__empty {
+    padding: $spacing-24 0;
+    color: $text-placeholder;
+    font-size: $font-size-sm-rpx;
+    text-align: center;
+  }
+
+  &__empty--feed {
+    padding: $spacing-56 0;
+  }
+
+  &__hot {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $spacing-32;
+  }
+
+  &__hot-item {
+    height: 220rpx;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: 0 10rpx 32rpx rgba(42, 78, 148, 0.08);
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__hot-icon {
+    width: 72rpx;
+    height: 72rpx;
+    margin-bottom: $spacing-20;
+    border-radius: $radius-lg;
+    background: $surface_container_low;
+  }
+
+  &__hot-icon image {
+    width: 44rpx;
+    height: 44rpx;
+  }
+
+  &__tabs text {
+    margin-left: $spacing-28;
+    color: $text-secondary;
+    font-size: $font-size-sm-rpx;
+    font-weight: $font-weight-normal;
+  }
+
+  &__tab--active {
+    color: $primary !important;
+  }
+
+  &__results {
+    padding-top: $spacing-8;
+    border-top: $border-width solid $border-light;
   }
 
   &__result {
     display: flex;
-    margin-bottom: $spacing-24;
-    padding: $spacing-24;
+    align-items: center;
+    height: 232rpx;
+    margin-top: $spacing-32;
+    padding: $spacing-32;
+    box-sizing: border-box;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    box-shadow: 0 10rpx 32rpx rgba(42, 78, 148, 0.08);
+    overflow: hidden;
   }
 
   &__thumb {
-    width: 160rpx;
-    height: 160rpx;
-    margin-right: $spacing-24;
+    flex-shrink: 0;
+    width: 152rpx;
+    height: 152rpx;
+    margin-right: $spacing-28;
     border-radius: $radius-lg;
     background: $surface_container;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
-    flex-shrink: 0;
+  }
+
+  &__thumb--empty image {
+    width: 60rpx;
+    height: 60rpx;
   }
 
   &__content {
     flex: 1;
     min-width: 0;
+    height: 152rpx;
+    overflow: hidden;
   }
 
   &__meta {
+    height: 36rpx;
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
+    overflow: hidden;
   }
 
   &__tag {
+    flex-shrink: 0;
     margin-right: $spacing-16;
     padding: $spacing-4 $spacing-12;
     border-radius: $radius-md;
@@ -260,16 +574,31 @@ function goBack() {
 
   &__title {
     display: block;
-    margin-top: $spacing-12;
+    height: 52rpx;
+    margin-top: $spacing-10;
     color: $text-primary;
     font-size: $font-size-base-rpx;
+    line-height: 52rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__desc {
     display: block;
-    margin-top: $spacing-8;
+    height: 64rpx;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
+    line-height: 32rpx;
+    overflow: hidden;
+  }
+
+  &__more {
+    display: block;
+    margin-top: $spacing-48;
+    color: $text-secondary;
+    font-size: $font-size-sm-rpx;
+    text-align: center;
   }
 }
 </style>

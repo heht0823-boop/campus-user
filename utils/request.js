@@ -28,7 +28,7 @@ function request(options) {
 
     // 1. 自动携带 Token
     const token = uni.getStorageSync("token");
-    if (token) {
+    if (token && config.authRequired !== false) {
       config.header.Authorization = `Bearer ${token}`;
     }
 
@@ -41,7 +41,7 @@ function request(options) {
     }
 
     // 3. 防重复提交（可选）
-    const requestKey = `${config.method}:${config.url}`;
+    const requestKey = `${config.method}:${config.url}:${JSON.stringify(config.data || {})}`;
     if (pendingRequests.has(requestKey)) {
       uni.hideLoading();
       return reject("重复请求已拦截");
@@ -57,9 +57,30 @@ function request(options) {
         uni.hideLoading();
 
         const res = response.data;
+        if (response.statusCode && (response.statusCode < 200 || response.statusCode >= 300)) {
+          const msg =
+            res?.msg ||
+            (response.statusCode === 401 && config.authRequired === false
+              ? "账号或密码错误"
+              : `请求错误 ${response.statusCode}`);
+          if (response.statusCode === 401 && config.authRequired !== false) {
+            uni.showModal({
+              title: "登录已过期",
+              content: "请重新登录",
+              showCancel: false,
+              success: () => {
+                uni.clearStorageSync();
+                uni.reLaunch({ url: "/pages/login/index" });
+              },
+            });
+            return reject(response);
+          }
+          uni.showToast({ title: msg, icon: "none", duration: 2500 });
+          return reject(res || response);
+        }
 
         // 后端统一成功：code === 200
-        if (res.code === 200) {
+        if (res?.code === 200) {
           resolve(res.data);
         } else {
           // 业务异常
@@ -83,7 +104,7 @@ function request(options) {
           const { statusCode } = error;
 
           // 401：Token 过期/未登录 → 跳登录
-          if (statusCode === 401) {
+          if (statusCode === 401 && config.authRequired !== false) {
             uni.showModal({
               title: "登录已过期",
               content: "请重新登录",
@@ -109,6 +130,53 @@ function request(options) {
       },
     });
   });
+}
+
+function compactFormData(formData = {}) {
+  return Object.keys(formData).reduce((result, key) => {
+    const value = formData[key];
+    if (value !== undefined && value !== null) {
+      result[key] = value;
+    }
+    return result;
+  }, {});
+}
+
+function decodeChunk(chunk) {
+  if (typeof chunk === "string") return chunk;
+  if (typeof TextDecoder !== "undefined") {
+    return new TextDecoder("utf-8").decode(chunk);
+  }
+  return String.fromCharCode.apply(null, new Uint8Array(chunk));
+}
+
+function pickStreamText(raw) {
+  const value = String(raw || "").trim();
+  if (!value || value === "[DONE]") return "";
+  try {
+    const json = JSON.parse(value);
+    return json.content || json.delta || json.reply || json.text || json.data || "";
+  } catch (error) {
+    return value;
+  }
+}
+
+function consumeSseChunk(text, onMessage, buffer = "") {
+  const nextBuffer = buffer + text;
+  const blocks = nextBuffer.split(/\r?\n\r?\n/);
+  const rest = blocks.pop() || "";
+  blocks.forEach((block) => {
+    block
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith("data:"))
+      .forEach((line) => {
+        const value = line.replace(/^data:\s?/, "");
+        if (value === "[DONE]") return;
+        const content = pickStreamText(value);
+        if (content) onMessage(content);
+      });
+  });
+  return rest;
 }
 
 // ==================== 导出常用请求方法 ====================
@@ -153,6 +221,73 @@ export default {
     });
   },
 
+  stream(url, data = {}, options = {}) {
+    return new Promise((resolve, reject) => {
+      const token = uni.getStorageSync("token");
+      let fullText = "";
+      let buffer = "";
+      let receivedChunk = false;
+      const onMessage =
+        typeof options.onMessage === "function"
+          ? (content) => {
+              fullText += content;
+              options.onMessage(content, fullText);
+            }
+          : (content) => {
+              fullText += content;
+            };
+
+      const requestTask = uni.request({
+        url: baseURL + url,
+        method: "POST",
+        data,
+        timeout: options.timeout || 30000,
+        enableChunked: true,
+        header: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...options.header,
+        },
+        success: (response) => {
+          const res = response.data;
+          if (response.statusCode && (response.statusCode < 200 || response.statusCode >= 300)) {
+            const msg = res?.msg || `请求错误 ${response.statusCode}`;
+            uni.showToast({ title: msg, icon: "none", duration: 2500 });
+            reject(res || response);
+            return;
+          }
+          if (receivedChunk && buffer) {
+            const content = pickStreamText(buffer.replace(/^data:\s?/, ""));
+            if (content) onMessage(content);
+          } else if (!receivedChunk && typeof res === "string") {
+            buffer = consumeSseChunk(res, onMessage, buffer);
+            if (buffer) {
+              const content = pickStreamText(buffer.replace(/^data:\s?/, ""));
+              if (content) onMessage(content);
+            }
+          } else if (!receivedChunk && res?.code === 200) {
+            const content = res.data?.reply || res.data?.content || "";
+            if (content) onMessage(content);
+          }
+          options.onDone?.(fullText);
+          resolve({ reply: fullText });
+        },
+        fail: (error) => {
+          uni.showToast({ title: "AI 请求异常", icon: "none", duration: 2500 });
+          reject(error);
+        },
+      });
+
+      if (requestTask?.onChunkReceived) {
+        requestTask.onChunkReceived((response) => {
+          receivedChunk = true;
+          buffer = consumeSseChunk(decodeChunk(response.data), onMessage, buffer);
+        });
+      }
+    });
+  },
+
   // 文件上传（单张/多张通用）
   upload(url, formData, options = {}) {
     return new Promise((resolve, reject) => {
@@ -166,10 +301,13 @@ export default {
 
       // 处理单张图片上传
       if (formData.file) {
+        const { file, files, ...extraFormData } = formData;
         uni.uploadFile({
           url: baseURL + url,
-          filePath: formData.file,
-          name: "file",
+          method: options.method || "POST",
+          filePath: file,
+          name: options.fieldName || options.name || "file",
+          formData: compactFormData(extraFormData),
           header: {
             Authorization: uni.getStorageSync("token")
               ? `Bearer ${uni.getStorageSync("token")}`
@@ -212,46 +350,47 @@ export default {
       }
       // 处理多张图片上传
       else if (formData.files && formData.files.length > 0) {
-        // 多张图片上传，使用 Promise.all 处理
-        const uploadPromises = formData.files.map((filePath, index) => {
-          return new Promise((uploadResolve, uploadReject) => {
-            uni.uploadFile({
-              url: baseURL + url,
-              filePath: filePath,
-              name: "files",
-              header: {
-                Authorization: uni.getStorageSync("token")
-                  ? `Bearer ${uni.getStorageSync("token")}`
-                  : "",
-                ...options.header,
-              },
-              success: (res) => {
-                try {
-                  const response = JSON.parse(res.data);
-                  if (response.code === 200) {
-                    uploadResolve(response.data);
-                  } else {
-                    uploadReject(response);
-                  }
-                } catch (error) {
-                  uploadReject(error);
-                }
-              },
-              fail: (error) => {
-                uploadReject(error);
-              },
-            });
-          });
-        });
-
-        Promise.all(uploadPromises)
-          .then((results) => {
+        const { files, file, ...extraFormData } = formData;
+        uni.uploadFile({
+          url: baseURL + url,
+          method: options.method || "POST",
+          files: files.map((filePath) => ({ name: options.filesFieldName || options.fieldName || "files", uri: filePath })),
+          formData: compactFormData(extraFormData),
+          header: {
+            Authorization: uni.getStorageSync("token")
+              ? `Bearer ${uni.getStorageSync("token")}`
+              : "",
+            ...options.header,
+          },
+          success: (res) => {
             uni.hideLoading();
-            // 汇总所有上传结果
-            const urls = results.map((result) => result.url);
-            resolve({ urls });
-          })
-          .catch((error) => {
+            try {
+              const response = JSON.parse(res.data);
+              if (response.code === 200) {
+                const data = response.data || {};
+                const list = Array.isArray(data.list) ? data.list : [];
+                resolve({
+                  ...data,
+                  urls: list.map((item) => item.url).filter(Boolean),
+                });
+              } else {
+                uni.showToast({
+                  title: response.msg || "上传失败",
+                  icon: "none",
+                  duration: 2000,
+                });
+                reject(response);
+              }
+            } catch (error) {
+              uni.showToast({
+                title: "上传失败",
+                icon: "none",
+                duration: 2000,
+              });
+              reject(error);
+            }
+          },
+          fail: (error) => {
             uni.hideLoading();
             uni.showToast({
               title: "上传失败",
@@ -259,7 +398,8 @@ export default {
               duration: 2000,
             });
             reject(error);
-          });
+          },
+        });
       } else {
         uni.hideLoading();
         uni.showToast({

@@ -6,7 +6,7 @@
           <view v-if="educationStore.classInfo" class="class-page__avatar flex-center">
             <text>{{ educationStore.classInfo.name.slice(0, 1) }}</text>
           </view>
-          <text v-else class="class-page__bell">♧</text>
+          <image v-else class="class-page__bell" src="/static/icons/class_notice.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
@@ -21,17 +21,26 @@
 
       <template v-else-if="!educationStore.classInfo">
         <view class="class-page__empty-image">
-          <view class="class-page__empty-art flex-center">
-            <text>CLASS</text>
-          </view>
+          <image class="class-page__empty-art" src="/static/images/class.png" mode="aspectFill" />
         </view>
         <text class="class-page__empty-title">暂未加入班级</text>
         <text class="class-page__empty-desc">开启你的学术之旅，请先与你的班级组织建立联系。</text>
         <view class="class-page__join flex-start">
-          <text class="class-page__key">⌁</text>
+          <image class="class-page__key" src="/static/icons/class_key.png" mode="aspectFit" />
           <input v-model="inviteCode" class="class-page__input" placeholder="请输入班级邀请码" />
         </view>
-        <button class="class-page__join-btn" @tap="joinClass">立即加入班级 ›</button>
+        <button class="class-page__join-btn" @tap="joinClass">
+          <text>立即加入班级</text>
+          <image src="/static/icons/class_right.png" mode="aspectFit" />
+        </button>
+        <view class="class-page__links flex-center">
+          <view class="class-page__invite-link flex-center">
+            <image src="/static/icons/class_invite.png" mode="aspectFit" />
+            <text>如何获取邀请码?</text>
+          </view>
+          <text class="class-page__dot">·</text>
+          <text class="class-page__create-link">创建我的班级</text>
+        </view>
       </template>
 
       <template v-else>
@@ -144,7 +153,7 @@ onMounted(loadClass);
   background: $surface;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: $spacing-24 $spacing-32 $spacing-48;
   }
 
   &__avatar {
@@ -157,8 +166,8 @@ onMounted(loadClass);
   }
 
   &__bell {
-    color: $text-secondary;
-    font-size: $font-size-xl-rpx;
+    width: 42rpx;
+    height: 42rpx;
   }
 
   &__empty-image {
@@ -166,18 +175,17 @@ onMounted(loadClass);
     height: 590rpx;
     margin: 0 auto $spacing-72;
     padding: $spacing-56;
-    border-radius: $radius-2xl;
+    box-sizing: border-box;
+    border-radius: 56rpx;
     background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    box-shadow: 0 20rpx 60rpx rgba(42, 78, 148, 0.08);
+    overflow: hidden;
   }
 
   &__empty-art {
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, $surface_container, $surface_container_lowest);
-    color: $primary;
-    font-size: $font-size-sm-rpx;
-    letter-spacing: 4rpx;
+    display: block;
   }
 
   &__empty-title,
@@ -204,13 +212,13 @@ onMounted(loadClass);
     height: 112rpx;
     padding: 0 $spacing-32;
     border-radius: 56rpx;
-    background: $surface_container_high;
+    background: #dfe8ff;
   }
 
   &__key {
+    width: 34rpx;
+    height: 34rpx;
     margin-right: $spacing-20;
-    color: $text-secondary;
-    font-size: $font-size-xl-rpx;
   }
 
   &__input {
@@ -221,13 +229,48 @@ onMounted(loadClass);
   }
 
   &__join-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 112rpx;
     margin-top: $spacing-32;
+    padding: 0;
     border-radius: 56rpx;
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     font-size: $font-size-lg-rpx;
     box-shadow: $shadow-md;
+  }
+
+  &__join-btn image {
+    width: 28rpx;
+    height: 28rpx;
+    margin-left: $spacing-12;
+  }
+
+  &__links {
+    margin-top: $spacing-40;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__invite-link {
+    color: $primary;
+  }
+
+  &__invite-link image {
+    width: 24rpx;
+    height: 24rpx;
+    margin-right: $spacing-8;
+  }
+
+  &__dot {
+    margin: 0 $spacing-28;
+    color: $text-secondary;
+  }
+
+  &__create-link {
+    color: $text-secondary;
   }
 
   &__hero {

@@ -1,4 +1,5 @@
 import request from "@/utils/request";
+import { isLocalUploadPath } from "@/utils/upload";
 
 /**
  * 获取当前用户资料。
@@ -36,6 +37,10 @@ export function followUser(userId) {
  * @returns {Promise<Object>} 更新后的用户资料片段。
  */
 export function updateProfile(data) {
+  if (isLocalUploadPath(data?.avatar)) {
+    const { avatar, ...restData } = data;
+    return request.upload("/users/profile", { ...restData, file: avatar }, { method: "PUT", fieldName: "avatar" });
+  }
   return request.put("/users/profile", data);
 }
 

@@ -1,27 +1,510 @@
 <template>
   <view class="page-container stats-page">
-    <view class="page-header"><AppHeader title="消费统计" show-back><template #right><text class="stats-page__share">⇧</text></template></AppHeader></view>
+    <view class="page-header">
+      <AppHeader title="消费统计" show-back>
+        <template #right>
+          <image class="stats-page__export" src="/static/icons/compose_export.png" mode="aspectFit" />
+        </template>
+      </AppHeader>
+    </view>
+
     <view class="page-body stats-page__body">
-      <StateBlock v-if="cardStore.isLoading || cardStore.error || !cardStore.statsDetail" :loading="cardStore.isLoading" :error="cardStore.error" :empty="!cardStore.isLoading && !cardStore.statsDetail" empty-text="暂无消费统计" @retry="loadStats" />
+      <view class="stats-page__month">
+        <text>{{ activeMonth }}</text>
+        <image src="/static/icons/pay_record_bottom.png" mode="aspectFit" />
+      </view>
+
+      <StateBlock
+        v-if="cardStore.isLoading || cardStore.error"
+        :loading="cardStore.isLoading"
+        :error="cardStore.error"
+        :empty="false"
+        @retry="loadStats"
+      />
+
       <template v-else>
-        <view class="stats-page__hero"><text>本月总支出（元）</text><text>{{ money(cardStore.statsDetail.thisMonthTotal) }}</text><text>比上月增加 {{ cardStore.statsDetail.percentChange || 0 }}%</text></view>
-        <view class="stats-page__card"><view class="flex-between"><text>支出趋势</text><text>最近30天</text></view><view class="stats-page__bars flex-end"><view v-for="item in trend" :key="item.date" :style="{height: `${barHeight(item.amount)}rpx`}"></view></view></view>
-        <view class="stats-page__card"><text class="stats-page__section">分类占比</text><view class="stats-page__legend"><text>餐饮 {{ breakdown.eatingPercent || 0 }}%</text><text>购物 {{ breakdown.shoppingPercent || 0 }}%</text><text>娱乐 {{ breakdown.entertainmentPercent || 0 }}%</text><text>其他 {{ breakdown.otherPercent || 0 }}%</text></view></view>
-        <view class="stats-page__section-row flex-between"><text>收支明细</text><text @tap="goRecords">全部账单 ›</text></view>
-        <view v-for="item in cardStore.records" :key="item.id" class="stats-page__record"><IconBox class="stats-page__icon" :glyph="item.type===1?'+':'□'"/><view><text>{{item.location || item.typeText}}</text><text>{{formatTime(item.createTime)}}</text></view><text>{{item.type===1?'+':'-'}}{{money(item.amount)}}</text></view>
+        <view class="stats-page__hero">
+          <text>本月总支出（元）</text>
+          <text>{{ money(totalExpense) }}</text>
+          <view class="stats-page__growth">
+            <text>⌁ 比上月增加 {{ percentChange }}%</text>
+          </view>
+        </view>
+
+        <view class="stats-page__card">
+          <view class="stats-page__card-head flex-between">
+            <text>支出趋势</text>
+            <text>最近30天</text>
+          </view>
+          <view v-if="trend.length" class="stats-page__trend">
+            <view
+              v-for="(item, index) in trend"
+              :key="`${item.date}-${index}`"
+              class="stats-page__bar"
+              :class="{ 'stats-page__bar--active': index === activeTrendIndex }"
+              :style="{ height: `${barHeight(item.amount)}rpx` }"
+            >
+              <text v-if="index === activeTrendIndex">¥{{ shortMoney(item.amount) }}</text>
+            </view>
+          </view>
+          <view v-else class="stats-page__empty-card">
+            <text>暂无趋势数据</text>
+            <text>本月产生消费后会显示近 30 天支出变化。</text>
+          </view>
+        </view>
+
+        <view class="stats-page__card">
+          <text class="stats-page__section-title">分类占比</text>
+          <view v-if="hasBreakdown" class="stats-page__category">
+            <view class="stats-page__donut flex-center" :style="{ background: donutBackground }">
+              <view class="stats-page__donut-core flex-col-center">
+                <text>MAIN</text>
+                <text>{{ mainCategory.name }}</text>
+              </view>
+            </view>
+            <view class="stats-page__legend">
+              <view v-for="item in categories" :key="item.key" class="stats-page__legend-row flex-between">
+                <view class="flex-start">
+                  <text class="stats-page__dot" :style="{ background: item.color }"></text>
+                  <text>{{ item.name }}</text>
+                </view>
+                <text>{{ item.percent }}%</text>
+              </view>
+            </view>
+          </view>
+          <view v-else class="stats-page__empty-card">
+            <text>暂无分类占比</text>
+            <text>消费数据同步后会按餐饮、购物、娱乐和其他分类展示。</text>
+          </view>
+        </view>
+
+        <view class="stats-page__section-row flex-between">
+          <text>收支明细</text>
+          <text @tap="goRecords">全部账单 ›</text>
+        </view>
+
+        <view v-if="cardStore.records.length" class="stats-page__records">
+          <view v-for="item in cardStore.records" :key="item.id" class="stats-page__record">
+            <view class="stats-page__record-icon flex-center" :class="{ 'stats-page__record-icon--income': item.type === 1 }">
+              <image :src="recordIcon(item)" mode="aspectFit" />
+            </view>
+            <view class="stats-page__record-copy">
+              <text class="stats-page__record-title ellipsis">{{ item.location || item.typeText }}</text>
+              <text class="stats-page__record-time">{{ formatTime(item.createTime) }} · 校园卡支付</text>
+            </view>
+            <view class="stats-page__record-money">
+              <text :class="{ 'stats-page__income': item.type === 1 }">{{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}</text>
+              <text>{{ typeName(item) }}</text>
+            </view>
+          </view>
+        </view>
+
+        <view v-else class="stats-page__empty-list">
+          <image src="/static/icons/card_check.png" mode="aspectFit" />
+          <text>暂无收支明细</text>
+          <text>完成充值或消费后，账单会自动同步到这里。</text>
+        </view>
       </template>
     </view>
     <TabShell active="/pages/education/index" />
   </view>
 </template>
+
 <script setup>
-import { computed, onMounted } from "vue";import AppHeader from "@/components/AppHeader.vue";import IconBox from "@/components/IconBox.vue";import StateBlock from "@/components/StateBlock.vue";import TabShell from "@/components/TabShell.vue";import { useCardStore } from "@/store/card";
-const cardStore=useCardStore();const trend=computed(()=>cardStore.statsDetail?.trend||[]);const breakdown=computed(()=>cardStore.statsDetail?.breakdown||{});
-async function loadStats(){try{await cardStore.fetchStats({page:1,pageSize:10});}catch(e){}}
-function money(v){return Number(v||0).toFixed(2)} function barHeight(v){return Math.max(40, Math.min(180, Number(v||0)*3));} function formatTime(v){return v?String(v).slice(5,16).replace("T"," "):""} function goRecords(){uni.navigateTo({url:"/pages/card/records"})}
+import { computed, onMounted } from "vue";
+import AppHeader from "@/components/AppHeader.vue";
+import StateBlock from "@/components/StateBlock.vue";
+import TabShell from "@/components/TabShell.vue";
+import { useCardStore } from "@/store/card";
+
+const cardStore = useCardStore();
+const trend = computed(() => (Array.isArray(cardStore.statsDetail?.trend) ? cardStore.statsDetail.trend : []));
+const breakdown = computed(() => cardStore.statsDetail?.breakdown || {});
+const totalExpense = computed(() => Number(cardStore.statsDetail?.thisMonthTotal || 0));
+const percentChange = computed(() => Number(cardStore.statsDetail?.percentChange || 0).toFixed(1));
+const activeTrendIndex = computed(() => {
+  if (!trend.value.length) return -1;
+  let index = 0;
+  trend.value.forEach((item, current) => {
+    if (Number(item.amount || 0) > Number(trend.value[index]?.amount || 0)) index = current;
+  });
+  return index;
+});
+const activeMonth = computed(() => {
+  const source = trend.value[0]?.date || cardStore.records[0]?.createTime;
+  if (!source) return "本月";
+  const [year, month] = String(source).slice(0, 7).split("-");
+  return `${year}年${Number(month)}月`;
+});
+
+const categories = computed(() => [
+  { key: "eating", name: "餐饮", percent: percent("eatingPercent"), color: "#006bb8" },
+  { key: "shopping", name: "购物", percent: percent("shoppingPercent"), color: "#246900" },
+  { key: "entertainment", name: "娱乐", percent: percent("entertainmentPercent"), color: "#2d66c3" },
+  { key: "other", name: "其他", percent: percent("otherPercent"), color: "#6f7b99" },
+]);
+const hasBreakdown = computed(() => categories.value.some((item) => item.percent > 0));
+const mainCategory = computed(() => categories.value.reduce((max, item) => (item.percent > max.percent ? item : max), categories.value[0]));
+const donutBackground = computed(() => {
+  let start = 0;
+  const segments = categories.value
+    .map((item) => {
+      const end = start + item.percent;
+      const value = `${item.color} ${start}% ${end}%`;
+      start = end;
+      return value;
+    })
+    .join(", ");
+  return `conic-gradient(${segments || "#e6e9ff 0% 100%"})`;
+});
+
+async function loadStats() {
+  try {
+    await cardStore.fetchStats({ page: 1, pageSize: 10 });
+  } catch (error) {}
+}
+
+function percent(key) {
+  return Math.max(0, Number(breakdown.value?.[key] || 0));
+}
+
+function money(value) {
+  return Number(value || 0).toFixed(2);
+}
+
+function shortMoney(value) {
+  return Number(value || 0).toFixed(0);
+}
+
+function barHeight(value) {
+  const max = Math.max(...trend.value.map((item) => Number(item.amount || 0)), 1);
+  return Math.max(48, Math.round((Number(value || 0) / max) * 170));
+}
+
+function formatTime(value) {
+  return value ? String(value).slice(5, 16).replace("T", " ") : "";
+}
+
+function goRecords() {
+  uni.navigateTo({ url: "/pages/card/records" });
+}
+
+function recordIcon(item) {
+  if (item.type === 1) return "/static/icons/card_recharge.png";
+  const text = String(item.location || "");
+  if (text.includes("超市")) return "/static/icons/card_shop.png";
+  return "/static/icons/card_eat.png";
+}
+
+function typeName(item) {
+  if (item.type === 1) return "充值";
+  const text = String(item.location || "");
+  if (text.includes("超市")) return "购物";
+  return "餐饮";
+}
+
 onMounted(loadStats);
 </script>
+
 <style lang="scss" scoped>
 @import "@/styles/variables.scss";
-.stats-page{min-height:100vh;padding-bottom:160rpx;background:$surface;&__body{padding:$spacing-16 $spacing-32 $spacing-48;}&__share{color:$primary;font-size:$font-size-xl-rpx;}&__hero{padding:$spacing-48;border-radius:$radius-2xl;background:linear-gradient(135deg,$primary,$primary_container);color:$on_primary;}&__hero text{display:block;}&__hero text:first-child,&__hero text:last-child{opacity:.75;font-size:$font-size-sm-rpx;}&__hero text:nth-child(2){margin:$spacing-16 0;font-size:$font-size-5xl-rpx;}&__card{margin-top:$spacing-40;padding:$spacing-40;border-radius:$radius-2xl;background:$surface_container_lowest;box-shadow:$shadow-ambient;}&__card text:first-child,&__section{color:$text-primary;font-size:$font-size-lg-rpx;}&__card text:last-child{color:$text-secondary;font-size:$font-size-sm-rpx;}&__bars{height:220rpx;margin-top:$spacing-32;align-items:flex-end;}&__bars view{width:52rpx;margin-right:$spacing-16;border-radius:$radius-sm $radius-sm 0 0;background:$surface_container_high;}&__bars view:nth-child(4){background:$primary;}&__legend{margin-top:$spacing-28;display:flex;flex-direction:column;}&__legend text{margin-bottom:$spacing-12;color:$text-secondary;font-size:$font-size-sm-rpx;}&__section-row{margin:$spacing-48 0 $spacing-24;}&__section-row text:first-child{color:$text-primary;font-size:$font-size-lg-rpx;}.stats-page__section-row text:last-child{color:$primary;font-size:$font-size-sm-rpx;}&__record{display:flex;align-items:center;margin-bottom:$spacing-20;padding:$spacing-24;border-radius:$radius-xl;background:$surface_container_lowest;}&__icon{width:72rpx;height:72rpx;margin-right:$spacing-24;}&__record view{flex:1;}.stats-page__record view text:first-child{display:block;color:$text-primary;font-size:$font-size-sm-rpx;}.stats-page__record view text:last-child{color:$text-secondary;font-size:$font-size-xs-rpx;}&__record>text{color:$text-primary;font-size:$font-size-base-rpx;}}
+
+.stats-page {
+  min-height: 100vh;
+  padding-bottom: 160rpx;
+  background: $surface;
+
+  &__body {
+    padding: $spacing-16 $spacing-32 $spacing-48;
+  }
+
+  &__export {
+    width: 38rpx;
+    height: 38rpx;
+  }
+
+  &__month {
+    display: inline-flex;
+    align-items: center;
+    height: 64rpx;
+    padding: 0 $spacing-24;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__month image {
+    width: 22rpx;
+    height: 22rpx;
+    margin-left: $spacing-12;
+  }
+
+  &__hero {
+    margin-top: $spacing-32;
+    padding: $spacing-56 $spacing-64;
+    border-radius: $radius-2xl;
+    background: linear-gradient(135deg, #096db2, #67adff);
+    color: $on_primary;
+    box-shadow: 0 18rpx 44rpx rgba(0, 93, 167, 0.22);
+  }
+
+  &__hero > text {
+    display: block;
+  }
+
+  &__hero > text:first-child {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__hero > text:nth-child(2) {
+    margin: $spacing-16 0 $spacing-24;
+    font-size: 72rpx;
+    line-height: 1.05;
+  }
+
+  &__growth {
+    display: inline-flex;
+    padding: $spacing-8 $spacing-24;
+    border-radius: $radius-xl;
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__card {
+    margin-top: $spacing-40;
+    padding: $spacing-40;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: 0 18rpx 44rpx rgba(42, 78, 148, 0.08);
+  }
+
+  &__card-head text:first-child,
+  &__section-title {
+    color: $text-primary;
+    font-size: $font-size-lg-rpx;
+  }
+
+  &__card-head text:last-child {
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__trend {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 240rpx;
+    margin-top: $spacing-32;
+    padding: 0 $spacing-16;
+  }
+
+  &__bar {
+    position: relative;
+    width: 56rpx;
+    border-radius: $radius-sm $radius-sm 0 0;
+    background: #dce5ff;
+  }
+
+  &__bar:nth-child(2n) {
+    background: #c7defa;
+  }
+
+  &__bar--active {
+    background: $primary !important;
+  }
+
+  &__bar text {
+    position: absolute;
+    left: 50%;
+    top: -44rpx;
+    transform: translateX(-50%);
+    padding: $spacing-4 $spacing-12;
+    border-radius: $radius-md;
+    background: $primary;
+    color: $on_primary;
+    font-size: 20rpx;
+  }
+
+  &__category {
+    display: flex;
+    align-items: center;
+    margin-top: $spacing-40;
+  }
+
+  &__donut {
+    flex-shrink: 0;
+    width: 224rpx;
+    height: 224rpx;
+    margin-right: $spacing-48;
+    border-radius: $radius-full;
+  }
+
+  &__donut-core {
+    width: 138rpx;
+    height: 138rpx;
+    border-radius: $radius-full;
+    background: $surface_container_lowest;
+  }
+
+  &__donut-core text:first-child {
+    color: $text-secondary;
+    font-size: 20rpx;
+  }
+
+  &__donut-core text:last-child {
+    margin-top: $spacing-4;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__legend {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__legend-row {
+    margin-bottom: $spacing-18;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__dot {
+    width: 14rpx;
+    height: 14rpx;
+    margin-right: $spacing-16;
+    border-radius: $radius-full;
+  }
+
+  &__empty-card,
+  &__empty-list {
+    padding: $spacing-48 $spacing-32;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
+    text-align: center;
+  }
+
+  &__empty-card {
+    margin-top: $spacing-32;
+  }
+
+  &__empty-card text,
+  &__empty-list text {
+    display: block;
+  }
+
+  &__empty-card text:first-child,
+  &__empty-list text:first-of-type {
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+  }
+
+  &__empty-card text:last-child,
+  &__empty-list text:last-child {
+    margin-top: $spacing-12;
+    color: $text-secondary;
+    font-size: $font-size-sm-rpx;
+    line-height: 1.6;
+  }
+
+  &__section-row {
+    margin: $spacing-48 0 $spacing-24;
+  }
+
+  &__section-row text:first-child {
+    color: $text-primary;
+    font-size: $font-size-lg-rpx;
+  }
+
+  &__section-row text:last-child {
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__record {
+    display: flex;
+    align-items: center;
+    min-height: 132rpx;
+    margin-bottom: $spacing-24;
+    padding: $spacing-24 $spacing-32;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+  }
+
+  &__record-icon {
+    flex-shrink: 0;
+    width: 72rpx;
+    height: 72rpx;
+    margin-right: $spacing-24;
+    border-radius: $radius-lg;
+    background: #e6f1f5;
+  }
+
+  &__record-icon--income {
+    background: #d4f8c9;
+  }
+
+  &__record-icon image {
+    width: 42rpx;
+    height: 42rpx;
+  }
+
+  &__record-copy {
+    flex: 1;
+    min-width: 0;
+    margin-right: $spacing-20;
+  }
+
+  &__record-title,
+  &__record-time {
+    display: block;
+  }
+
+  &__record-title {
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+  }
+
+  &__record-time {
+    margin-top: $spacing-6;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__record-money {
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  &__record-money text:first-child {
+    display: block;
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+  }
+
+  &__record-money text:last-child {
+    display: block;
+    margin-top: $spacing-8;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__income {
+    color: $tertiary !important;
+  }
+
+  &__empty-list {
+    margin-top: $spacing-24;
+  }
+
+  &__empty-list image {
+    width: 80rpx;
+    height: 80rpx;
+    margin-bottom: $spacing-20;
+  }
+}
 </style>

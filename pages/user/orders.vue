@@ -70,6 +70,7 @@ function switchType(value) {
 }
 
 function statusText(status) {
+  if (status === 0) return "待处理";
   if (status === 1) return "进行中";
   if (status === 2) return "已完成";
   return "已结束";

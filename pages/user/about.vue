@@ -3,13 +3,13 @@
     <view class="page-header">
       <AppHeader title="关于我们" show-back>
         <template #right>
-          <text class="about-page__share">⌯</text>
+          <image class="about-page__share" src="/static/icons/about_share.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
     <view class="page-body about-page__body">
       <view class="about-page__logo flex-center">
-        <text>□</text>
+        <image src="/static/icons/about_deraction.png" mode="aspectFit" />
       </view>
       <text class="about-page__title">校园一站式服务</text>
       <text class="about-page__version">Version 2.4.0 (Build 2024)</text>
@@ -26,23 +26,23 @@
 
       <view class="about-page__developer flex-between">
         <view class="flex-start">
-          <IconBox class="about-page__developer-icon" glyph="人" />
+          <image class="about-page__developer-icon" src="/static/icons/about_us.png" mode="aspectFill" />
           <view>
             <text>一个小菜鸡</text>
             <text>个人独立开发</text>
           </view>
         </view>
-        <text>›</text>
+        <image class="about-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
       </view>
 
       <view class="about-page__features flex-between">
         <view>
-          <IconBox class="about-page__feature-icon" glyph="✓" tone="green" />
+          <image class="about-page__feature-icon" src="/static/icons/about_safe.png" mode="aspectFit" />
           <text>安全认证</text>
           <text>多重加密防护</text>
         </view>
         <view>
-          <IconBox class="about-page__feature-icon" glyph="○" />
+          <image class="about-page__feature-icon" src="/static/icons/about_global.png" mode="aspectFit" />
           <text>全球同步</text>
           <text>支持 12 种语言</text>
         </view>
@@ -51,16 +51,25 @@
       <text class="about-page__contact-title">联系我们</text>
       <view class="about-page__contact">
         <view class="flex-between">
-          <text>官方邮箱</text>
-          <text>hi@atelier.edu</text>
+          <view class="about-page__contact-name flex-start">
+            <image src="/static/icons/about_email.png" mode="aspectFit" />
+            <text>官方邮箱</text>
+          </view>
+          <text>htht0823@qq.com</text>
         </view>
         <view class="flex-between">
-          <text>官方网站</text>
-          <text>www.atelier.edu</text>
+          <view class="about-page__contact-name flex-start">
+            <image src="/static/icons/about_website.png" mode="aspectFit" />
+            <text>官方网站</text>
+          </view>
+          <text>https://hetao123.xin</text>
         </view>
-        <view class="flex-between">
-          <text>用户协议与隐私</text>
-          <text>□</text>
+        <view class="flex-between" @tap="openProtocol">
+          <view class="about-page__contact-name flex-start">
+            <image src="/static/icons/about_protocol.png" mode="aspectFit" />
+            <text>用户协议与隐私</text>
+          </view>
+          <image class="about-page__scan" src="/static/icons/protocol_scan.png" mode="aspectFit" />
         </view>
       </view>
 
@@ -72,8 +81,11 @@
 
 <script setup>
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
 import TabShell from "@/components/TabShell.vue";
+
+function openProtocol() {
+  uni.navigateTo({ url: "/pages/user/protocol" });
+}
 </script>
 
 <style lang="scss" scoped>
@@ -90,8 +102,8 @@ import TabShell from "@/components/TabShell.vue";
   }
 
   &__share {
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
+    width: 40rpx;
+    height: 40rpx;
   }
 
   &__logo {
@@ -103,9 +115,9 @@ import TabShell from "@/components/TabShell.vue";
     box-shadow: $shadow-md;
   }
 
-  &__logo text {
-    color: $on_primary;
-    font-size: $font-size-3xl-rpx;
+  &__logo image {
+    width: 76rpx;
+    height: 76rpx;
   }
 
   &__title {
@@ -167,6 +179,8 @@ import TabShell from "@/components/TabShell.vue";
     width: 80rpx;
     height: 80rpx;
     margin-right: $spacing-24;
+    border-radius: $radius-full;
+    background: $surface_container;
   }
 
   &__developer view view text:first-child {
@@ -180,6 +194,11 @@ import TabShell from "@/components/TabShell.vue";
     font-size: $font-size-xs-rpx;
   }
 
+  &__arrow {
+    width: 32rpx;
+    height: 32rpx;
+  }
+
   &__features {
     margin-top: $spacing-32;
   }
@@ -190,6 +209,12 @@ import TabShell from "@/components/TabShell.vue";
     border-radius: $radius-xl;
     background: $surface_container_lowest;
     text-align: left;
+  }
+
+  &__feature-icon {
+    width: 48rpx;
+    height: 48rpx;
+    margin-bottom: $spacing-20;
   }
 
   &__feature-icon {
@@ -221,7 +246,7 @@ import TabShell from "@/components/TabShell.vue";
     overflow: hidden;
   }
 
-  &__contact view {
+  &__contact > view {
     min-height: 96rpx;
     padding: 0 $spacing-32;
     box-shadow: inset 0 -1rpx 0 $border-light;
@@ -229,10 +254,25 @@ import TabShell from "@/components/TabShell.vue";
     font-size: $font-size-sm-rpx;
   }
 
-  &__contact view text:last-child {
+  &__contact-name {
+    flex-shrink: 0;
+  }
+
+  &__contact-name image {
+    width: 32rpx;
+    height: 32rpx;
+    margin-right: $spacing-16;
+  }
+
+  &__contact > view > text {
     color: $text-secondary;
     max-width: 260rpx;
     text-align: right;
+  }
+
+  &__scan {
+    width: 24rpx;
+    height: 24rpx;
   }
 
   &__quote {

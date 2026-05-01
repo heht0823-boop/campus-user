@@ -11,14 +11,14 @@
     <view class="page-body score-page__body">
       <text class="score-page__title">分数查询</text>
 
-      <scroll-view v-if="scoreStore.semesters.length" class="score-page__term-scroll" scroll-x>
+      <scroll-view class="score-page__term-scroll" scroll-x>
         <view class="score-page__terms flex">
           <view
-            v-for="semester in scoreStore.semesters"
+            v-for="semester in displaySemesters"
             :key="semester"
             class="score-page__term"
-            :class="{ 'score-page__term--active': scoreStore.activeSemester === semester }"
-            @tap="scoreStore.activeSemester = semester"
+            :class="{ 'score-page__term--active': activeSemester === semester }"
+            @tap="selectSemester(semester)"
           >
             <text>{{ semester }}</text>
           </view>
@@ -26,16 +26,16 @@
       </scroll-view>
 
       <StateBlock
-        v-if="scoreStore.isLoading || scoreStore.error || !scoreStore.semesterScores.length"
+        v-if="scoreStore.isLoading || scoreStore.error"
         :loading="scoreStore.isLoading"
         :error="scoreStore.error"
-        :empty="!scoreStore.isLoading && !scoreStore.semesterScores.length"
+        :empty="false"
         empty-text="暂无成绩"
         @retry="loadScores"
       />
 
-      <view v-else class="score-page__list">
-        <view v-for="item in scoreStore.semesterScores" :key="item.id" class="score-page__card" @tap="openDetail(item)">
+      <view v-else-if="displayScores.length" class="score-page__list">
+        <view v-for="item in displayScores" :key="item.id" class="score-page__card" @tap="openDetail(item)">
           <view class="score-page__card-head flex-between">
             <view class="score-page__course">
               <text class="score-page__badge">{{ item.courseTypeName }}</text>
@@ -62,12 +62,21 @@
           </view>
         </view>
       </view>
+
+      <view v-else class="score-page__empty">
+        <view class="score-page__empty-icon flex-center">
+          <image src="/static/icons/course_score.png" mode="aspectFit" />
+        </view>
+        <text class="score-page__empty-title">暂无成绩数据</text>
+        <text class="score-page__empty-desc">当前学期还没有接口返回的成绩，成绩发布后会显示在这里。</text>
+        <button @tap="loadScores">刷新成绩</button>
+      </view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useScoreStore } from "@/store/score";
@@ -75,6 +84,12 @@ import { useUserStore } from "@/store/user";
 
 const scoreStore = useScoreStore();
 const userStore = useUserStore();
+const displaySemesters = computed(() => scoreStore.semesters);
+const activeSemester = computed(() => scoreStore.activeSemester || displaySemesters.value[0]);
+const displayScores = computed(() => {
+  if (!scoreStore.list.length && scoreStore.recentScores.length) return scoreStore.recentScores;
+  return scoreStore.semesterScores;
+});
 
 async function loadScores() {
   try {
@@ -85,6 +100,10 @@ async function loadScores() {
 function openDetail(item) {
   scoreStore.detail = item;
   uni.navigateTo({ url: `/pages/score/detail?id=${item.id || item.courseId}` });
+}
+
+function selectSemester(semester) {
+  scoreStore.activeSemester = semester;
 }
 
 onMounted(loadScores);
@@ -214,6 +233,61 @@ onMounted(loadScores);
     margin-top: $spacing-8;
     color: $text-primary;
     font-size: $font-size-base-rpx;
+  }
+
+  &__empty {
+    margin-top: $spacing-40;
+    padding: $spacing-56 $spacing-40;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    text-align: center;
+  }
+
+  &__empty-icon {
+    width: 112rpx;
+    height: 112rpx;
+    margin: 0 auto $spacing-28;
+    border-radius: $radius-2xl;
+    background: $surface_container_low;
+  }
+
+  &__empty-icon image {
+    width: 60rpx;
+    height: 60rpx;
+  }
+
+  &__empty-title,
+  &__empty-desc {
+    display: block;
+  }
+
+  &__empty-title {
+    color: $text-primary;
+    font-size: $font-size-lg-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__empty-desc {
+    margin-top: $spacing-16;
+    color: $text-secondary;
+    font-size: $font-size-sm-rpx;
+    line-height: 1.6;
+  }
+
+  &__empty button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 240rpx;
+    height: 76rpx;
+    margin: $spacing-32 auto 0;
+    padding: 0;
+    border-radius: 38rpx;
+    background: $surface_container_low;
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+    line-height: 76rpx;
   }
 }
 </style>

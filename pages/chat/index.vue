@@ -10,16 +10,23 @@
         <view class="chat-page__status">
           <text>在线</text>
         </view>
-        <view class="chat-page__notice">
-          <IconBox class="chat-page__notice-icon" glyph="i" />
-          <text>接口文档目前仅提供会话创建与发送消息能力，历史消息会在后端补齐接口后自动接入。</text>
-        </view>
-        <view v-for="message in chatStore.sentMessages" :key="message.id || message.createTime" class="chat-page__row chat-page__row--mine">
-          <view class="chat-page__bubble chat-page__bubble--mine">
+        <StateBlock
+          v-if="chatStore.isLoading && !chatStore.messages.length"
+          loading
+          empty-text="正在加载消息"
+        />
+        <view
+          v-for="message in chatStore.messages"
+          :key="message.id || message.createTime"
+          class="chat-page__row"
+          :class="{ 'chat-page__row--mine': message.isMine }"
+        >
+          <IconBox v-if="!message.isMine" class="chat-page__avatar" glyph="TA" />
+          <view class="chat-page__bubble" :class="{ 'chat-page__bubble--mine': message.isMine }">
             <text>{{ message.content }}</text>
             <text v-if="message.createTime">{{ message.createTime }}</text>
           </view>
-          <IconBox class="chat-page__avatar" glyph="我" tone="blue" />
+          <IconBox v-if="message.isMine" class="chat-page__avatar" glyph="我" tone="blue" />
         </view>
       </template>
     </view>
@@ -55,10 +62,21 @@ async function send() {
   } catch (error) {}
 }
 
+async function loadMessages() {
+  if (!chatStore.currentSession?.sessionId) return;
+  try {
+    await chatStore.fetchMessages(chatStore.currentSession.sessionId, { page: 1, pageSize: 20 });
+    await chatStore.markRead(chatStore.currentSession.sessionId);
+  } catch (error) {}
+}
+
 onLoad((options) => {
   targetUserId.value = options?.targetUserId || "";
   targetName.value = options?.targetName || "";
-  if (options?.sessionId) chatStore.setSession(options.sessionId);
+  if (options?.sessionId) {
+    chatStore.setSession(options.sessionId);
+    loadMessages();
+  }
 });
 </script>
 
@@ -145,16 +163,24 @@ onLoad((options) => {
   }
 
   &__bubble text:first-child {
-    color: $on_primary;
+    color: $text-primary;
     font-size: $font-size-base-rpx;
     line-height: 1.6;
   }
 
   &__bubble text:last-child {
     margin-top: $spacing-10;
-    color: $surface_container_high;
+    color: $text-secondary;
     font-size: $font-size-xs-rpx;
     text-align: right;
+  }
+
+  &__bubble--mine text:first-child {
+    color: $on_primary;
+  }
+
+  &__bubble--mine text:last-child {
+    color: $surface_container_high;
   }
 
   &__avatar {

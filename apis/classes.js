@@ -1,4 +1,5 @@
 import request from "@/utils/request";
+import { isLocalUploadPath } from "@/utils/upload";
 
 /**
  * 获取班级详情。
@@ -25,6 +26,10 @@ export function getClassDetail(classId, params = {}) {
  * @returns {Promise<Object>} 创建结果。
  */
 export function createClass(data) {
+  if (isLocalUploadPath(data?.avatar)) {
+    const { avatar, ...restData } = data;
+    return request.upload("/classes", { ...restData, file: avatar }, { fieldName: "avatar" });
+  }
   return request.post("/classes", data);
 }
 

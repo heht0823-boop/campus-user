@@ -21,6 +21,9 @@ defineProps({
 @import "@/styles/variables.scss";
 
 .icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 88rpx;
   height: 88rpx;
   border-radius: $radius-xl;

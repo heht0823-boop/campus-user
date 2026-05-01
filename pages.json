@@ -9,10 +9,34 @@
       }
     },
     {
+      "path": "pages/home/updates",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "最新动态",
+        "backgroundColor": "#f6f6ff"
+      }
+    },
+    {
+      "path": "pages/home/functions",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "全部功能",
+        "backgroundColor": "#f6f6ff"
+      }
+    },
+    {
       "path": "pages/login/index",
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "登录",
+        "backgroundColor": "#f6f6ff"
+      }
+    },
+    {
+      "path": "pages/login/campus",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "校园统一身份认证",
         "backgroundColor": "#f6f6ff"
       }
     },
@@ -134,6 +158,16 @@
       }
     },
     {
+      "path": "pages/course/list",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "课程查询",
+
+        "backgroundColor": "#f6f6ff",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
       "path": "pages/evaluation/index",
       "style": {
         "navigationStyle": "custom",
@@ -206,6 +240,15 @@
       }
     },
     {
+      "path": "pages/user/address-edit",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "新增地址",
+
+        "backgroundColor": "#f6f6ff"
+      }
+    },
+    {
       "path": "pages/user/notify",
       "style": {
         "navigationStyle": "custom",
@@ -242,6 +285,15 @@
       }
     },
     {
+      "path": "pages/user/publishes",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "我的发布",
+
+        "backgroundColor": "#f6f6ff"
+      }
+    },
+    {
       "path": "pages/user/favorites",
       "style": {
         "navigationStyle": "custom",
@@ -264,6 +316,15 @@
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "关于我们",
+
+        "backgroundColor": "#f6f6ff"
+      }
+    },
+    {
+      "path": "pages/user/protocol",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "用户协议与隐私",
 
         "backgroundColor": "#f6f6ff"
       }
@@ -472,6 +533,11 @@
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "校园服务"
   },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于在地图中获取当前位置并选择地址"
+    }
+  },
   "tabBar": {
     "color": "#6f7b99",
     "selectedColor": "#246900",
@@ -481,26 +547,26 @@
       {
         "pagePath": "pages/home/index",
         "text": "首页",
-        "iconPath": "/static/icons/首页(浅).png",
-        "selectedIconPath": "/static/icons/首页(深).png"
+        "iconPath": "/static/icons/home_light.png",
+        "selectedIconPath": "/static/icons/home_dark.png"
       },
       {
         "pagePath": "pages/education/index",
         "text": "教务",
-        "iconPath": "/static/icons/教务(浅).png",
-        "selectedIconPath": "/static/icons/教务(深).png"
+        "iconPath": "/static/icons/academic_light.png",
+        "selectedIconPath": "/static/icons/academic_dark.png"
       },
       {
         "pagePath": "pages/life/index",
         "text": "生活",
-        "iconPath": "/static/icons/生活(浅).png",
-        "selectedIconPath": "/static/icons/生活(深).png"
+        "iconPath": "/static/icons/life_light.png",
+        "selectedIconPath": "/static/icons/life_dark.png"
       },
       {
         "pagePath": "pages/mine/index",
         "text": "我的",
-        "iconPath": "/static/icons/我的(浅).png",
-        "selectedIconPath": "/static/icons/我的(深).png"
+        "iconPath": "/static/icons/profile_light.png",
+        "selectedIconPath": "/static/icons/profile_dark.png"
       }
     ]
   },

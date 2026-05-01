@@ -1,37 +1,250 @@
 <template>
   <view class="page-container records-page">
-    <view class="page-header"><AppHeader title="交易记录" show-back><template #right><text class="records-page__more">...</text></template></AppHeader></view>
+    <view class="page-header">
+      <AppHeader title="交易记录" show-back />
+    </view>
+
     <view class="page-body records-page__body">
       <text class="records-page__title">流水明细</text>
-      <view class="records-page__filters flex-start"><text>2023年10月</text><text>全部类别</text></view>
-      <StateBlock v-if="cardStore.isLoading || cardStore.error || !cardStore.records.length" :loading="cardStore.isLoading" :error="cardStore.error" :empty="!cardStore.isLoading && !cardStore.records.length" empty-text="暂无交易记录" @retry="loadRecords" />
-      <view v-else>
-        <view v-for="item in cardStore.records" :key="item.id" class="records-page__item">
-          <IconBox class="records-page__icon" :glyph="item.type === 1 ? '+' : '□'" />
-          <view><text>{{ item.location || item.typeText }}</text><text>{{ formatTime(item.createTime) }}</text></view>
-          <view><text :class="{ 'records-page__income': item.type === 1 }">{{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}</text><text>订单 {{ item.orderNo }}</text></view>
+      <view class="records-page__filters flex-start">
+        <view class="records-page__filter flex-start">
+          <text>{{ activeMonth }}</text>
+          <image src="/static/icons/pay_record_bottom.png" mode="aspectFit" />
+        </view>
+        <view class="records-page__filter flex-start">
+          <text>全部类别</text>
+          <image src="/static/icons/pay_record_category.png" mode="aspectFit" />
         </view>
       </view>
+
+      <StateBlock
+        v-if="cardStore.isLoading || cardStore.error || !cardStore.records.length"
+        :loading="cardStore.isLoading"
+        :error="cardStore.error"
+        :empty="!cardStore.isLoading && !cardStore.records.length"
+        empty-text="暂无交易记录"
+        @retry="loadRecords"
+      />
+
+      <template v-else>
+        <view class="records-page__summary flex-between">
+          <text>本月</text>
+          <text>支出 ¥{{ money(expenseTotal) }} / 收入 ¥{{ money(incomeTotal) }}</text>
+        </view>
+
+        <view class="records-page__list">
+          <view v-for="item in cardStore.records" :key="item.id" class="records-page__item">
+            <view class="records-page__icon flex-center" :class="{ 'records-page__icon--income': item.type === 1 }">
+              <image :src="recordIcon(item)" mode="aspectFit" />
+            </view>
+            <view class="records-page__copy">
+              <text class="records-page__name ellipsis">{{ item.location || item.typeText }}</text>
+              <text class="records-page__time">{{ formatTime(item.createTime) }}</text>
+            </view>
+            <view class="records-page__money">
+              <text :class="{ 'records-page__income': item.type === 1 }">
+                {{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}
+              </text>
+              <text v-if="item.type !== 1">余额 {{ balanceHint(item) }}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="records-page__end">
+          <view></view>
+          <text>已显示最近三个月的记录</text>
+        </view>
+      </template>
     </view>
     <TabShell active="/pages/education/index" />
   </view>
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
+
 const cardStore = useCardStore();
-async function loadRecords(){try{await cardStore.fetchRecords({page:1,pageSize:30});}catch(e){}}
-function money(v){return Number(v||0).toFixed(2);}
-function formatTime(v){return v ? String(v).slice(5,16).replace("T"," ") : "";}
+const activeMonth = computed(() => {
+  const first = cardStore.records[0]?.createTime;
+  if (!first) return "本月";
+  const value = String(first).slice(0, 7).replace("-", "年");
+  return `${value}月`;
+});
+const incomeTotal = computed(() =>
+  cardStore.records.filter((item) => item.type === 1).reduce((sum, item) => sum + Number(item.amount || 0), 0),
+);
+const expenseTotal = computed(() =>
+  cardStore.records.filter((item) => item.type !== 1).reduce((sum, item) => sum + Number(item.amount || 0), 0),
+);
+
+async function loadRecords() {
+  try {
+    await cardStore.fetchRecords({ page: 1, pageSize: 30 });
+  } catch (error) {}
+}
+
+function money(value) {
+  return Number(value || 0).toFixed(2);
+}
+
+function formatTime(value) {
+  return value ? String(value).slice(5, 16).replace("T", " ") : "";
+}
+
+function recordIcon(item) {
+  if (item.type === 1) return "/static/icons/card_eat.png";
+  const text = String(item.location || "");
+  if (text.includes("超市")) return "/static/icons/card_shop.png";
+  return "/static/icons/card_eat.png";
+}
+
+function balanceHint(item) {
+  if (item.balance != null) return money(item.balance);
+  return "--";
+}
+
 onMounted(loadRecords);
 </script>
 
 <style lang="scss" scoped>
 @import "@/styles/variables.scss";
-.records-page{min-height:100vh;padding-bottom:160rpx;background:$surface;&__body{padding:$spacing-16 $spacing-32 $spacing-48;}&__more{color:$primary;font-size:$font-size-lg-rpx;}&__title{display:block;color:$text-primary;font-size:$font-size-3xl-rpx;margin-bottom:$spacing-28;}&__filters{margin-bottom:$spacing-48;}&__filters text{margin-right:$spacing-20;padding:$spacing-12 $spacing-24;border-radius:$radius-xl;background:$surface_container_low;color:$text-secondary;font-size:$font-size-sm-rpx;}&__item{display:flex;align-items:center;min-height:120rpx;margin-bottom:$spacing-24;padding:$spacing-24;border-radius:$radius-2xl;background:$surface_container_lowest;box-shadow:$shadow-ambient;}&__icon{width:72rpx;height:72rpx;margin-right:$spacing-24;}&__item view:nth-child(2){flex:1;min-width:0;}&__item view:nth-child(2) text:first-child{display:block;color:$text-primary;font-size:$font-size-base-rpx;}&__item view:nth-child(2) text:last-child,&__item view:last-child text:last-child{color:$text-secondary;font-size:$font-size-xs-rpx;}&__item view:last-child{text-align:right;}&__item view:last-child text:first-child{display:block;color:$text-primary;font-size:$font-size-base-rpx;}&__income{color:$tertiary!important;}}
+
+.records-page {
+  min-height: 100vh;
+  padding-bottom: 160rpx;
+  background: $surface;
+
+  &__body {
+    padding: $spacing-32 $spacing-32 $spacing-48;
+  }
+
+  &__title {
+    display: block;
+    margin-bottom: $spacing-24;
+    color: $text-primary;
+    font-size: $font-size-3xl-rpx;
+    line-height: 1.1;
+  }
+
+  &__filters {
+    margin-bottom: $spacing-48;
+  }
+
+  &__filter {
+    height: 64rpx;
+    margin-right: $spacing-20;
+    padding: 0 $spacing-24;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
+    color: $text-secondary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__filter image {
+    width: 22rpx;
+    height: 22rpx;
+    margin-left: $spacing-10;
+  }
+
+  &__summary {
+    margin-bottom: $spacing-24;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    min-height: 132rpx;
+    margin-bottom: $spacing-24;
+    padding: $spacing-24 $spacing-32;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: 72rpx;
+    height: 72rpx;
+    margin-right: $spacing-24;
+    border-radius: $radius-lg;
+    background: #e6f1f5;
+  }
+
+  &__icon--income {
+    background: #d4f8c9;
+  }
+
+  &__icon image {
+    width: 42rpx;
+    height: 42rpx;
+  }
+
+  &__copy {
+    flex: 1;
+    min-width: 0;
+    margin-right: $spacing-20;
+  }
+
+  &__name,
+  &__time {
+    display: block;
+  }
+
+  &__name {
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+  }
+
+  &__time {
+    margin-top: $spacing-6;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__money {
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  &__money text:first-child {
+    display: block;
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+  }
+
+  &__money text:last-child {
+    display: block;
+    margin-top: $spacing-8;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__income {
+    color: $tertiary !important;
+  }
+
+  &__end {
+    padding: $spacing-56 0 $spacing-24;
+    text-align: center;
+  }
+
+  &__end view {
+    width: 64rpx;
+    height: 6rpx;
+    margin: 0 auto $spacing-20;
+    border-radius: $radius-sm;
+    background: $surface_container_high;
+  }
+
+  &__end text {
+    color: $text-placeholder;
+    font-size: $font-size-xs-rpx;
+  }
+}
 </style>

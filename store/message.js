@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { computed, ref } from "vue";
 import { getMessageDetail, getMessages, readAllMessages, readMessage } from "@/apis/message";
 
 const TYPE_TEXT = {
@@ -22,95 +23,94 @@ function mapMessage(item = {}) {
   };
 }
 
-export const useMessageStore = defineStore("message", {
-  state: () => ({
-    list: [],
-    detail: null,
-    isLoading: false,
-    error: null,
-    total: 0,
-    page: 1,
-    size: 20,
-    msgType: "all",
-  }),
-  getters: {
-    unreadCount(state) {
-      return state.list.filter((item) => item.isRead === 0).length;
-    },
-  },
-  actions: {
-    async fetchList(params = {}) {
-      const page = params.page || 1;
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await getMessages({
-          msgType: params.msgType || this.msgType,
-          page,
-          pageSize: params.pageSize || this.size,
-        });
-        const nextList = (res.list || []).map(mapMessage);
-        this.list = page === 1 ? nextList : this.list.concat(nextList);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
+export const useMessageStore = defineStore("message", () => {
+  const list = ref([]);
+  const detail = ref(null);
+  const isLoading = ref(false);
+  const error = ref(null);
+  const total = ref(0);
+  const page = ref(1);
+  const size = ref(20);
+  const msgType = ref("all");
+  const unreadCount = computed(() => list.value.filter((item) => item.isRead === 0).length);
+
+  async function runWithLoading(task) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await task();
+    } catch (err) {
+      error.value = err;
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function fetchList(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getMessages({
+        msgType: params.msgType || msgType.value,
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+      });
+      const nextList = (res.list || []).map(mapMessage);
+      list.value = nextPage === 1 ? nextList : list.value.concat(nextList);
+      total.value = res.total || 0;
+      page.value = res.page || nextPage;
+      size.value = res.pageSize || params.pageSize || size.value;
+      return res;
+    });
+  }
+
+  function setDetailById(id) {
+    detail.value = list.value.find((item) => String(item.id) === String(id)) || null;
+    return detail.value;
+  }
+
+  async function fetchDetail(id) {
+    return runWithLoading(async () => {
+      const res = await getMessageDetail(id);
+      detail.value = mapMessage(res);
+      list.value = list.value.map((item) => (String(item.id) === String(id) ? { ...item, isRead: 1 } : item));
+      return detail.value;
+    });
+  }
+
+  async function fetchRead(id) {
+    return runWithLoading(async () => {
+      const res = await readMessage(id);
+      list.value = list.value.map((item) => (String(item.id) === String(id) ? { ...item, isRead: 1 } : item));
+      if (detail.value && String(detail.value.id) === String(id)) {
+        detail.value = { ...detail.value, isRead: 1 };
       }
-    },
-    setDetailById(id) {
-      this.detail = this.list.find((item) => String(item.id) === String(id)) || null;
-      return this.detail;
-    },
-    async fetchDetail(id) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await getMessageDetail(id);
-        this.detail = mapMessage(res);
-        this.list = this.list.map((item) => (String(item.id) === String(id) ? { ...item, isRead: 1 } : item));
-        return this.detail;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async fetchRead(id) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await readMessage(id);
-        this.list = this.list.map((item) => (String(item.id) === String(id) ? { ...item, isRead: 1 } : item));
-        if (this.detail && String(this.detail.id) === String(id)) {
-          this.detail = { ...this.detail, isRead: 1 };
-        }
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-    async fetchReadAll() {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        const res = await readAllMessages();
-        this.list = this.list.map((item) => ({ ...item, isRead: 1 }));
-        return res;
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-  },
+      return res;
+    });
+  }
+
+  async function fetchReadAll() {
+    return runWithLoading(async () => {
+      const res = await readAllMessages();
+      list.value = list.value.map((item) => ({ ...item, isRead: 1 }));
+      return res;
+    });
+  }
+
+  return {
+    list,
+    detail,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    msgType,
+    unreadCount,
+    fetchList,
+    setDetailById,
+    fetchDetail,
+    fetchRead,
+    fetchReadAll,
+  };
 });

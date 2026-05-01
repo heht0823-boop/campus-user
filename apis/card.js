@@ -42,6 +42,17 @@ export function reportCardLoss(data) {
 }
 
 /**
+ * 取消校园卡挂失。
+ * @param {Object} data 请求体。
+ * @param {string} data.phone 绑定手机号，必填。
+ * @param {string} data.password 登录密码，必填。
+ * @returns {Promise<{success:boolean,status:number,message:string}>} 取消挂失结果。
+ */
+export function cancelCardLoss(data) {
+  return request.post("/cards/loss-cancel", data);
+}
+
+/**
  * 校园卡充值。
  * @param {Object} data 请求体。
  * @param {number} data.cardId 校园卡 ID，必填。

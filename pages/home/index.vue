@@ -4,7 +4,7 @@
       <AppHeader title="首页">
         <template #right>
           <view class="home-page__bell" @tap="go('/pages/message/index')">
-            <image src="/static/icons/消息通知.png" mode="aspectFit" />
+            <image src="/static/icons/notification.png" mode="aspectFit" />
           </view>
         </template>
       </AppHeader>
@@ -17,7 +17,7 @@
       >
         <image
           class="home-page__search-icon"
-          src="/static/icons/搜索.png"
+          src="/static/icons/search.png"
           mode="aspectFit"
         />
         <text class="home-page__search-text">搜索功能、动态或公告</text>
@@ -71,14 +71,14 @@
           class="home-page__menu-item flex-col-center"
           @tap="go(item.path)"
         >
-          <IconBox class="home-page__menu-icon" :src="item.src" />
+          <IconBox class="home-page__menu-icon" :src="item.icon" />
           <text class="home-page__menu-text">{{ item.text }}</text>
         </view>
       </view>
 
       <view class="home-page__section flex-between">
         <text class="home-page__section-title">最新动态</text>
-        <text class="home-page__section-link" @tap="go('/pages/message/index')"
+        <text class="home-page__section-link" @tap="go('/pages/home/updates')"
           >查看全部</text
         >
       </view>
@@ -107,53 +107,13 @@ import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useAnnouncementStore } from "@/store/announcement";
 import { useUserStore } from "@/store/user";
+import { homeMenuFeatures } from "@/utils/featureRegistry";
 
 const announcementStore = useAnnouncementStore();
 const userStore = useUserStore();
 const announcements = computed(() => announcementStore.list);
 
-const menus = [
-  {
-    text: "课表",
-    path: "/pages/timetable/index",
-    src: "/static/icons/课表.png",
-  },
-  {
-    text: "成绩",
-    path: "/pages/score/index",
-    src: "/static/icons/成绩.png",
-  },
-  {
-    text: "失物",
-    path: "/pages/life/index",
-    src: "/static/icons/失物.png",
-  },
-  {
-    text: "跑腿",
-    path: "/pages/life/index",
-    src: "/static/icons/跑腿.png",
-  },
-  {
-    text: "选课",
-    path: "/pages/education/index",
-    src: "/static/icons/选课.png",
-  },
-  {
-    text: "考场",
-    path: "/pages/education/index",
-    src: "/static/icons/考场.png",
-  },
-  {
-    text: "评教",
-    path: "/pages/education/index",
-    src: "/static/icons/评教.png",
-  },
-  {
-    text: "班级",
-    path: "/pages/education/index",
-    src: "/static/icons/班级.png",
-  },
-];
+const menus = homeMenuFeatures;
 
 async function loadPage() {
   try {
@@ -165,12 +125,7 @@ async function loadPage() {
 }
 
 function go(path) {
-  if (
-    path.includes("/home/") ||
-    path.includes("/education/") ||
-    path.includes("/life/") ||
-    path.includes("/mine/")
-  ) {
+  if (["/pages/home/index", "/pages/education/index", "/pages/life/index", "/pages/mine/index"].includes(path)) {
     uni.switchTab({ url: path });
     return;
   }
@@ -310,8 +265,16 @@ onMounted(loadPage);
   }
 
   &__menu-icon {
+    width: 88rpx;
+    height: 88rpx;
     margin-bottom: $spacing-12;
+    background: transparent;
     box-shadow: $shadow-ambient;
+  }
+
+  &__menu-icon :deep(.icon-box__image) {
+    width: 48rpx;
+    height: 48rpx;
   }
 
   &__menu-text {
@@ -320,8 +283,8 @@ onMounted(loadPage);
   }
 
   &__section {
-    margin-top: $spacing-40;
-    margin-bottom: $spacing-24;
+    margin-top: $spacing-48;
+    margin-bottom: $spacing-28;
   }
 
   &__section-title {
@@ -335,8 +298,15 @@ onMounted(loadPage);
     font-size: $font-size-sm-rpx;
   }
 
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-28;
+    padding-bottom: $spacing-48;
+  }
+
   &__card {
-    margin-bottom: $spacing-24;
+    margin-bottom: 0;
   }
 }
 </style>

@@ -22,6 +22,27 @@ export function getChatSessions(params = {}) {
 }
 
 /**
+ * 获取会话消息列表。
+ * @param {number|string} sessionId 会话 ID，必填。
+ * @param {Object} [params] 查询参数。
+ * @param {number} [params.page=1] 页码。
+ * @param {number} [params.pageSize=20] 每页数量。
+ * @returns {Promise<{list:Array,total:number,page:number,pageSize:number}>} 消息分页。
+ */
+export function getChatSessionMessages(sessionId, params = {}) {
+  return request.get(`/chats/sessions/${sessionId}/messages`, params);
+}
+
+/**
+ * 标记会话消息已读。
+ * @param {number|string} sessionId 会话 ID，必填。
+ * @returns {Promise<Object>} 已读结果。
+ */
+export function readChatSession(sessionId) {
+  return request.put(`/chats/sessions/${sessionId}/read`);
+}
+
+/**
  * 发送聊天消息。
  * @param {Object} data 请求体。
  * @param {number} data.sessionId 会话 ID，必填。

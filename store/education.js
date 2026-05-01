@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { computed, ref } from "vue";
 import { getCourseDetail, getElectives, getEvaluations, checkCourseConflict, selectCourse, submitCourseEvaluation } from "@/apis/course";
 import { getExamDetail, getExams } from "@/apis/exam";
 import { getClassDetail, getClassNoticeDetail, joinClass } from "@/apis/classes";
@@ -7,6 +8,7 @@ import { getProfile } from "@/apis/user";
 const DEFAULT_IMAGE = "";
 
 function mapCourse(item = {}) {
+  const image = item.avatar || item.courseAvatar || item.cover || item.image || "";
   return {
     id: item.id || item.courseId,
     courseId: item.courseId || item.id,
@@ -32,7 +34,7 @@ function mapCourse(item = {}) {
     isSelected: Boolean(item.isSelected),
     location: item.location || "",
     timeText: item.timeText || "",
-    image: item.image || DEFAULT_IMAGE,
+    image: image || DEFAULT_IMAGE,
   };
 }
 
@@ -83,177 +85,220 @@ function mapClassInfo(item = {}) {
   };
 }
 
-export const useEducationStore = defineStore("education", {
-  state: () => ({
-    classInfo: null,
-    classNotices: [],
-    classStudents: [],
-    electives: [],
-    evaluations: [],
-    exams: [],
-    courseDetail: null,
-    examDetail: null,
-    evaluationDetail: null,
-    noticeDetail: null,
-    creditStats: null,
-    conflict: null,
-    isLoading: false,
-    error: null,
-    total: 0,
-    page: 1,
-    size: 20,
-  }),
-  getters: {
-    pendingEvaluations(state) {
-      return state.evaluations.filter((item) => item.evaluationStatus !== 1);
-    },
-    completedEvaluations(state) {
-      return state.evaluations.filter((item) => item.evaluationStatus === 1);
-    },
-    upcomingExams(state) {
-      return state.exams.filter((item) => item.status === "upcoming");
-    },
-    endedExams(state) {
-      return state.exams.filter((item) => item.status === "ended");
-    },
-  },
-  actions: {
-    async runWithLoading(task) {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        return await task();
-      } catch (error) {
-        this.error = error;
-        throw error;
-      } finally {
-        this.isLoading = false;
+export const useEducationStore = defineStore("education", () => {
+  const classInfo = ref(null);
+  const classNotices = ref([]);
+  const classStudents = ref([]);
+  const electives = ref([]);
+  const evaluations = ref([]);
+  const exams = ref([]);
+  const courseDetail = ref(null);
+  const examDetail = ref(null);
+  const evaluationDetail = ref(null);
+  const noticeDetail = ref(null);
+  const creditStats = ref(null);
+  const conflict = ref(null);
+  const isLoading = ref(false);
+  const error = ref(null);
+  const total = ref(0);
+  const page = ref(1);
+  const size = ref(20);
+
+  const pendingEvaluations = computed(() => evaluations.value.filter((item) => item.evaluationStatus !== 1));
+  const completedEvaluations = computed(() => evaluations.value.filter((item) => item.evaluationStatus === 1));
+  const upcomingExams = computed(() => exams.value.filter((item) => item.status === "upcoming"));
+  const endedExams = computed(() => exams.value.filter((item) => item.status === "ended"));
+
+  async function runWithLoading(task) {
+    isLoading.value = true;
+    error.value = null;
+    try {
+      return await task();
+    } catch (err) {
+      error.value = err;
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  function syncPagination(res, nextPage, pageSize) {
+    total.value = res.total || 0;
+    page.value = res.page || nextPage;
+    size.value = res.pageSize || pageSize || size.value;
+  }
+
+  async function fetchClassHome(params = {}) {
+    return runWithLoading(async () => {
+      const profile = await getProfile();
+      const classId = profile.user?.classId;
+      if (!classId) {
+        classInfo.value = null;
+        classNotices.value = [];
+        classStudents.value = [];
+        return null;
       }
-    },
-    async fetchClassHome(params = {}) {
-      return this.runWithLoading(async () => {
-        const profile = await getProfile();
-        const classId = profile.user?.classId;
-        if (!classId) {
-          this.classInfo = null;
-          this.classNotices = [];
-          this.classStudents = [];
-          return null;
-        }
-        const res = await getClassDetail(classId, params);
-        this.classInfo = mapClassInfo(res.classInfo);
-        this.classNotices = (res.noticeList || []).map(mapClassNotice);
-        this.classStudents = res.studentList || [];
-        this.total = res.total || 0;
-        this.page = res.page || 1;
-        this.size = res.pageSize || this.size;
-        return res;
-      });
-    },
-    async joinByInviteCode(inviteCode) {
-      return this.runWithLoading(async () => {
-        const res = await joinClass({ inviteCode });
-        await this.fetchClassHome({ page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-    async fetchElectives(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getElectives({ page, pageSize: params.pageSize || this.size });
-        const list = (res.list || []).map(mapCourse);
-        this.electives = page === 1 ? list : this.electives.concat(list);
-        this.creditStats = res.creditStats || null;
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchEvaluations(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getEvaluations({ page, pageSize: params.pageSize || this.size, ...params });
-        const list = (res.list || []).map(mapCourse);
-        this.evaluations = page === 1 ? list : this.evaluations.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchExams(params = {}) {
-      const page = params.page || 1;
-      return this.runWithLoading(async () => {
-        const res = await getExams({ page, pageSize: params.pageSize || this.size, ...params });
-        const list = (res.list || []).map(mapExam);
-        this.exams = page === 1 ? list : this.exams.concat(list);
-        this.total = res.total || 0;
-        this.page = res.page || page;
-        this.size = res.pageSize || params.pageSize || this.size;
-        return res;
-      });
-    },
-    async fetchCourseDetail(id) {
-      return this.runWithLoading(async () => {
-        const res = await getCourseDetail(id);
-        this.courseDetail = mapCourse(res);
-        return this.courseDetail;
-      });
-    },
-    async fetchExamDetail(id) {
-      return this.runWithLoading(async () => {
-        const res = await getExamDetail(id);
-        this.examDetail = mapExam(res);
-        return this.examDetail;
-      });
-    },
-    async fetchNoticeDetail(id) {
-      return this.runWithLoading(async () => {
-        const res = await getClassNoticeDetail(id);
-        this.noticeDetail = mapClassNotice(res);
-        return this.noticeDetail;
-      });
-    },
-    setCourseDetail(id) {
-      this.courseDetail =
-        this.electives.find((item) => String(item.courseId) === String(id)) ||
-        this.evaluations.find((item) => String(item.courseId) === String(id)) ||
-        null;
-      return this.courseDetail;
-    },
-    setExamDetail(id) {
-      this.examDetail = this.exams.find((item) => String(item.id) === String(id)) || null;
-      return this.examDetail;
-    },
-    setEvaluationDetail(id) {
-      this.evaluationDetail = this.evaluations.find((item) => String(item.courseId) === String(id)) || null;
-      return this.evaluationDetail;
-    },
-    setNoticeDetail(id) {
-      this.noticeDetail = this.classNotices.find((item) => String(item.id) === String(id)) || null;
-      return this.noticeDetail;
-    },
-    async fetchConflict(courseId) {
-      return this.runWithLoading(async () => {
-        const res = await checkCourseConflict({ courseId });
-        this.conflict = res;
-        return res;
-      });
-    },
-    async selectElective(courseId) {
-      return this.runWithLoading(async () => {
-        const res = await selectCourse(courseId);
-        await this.fetchCourseDetail(courseId);
-        return res;
-      });
-    },
-    async submitEvaluation(courseId, data) {
-      return this.runWithLoading(async () => {
-        const res = await submitCourseEvaluation(courseId, data);
-        await this.fetchEvaluations({ filterType: "all", page: 1, pageSize: this.size });
-        return res;
-      });
-    },
-  },
+      const res = await getClassDetail(classId, params);
+      classInfo.value = mapClassInfo(res.classInfo);
+      classNotices.value = (res.noticeList || []).map(mapClassNotice);
+      classStudents.value = res.studentList || [];
+      total.value = res.total || 0;
+      page.value = res.page || 1;
+      size.value = res.pageSize || size.value;
+      return res;
+    });
+  }
+
+  async function joinByInviteCode(inviteCode) {
+    return runWithLoading(async () => {
+      const res = await joinClass({ inviteCode });
+      await fetchClassHome({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function fetchElectives(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getElectives({ page: nextPage, pageSize: params.pageSize || size.value });
+      const nextList = (res.list || []).map(mapCourse);
+      electives.value = nextPage === 1 ? nextList : electives.value.concat(nextList);
+      creditStats.value = res.creditStats || null;
+      syncPagination(res, nextPage, params.pageSize);
+      return res;
+    });
+  }
+
+  async function fetchEvaluations(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getEvaluations({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const nextList = (res.list || []).map(mapCourse);
+      evaluations.value = nextPage === 1 ? nextList : evaluations.value.concat(nextList);
+      syncPagination(res, nextPage, params.pageSize);
+      return res;
+    });
+  }
+
+  async function fetchExams(params = {}) {
+    const nextPage = params.page || 1;
+    return runWithLoading(async () => {
+      const res = await getExams({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const nextList = (res.list || []).map(mapExam);
+      exams.value = nextPage === 1 ? nextList : exams.value.concat(nextList);
+      syncPagination(res, nextPage, params.pageSize);
+      return res;
+    });
+  }
+
+  async function fetchCourseDetail(id) {
+    return runWithLoading(async () => {
+      const res = await getCourseDetail(id);
+      courseDetail.value = mapCourse(res);
+      return courseDetail.value;
+    });
+  }
+
+  async function fetchExamDetail(id) {
+    return runWithLoading(async () => {
+      const res = await getExamDetail(id);
+      examDetail.value = mapExam(res);
+      return examDetail.value;
+    });
+  }
+
+  async function fetchNoticeDetail(id) {
+    return runWithLoading(async () => {
+      const res = await getClassNoticeDetail(id);
+      noticeDetail.value = mapClassNotice(res);
+      return noticeDetail.value;
+    });
+  }
+
+  function setCourseDetail(id) {
+    courseDetail.value =
+      electives.value.find((item) => String(item.courseId) === String(id)) ||
+      evaluations.value.find((item) => String(item.courseId) === String(id)) ||
+      null;
+    return courseDetail.value;
+  }
+
+  function setExamDetail(id) {
+    examDetail.value = exams.value.find((item) => String(item.id) === String(id)) || null;
+    return examDetail.value;
+  }
+
+  function setEvaluationDetail(id) {
+    evaluationDetail.value = evaluations.value.find((item) => String(item.courseId) === String(id)) || null;
+    return evaluationDetail.value;
+  }
+
+  function setNoticeDetail(id) {
+    noticeDetail.value = classNotices.value.find((item) => String(item.id) === String(id)) || null;
+    return noticeDetail.value;
+  }
+
+  async function fetchConflict(courseId) {
+    return runWithLoading(async () => {
+      const res = await checkCourseConflict({ courseId });
+      conflict.value = res;
+      return res;
+    });
+  }
+
+  async function selectElective(courseId) {
+    return runWithLoading(async () => {
+      const res = await selectCourse(courseId);
+      await fetchCourseDetail(courseId);
+      return res;
+    });
+  }
+
+  async function submitEvaluation(courseId, data) {
+    return runWithLoading(async () => {
+      const res = await submitCourseEvaluation(courseId, data);
+      await fetchEvaluations({ filterType: "all", page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  return {
+    classInfo,
+    classNotices,
+    classStudents,
+    electives,
+    evaluations,
+    exams,
+    courseDetail,
+    examDetail,
+    evaluationDetail,
+    noticeDetail,
+    creditStats,
+    conflict,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    pendingEvaluations,
+    completedEvaluations,
+    upcomingExams,
+    endedExams,
+    runWithLoading,
+    fetchClassHome,
+    joinByInviteCode,
+    fetchElectives,
+    fetchEvaluations,
+    fetchExams,
+    fetchCourseDetail,
+    fetchExamDetail,
+    fetchNoticeDetail,
+    setCourseDetail,
+    setExamDetail,
+    setEvaluationDetail,
+    setNoticeDetail,
+    fetchConflict,
+    selectElective,
+    submitEvaluation,
+  };
 });

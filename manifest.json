@@ -54,6 +54,14 @@
         "setting" : {
             "urlCheck" : false
         },
+        "permission" : {
+            "scope.userLocation" : {
+                "desc" : "用于在地图中获取当前位置并选择地址"
+            }
+        },
+        "requiredPrivateInfos" : [
+            "getLocation"
+        ],
         "usingComponents" : true
     },
     "mp-alipay" : {

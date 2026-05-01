@@ -20,9 +20,15 @@ scroll-view {
 
 /* 单独处理 button，保留必要的默认行为 */
 button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
   margin: 0;
+  padding: 0;
   box-sizing: border-box;
-  line-height: normal;
+  line-height: 1 !important;
+  text-align: center;
+  vertical-align: middle;
 }
 
 /* 去除 button 的默认边框 */

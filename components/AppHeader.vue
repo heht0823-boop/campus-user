@@ -2,7 +2,7 @@
   <view class="app-header" :style="headerStyle">
     <view class="app-header__bar flex-between" :style="barStyle">
       <view class="app-header__side flex-start" @tap="handleBack">
-        <text v-if="showBack" class="app-header__icon">‹</text>
+        <image v-if="showBack" class="app-header__icon" src="/static/icons/arrow_left.png" mode="aspectFit" />
         <image v-else-if="icon" class="app-header__logo" :src="icon" mode="aspectFill" />
       </view>
       <text class="app-header__title ellipsis">{{ title }}</text>
@@ -97,9 +97,8 @@ function handleBack() {
   }
 
   &__icon {
-    color: $primary;
-    font-size: 56rpx;
-    line-height: 1;
+    width: 44rpx;
+    height: 44rpx;
   }
 
   &__logo {
