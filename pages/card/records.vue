@@ -38,14 +38,14 @@
               <image :src="recordIcon(item)" mode="aspectFit" />
             </view>
             <view class="records-page__copy">
-              <text class="records-page__name ellipsis">{{ item.location || item.typeText }}</text>
+              <text class="records-page__name ellipsis">{{ recordTitle(item) }}</text>
               <text class="records-page__time">{{ formatTime(item.createTime) }}</text>
             </view>
             <view class="records-page__money">
               <text :class="{ 'records-page__income': item.type === 1 }">
                 {{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}
               </text>
-              <text v-if="item.type !== 1">余额 {{ balanceHint(item) }}</text>
+              <text>{{ item.orderNo || "校园卡" }}</text>
             </view>
           </view>
         </view>
@@ -102,9 +102,8 @@ function recordIcon(item) {
   return "/static/icons/card_eat.png";
 }
 
-function balanceHint(item) {
-  if (item.balance != null) return money(item.balance);
-  return "--";
+function recordTitle(item) {
+  return item.location || (item.type === 1 ? "校园卡充值" : "校园卡消费");
 }
 
 onMounted(loadRecords);

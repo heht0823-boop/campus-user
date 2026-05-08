@@ -23,7 +23,6 @@ function mapTimetable(item = {}) {
     courseId: item.courseId,
     courseName: item.courseName || "",
     teacherId: item.teacherId,
-    teacherName: item.teacherName || "",
     weekStart: item.weekStart,
     weekEnd: item.weekEnd,
     weekday: item.weekday,
@@ -44,11 +43,17 @@ export const useTimetableStore = defineStore("timetable", () => {
   const page = ref(1);
   const size = ref(20);
   const semester = ref("");
+  const activeWeek = ref(8);
   const activeWeekday = ref(1);
 
   const dayCourses = computed(() =>
     list.value
-      .filter((item) => item.weekday === activeWeekday.value)
+      .filter(
+        (item) =>
+          item.weekday === activeWeekday.value &&
+          Number(item.weekStart || 1) <= activeWeek.value &&
+          Number(item.weekEnd || activeWeek.value) >= activeWeek.value,
+      )
       .sort((a, b) => a.sectionStart - b.sectionStart),
   );
   const semesters = computed(() => Array.from(new Set(list.value.map((item) => item.semester).filter(Boolean))));
@@ -92,6 +97,7 @@ export const useTimetableStore = defineStore("timetable", () => {
     page,
     size,
     semester,
+    activeWeek,
     activeWeekday,
     dayCourses,
     semesters,

@@ -3,8 +3,8 @@
     <view class="page-header">
       <AppHeader title="我的发布" show-back>
         <template #right>
-          <view class="publishes-page__publish" @tap="go('/pages/life/publish')">
-            <image src="/static/icons/publish.png" mode="aspectFit" />
+          <view class="publishes-page__publish" @tap="go(publishPath)">
+            <image class="publishes-page__publish-icon" src="/static/icons/publish.png" mode="aspectFit" />
           </view>
         </template>
       </AppHeader>
@@ -15,6 +15,7 @@
         <text
           v-for="item in tabs"
           :key="item.value"
+          class="publishes-page__seg-item"
           :class="{ 'publishes-page__seg-active': tabType === item.value }"
           @tap="switchType(item.value)"
         >
@@ -23,31 +24,23 @@
       </view>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !businessStore.publishes.length"
+        v-if="businessStore.isLoading || businessStore.error || !displayPublishes.length"
         :loading="businessStore.isLoading"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !businessStore.publishes.length"
+        :empty="!businessStore.isLoading && !displayPublishes.length"
         empty-text="暂无发布记录"
         @retry="loadPublishes"
       />
 
       <view v-else class="publishes-page__list">
-        <view
-          v-for="item in businessStore.publishes"
-          :key="`${item.moduleType || item.type || 'publish'}-${item.id}`"
-          class="publishes-page__card"
-          @tap="openPublish(item)"
-        >
-          <IconBox class="publishes-page__icon" :src="iconFor(item)" />
-          <view class="publishes-page__content">
-            <view class="publishes-page__head">
-              <text class="publishes-page__tag">{{ typeText(item) }}</text>
-              <text class="publishes-page__time ellipsis">{{ item.createTime || item.deadline || "" }}</text>
-            </view>
-            <text class="publishes-page__title ellipsis-2">{{ titleText(item) }}</text>
-            <text class="publishes-page__desc ellipsis">{{ descText(item) }}</text>
-          </view>
-          <image class="publishes-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
+        <view v-for="item in displayPublishes" :key="`${moduleType(item)}-${item.id}`" class="publishes-page__card">
+          <PublishManageCard
+            :item="item"
+            @detail="openPublish"
+            @edit="editPublish"
+            @remove="removePublish"
+            @republish="republishItem"
+          />
         </view>
       </view>
     </view>
@@ -56,33 +49,45 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
+import PublishManageCard from "@/components/life/PublishManageCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
-const tabType = ref("publish");
+const tabType = ref("lost");
 const tabs = [
-  { text: "我发布的", value: "publish" },
-  { text: "我接单的", value: "accept" },
+  { text: "失物招领", value: "lost" },
+  { text: "校园跑腿", value: "run" },
+  { text: "二手交易", value: "second" },
 ];
+const displayPublishes = computed(() => {
+  const list = businessStore.publishes;
+  return list.filter((item) => moduleType(item) === tabType.value);
+});
+const publishPath = computed(() => {
+  const map = {
+    lost: "/pages/life/publish-lost",
+    run: "/pages/life/publish-errand",
+    second: "/pages/life/publish-second",
+  };
+  return map[tabType.value] || "/pages/life/publish";
+});
 
 async function loadPublishes() {
   try {
     await businessStore.fetchPublishes({
-      tabType: tabType.value,
+      tabType: "publish",
       page: 1,
-      pageSize: 20,
+      pageSize: 60,
     });
   } catch (error) {}
 }
 
 function switchType(value) {
   tabType.value = value;
-  loadPublishes();
 }
 
 function go(path) {
@@ -91,29 +96,6 @@ function go(path) {
 
 function moduleType(item = {}) {
   return item.moduleType || item.type || item.businessType || "";
-}
-
-function typeText(item) {
-  const type = moduleType(item);
-  if (type === "lost") return "失物招领";
-  if (type === "run") return "校园跑腿";
-  if (type === "second") return "二手交易";
-  return tabType.value === "accept" ? "接单记录" : "发布记录";
-}
-
-function iconFor(item) {
-  const type = moduleType(item);
-  if (type === "run") return "/static/icons/order.png";
-  if (type === "second") return "/static/icons/publish.png";
-  return "/static/icons/publish.png";
-}
-
-function titleText(item = {}) {
-  return item.title || item.name || item.businessTitle || item.description || "未命名内容";
-}
-
-function descText(item = {}) {
-  return item.description || item.content || item.location || item.startLocation || item.endLocation || "暂无描述";
 }
 
 function openPublish(item) {
@@ -128,6 +110,26 @@ function openPublish(item) {
   uni.navigateTo({ url: `${target}?id=${item.id}` });
 }
 
+function editPublish(item) {
+  const editMap = {
+    lost: "/pages/life/publish-lost",
+    run: "/pages/life/publish-errand",
+    second: "/pages/life/publish-second",
+  };
+  const target = editMap[moduleType(item)];
+  if (!target) return;
+  businessStore.detail = item;
+  uni.navigateTo({ url: `${target}?id=${item.id}&mode=edit` });
+}
+
+function removePublish() {
+  uni.showToast({ title: "已下架", icon: "none" });
+}
+
+function republishItem(item) {
+  editPublish(item);
+}
+
 onMounted(loadPublishes);
 </script>
 
@@ -137,7 +139,7 @@ onMounted(loadPublishes);
 .publishes-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__publish {
     display: flex;
@@ -147,103 +149,43 @@ onMounted(loadPublishes);
     height: 44rpx;
   }
 
-  &__publish image {
+  &__publish-icon {
     width: 40rpx;
     height: 40rpx;
   }
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 24rpx 44rpx 54rpx;
   }
 
   &__seg {
     display: flex;
     height: 92rpx;
-    margin-bottom: $spacing-32;
+    margin-bottom: 36rpx;
     padding: $spacing-10;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    border-radius: 28rpx;
+    background: #e9eefc;
   }
 
-  &__seg text {
+  &__seg-item {
     flex: 1;
     height: 72rpx;
-    border-radius: $radius-lg;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    border-radius: 20rpx;
+    color: #667597;
+    font-size: 26rpx;
     line-height: 72rpx;
     text-align: center;
   }
 
   &__seg-active {
-    background: $surface_container_lowest;
-    color: $primary !important;
+    background: #ffffff;
+    color: #0069b7 !important;
     font-weight: $font-weight-medium;
+    box-shadow: 0 10rpx 28rpx rgba(52, 76, 136, 0.06);
   }
 
   &__card {
-    display: flex;
-    align-items: center;
-    min-height: 168rpx;
-    margin-bottom: $spacing-24;
-    padding: $spacing-28;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-sm;
-  }
-
-  &__icon {
-    flex-shrink: 0;
-    width: 72rpx;
-    height: 72rpx;
-    margin-right: $spacing-24;
-  }
-
-  &__content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__head {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-  }
-
-  &__tag {
-    flex-shrink: 0;
-    padding: $spacing-4 $spacing-16;
-    border-radius: $radius-xl;
-    background: $bg-success;
-    color: $tertiary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__time {
-    margin-left: $spacing-16;
-    color: $text-placeholder;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__title {
-    display: block;
-    margin-top: $spacing-14;
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
-  }
-
-  &__desc {
-    display: block;
-    margin-top: $spacing-10;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__arrow {
-    flex-shrink: 0;
-    width: 28rpx;
-    height: 28rpx;
-    margin-left: $spacing-16;
+    margin-bottom: 46rpx;
   }
 }
 </style>

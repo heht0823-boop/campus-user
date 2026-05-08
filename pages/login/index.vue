@@ -46,6 +46,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import { useAuthStore } from "@/store/auth";
+import { getStatusBarHeight } from "@/utils/system";
 
 const authStore = useAuthStore();
 const agreed = ref(false);
@@ -54,7 +55,7 @@ const safeStyle = computed(() => `height:${statusBarHeight.value}px;`);
 
 onMounted(() => {
   try {
-    statusBarHeight.value = uni.getSystemInfoSync().statusBarHeight || statusBarHeight.value;
+    statusBarHeight.value = getStatusBarHeight(statusBarHeight.value);
   } catch (error) {}
 });
 

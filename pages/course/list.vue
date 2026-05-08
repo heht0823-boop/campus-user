@@ -9,7 +9,7 @@
         <image src="/static/icons/search.png" mode="aspectFit" />
         <input
           v-model="keyword"
-          placeholder="搜索课程名称、教师或教室"
+          placeholder="搜索课程名称或教室"
           placeholder-class="course-list__placeholder"
           confirm-type="search"
         />
@@ -49,7 +49,6 @@
               <text class="course-list__credit">{{ item.semester || "未分学期" }}</text>
             </view>
             <view class="course-list__meta flex-wrap">
-              <text v-if="item.teacherName">{{ item.teacherName }}</text>
               <text v-if="item.location">{{ item.location }}</text>
               <text>{{ item.timeText }}</text>
             </view>
@@ -91,7 +90,7 @@ const filteredList = computed(() => {
     const matchedSemester = activeSemester.value === ALL || item.semester === activeSemester.value;
     if (!matchedSemester) return false;
     if (!key) return true;
-    return [item.courseName, item.teacherName, item.location, item.timeText].some((value) =>
+    return [item.courseName, item.location, item.timeText].some((value) =>
       String(value || "").toLowerCase().includes(key),
     );
   });
@@ -108,13 +107,11 @@ function aggregateCourses(list) {
       key,
       courseId: item.courseId,
       courseName,
-      teacherName: item.teacherName || "",
       semester: item.semester || "",
       location: item.location || "",
       rows: [],
     };
     current.rows.push(item);
-    if (!current.teacherName && item.teacherName) current.teacherName = item.teacherName;
     if (!current.location && item.location) current.location = item.location;
     map.set(key, current);
   });

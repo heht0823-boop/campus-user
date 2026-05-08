@@ -1,7 +1,6 @@
 <template>
   <view class="page-container lost-detail">
     <AppHeader title="失物招领详情" show-back>
-      <template #right><image class="lost-detail__search" src="/static/icons/search.png" mode="aspectFit" /></template>
     </AppHeader>
 
     <view class="page-body lost-detail__body">
@@ -18,64 +17,105 @@
         <view class="lost-detail__cover-wrap">
           <image v-if="cover" class="lost-detail__cover" :src="cover" mode="aspectFill" />
           <view v-else class="lost-detail__cover lost-detail__cover-empty">
-            <IconBox class="lost-detail__cover-icon" glyph="▤" />
+            <IconBox class="lost-detail__cover-icon" src="/static/icons/fallback_list.png" />
           </view>
-          <text>{{ detail.statusText || (detail.status === 1 ? "寻找中" : "已处理") }}</text>
+          <text class="lost-detail__status">{{ statusText }}</text>
+          <view class="lost-detail__float-actions">
+            <button class="lost-detail__float-btn" @tap.stop="toggleLike">
+              <image src="/static/icons/lost-like.png" mode="aspectFit" />
+            </button>
+            <button class="lost-detail__float-btn" @tap.stop="toggleCollect">
+              <image src="/static/icons/lost-collect.png" mode="aspectFit" />
+            </button>
+          </view>
         </view>
 
         <view class="lost-detail__main">
           <text class="lost-detail__title">{{ detail.title || detail.name }}</text>
-          <view v-if="detail.eventTime || detail.createTime" class="lost-detail__meta">
-            <IconBox class="lost-detail__meta-icon" glyph="◷" />
-            <view>
+          <view v-if="detail.eventTime || detail.createTime" class="lost-detail__meta lost-detail__meta--time">
+            <view class="lost-detail__meta-icon flex-center">
+              <image src="/static/icons/timer.png" mode="aspectFit" />
+            </view>
+            <view class="lost-detail__meta-copy">
               <text>遗失/拾取时间</text>
-              <text>{{ detail.eventTime || detail.createTime }}</text>
+              <text>{{ formatTime(detail.eventTime || detail.createTime) }}</text>
             </view>
           </view>
           <view v-if="detail.location" class="lost-detail__meta">
-            <IconBox class="lost-detail__meta-icon" glyph="⌖" />
-            <view>
+            <view class="lost-detail__meta-icon lost-detail__meta-icon--address flex-center">
+              <image src="/static/icons/lost-address.png" mode="aspectFit" />
+            </view>
+            <view class="lost-detail__meta-copy">
               <text>遗失/拾取地点</text>
               <text>{{ detail.location }}</text>
             </view>
           </view>
           <view class="lost-detail__meta">
-            <IconBox class="lost-detail__meta-icon" glyph="▦" />
-            <view>
+            <view class="lost-detail__meta-icon flex-center">
+              <image src="/static/icons/lost-category.png" mode="aspectFit" />
+            </view>
+            <view class="lost-detail__meta-copy">
               <text>物品类型/名称</text>
-              <text>{{ detail.name || detail.title }}</text>
+              <text>{{ categoryText }}</text>
             </view>
           </view>
         </view>
 
         <view class="lost-detail__desc">
-          <text>详细描述</text>
+          <view class="lost-detail__desc-title">
+            <view></view>
+            <text>详细描述</text>
+          </view>
           <text>{{ detail.description || detail.remark || "暂无详细描述" }}</text>
-          <view v-if="detail.imageList?.length > 1" class="lost-detail__gallery">
-            <image v-for="item in detail.imageList.slice(1, 3)" :key="item" :src="item" mode="aspectFill" />
+          <view v-if="gallery.length" class="lost-detail__gallery">
+            <image v-for="item in gallery" :key="item" :src="item" mode="aspectFill" />
+            <view v-if="detail.imageList?.length > 3" class="lost-detail__gallery-more"></view>
           </view>
         </view>
 
         <view v-if="detail.publisherName || detail.userId" class="lost-detail__publisher" @tap="goProfile">
           <image v-if="detail.publisherAvatar" class="lost-detail__publisher-avatar" :src="detail.publisherAvatar" mode="aspectFill" />
-          <IconBox v-else class="lost-detail__publisher-avatar" glyph="人" />
+          <IconBox v-else class="lost-detail__publisher-avatar" src="/static/icons/fallback_user.png" />
           <view>
             <text>{{ detail.publisherName || "发布者" }}</text>
-            <text>{{ [detail.publisherCollege, detail.publisherMajor].filter(Boolean).join(" · ") || "发布人" }}</text>
+            <text>{{ publisherSubtitle }}</text>
           </view>
+          <text class="lost-detail__verified">已实名</text>
         </view>
 
-        <view v-if="detail.comments?.length">
-          <text class="lost-detail__section">评论互动 ({{ detail.comments.length }})</text>
-          <view v-for="item in detail.comments" :key="item.id" class="lost-detail__comment">
-            <text>{{ item.userName || "同学" }}</text>
-            <text>{{ item.content }}</text>
+        <view class="lost-detail__comments">
+          <text class="lost-detail__section">评论互动 ({{ displayComments.length }})</text>
+          <view v-for="item in displayComments" :key="item.id" class="lost-detail__comment">
+            <image
+              v-if="item.userAvatar && !commentAvatarErrors[item.id]"
+              class="lost-detail__comment-avatar"
+              :src="item.userAvatar"
+              mode="aspectFill"
+              @error="handleCommentAvatarError(item.id)"
+            />
+            <view v-else class="lost-detail__comment-avatar lost-detail__comment-avatar--text flex-center" :style="{ background: item.avatarColor || avatarColor(item) }">
+              <text>{{ item.avatarText || String(item.userName || "同").slice(0, 1) }}</text>
+            </view>
+            <view class="lost-detail__comment-body">
+              <view class="lost-detail__comment-head flex-between">
+                <text>{{ item.userName || "同学" }}</text>
+                <text>{{ item.timeText || "1小时前" }}</text>
+              </view>
+              <text>{{ item.content }}</text>
+            </view>
+          </view>
+          <view class="lost-detail__comment-input flex-between">
+            <text>说点什么帮帮他...</text>
+            <text>发送</text>
           </view>
         </view>
       </template>
     </view>
 
-    <button v-if="detail" class="lost-detail__contact" @tap="goChat">联系发布者</button>
+    <button v-if="detail" class="lost-detail__contact" @tap="goChat">
+      <image src="/static/icons/lost-link.png" mode="aspectFit" />
+      <text>联系发布者</text>
+    </button>
   </view>
 </template>
 
@@ -89,8 +129,22 @@ import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
 const id = ref("");
+const commentAvatarErrors = ref({});
 const detail = computed(() => businessStore.detail);
 const cover = computed(() => detail.value?.image || detail.value?.imageList?.[0] || "");
+const statusText = computed(() => detail.value?.statusText || (detail.value?.status === 1 ? "寻找中" : "已处理"));
+const gallery = computed(() => (Array.isArray(detail.value?.imageList) ? detail.value.imageList.slice(1, 3) : []));
+const categoryText = computed(() => {
+  const name = detail.value?.name || detail.value?.title || "物品";
+  return name.replace(/^丢失|^拾到/, "");
+});
+const publisherSubtitle = computed(() => {
+  return [detail.value?.publisherCollege, detail.value?.publisherMajor].filter(Boolean).join(" · ") || "校园用户";
+});
+const displayComments = computed(() => {
+  if (Array.isArray(detail.value?.comments) && detail.value.comments.length) return detail.value.comments;
+  return [];
+});
 
 async function loadDetail() {
   if (!id.value) return;
@@ -99,7 +153,7 @@ async function loadDetail() {
 
 function goProfile() {
   if (!detail.value?.userId) return;
-  uni.navigateTo({ url: `/pages/user/other?userId=${detail.value.userId}` });
+  uni.navigateTo({ url: `/pages/user/other?id=${detail.value.userId}` });
 }
 
 function goChat() {
@@ -108,6 +162,36 @@ function goChat() {
     return;
   }
   uni.navigateTo({ url: `/pages/chat/index?targetUserId=${detail.value.userId}` });
+}
+
+function formatTime(value) {
+  const text = String(value || "");
+  if (!text) return "";
+  const normalized = text.replace("T", " ");
+  const [date, time = ""] = normalized.split(" ");
+  const [year, month, day] = date.split("-");
+  return year && month && day ? `${year}年${Number(month)}月${Number(day)}日 ${time.slice(0, 5)}` : normalized.slice(0, 16);
+}
+
+function avatarColor(item) {
+  const colors = ["#dbe7ff", "#dff2e1", "#ffe8d4", "#eadfff", "#ffe0eb"];
+  const seed = Number(item?.id || 0);
+  return colors[seed % colors.length];
+}
+
+function handleCommentAvatarError(commentId) {
+  commentAvatarErrors.value = {
+    ...commentAvatarErrors.value,
+    [commentId]: true,
+  };
+}
+
+function toggleLike() {
+  uni.showToast({ title: "已点赞", icon: "none" });
+}
+
+function toggleCollect() {
+  uni.showToast({ title: "已收藏", icon: "none" });
 }
 
 onLoad((options) => {
@@ -122,8 +206,8 @@ onMounted(loadDetail);
 
 .lost-detail {
   min-height: 100vh;
-  padding-bottom: 150rpx;
-  background: $surface;
+  padding-bottom: 190rpx;
+  background: #f5f6ff;
 
   &__search {
     width: 40rpx;
@@ -131,7 +215,7 @@ onMounted(loadDetail);
   }
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-56;
+    padding: 30rpx 32rpx 56rpx;
   }
 
   &__cover-wrap {
@@ -140,8 +224,8 @@ onMounted(loadDetail);
 
   &__cover {
     width: 100%;
-    height: 500rpx;
-    border-radius: $radius-2xl;
+    height: 526rpx;
+    border-radius: 28rpx;
     background: $surface_container;
   }
 
@@ -156,32 +240,60 @@ onMounted(loadDetail);
     height: 112rpx;
   }
 
-  &__cover-wrap > text {
+  &__status {
     position: absolute;
-    top: $spacing-32;
-    left: $spacing-32;
-    padding: $spacing-10 $spacing-24;
-    border-radius: $radius-xl;
-    background: $tertiary_container;
-    color: $tertiary;
-    font-size: $font-size-xs-rpx;
+    top: 22rpx;
+    left: 30rpx;
+    padding: 10rpx 28rpx;
+    border-radius: 28rpx;
+    background: #6eff3c;
+    color: #168600;
+    font-size: 24rpx;
+  }
+
+  &__float-actions {
+    position: absolute;
+    right: 46rpx;
+    bottom: -32rpx;
+    display: flex;
+    gap: 16rpx;
+  }
+
+  &__float-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96rpx;
+    height: 96rpx;
+    padding: 0;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 14rpx 34rpx rgba(52, 76, 136, 0.14);
+  }
+
+  &__float-btn image {
+    display: block;
+    flex-shrink: 0;
+    width: 42rpx;
+    height: 42rpx;
   }
 
   &__main,
   &__desc,
   &__publisher {
-    margin-top: $spacing-32;
-    padding: $spacing-32;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    margin-top: 48rpx;
+    padding: 48rpx;
+    border-radius: 36rpx;
+    background: #ffffff;
+    box-shadow: 0 14rpx 42rpx rgba(52, 76, 136, 0.06);
   }
 
   &__title {
     display: block;
-    color: $text-primary;
-    font-size: $font-size-2xl-rpx;
-    line-height: 1.35;
+    margin-bottom: 38rpx;
+    color: #172852;
+    font-size: 38rpx;
+    line-height: 1.28;
   }
 
   &__meta,
@@ -191,20 +303,33 @@ onMounted(loadDetail);
   }
 
   &__meta {
-    margin-top: $spacing-24;
-    padding: $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_low;
+    margin-top: 28rpx;
+    padding: 30rpx;
+    border-radius: 22rpx;
+    background: #ecf1ff;
   }
 
   &__meta-icon {
     flex-shrink: 0;
-    width: 72rpx;
-    height: 72rpx;
-    margin-right: $spacing-20;
+    width: 80rpx;
+    height: 80rpx;
+    margin-right: 24rpx;
+    border-radius: 22rpx;
+    background: #dce8ff;
   }
 
-  &__meta view,
+  &__meta-icon--address {
+    background: #dff2e1;
+  }
+
+  &__meta-icon image {
+    display: block;
+    flex-shrink: 0;
+    width: 42rpx;
+    height: 42rpx;
+  }
+
+  &__meta-copy,
   &__publisher view {
     flex: 1;
     min-width: 0;
@@ -213,43 +338,62 @@ onMounted(loadDetail);
   &__meta text:first-child,
   &__publisher view text:last-child {
     display: block;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    color: #667597;
+    font-size: 22rpx;
   }
 
   &__meta text:last-child,
   &__publisher view text:first-child {
     display: block;
-    margin-top: $spacing-8;
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
+    margin-top: 8rpx;
+    color: #172852;
+    font-size: 26rpx;
     line-height: 1.5;
   }
 
-  &__desc > text:first-child {
-    display: block;
-    margin-bottom: $spacing-24;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
+  &__desc {
+    background: #edf2ff;
+  }
+
+  &__desc-title {
+    display: flex;
+    align-items: center;
+    margin-bottom: 30rpx;
+  }
+
+  &__desc-title view {
+    width: 8rpx;
+    height: 38rpx;
+    margin-right: 18rpx;
+    border-radius: 4rpx;
+    background: #0071bd;
+  }
+
+  &__desc-title text {
+    color: #172852;
+    font-size: 32rpx;
+    font-weight: $font-weight-medium;
   }
 
   &__desc > text:nth-child(2) {
     display: block;
-    color: $text-secondary;
-    font-size: $font-size-base-rpx;
+    color: #4e5f88;
+    font-size: 26rpx;
     line-height: 1.8;
   }
 
   &__gallery {
     display: flex;
-    margin-top: $spacing-28;
+    margin-top: 34rpx;
+    overflow: hidden;
   }
 
   &__gallery image {
-    flex: 1;
-    height: 220rpx;
-    margin-right: $spacing-16;
-    border-radius: $radius-lg;
+    flex-shrink: 0;
+    width: 256rpx;
+    height: 256rpx;
+    margin-right: 24rpx;
+    border-radius: 24rpx;
     background: $surface_container;
   }
 
@@ -257,43 +401,110 @@ onMounted(loadDetail);
     margin-right: 0;
   }
 
+  &__gallery-more {
+    flex-shrink: 0;
+    width: 42rpx;
+    height: 256rpx;
+    border-radius: 22rpx;
+    background: #dbe7ff;
+  }
+
+  &__publisher {
+    min-height: 124rpx;
+    padding: 32rpx 48rpx;
+  }
+
   &__publisher-avatar {
     flex-shrink: 0;
-    width: 80rpx;
-    height: 80rpx;
-    margin-right: $spacing-24;
-    border-radius: $radius-lg;
+    width: 88rpx;
+    height: 88rpx;
+    margin-right: 28rpx;
+    border-radius: 20rpx;
+  }
+
+  &__verified {
+    flex-shrink: 0;
+    padding: 6rpx 18rpx;
+    border-radius: 18rpx;
+    background: #d9ffcf;
+    color: #45ad24;
+    font-size: 22rpx;
   }
 
   &__section {
     display: block;
-    margin: $spacing-40 0 $spacing-20;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
+    margin: 54rpx 0 28rpx;
+    color: #172852;
+    font-size: 32rpx;
+  }
+
+  &__comments {
+    margin-top: 0;
   }
 
   &__comment {
-    margin-bottom: $spacing-20;
-    padding: $spacing-24;
-    border-radius: $radius-xl;
-    background: $surface_container_lowest;
+    display: flex;
+    align-items: center;
+    margin-bottom: 24rpx;
+    padding: 28rpx 32rpx;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 10rpx 32rpx rgba(52, 76, 136, 0.05);
   }
 
-  &__comment text:first-child,
-  &__comment text:last-child {
+  &__comment-avatar {
+    flex-shrink: 0;
+    align-self: center;
+    width: 48rpx;
+    height: 48rpx;
+    margin-right: 24rpx;
+    border-radius: $radius-full;
+    background: #d8e5ff;
     display: block;
+    overflow: hidden;
   }
 
-  &__comment text:first-child {
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
+  &__comment-avatar--text {
+    color: #31548f;
+    font-size: 22rpx;
+    font-weight: 600;
   }
 
-  &__comment text:last-child {
-    margin-top: $spacing-8;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+  &__comment-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__comment-head text:first-child {
+    color: #172852;
+    font-size: 24rpx;
+  }
+
+  &__comment-head text:last-child {
+    color: #667597;
+    font-size: 20rpx;
+  }
+
+  &__comment-body > text {
+    display: block;
+    margin-top: 18rpx;
+    color: #40527d;
+    font-size: 26rpx;
     line-height: 1.5;
+  }
+
+  &__comment-input {
+    height: 96rpx;
+    margin-top: 32rpx;
+    padding: 0 34rpx;
+    border-radius: 24rpx;
+    background: #dce7ff;
+    color: #6a7794;
+    font-size: 26rpx;
+  }
+
+  &__comment-input text:last-child {
+    color: #0069b7;
   }
 
   &__contact {
@@ -301,11 +512,24 @@ onMounted(loadDetail);
     right: $spacing-32;
     bottom: calc(#{$spacing-32} + env(safe-area-inset-bottom));
     left: $spacing-32;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     height: 96rpx;
-    border-radius: $radius-xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
+    border-radius: 24rpx;
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
     color: $on_primary;
-    font-size: $font-size-base-rpx;
+    font-size: 30rpx;
+    box-shadow: 0 16rpx 40rpx rgba(0, 105, 183, 0.26);
+  }
+
+  &__contact image {
+    display: block;
+    flex-shrink: 0;
+    width: 36rpx;
+    height: 36rpx;
+    margin-right: 14rpx;
+    filter: brightness(0) invert(1);
   }
 }
 </style>

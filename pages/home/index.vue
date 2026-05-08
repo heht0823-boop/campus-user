@@ -58,9 +58,12 @@
         class="home-page__notice flex-between"
         @tap="openAnnouncement(announcements[0])"
       >
-        <text class="home-page__notice-title ellipsis">{{
-          announcements[0].title
-        }}</text>
+        <view class="home-page__notice-main flex-start">
+          <image class="icon-card" src="/static/icons/home-notice.png" mode="aspectFit" />
+          <text class="home-page__notice-title ellipsis">{{
+            announcements[0].title
+          }}</text>
+        </view>
         <text class="home-page__notice-arrow">›</text>
       </view>
 
@@ -247,6 +250,17 @@ onMounted(loadPage);
     flex: 1;
     color: $text-primary;
     font-size: $font-size-sm-rpx;
+  }
+
+  &__notice-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__notice-main image {
+    display: block;
+    flex-shrink: 0;
+    margin-right: 14rpx;
   }
 
   &__notice-arrow {

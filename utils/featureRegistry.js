@@ -54,17 +54,17 @@ export const featureGroups = [
       },
       {
         text: "失物",
-        path: "/pages/life/lost",
+        path: "/pages/life/index",
         icon: "/static/icons/lost_found.png",
       },
       {
         text: "跑腿",
-        path: "/pages/life/errand",
+        path: "/pages/life/index",
         icon: "/static/icons/errand.png",
       },
       {
         text: "二手",
-        path: "/pages/life/secondhand",
+        path: "/pages/life/index",
         icon: "/static/icons/feature_secondhand.png",
       },
       {
@@ -113,6 +113,11 @@ export const featureGroups = [
     title: "消息与工具",
     items: [
       {
+        text: "AI 助手",
+        path: "/pages/ai/chat",
+        icon: "/static/icons/ai_assistant.png",
+      },
+      {
         text: "消息中心",
         path: "/pages/message/index",
         icon: "/static/icons/feature_message.png",
@@ -134,10 +139,10 @@ export const featureGroups = [
 export const homeMenuFeatures = [
   featureGroups[0].items[0],
   featureGroups[0].items[1],
+  featureGroups[3].items[0],
   featureGroups[1].items[1],
   featureGroups[1].items[2],
   featureGroups[0].items[3],
-  featureGroups[0].items[4],
   featureGroups[1].items[0],
   {
     text: "更多",

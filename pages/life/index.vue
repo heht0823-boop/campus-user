@@ -30,67 +30,30 @@
         v-if="
           businessStore.isLoading ||
           businessStore.error ||
-          !businessStore.list.length
+          !displayList.length
         "
         :loading="businessStore.isLoading"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !businessStore.list.length"
-        empty-text="暂无生活服务数据"
+        :empty="!businessStore.isLoading && !displayList.length"
+        :empty-text="emptyText"
         @retry="loadList"
       />
 
-      <template v-else>
-        <view v-if="hero" class="life-page__hero">
-          <image
-            v-if="hero.image"
-            class="life-page__hero-image"
-            :src="hero.image"
-            mode="aspectFill"
-          />
-          <view
-            v-else
-            class="life-page__hero-image life-page__hero-image--empty flex-center"
-          >
-            <text>{{ typeText(hero.moduleType) }}</text>
+      <view v-else class="life-page__list">
+        <template v-for="(item, index) in displayList" :key="`${item.moduleType}-${item.id}`">
+          <view v-if="moduleOf(item) === 'lost'" class="life-page__module-card">
+            <LostFoundCard :item="item" @select="openItem" />
           </view>
-          <view class="life-page__hero-content">
-            <text class="life-page__tag">{{ typeText(hero.moduleType) }}</text>
-            <text class="life-page__hero-title ellipsis">{{ hero.title }}</text>
-            <text class="life-page__hero-meta">{{ hero.location }}</text>
+          <view v-else-if="moduleOf(item) === 'run'" class="life-page__module-card">
+            <ErrandCard :item="item" @select="openItem" @action="openItem" />
           </view>
-        </view>
+          <view v-else-if="moduleOf(item) === 'second'" class="life-page__module-card">
+            <SecondHandCard :item="item" :index="index" @select="openItem" />
+          </view>
+        </template>
+      </view>
 
-        <view
-          v-for="item in tailList"
-          :key="`${item.moduleType}-${item.id}`"
-          class="life-page__card"
-          :class="{ 'life-page__card--run': item.moduleType === 'run' }"
-        >
-          <image
-            v-if="item.image"
-            class="life-page__card-image"
-            :src="item.image"
-            mode="aspectFill"
-          />
-          <view v-else class="life-page__card-image flex-center">
-            <text>{{ typeText(item.moduleType).slice(0, 2) }}</text>
-          </view>
-          <view class="life-page__card-content">
-            <text class="life-page__tag">{{ typeText(item.moduleType) }}</text>
-            <text class="life-page__card-title ellipsis-2">{{
-              item.title
-            }}</text>
-            <text class="life-page__card-desc ellipsis">{{
-              item.description || item.location
-            }}</text>
-            <text v-if="item.price != null" class="life-page__price"
-              >¥{{ item.price }}</text
-            >
-          </view>
-        </view>
-      </template>
-
-      <button class="life-page__fab" @tap="go('/pages/life/publish')">
+      <button class="life-page__fab" @tap="go(publishPath)">
         <image
           src="/static/icons/plus.png"
           class="life-page__icon"
@@ -105,6 +68,9 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import ErrandCard from "@/components/life/ErrandCard.vue";
+import LostFoundCard from "@/components/life/LostFoundCard.vue";
+import SecondHandCard from "@/components/life/SecondHandCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -117,8 +83,30 @@ const tabs = [
   { text: "校园跑腿", value: "run" },
   { text: "二手交易", value: "second" },
 ];
-const hero = computed(() => businessStore.list[0]);
-const tailList = computed(() => businessStore.list.slice(1));
+const displayList = computed(() => {
+  if (moduleType.value === "all") {
+    return ["lost", "run", "second"]
+      .map((type) => businessStore.list.find((item) => moduleOf(item) === type))
+      .filter(Boolean);
+  }
+  return businessStore.list.filter((item) => moduleOf(item) === moduleType.value);
+});
+const publishPath = computed(() => {
+  const map = {
+    lost: "/pages/life/publish-lost",
+    run: "/pages/life/publish-errand",
+    second: "/pages/life/publish-second",
+  };
+  return map[moduleType.value] || "/pages/life/publish";
+});
+const emptyText = computed(() => {
+  const map = {
+    lost: "暂无失物招领",
+    run: "暂无校园跑腿",
+    second: "暂无二手交易",
+  };
+  return map[moduleType.value] || "暂无生活服务数据";
+});
 
 async function loadList() {
   try {
@@ -131,18 +119,7 @@ async function loadList() {
 }
 
 function switchTab(value) {
-  if (value === "lost") {
-    go("/pages/life/lost");
-    return;
-  }
-  if (value === "run") {
-    go("/pages/life/errand");
-    return;
-  }
-  if (value === "second") {
-    go("/pages/life/secondhand");
-    return;
-  }
+  if (moduleType.value === value) return;
   moduleType.value = value;
   loadList();
 }
@@ -151,11 +128,17 @@ function go(path) {
   uni.navigateTo({ url: path });
 }
 
-function typeText(type) {
-  if (type === "lost") return "失物招领";
-  if (type === "run") return "校园跑腿";
-  if (type === "second") return "二手闲置";
-  return "生活服务";
+function openItem(item) {
+  if (!item) return;
+  businessStore.detail = item;
+  const type = moduleOf(item);
+  if (type === "lost") go(`/pages/life/lost-detail?id=${item.id}`);
+  if (type === "run") go(`/pages/life/run-detail?id=${item.id}`);
+  if (type === "second") go(`/pages/life/second-detail?id=${item.id}`);
+}
+
+function moduleOf(item = {}) {
+  return item.moduleType || item.type || item.businessType || "";
 }
 
 onMounted(loadList);
@@ -167,11 +150,11 @@ onMounted(loadList);
 .life-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
     position: relative;
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 34rpx 52rpx 56rpx;
   }
 
   &__search {
@@ -185,96 +168,34 @@ onMounted(loadList);
 
   &__tabs {
     height: 72rpx;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    color: #667597;
+    font-size: 26rpx;
   }
 
   &__tab--active {
-    color: $tertiary;
+    position: relative;
+    color: #217a0a;
     font-weight: $font-weight-bold;
   }
 
-  &__hero {
-    margin-top: $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
-    overflow: hidden;
+  &__tab--active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -8rpx;
+    width: 8rpx;
+    height: 8rpx;
+    border-radius: $radius-full;
+    background: #217a0a;
+    transform: translateX(-50%);
   }
 
-  &__hero-image {
-    width: 100%;
-    height: 360rpx;
-    background: $surface_container;
+  &__list {
+    margin-top: 46rpx;
   }
 
-  &__hero-image--empty,
-  &__card-image {
-    color: $primary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__hero-content {
-    padding: $spacing-32;
-  }
-
-  &__tag {
-    display: inline-block;
-    padding: $spacing-6 $spacing-18;
-    border-radius: $radius-xl;
-    background: $bg-success;
-    color: $tertiary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__hero-title,
-  &__card-title {
-    display: block;
-    margin-top: $spacing-16;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
-  }
-
-  &__hero-meta,
-  &__card-desc {
-    display: block;
-    margin-top: $spacing-12;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__card {
-    display: flex;
-    align-items: center;
-    margin-top: $spacing-32;
-    padding: $spacing-28;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
-  }
-
-  &__card--run {
-    background: $surface_container_low;
-  }
-
-  &__card-image {
-    width: 160rpx;
-    height: 160rpx;
-    margin-right: $spacing-28;
-    border-radius: $radius-lg;
-    background: $surface_container;
-  }
-
-  &__card-content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__price {
-    display: block;
-    margin-top: $spacing-12;
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+  &__module-card {
+    margin-bottom: 44rpx;
   }
 
   &__fab {

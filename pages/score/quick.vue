@@ -25,6 +25,9 @@
             <text>{{ scoreStore.personalData.averageGpa }}</text>
             <text class="quick-score__gpa-total">/ 4.0</text>
           </view>
+          <view class="quick-score__trend">
+            <text>GPA 排名前 {{ scoreStore.personalData.rankingPercent || "-" }}%</text>
+          </view>
         </view>
 
         <view class="quick-score__stats flex-between">
@@ -43,10 +46,12 @@
           <text class="quick-score__link" @tap="goList">查看成绩单</text>
         </view>
         <view v-for="item in scoreStore.recentScores" :key="item.id" class="quick-score__item" @tap="openDetail(item)">
-          <IconBox class="quick-score__icon" glyph="□" />
+          <view class="quick-score__avatar flex-center">
+            <text>{{ courseInitial(item.courseName) }}</text>
+          </view>
           <view class="quick-score__content">
             <text class="quick-score__name ellipsis">{{ item.courseName }}</text>
-            <text class="quick-score__desc">{{ item.semester }}</text>
+            <text class="quick-score__desc ellipsis">{{ item.semester }} · {{ item.credit }} 学分</text>
           </view>
           <view class="quick-score__score">
             <text>{{ item.score }}</text>
@@ -62,7 +67,6 @@
 <script setup>
 import { onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useScoreStore } from "@/store/score";
@@ -85,7 +89,13 @@ function goList() {
 }
 
 function formatDate(value) {
-  return value ? String(value).slice(5, 10) : "";
+  const text = String(value || "").slice(5, 10);
+  const [month, day] = text.split("-");
+  return month && day ? `${Number(month)}月${Number(day)}日` : text;
+}
+
+function courseInitial(value) {
+  return String(value || "课").slice(0, 1);
 }
 
 onMounted(loadScores);
@@ -97,10 +107,10 @@ onMounted(loadScores);
 .quick-score {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 64rpx 48rpx 54rpx;
   }
 
   &__more {
@@ -109,89 +119,118 @@ onMounted(loadScores);
   }
 
   &__hero {
-    padding: $spacing-56;
-    border-radius: $radius-2xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
+    min-height: 316rpx;
+    padding: 58rpx 64rpx 44rpx;
+    border-radius: 48rpx;
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.08), transparent 42%),
+      linear-gradient(135deg, #0069b7 0%, #428ff0 100%);
     color: $on_primary;
-    box-shadow: $shadow-md;
+    box-shadow: 0 28rpx 62rpx rgba(0, 105, 183, 0.18);
   }
 
   &__hero-label {
     opacity: 0.72;
-    font-size: $font-size-sm-rpx;
+    font-size: 26rpx;
   }
 
   &__gpa {
-    margin-top: $spacing-20;
+    display: flex;
+    align-items: baseline;
+    margin-top: 18rpx;
   }
 
   &__gpa text:first-child {
-    font-size: 88rpx;
+    font-size: 92rpx;
+    font-weight: 300;
+    line-height: 1;
   }
 
   &__gpa-total {
-    margin-left: $spacing-16;
+    margin-left: 22rpx;
     opacity: 0.65;
-    font-size: $font-size-xl-rpx;
+    font-size: 34rpx;
+  }
+
+  &__trend {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 36rpx;
+    padding: 12rpx 22rpx;
+    border-radius: 28rpx;
+    background: rgba(89, 221, 105, 0.42);
+  }
+
+  &__trend text {
+    color: #b9ff74;
+    font-size: 24rpx;
+    font-weight: 600;
   }
 
   &__stats {
-    margin-top: $spacing-56;
+    margin-top: 78rpx;
   }
 
   &__stat {
     width: 47%;
-    padding: $spacing-40;
-    border-radius: $radius-xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    height: 184rpx;
+    padding: 44rpx;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 14rpx 42rpx rgba(52, 76, 136, 0.04);
   }
 
   &__stat-label {
     display: block;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    color: #667597;
+    font-size: 22rpx;
   }
 
   &__stat-value {
     display: block;
-    margin-top: $spacing-16;
-    color: $primary;
-    font-size: $font-size-2xl-rpx;
+    margin-top: 18rpx;
+    color: #0069b7;
+    font-size: 42rpx;
+    line-height: 1;
   }
 
   &__stat-value--green {
-    color: $tertiary;
+    color: #217a0a;
   }
 
   &__section {
-    margin: $spacing-64 0 $spacing-24;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
+    margin: 80rpx 0 34rpx;
+    color: #172852;
+    font-size: 32rpx;
     font-weight: $font-weight-medium;
   }
 
   &__link {
-    color: $primary;
-    font-size: $font-size-sm-rpx;
+    color: #0069b7;
+    font-size: 24rpx;
     font-weight: $font-weight-normal;
   }
 
   &__item {
     display: flex;
     align-items: center;
-    min-height: 128rpx;
-    margin-bottom: $spacing-24;
-    padding: $spacing-24;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    min-height: 136rpx;
+    margin-bottom: 28rpx;
+    padding: 28rpx 34rpx;
+    border-radius: 30rpx;
+    background: #e9efff;
   }
 
-  &__icon {
-    width: 80rpx;
-    height: 80rpx;
-    margin-right: $spacing-24;
+  &__avatar {
     flex-shrink: 0;
+    width: 88rpx;
+    height: 88rpx;
+    margin-right: 30rpx;
+    border-radius: 20rpx;
+    background: #dce7ff;
+    color: #172852;
+    font-size: 32rpx;
+    font-weight: 600;
   }
 
   &__content {
@@ -201,24 +240,38 @@ onMounted(loadScores);
 
   &__name {
     display: block;
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
+    color: #172852;
+    font-size: 28rpx;
+    line-height: 1.2;
   }
 
   &__desc,
   &__score text:last-child {
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    color: #53658f;
+    font-size: 22rpx;
+  }
+
+  &__desc {
+    display: block;
+    margin-top: 10rpx;
   }
 
   &__score {
+    flex-shrink: 0;
+    min-width: 86rpx;
     text-align: right;
   }
 
   &__score text:first-child {
     display: block;
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    color: #0069b7;
+    font-size: 38rpx;
+    line-height: 1;
+  }
+
+  &__score text:last-child {
+    display: block;
+    margin-top: 10rpx;
   }
 }
 </style>

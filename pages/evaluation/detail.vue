@@ -2,9 +2,6 @@
   <view class="page-container eval-detail">
     <view class="page-header">
       <AppHeader title="评教详情" show-back>
-        <template #right>
-          <text class="eval-detail__more">...</text>
-        </template>
       </AppHeader>
     </view>
 
@@ -20,49 +17,78 @@
 
       <template v-else>
         <view class="eval-detail__hero flex-between">
-          <view>
-            <text class="eval-detail__term">评价学期：{{ detail.semester }}</text>
-            <text class="eval-detail__title">{{ detail.name }}</text>
+          <view class="eval-detail__course">
+            <text class="eval-detail__term">评价学期：{{ detail.semester || "-" }}</text>
+            <text class="eval-detail__title ellipsis-2">{{ detail.courseName }}</text>
             <view class="eval-detail__teacher flex-start">
-              <image v-if="detail.teacherAvatar" :src="detail.teacherAvatar" mode="aspectFill" />
-              <view v-else class="eval-detail__teacher-avatar flex-center">{{ detail.teacherName.slice(0, 1) || "师" }}</view>
-              <text>{{ detail.teacherName }}</text>
+              <image v-if="detail.teacherAvatar" class="eval-detail__teacher-avatar" :src="detail.teacherAvatar" mode="aspectFill" />
+              <view v-else class="eval-detail__teacher-avatar flex-center">
+                <text>{{ teacherInitial }}</text>
+              </view>
+              <view class="eval-detail__teacher-copy">
+                <text class="eval-detail__teacher-name ellipsis">{{ detail.teacherName || "任课教师" }}</text>
+                <text class="eval-detail__teacher-role">{{ teacherRole }}</text>
+              </view>
             </view>
           </view>
           <view class="eval-detail__score flex-col-center">
-            <text>{{ detail.evaluationScore || "-" }}</text>
-            <text>均分</text>
+            <text class="eval-detail__score-value">{{ detail.evaluationScore || "-" }}</text>
+            <text class="eval-detail__score-label">均分</text>
           </view>
         </view>
 
         <view class="eval-detail__question">
-          <text class="eval-detail__num">01</text>
-          <text class="eval-detail__question-title">课程目标和学习成果在开始时是否清晰传达？</text>
-          <view class="eval-detail__answers flex-wrap">
-            <text
+          <view class="eval-detail__question-head flex-start">
+            <text class="eval-detail__num">01</text>
+            <text class="eval-detail__question-title">课程目标和学习成果在开始时是否清晰传达?</text>
+          </view>
+          <view class="eval-detail__answers">
+            <view
               v-for="item in scoreOptions"
-              :key="item.value"
+              :key="`q1-${item.value}`"
+              class="eval-detail__answer"
               :class="{ 'eval-detail__answer--active': formScore === item.value }"
-              @tap="formScore = item.value"
+              @tap="selectScore('goal', item.value)"
             >
               {{ item.text }}
-            </text>
+            </view>
           </view>
         </view>
 
         <view class="eval-detail__question">
-          <text class="eval-detail__num">02</text>
-          <text class="eval-detail__question-title">您对本课程的评价反馈</text>
+          <view class="eval-detail__question-head flex-start">
+            <text class="eval-detail__num">02</text>
+            <text class="eval-detail__question-title">讲师展示了深厚的学科知识和对材料的热情?</text>
+          </view>
+          <view class="eval-detail__answers">
+            <view
+              v-for="item in scoreOptions"
+              :key="`q2-${item.value}`"
+              class="eval-detail__answer"
+              :class="{ 'eval-detail__answer--active': enthusiasmScore === item.value }"
+              @tap="selectScore('enthusiasm', item.value)"
+            >
+              {{ item.text }}
+            </view>
+          </view>
+        </view>
+
+        <view class="eval-detail__question">
+          <view class="eval-detail__question-head flex-start">
+            <text class="eval-detail__num">03</text>
+            <text class="eval-detail__question-title">为了改善学习体验，您会提供哪些具体的反馈?</text>
+          </view>
           <textarea
             class="eval-detail__textarea"
             v-model="formContent"
-            :disabled="detail.evaluationStatus === 1"
-            placeholder="暂无评价内容"
+            :disabled="isReadonly"
+            placeholder="在此分享您的想法..."
+            placeholder-class="eval-detail__placeholder"
           />
         </view>
 
-        <button class="eval-detail__submit" :disabled="detail.evaluationStatus === 1" @tap="submitEvaluation">
-          {{ detail.evaluationStatus === 1 ? "已完成评价" : "提交评价" }}
+        <button class="eval-detail__submit" :disabled="isReadonly" @tap="submitEvaluation">
+          {{ isReadonly ? "已完成评价" : "提交评价" }}
         </button>
       </template>
     </view>
@@ -80,7 +106,11 @@ const educationStore = useEducationStore();
 let courseId = "";
 const detail = computed(() => educationStore.evaluationDetail);
 const formScore = ref(5);
+const enthusiasmScore = ref(5);
 const formContent = ref("");
+const isReadonly = computed(() => detail.value?.evaluationStatus === 1);
+const teacherInitial = computed(() => String(detail.value?.teacherName || "师").slice(0, 1));
+const teacherRole = computed(() => "任课教师");
 const scoreOptions = [
   { text: "极好", value: 5 },
   { text: "良好", value: 4 },
@@ -95,16 +125,27 @@ async function loadDetail() {
       educationStore.setEvaluationDetail(courseId);
     }
     formScore.value = Number(detail.value?.evaluationScore || 5);
+    enthusiasmScore.value = Number(detail.value?.evaluationScore || 5);
     formContent.value = detail.value?.evaluationContent || "";
   } catch (error) {}
 }
 
 async function submitEvaluation() {
   try {
-    await educationStore.submitEvaluation(courseId, { score: formScore.value, content: formContent.value });
+    const score = Math.round((formScore.value + enthusiasmScore.value) / 2);
+    await educationStore.submitEvaluation(courseId, { score, content: formContent.value });
     uni.showToast({ title: "提交成功", icon: "none" });
     uni.navigateBack({ delta: 1 });
   } catch (error) {}
+}
+
+function selectScore(type, value) {
+  if (isReadonly.value) return;
+  if (type === "enthusiasm") {
+    enthusiasmScore.value = value;
+    return;
+  }
+  formScore.value = value;
 }
 
 onLoad((options) => {
@@ -119,124 +160,202 @@ onMounted(loadDetail);
 
 .eval-detail {
   min-height: 100vh;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-56;
+    padding: 22rpx 40rpx 56rpx;
   }
 
   &__more {
-    color: $text-secondary;
-    font-size: $font-size-lg-rpx;
+    color: #53658f;
+    font-size: 32rpx;
   }
 
   &__hero {
-    padding: $spacing-40;
-    border-radius: $radius-2xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
-    color: $on_primary;
+    align-items: stretch;
+    min-height: 182rpx;
+    padding: 28rpx 30rpx;
+    border-radius: 28rpx;
+    background: linear-gradient(135deg, #0574bd 0%, #56a8ff 100%);
+    color: #ffffff;
+    box-shadow: 0 18rpx 42rpx rgba(0, 105, 183, 0.16);
+    box-sizing: border-box;
+  }
+
+  &__course {
+    flex: 1;
+    min-width: 0;
+    margin-right: 18rpx;
   }
 
   &__term {
     display: block;
-    opacity: 0.72;
-    font-size: $font-size-xs-rpx;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 20rpx;
+    line-height: 1.2;
   }
 
   &__title {
     display: block;
-    margin-top: $spacing-16;
-    font-size: $font-size-xl-rpx;
+    margin-top: 10rpx;
+    font-size: 34rpx;
+    font-weight: 600;
+    line-height: 1.25;
   }
 
   &__teacher {
-    margin-top: $spacing-20;
+    min-width: 0;
+    margin-top: 18rpx;
   }
 
-  &__teacher image,
   &__teacher-avatar {
-    width: 56rpx;
-    height: 56rpx;
-    margin-right: $spacing-16;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
+    flex-shrink: 0;
+    width: 46rpx;
+    height: 46rpx;
+    margin-right: 12rpx;
+    border-radius: 12rpx;
+    background: #ffffff;
+    color: #0069b7;
+    font-size: 20rpx;
+  }
+
+  &__teacher-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__teacher-name,
+  &__teacher-role {
+    display: block;
+  }
+
+  &__teacher-name {
+    font-size: 22rpx;
+    line-height: 1.15;
+  }
+
+  &__teacher-role {
+    margin-top: 4rpx;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 19rpx;
+    line-height: 1.15;
   }
 
   &__score {
-    width: 96rpx;
-    height: 128rpx;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    flex-shrink: 0;
+    width: 82rpx;
+    min-height: 88rpx;
+    border-radius: 18rpx;
+    background: rgba(255, 255, 255, 0.16);
   }
 
-  &__score text:first-child {
-    font-size: $font-size-2xl-rpx;
+  &__score-value {
+    font-size: 34rpx;
+    font-weight: 600;
+    line-height: 1;
   }
 
-  &__score text:last-child {
-    font-size: $font-size-xs-rpx;
-    opacity: 0.7;
+  &__score-label {
+    margin-top: 8rpx;
+    font-size: 18rpx;
+    opacity: 0.72;
   }
 
   &__question {
-    margin-top: $spacing-48;
+    margin-top: 48rpx;
+  }
+
+  &__question-head {
+    align-items: flex-start;
   }
 
   &__num {
-    color: $surface_container;
-    font-size: $font-size-3xl-rpx;
-    margin-right: $spacing-20;
+    flex-shrink: 0;
+    width: 66rpx;
+    color: #c7e4fa;
+    font-size: 48rpx;
+    font-weight: 600;
+    line-height: 1;
   }
 
   &__question-title {
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
-    line-height: 1.4;
+    flex: 1;
+    min-width: 0;
+    color: #26365f;
+    font-size: 30rpx;
+    font-weight: 600;
+    line-height: 1.38;
   }
 
   &__answers {
-    margin-top: $spacing-24;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 28rpx;
+    padding-left: 66rpx;
   }
 
-  &__answers text {
-    width: 140rpx;
+  &__answer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 118rpx;
     height: 72rpx;
-    margin-right: $spacing-16;
-    margin-bottom: $spacing-16;
-    border-radius: $radius-lg;
-    background: $surface_container;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 72rpx;
+    min-width: 0;
+    border-radius: 16rpx;
+    background: #dfe8ff;
+    color: #53628a;
+    font-size: 24rpx;
+    font-weight: 500;
+    line-height: 1;
     text-align: center;
+    box-sizing: border-box;
   }
 
   &__answer--active {
-    background: $primary !important;
-    color: $on_primary !important;
+    background: #006eb9;
+    color: #ffffff;
   }
 
   &__textarea {
     width: 100%;
-    min-height: 220rpx;
-    margin-top: $spacing-24;
-    padding: $spacing-32;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    height: 218rpx;
+    margin-top: 28rpx;
+    padding: 28rpx;
+    border-radius: 16rpx;
+    background: #d7e2ff;
+    color: #40527d;
+    font-size: 24rpx;
+    line-height: 1.4;
+    box-sizing: border-box;
+  }
+
+  &__placeholder {
+    color: #9aa6c2;
   }
 
   &__submit {
-    height: 104rpx;
-    margin-top: $spacing-96;
-    border-radius: 52rpx;
-    background: linear-gradient(135deg, $primary, $primary_container);
-    color: $on_primary;
-    font-size: $font-size-base-rpx;
-    opacity: 0.65;
+    width: 100%;
+    height: 80rpx;
+    margin: 92rpx 0 0;
+    padding: 0;
+    border-radius: 40rpx;
+    background: linear-gradient(135deg, #0476bd 0%, #56a8ff 100%);
+    color: #ffffff;
+    font-size: 28rpx;
+    font-weight: 500;
+    line-height: 80rpx;
+    box-shadow: 0 18rpx 40rpx rgba(0, 105, 183, 0.18);
+  }
+
+  &__submit::after {
+    border: none;
+  }
+
+  &__submit[disabled] {
+    color: rgba(255, 255, 255, 0.78);
+    background: linear-gradient(135deg, #9cb8d8 0%, #b7d6f4 100%);
+    box-shadow: none;
   }
 }
 </style>

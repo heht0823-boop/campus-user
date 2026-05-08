@@ -1,14 +1,18 @@
 <template>
   <view class="page-container chat-page">
     <AppHeader :title="title" show-back>
-      <template #right><text class="chat-page__bell">♧</text></template>
+      <template #title>
+        <view class="chat-page__header-title">
+          <text class="ellipsis">{{ title }}</text>
+        </view>
+      </template>
     </AppHeader>
 
     <view class="page-body chat-page__body">
       <StateBlock v-if="!targetUserId" empty empty-text="缺少会话对象，无法发起私信" />
       <template v-else>
-        <view class="chat-page__status">
-          <text>在线</text>
+        <view class="chat-page__date flex-center">
+          <text>今天</text>
         </view>
         <StateBlock
           v-if="chatStore.isLoading && !chatStore.messages.length"
@@ -21,20 +25,42 @@
           class="chat-page__row"
           :class="{ 'chat-page__row--mine': message.isMine }"
         >
-          <IconBox v-if="!message.isMine" class="chat-page__avatar" glyph="TA" />
-          <view class="chat-page__bubble" :class="{ 'chat-page__bubble--mine': message.isMine }">
-            <text>{{ message.content }}</text>
-            <text v-if="message.createTime">{{ message.createTime }}</text>
+          <image v-if="!message.isMine" class="chat-page__avatar" :src="peerAvatar" mode="aspectFill" />
+          <view class="chat-page__message">
+            <view
+              class="chat-page__bubble"
+              :class="{
+                'chat-page__bubble--mine': message.isMine,
+                'chat-page__bubble--image': message.msgType === 2,
+                'chat-page__bubble--voice': message.msgType === 3,
+              }"
+            >
+              <image v-if="message.msgType === 2 && message.fileUrl" class="chat-page__message-image" :src="message.fileUrl" mode="aspectFill" />
+              <view v-else-if="message.msgType === 3" class="chat-page__voice flex-start">
+                <image src="/static/icons/chat-voice.png" mode="aspectFit" />
+                <view></view>
+                <text>{{ message.voiceDuration || 12 }}"</text>
+              </view>
+              <text v-else>{{ message.content }}</text>
+            </view>
+            <text v-if="message.createTime" class="chat-page__time" :class="{ 'chat-page__time--mine': message.isMine }">{{ formatTime(message.createTime) }}</text>
           </view>
-          <IconBox v-if="message.isMine" class="chat-page__avatar" glyph="我" tone="blue" />
+          <image v-if="message.isMine" class="chat-page__avatar" :src="myAvatar" mode="aspectFill" />
         </view>
       </template>
     </view>
 
     <view class="chat-page__input">
-      <button class="chat-page__tool">＋</button>
+      <button class="chat-page__tool">
+        <image src="/static/icons/chat-plus.png" mode="aspectFit" />
+      </button>
       <input v-model="content" placeholder="输入消息..." confirm-type="send" @confirm="send" />
-      <button class="chat-page__send" :loading="chatStore.isLoading" @tap="send">发送</button>
+      <button class="chat-page__emoji">
+        <image src="/static/icons/chat-emoji.png" mode="aspectFit" />
+      </button>
+      <button class="chat-page__send" :loading="chatStore.isLoading" @tap="send">
+        <image src="/static/icons/chat-send.png" mode="aspectFit" />
+      </button>
     </view>
   </view>
 </template>
@@ -43,7 +69,6 @@
 import { computed, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useChatStore } from "@/store/chat";
 
@@ -51,7 +76,9 @@ const targetUserId = ref("");
 const targetName = ref("");
 const content = ref("");
 const chatStore = useChatStore();
-const title = computed(() => targetName.value || "私信对话");
+const title = computed(() => targetName.value || chatStore.currentSession?.otherUserName || "私信");
+const peerAvatar = computed(() => chatStore.currentSession?.otherUserAvatar || "/static/icons/fallback_chat.png");
+const myAvatar = computed(() => "/static/icons/fallback_user.png");
 
 async function send() {
   if (!targetUserId.value || !content.value.trim()) return;
@@ -63,10 +90,11 @@ async function send() {
 }
 
 async function loadMessages() {
-  if (!chatStore.currentSession?.sessionId) return;
+  if (!targetUserId.value && !chatStore.currentSession?.sessionId) return;
   try {
-    await chatStore.fetchMessages(chatStore.currentSession.sessionId, { page: 1, pageSize: 20 });
-    await chatStore.markRead(chatStore.currentSession.sessionId);
+    const sessionId = chatStore.currentSession?.sessionId || await chatStore.ensureSession(targetUserId.value);
+    await chatStore.fetchMessages(sessionId, { page: 1, pageSize: 20 });
+    await chatStore.markRead(sessionId);
   } catch (error) {}
 }
 
@@ -75,9 +103,14 @@ onLoad((options) => {
   targetName.value = options?.targetName || "";
   if (options?.sessionId) {
     chatStore.setSession(options.sessionId);
-    loadMessages();
   }
+  loadMessages();
 });
+
+function formatTime(value) {
+  const text = String(value || "").replace("T", " ");
+  return text.slice(11, 16) || text.slice(0, 5);
+}
 </script>
 
 <style lang="scss" scoped>
@@ -85,108 +118,162 @@ onLoad((options) => {
 
 .chat-page {
   min-height: 100vh;
-  padding-bottom: 150rpx;
-  background: $surface;
-
-  &__bell {
-    color: $text-secondary;
-    font-size: $font-size-lg-rpx;
-  }
+  padding-bottom: 160rpx;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-56;
+    padding: 38rpx 32rpx 56rpx;
   }
 
-  &__status {
-    display: flex;
-    justify-content: center;
-    margin-bottom: $spacing-28;
-  }
-
-  &__status text {
-    padding: $spacing-8 $spacing-20;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
-    color: $tertiary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__notice {
+  &__header-title {
     display: flex;
     align-items: center;
-    margin-bottom: $spacing-40;
-    padding: $spacing-24;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
   }
 
-  &__notice-icon {
+  &__header-title > text {
+    display: block;
+    max-width: 260rpx;
+    color: #172852;
+    font-size: 30rpx;
+    font-weight: 500;
+  }
+
+  &__header-status {
+    display: flex;
+    align-items: center;
     flex-shrink: 0;
-    width: 56rpx;
-    height: 56rpx;
-    margin-right: $spacing-16;
+    margin-left: 18rpx;
   }
 
-  &__notice text {
-    flex: 1;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-    line-height: 1.6;
+  &__header-status image {
+    flex-shrink: 0;
+    width: 12rpx;
+    height: 12rpx;
+    margin-right: 8rpx;
+  }
+
+  &__header-status text {
+    color: #209600;
+    font-size: 22rpx;
+  }
+
+  &__date {
+    margin-bottom: 42rpx;
+  }
+
+  &__date text {
+    padding: 10rpx 22rpx;
+    border-radius: 22rpx;
+    background: #e8eefc;
+    color: #7481a3;
+    font-size: 22rpx;
   }
 
   &__row {
     display: flex;
     align-items: flex-end;
-    margin-bottom: $spacing-28;
+    margin-bottom: 36rpx;
   }
 
   &__row--mine {
     justify-content: flex-end;
   }
 
+  &__row:not(.chat-page__row--mine) &__avatar {
+    margin-right: 22rpx;
+  }
+
+  &__row--mine &__avatar {
+    margin-left: 22rpx;
+  }
+
+  &__message {
+    max-width: 500rpx;
+  }
+
   &__bubble {
-    max-width: 520rpx;
-    padding: $spacing-24 $spacing-28;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    padding: 28rpx 32rpx;
+    border-radius: 0 36rpx 36rpx 36rpx;
+    background: #ffffff;
+    box-shadow: 0 18rpx 48rpx rgba(52, 76, 136, 0.06);
   }
 
   &__bubble--mine {
-    margin-right: $spacing-16;
-    background: $primary;
+    border-radius: 36rpx 0 36rpx 36rpx;
+    background: #2f86d5;
   }
 
-  &__bubble text:first-child,
-  &__bubble text:last-child {
+  &__bubble > text {
     display: block;
-  }
-
-  &__bubble text:first-child {
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
+    color: #172852;
+    font-size: 28rpx;
     line-height: 1.6;
   }
 
-  &__bubble text:last-child {
-    margin-top: $spacing-10;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-    text-align: right;
-  }
-
-  &__bubble--mine text:first-child {
+  &__bubble--mine > text {
     color: $on_primary;
   }
 
-  &__bubble--mine text:last-child {
-    color: $surface_container_high;
+  &__bubble--image {
+    padding: 12rpx;
+    border-radius: 28rpx;
+  }
+
+  &__message-image {
+    display: block;
+    width: 376rpx;
+    height: 216rpx;
+    border-radius: 18rpx;
+    background: #dce7ff;
+  }
+
+  &__voice {
+    width: 292rpx;
+    height: 68rpx;
+    color: #ffffff;
+  }
+
+  &__voice image {
+    width: 30rpx;
+    height: 30rpx;
+    margin-right: 22rpx;
+    filter: brightness(0) invert(1);
+  }
+
+  &__voice view {
+    width: 96rpx;
+    height: 6rpx;
+    margin-right: 18rpx;
+    border-radius: 4rpx;
+    background: #ffffff;
+  }
+
+  &__voice text {
+    color: #dcecff;
+    font-size: 22rpx;
+  }
+
+  &__time {
+    display: block;
+    margin-top: 12rpx;
+    color: #667597;
+    font-size: 20rpx;
+    line-height: 1;
+  }
+
+  &__time--mine {
+    text-align: right;
   }
 
   &__avatar {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: $radius-full;
+    flex-shrink: 0;
+    width: 72rpx;
+    height: 72rpx;
+    border-radius: 18rpx;
+    background: #dce7ff;
   }
 
   &__input {
@@ -196,43 +283,66 @@ onLoad((options) => {
     left: 0;
     display: flex;
     align-items: center;
-    padding: $spacing-20 $spacing-32 calc(#{$spacing-20} + env(safe-area-inset-bottom));
-    background: $surface_container_lowest;
-    box-shadow: $shadow-lg;
+    padding: 32rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
+    border-radius: 36rpx 36rpx 0 0;
+    background: #ffffff;
+    box-shadow: 0 -14rpx 42rpx rgba(52, 76, 136, 0.08);
   }
 
   &__tool,
+  &__emoji,
   &__send {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
-    border-radius: $radius-lg;
-    font-size: $font-size-sm-rpx;
+    padding: 0;
   }
 
   &__tool {
-    width: 72rpx;
-    height: 72rpx;
-    margin-right: $spacing-16;
-    background: $surface_container_low;
-    color: $primary;
-    line-height: 72rpx;
+    width: 64rpx;
+    height: 64rpx;
+    margin-right: 20rpx;
+    border-radius: 20rpx;
+    background: #e8eefc;
+  }
+
+  &__tool image,
+  &__emoji image {
+    width: 34rpx;
+    height: 34rpx;
   }
 
   input {
     flex: 1;
     height: 72rpx;
-    padding: 0 $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_high;
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
+    padding: 0 72rpx 0 28rpx;
+    border-radius: 16rpx;
+    background: #dce7ff;
+    color: #172852;
+    font-size: 26rpx;
+  }
+
+  &__emoji {
+    width: 54rpx;
+    height: 54rpx;
+    margin-left: -64rpx;
+    margin-right: 20rpx;
+    background: transparent;
   }
 
   &__send {
-    width: 116rpx;
+    width: 72rpx;
     height: 72rpx;
-    margin-left: $spacing-16;
-    background: $primary;
-    color: $on_primary;
+    border-radius: 20rpx;
+    background: #2f86d5;
+    box-shadow: 0 12rpx 28rpx rgba(47, 134, 213, 0.24);
+  }
+
+  &__send image {
+    width: 36rpx;
+    height: 36rpx;
+    filter: brightness(0) invert(1);
   }
 }
 </style>

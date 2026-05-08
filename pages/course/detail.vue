@@ -19,20 +19,19 @@
       />
 
       <template v-else>
-        <image v-if="detail.image" class="course-detail__cover" :src="detail.image" mode="aspectFill" />
-        <view v-else class="course-detail__cover course-detail__cover--empty flex-center">
+        <view class="course-detail__cover course-detail__cover--empty flex-center">
           <text>{{ detail.college || "课程" }}</text>
         </view>
         <text class="course-detail__college">{{ detail.college }}</text>
         <text class="course-detail__title">{{ detail.name }}</text>
 
         <view class="course-detail__teacher flex-start">
-          <IconBox glyph="□" />
+          <IconBox src="/static/icons/fallback_course.png" />
           <view>
             <text>{{ detail.teacherName }}</text>
             <text>任课教师</text>
           </view>
-          <text class="course-detail__status">{{ detail.typeText }}</text>
+          <text class="course-detail__status">{{ courseTypeLabel(detail.type) }}</text>
         </view>
 
         <view class="course-detail__metrics flex-between">
@@ -91,6 +90,12 @@ onLoad((options) => {
 });
 
 onMounted(loadDetail);
+
+function courseTypeLabel(type) {
+  if (Number(type) === 2) return "选修课";
+  if (Number(type) === 1) return "必修课";
+  return "课程";
+}
 </script>
 
 <style lang="scss" scoped>

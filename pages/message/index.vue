@@ -39,8 +39,7 @@
       <view v-else class="message-page__list">
         <view v-for="item in messageStore.list" :key="item.id" class="message-page__item" @tap="openDetail(item)">
           <view class="message-page__avatar flex-center">
-            <image v-if="item.cover" class="message-page__avatar-cover" :src="item.cover" mode="aspectFill" />
-            <image v-else class="message-page__avatar-icon" :src="messageIcon(item)" mode="aspectFit" />
+            <image class="message-page__avatar-icon" :src="messageIcon(item)" mode="aspectFit" />
           </view>
           <view class="message-page__content">
             <view class="message-page__line flex-between">

@@ -1,7 +1,6 @@
 <template>
   <view class="notice-card" @tap="$emit('select', notice)">
-    <image v-if="coverImage" class="notice-card__image" :src="coverImage" mode="aspectFill" />
-    <view v-else class="notice-card__image notice-card__image--empty flex-center">
+    <view class="notice-card__image notice-card__image--empty flex-center">
       <text>公告</text>
     </view>
     <view class="notice-card__content flex-col">
@@ -23,17 +22,9 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  image: {
-    type: String,
-    default: "",
-  },
 });
 
 defineEmits(["select"]);
-
-const coverImage = computed(() => {
-  return props.image || props.notice.image || props.notice.cover || props.notice.imageList?.[0] || "";
-});
 
 const displayTitle = computed(() => truncate(props.notice.title, 20));
 const displayContent = computed(() => truncate(props.notice.content, 30));

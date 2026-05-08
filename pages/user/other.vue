@@ -1,8 +1,14 @@
 <template>
   <view class="page-container other-page">
-    <AppHeader title="主页详情" show-back>
-      <template #right><text class="other-page__more">⋯</text></template>
-    </AppHeader>
+    <view class="page-header">
+      <AppHeader title="主页详情" show-back>
+        <template #right>
+          <view class="other-page__more flex-center">
+            <text>···</text>
+          </view>
+        </template>
+      </AppHeader>
+    </view>
 
     <view class="page-body other-page__body">
       <StateBlock
@@ -15,46 +21,74 @@
       />
 
       <template v-else>
-        <view class="other-page__cover">
-          <IconBox class="other-page__cover-icon" glyph="⌂" />
+        <view class="other-page__hero">
+          <view class="other-page__cover">
+            <image v-if="coverImage" class="other-page__cover-img" :src="coverImage" mode="aspectFill" />
+            <view v-else class="other-page__cover-img other-page__cover-empty"></view>
+          </view>
+
+          <view class="other-page__profile">
+            <image v-if="profile.avatar" class="other-page__avatar" :src="profile.avatar" mode="aspectFill" />
+            <view v-else class="other-page__avatar other-page__avatar-empty flex-center">
+              <text>{{ avatarText }}</text>
+            </view>
+            <view class="other-page__identity">
+              <view class="other-page__name-row flex-start">
+                <text class="other-page__name ellipsis">{{ profile.name || "校园用户" }}</text>
+                <text class="other-page__badge">校友</text>
+              </view>
+              <text class="other-page__meta ellipsis">{{ metaText }}</text>
+            </view>
+          </view>
         </view>
 
-        <view class="other-page__profile">
-          <image v-if="profile.avatar" class="other-page__avatar" :src="profile.avatar" mode="aspectFill" />
-          <IconBox v-else class="other-page__avatar" glyph="人" />
-          <view class="other-page__actions">
-            <button @tap="goChat">私信</button>
-            <button :loading="userStore.isLoading" @tap="toggleFollow">{{ profile.isFollowed ? "已关注" : "关注" }}</button>
-          </view>
-          <text class="other-page__name">{{ profile.name || "校园用户" }}</text>
-          <text class="other-page__meta">{{ [profile.college, profile.major, profile.className].filter(Boolean).join(" · ") }}</text>
-          <text v-if="profile.bio" class="other-page__bio">{{ profile.bio }}</text>
+        <view class="other-page__actions flex-between">
+          <button class="other-page__chat" @tap="goChat">私信</button>
+          <button class="other-page__follow" :class="{ 'other-page__follow--done': profile.isFollowed }" :loading="userStore.isLoading" @tap="toggleFollow">
+            {{ profile.isFollowed ? "已关注" : "关注" }}
+          </button>
+        </view>
+
+        <view class="other-page__bio-card">
+          <text class="other-page__bio">{{ profile.bio || "热爱校园生活，常发布二手好物、失物招领和跑腿互助信息。" }}</text>
           <view class="other-page__stats">
-            <view>
-              <text>{{ profile.publishCount || posts.length }}</text>
-              <text>发布动态</text>
+            <view class="other-page__stat">
+              <text class="other-page__stat-value">{{ profile.publishCount || posts.length }}</text>
+              <text class="other-page__stat-label">发布</text>
             </view>
-            <view>
-              <text>{{ profile.likeCount || 0 }}</text>
-              <text>获得点赞</text>
+            <view class="other-page__stat">
+              <text class="other-page__stat-value">{{ profile.likeCount || 0 }}</text>
+              <text class="other-page__stat-label">获赞</text>
+            </view>
+            <view class="other-page__stat">
+              <text class="other-page__stat-value">{{ secondCount }}</text>
+              <text class="other-page__stat-label">好物</text>
             </view>
           </view>
         </view>
 
         <view class="other-page__tabs">
-          <text>动态</text>
-          <text>好物</text>
-          <text>收藏</text>
+          <text
+            v-for="item in tabs"
+            :key="item.value"
+            class="other-page__tab"
+            :class="{ 'other-page__tab--active': activeTab === item.value }"
+            @tap="activeTab = item.value"
+          >
+            {{ item.text }}
+          </text>
         </view>
 
-        <view v-if="posts.length" class="other-page__posts">
-          <view v-for="item in posts" :key="item.id" class="other-page__post">
-            <image v-if="item.image" :src="item.image" mode="aspectFill" />
-            <IconBox v-else class="other-page__post-image" glyph="▣" />
-            <text>{{ item.title }}</text>
-            <view class="other-page__post-foot">
-              <text>{{ item.likeCount || 0 }} 赞</text>
-              <text>{{ item.createTime }}</text>
+        <view v-if="displayPosts.length" class="other-page__posts">
+          <view v-for="item in displayPosts" :key="`${moduleOf(item)}-${item.id}`" class="other-page__post" @tap="openPost(item)">
+            <image v-if="item.image" class="other-page__post-image" :src="item.image" mode="aspectFill" />
+            <view v-else class="other-page__post-image other-page__post-empty flex-center">
+              <text>{{ typeText(moduleOf(item)).slice(0, 2) }}</text>
+            </view>
+            <view class="other-page__post-copy">
+              <text class="other-page__post-tag">{{ typeText(moduleOf(item)) }}</text>
+              <text class="other-page__post-title ellipsis-2">{{ item.title }}</text>
+              <text class="other-page__post-meta ellipsis">{{ item.createTime || "发布时间待定" }}</text>
             </view>
           </view>
         </view>
@@ -68,14 +102,28 @@
 import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useUserStore } from "@/store/user";
 
 const userStore = useUserStore();
 const userId = ref("");
+const activeTab = ref("all");
 const profile = computed(() => userStore.publicProfile);
 const posts = computed(() => userStore.publicPosts || []);
+const coverImage = computed(() => posts.value.find((item) => item.image)?.image || "");
+const avatarText = computed(() => String(profile.value?.name || "校").slice(0, 1));
+const metaText = computed(() => [profile.value?.college, profile.value?.major, profile.value?.className].filter(Boolean).join(" · ") || "校园生活用户");
+const secondCount = computed(() => posts.value.filter((item) => moduleOf(item) === "second").length);
+const tabs = [
+  { text: "全部", value: "all" },
+  { text: "二手", value: "second" },
+  { text: "跑腿", value: "run" },
+  { text: "失物", value: "lost" },
+];
+const displayPosts = computed(() => {
+  if (activeTab.value === "all") return posts.value;
+  return posts.value.filter((item) => moduleOf(item) === activeTab.value);
+});
 
 async function loadProfile() {
   if (!userId.value) return;
@@ -97,8 +145,30 @@ function goChat() {
   uni.navigateTo({ url: `/pages/chat/index?targetUserId=${userId.value}&targetName=${profile.value?.name || ""}` });
 }
 
+function moduleOf(item = {}) {
+  return item.moduleType || item.type || item.businessType || "";
+}
+
+function typeText(type) {
+  if (type === "second") return "二手交易";
+  if (type === "run") return "校园跑腿";
+  if (type === "lost") return "失物招领";
+  return "动态";
+}
+
+function openPost(item) {
+  const routeMap = {
+    lost: "/pages/life/lost-detail",
+    run: "/pages/life/run-detail",
+    second: "/pages/life/second-detail",
+  };
+  const target = routeMap[moduleOf(item)];
+  if (!target) return;
+  uni.navigateTo({ url: `${target}?id=${item.id}` });
+}
+
 onLoad((options) => {
-  userId.value = options?.userId || "";
+  userId.value = options?.userId || options?.id || "";
 });
 
 onMounted(loadProfile);
@@ -109,173 +179,247 @@ onMounted(loadProfile);
 
 .other-page {
   min-height: 100vh;
-  background: $surface;
+  background: #f5f6ff;
 
   &__more {
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
+    width: 44rpx;
+    height: 44rpx;
+    color: #172852;
+    font-size: 28rpx;
   }
 
   &__body {
-    padding-bottom: $spacing-64;
+    padding: 22rpx 44rpx 64rpx;
+  }
+
+  &__hero {
+    overflow: hidden;
+    border-radius: 32rpx;
+    background: #ffffff;
+    box-shadow: 0 16rpx 44rpx rgba(52, 76, 136, 0.06);
   }
 
   &__cover {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 320rpx;
-    background: $surface_container;
+    height: 260rpx;
+    background: linear-gradient(135deg, #dcecff, #e8f8e6);
   }
 
-  &__cover-icon {
-    width: 112rpx;
-    height: 112rpx;
+  &__cover-img {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__cover-empty {
+    opacity: 0.8;
   }
 
   &__profile {
-    position: relative;
-    margin: -80rpx $spacing-32 0;
-    padding: $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 32rpx 34rpx;
   }
 
   &__avatar {
-    width: 128rpx;
-    height: 128rpx;
+    flex-shrink: 0;
+    width: 136rpx;
+    height: 136rpx;
+    margin-top: -54rpx;
+    margin-right: 24rpx;
+    border: 6rpx solid #ffffff;
     border-radius: $radius-full;
+    background: #dce7ff;
+    color: #0069b7;
+    font-size: 44rpx;
+    box-sizing: border-box;
   }
 
-  &__actions {
-    position: absolute;
-    top: $spacing-48;
-    right: $spacing-40;
-    display: flex;
+  &__identity {
+    flex: 1;
+    min-width: 0;
+    padding-top: 20rpx;
   }
 
-  &__actions button {
-    width: 120rpx;
-    height: 64rpx;
-    margin-left: $spacing-16;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
-    color: $primary;
-    font-size: $font-size-sm-rpx;
-  }
-
-  &__actions button:last-child {
-    background: linear-gradient(135deg, $primary, $primary_container);
-    color: $on_primary;
+  &__name-row {
+    min-width: 0;
   }
 
   &__name {
-    display: block;
-    margin-top: $spacing-24;
-    color: $text-primary;
-    font-size: $font-size-2xl-rpx;
+    max-width: 320rpx;
+    color: #172852;
+    font-size: 38rpx;
+    font-weight: $font-weight-bold;
   }
 
-  &__meta,
+  &__badge {
+    flex-shrink: 0;
+    height: 38rpx;
+    margin-left: 14rpx;
+    padding: 0 16rpx;
+    border-radius: 19rpx;
+    background: #e5ffd7;
+    color: #2e8d12;
+    font-size: 20rpx;
+    line-height: 38rpx;
+  }
+
+  &__meta {
+    display: block;
+    margin-top: 10rpx;
+    color: #667597;
+    font-size: 24rpx;
+  }
+
+  &__actions {
+    margin-top: 28rpx;
+  }
+
+  &__chat,
+  &__follow {
+    width: 48%;
+    height: 82rpx;
+    margin: 0;
+    padding: 0;
+    border-radius: 20rpx;
+    font-size: 28rpx;
+    line-height: 82rpx;
+  }
+
+  &__chat {
+    background: #dce7ff;
+    color: #0069b7;
+  }
+
+  &__follow {
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    color: #ffffff;
+  }
+
+  &__follow--done {
+    background: #e8f6dc;
+    color: #217a0a;
+  }
+
+  &__bio-card {
+    margin-top: 28rpx;
+    padding: 32rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 16rpx 44rpx rgba(52, 76, 136, 0.06);
+  }
+
   &__bio {
     display: block;
-    margin-top: $spacing-12;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 1.5;
+    color: #40527d;
+    font-size: 26rpx;
+    line-height: 1.6;
   }
 
   &__stats {
     display: flex;
-    margin-top: $spacing-32;
+    margin-top: 28rpx;
+    gap: 18rpx;
   }
 
-  &__stats view {
+  &__stat {
     flex: 1;
-    padding: $spacing-28;
-    border-radius: $radius-lg;
-    background: $surface_container_low;
+    min-width: 0;
+    padding: 22rpx 8rpx;
+    border-radius: 18rpx;
+    background: #f0f3ff;
     text-align: center;
   }
 
-  &__stats view:first-child {
-    margin-right: $spacing-20;
-  }
-
-  &__stats text:first-child,
-  &__stats text:last-child {
+  &__stat-value,
+  &__stat-label {
     display: block;
   }
 
-  &__stats text:first-child {
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
+  &__stat-value {
+    color: #0069b7;
+    font-size: 34rpx;
+    font-weight: $font-weight-bold;
   }
 
-  &__stats text:last-child {
-    margin-top: $spacing-6;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+  &__stat-label {
+    margin-top: 6rpx;
+    color: #667597;
+    font-size: 22rpx;
   }
 
   &__tabs {
     display: flex;
-    margin: $spacing-48 $spacing-32 $spacing-24;
+    margin: 42rpx 0 28rpx;
   }
 
-  &__tabs text {
-    margin-right: $spacing-40;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
+  &__tab {
+    height: 64rpx;
+    margin-right: 18rpx;
+    padding: 0 28rpx;
+    border-radius: 32rpx;
+    background: #dce7ff;
+    color: #667597;
+    font-size: 24rpx;
+    line-height: 64rpx;
   }
 
-  &__tabs text:first-child {
-    color: $primary;
+  &__tab--active {
+    background: #0069b7;
+    color: #ffffff;
   }
 
   &__posts {
     display: flex;
     flex-wrap: wrap;
-    padding: 0 $spacing-32;
+    justify-content: space-between;
   }
 
   &__post {
-    width: 334rpx;
-    margin: 0 $spacing-18 $spacing-28 0;
+    width: 318rpx;
+    margin-bottom: 28rpx;
     overflow: hidden;
-    border-radius: $radius-xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 14rpx 34rpx rgba(52, 76, 136, 0.06);
   }
 
-  &__post:nth-child(2n) {
-    margin-right: 0;
-  }
-
-  &__post image,
   &__post-image {
     width: 100%;
-    height: 260rpx;
+    height: 236rpx;
+    background: #eef3ff;
   }
 
-  &__post > text {
+  &__post-empty {
+    color: #0069b7;
+    font-size: 24rpx;
+  }
+
+  &__post-copy {
+    padding: 22rpx;
+  }
+
+  &__post-tag {
+    height: 36rpx;
+    padding: 0 16rpx;
+    border-radius: 18rpx;
+    background: #e5ffd7;
+    color: #2e8d12;
+    font-size: 20rpx;
+    line-height: 36rpx;
+  }
+
+  &__post-title {
     display: block;
-    padding: $spacing-18 $spacing-20 0;
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
-    line-height: 1.5;
+    margin-top: 14rpx;
+    color: #172852;
+    font-size: 26rpx;
+    line-height: 1.45;
   }
 
-  &__post-foot {
-    display: flex;
-    justify-content: space-between;
-    padding: $spacing-18 $spacing-20 $spacing-20;
-  }
-
-  &__post-foot text {
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+  &__post-meta {
+    display: block;
+    margin-top: 12rpx;
+    color: #667597;
+    font-size: 22rpx;
   }
 }
 </style>

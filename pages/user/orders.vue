@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="我的订单" show-back>
         <template #right>
-          <text class="orders-page__bell">♧</text>
+          <image class="orders-page__bell icon-size" src="/static/icons/order-notice.png" mode="aspectFit" />
         </template>
       </AppHeader>
     </view>
@@ -15,32 +15,16 @@
       </view>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !businessStore.orders.length"
+        v-if="businessStore.isLoading || businessStore.error || !displayOrders.length"
         :loading="businessStore.isLoading"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !businessStore.orders.length"
+        :empty="!businessStore.isLoading && !displayOrders.length"
         empty-text="暂无订单"
         @retry="loadOrders"
       />
 
       <view v-else>
-        <view v-for="item in businessStore.orders" :key="item.id" class="orders-page__card">
-          <view class="orders-page__head flex-between">
-            <view class="flex-start">
-              <IconBox class="orders-page__icon" :glyph="item.businessType === 'second' ? '▣' : '□'" />
-              <view>
-                <text class="orders-page__title">{{ item.businessTitle }}</text>
-                <text class="orders-page__no">订单号: {{ item.orderNo }}</text>
-              </view>
-            </view>
-            <text class="orders-page__status">{{ statusText(item.status) }}</text>
-          </view>
-          <text class="orders-page__line">{{ item.createTime }}</text>
-          <view class="orders-page__footer flex-between">
-            <text>合计 ¥{{ item.amount }}</text>
-            <text>{{ item.payStatus === 1 ? "已支付" : "未支付" }}</text>
-          </view>
-        </view>
+        <OrderCard v-for="item in displayOrders" :key="item.id" :item="item" @select="openOrder" />
       </view>
     </view>
     <TabShell active="/pages/mine/index" />
@@ -48,15 +32,19 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
+import OrderCard from "@/components/life/OrderCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
 const orderType = ref("all");
+const displayOrders = computed(() => {
+  if (orderType.value === "all") return businessStore.orders;
+  return businessStore.orders.filter((item) => item.businessType === orderType.value);
+});
 
 async function loadOrders() {
   try {
@@ -69,11 +57,8 @@ function switchType(value) {
   loadOrders();
 }
 
-function statusText(status) {
-  if (status === 0) return "待处理";
-  if (status === 1) return "进行中";
-  if (status === 2) return "已完成";
-  return "已结束";
+function openOrder(item) {
+  uni.showToast({ title: item.orderNo || "订单详情", icon: "none" });
 }
 
 onMounted(loadOrders);
@@ -85,89 +70,38 @@ onMounted(loadOrders);
 .orders-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 24rpx 52rpx 54rpx;
   }
 
   &__bell {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    display: block;
   }
 
   &__seg {
     height: 96rpx;
-    margin-bottom: $spacing-48;
-    padding: $spacing-12;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    margin-bottom: 44rpx;
+    padding: 10rpx;
+    border-radius: 28rpx;
+    background: #e9eefc;
   }
 
   &__seg text {
     width: 33.33%;
     height: 72rpx;
-    border-radius: $radius-lg;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 72rpx;
+    border-radius: 20rpx;
+    color: #667597;
+    font-size: 26rpx;
+    line-height: 76rpx;
     text-align: center;
   }
 
   &__active {
-    background: $surface_container_lowest;
-    color: $primary !important;
-  }
-
-  &__card {
-    margin-bottom: $spacing-32;
-    padding: $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
-  }
-
-  &__icon {
-    width: 80rpx;
-    height: 80rpx;
-    margin-right: $spacing-24;
-  }
-
-  &__title {
-    display: block;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
-  }
-
-  &__no,
-  &__line,
-  &__footer text:last-child {
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__status {
-    padding: $spacing-8 $spacing-20;
-    border-radius: $radius-xl;
-    background: $bg-info;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__line {
-    display: block;
-    margin-top: $spacing-28;
-  }
-
-  &__footer {
-    margin-top: $spacing-32;
-    padding-top: $spacing-28;
-    box-shadow: inset 0 1rpx 0 $border-light;
-  }
-
-  &__footer text:first-child {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
+    background: #ffffff;
+    color: #0069b7 !important;
+    box-shadow: 0 10rpx 28rpx rgba(52, 76, 136, 0.06);
   }
 }
 </style>

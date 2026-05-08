@@ -9,32 +9,28 @@
     </view>
     <view class="page-body second-page__body">
       <view class="second-page__seg flex-start">
-        <text class="second-page__seg-active">全部商品</text>
-        <text @tap="go('/pages/user/publishes')">我的发布</text>
+        <text :class="{ 'second-page__seg-active': activeTab === 'all' }" @tap="activeTab = 'all'">全部商品</text>
+        <text :class="{ 'second-page__seg-active': activeTab === 'mine' }" @tap="activeTab = 'mine'">我的发布</text>
       </view>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !businessStore.secondHandList.length"
+        v-if="businessStore.isLoading || businessStore.error || !displayList.length"
         :loading="businessStore.isLoading"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !businessStore.secondHandList.length"
+        :empty="!businessStore.isLoading && !displayList.length"
         empty-text="暂无二手商品"
         @retry="loadList"
       />
 
-      <view v-else class="second-page__grid flex-wrap">
-        <view v-for="item in businessStore.secondHandList" :key="item.id" class="second-page__item" @tap="openDetail(item)">
-          <image v-if="item.image" class="second-page__image" :src="item.image" mode="aspectFill" />
-          <view v-else class="second-page__image flex-center">
-            <text>二手</text>
-          </view>
-          <text class="second-page__title ellipsis-2">{{ item.title }}</text>
-          <text class="second-page__desc ellipsis">{{ item.description }}</text>
-          <view class="second-page__foot flex-between">
-            <text>¥{{ item.price }}</text>
-            <text>{{ timeText(item.createTime) }}</text>
-          </view>
-        </view>
+      <view v-else class="second-page__list">
+        <SecondHandCard
+          v-for="(item, index) in displayList"
+          :key="item.id"
+          class="second-page__item"
+          :item="item"
+          :index="index"
+          @select="openDetail"
+        />
       </view>
 
       <button class="second-page__publish" @tap="go('/pages/life/publish-second')">
@@ -47,17 +43,27 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import SecondHandCard from "@/components/life/SecondHandCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
+const activeTab = ref("all");
+const mySecondList = computed(() => businessStore.publishes.filter((item) => item.moduleType === "second" || item.type === "second"));
+const displayList = computed(() => {
+  if (activeTab.value === "mine") return mySecondList.value;
+  return businessStore.secondHandList;
+});
 
 async function loadList() {
   try {
-    await businessStore.fetchSecondHandList({ page: 1, pageSize: 20 });
+    await Promise.all([
+      businessStore.fetchSecondHandList({ page: 1, pageSize: 20 }),
+      businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 }),
+    ]);
   } catch (error) {}
 }
 
@@ -70,10 +76,6 @@ function openDetail(item) {
   uni.navigateTo({ url: `/pages/life/second-detail?id=${item.id}` });
 }
 
-function timeText(value) {
-  return value ? String(value).slice(0, 10) : "";
-}
-
 onMounted(loadList);
 </script>
 
@@ -83,10 +85,10 @@ onMounted(loadList);
 .second-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 40rpx 52rpx 56rpx;
   }
 
   &__search {
@@ -95,84 +97,34 @@ onMounted(loadList);
   }
 
   &__seg {
-    margin-bottom: $spacing-40;
+    margin-bottom: 44rpx;
   }
 
   &__seg text {
     height: 72rpx;
-    margin-right: $spacing-24;
-    padding: 0 $spacing-40;
+    margin-right: 28rpx;
+    padding: 0 42rpx;
     border-radius: 36rpx;
-    background: $surface_container_low;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    background: #dce7ff;
+    color: #667597;
+    font-size: 26rpx;
     line-height: 72rpx;
   }
 
   &__seg-active {
-    background: $primary !important;
+    background: #0069b7 !important;
     color: $on_primary !important;
-    box-shadow: $shadow-md;
+    box-shadow: 0 12rpx 32rpx rgba(0, 105, 183, 0.24);
   }
 
   &__item {
-    width: 47%;
-    margin-right: 6%;
-    margin-bottom: $spacing-32;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
-    overflow: hidden;
-  }
-
-  &__item:nth-child(2n) {
-    margin-right: 0;
-  }
-
-  &__image {
     width: 100%;
-    height: 250rpx;
-    background: $surface_container;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__title,
-  &__desc,
-  &__foot {
-    padding: 0 $spacing-20;
-  }
-
-  &__title {
-    display: block;
-    margin-top: $spacing-20;
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
-  }
-
-  &__desc {
-    display: block;
-    margin-top: $spacing-8;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__foot {
-    margin: $spacing-16 0 $spacing-20;
-  }
-
-  &__foot text:first-child {
-    color: $primary;
-    font-size: $font-size-lg-rpx;
-  }
-
-  &__foot text:last-child {
-    color: $text-secondary;
-    font-size: 20rpx;
+    margin-bottom: 40rpx;
   }
 
   &__publish {
     position: fixed;
-    right: $spacing-32;
+    right: 54rpx;
     bottom: 180rpx;
     display: flex;
     align-items: center;
@@ -180,7 +132,7 @@ onMounted(loadList);
     height: 88rpx;
     padding: 0 $spacing-32;
     border-radius: 44rpx;
-    background: linear-gradient(135deg, $primary, $primary_container);
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
     color: $on_primary;
     font-size: $font-size-sm-rpx;
     box-shadow: $shadow-lg;

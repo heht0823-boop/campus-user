@@ -18,7 +18,7 @@
         <view class="feedback-detail__card">
           <view class="feedback-detail__head flex-between">
             <text class="feedback-detail__title">{{ detail.title }}</text>
-            <text class="feedback-detail__status" :class="{ 'feedback-detail__status--pending': !isReplied }">{{ detail.statusText }}</text>
+            <text class="feedback-detail__status" :class="{ 'feedback-detail__status--pending': !isReplied }">{{ statusText }}</text>
           </view>
           <view class="feedback-detail__time flex-start">
             <image src="/static/icons/timer.png" mode="aspectFit" />
@@ -83,6 +83,7 @@ const feedbackStore = useFeedbackStore();
 let id = "";
 const detail = computed(() => feedbackStore.detail);
 const isReplied = computed(() => detail.value?.status === 1 || Boolean(detail.value?.handleContent));
+const statusText = computed(() => (isReplied.value ? "已回复" : "处理中"));
 const currentSatisfaction = computed(() => Number(detail.value?.satisfaction || 0));
 const isSubmitting = ref(false);
 

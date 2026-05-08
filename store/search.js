@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import { searchAll } from "@/apis/search";
 import { chatWithAi, streamChatWithAi } from "@/apis/ai";
+import { getAiUserContext, getCurrentPagePath, normalizeAiResult } from "@/utils/aiRoute";
 
 function mapResult(item = {}) {
   const typeMap = {
@@ -62,7 +63,7 @@ export const useSearchStore = defineStore("search", () => {
       total.value = res.total || 0;
       page.value = res.page || nextPage;
       size.value = res.pageSize || params.pageSize || size.value;
-      return res;
+      return { ...res, list: nextList };
     } catch (err) {
       error.value = err;
       throw err;
@@ -71,18 +72,30 @@ export const useSearchStore = defineStore("search", () => {
     }
   }
 
-  async function fetchAiReply(query) {
-    isLoading.value = true;
-    error.value = null;
+  async function fetchAiReply(query, options = {}) {
+    aiStreaming.value = true;
+    aiError.value = null;
     try {
-      const res = await chatWithAi({ query });
-      aiReply.value = res;
-      return res;
+      const res = await chatWithAi(
+        {
+          query,
+          currentPath: options.currentPath || getCurrentPagePath(),
+          searchResults: options.searchResults || [],
+          userContext: options.userContext || getAiUserContext(),
+        },
+        { hideLoading: true },
+      );
+      aiReply.value = normalizeAiResult(res);
+      return aiReply.value;
     } catch (err) {
-      error.value = err;
-      throw err;
+      aiError.value = err;
+      aiReply.value = normalizeAiResult({
+        reply: "AI 助手暂时不可用，请稍后再试。",
+        route: { action: "none" },
+      });
+      return aiReply.value;
     } finally {
-      isLoading.value = false;
+      aiStreaming.value = false;
     }
   }
 

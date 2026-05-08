@@ -1,0 +1,385 @@
+<template>
+  <view class="page-container ai-chat">
+    <view class="page-header">
+      <AppHeader title="AI 助手" show-back>
+        <template #right>
+          <image class="ai-chat__head-icon" src="/static/icons/ai_assistant.png" mode="aspectFit" />
+        </template>
+      </AppHeader>
+    </view>
+
+    <scroll-view class="ai-chat__body" scroll-y :scroll-into-view="lastMessageId">
+      <view class="ai-chat__hero">
+        <view class="ai-chat__hero-icon">
+          <image class="ai-chat__hero-image" src="/static/icons/ai_assistant.png" mode="aspectFit" />
+        </view>
+        <view class="ai-chat__hero-copy">
+          <text class="ai-chat__hero-title">校园服务 AI 助手</text>
+          <text class="ai-chat__hero-desc">可以帮你找入口、解释流程、推荐最合适的校园功能。</text>
+        </view>
+      </view>
+
+      <view class="ai-chat__suggestions">
+        <text
+          v-for="item in quickPrompts"
+          :key="item"
+          class="ai-chat__suggestion"
+          @tap="askWithText(item)"
+        >
+          {{ item }}
+        </text>
+      </view>
+
+      <view class="ai-chat__messages">
+        <view
+          v-for="message in messages"
+          :id="message.id"
+          :key="message.id"
+          class="ai-chat__message"
+          :class="{ 'ai-chat__message--user': message.role === 'user' }"
+        >
+          <view class="ai-chat__bubble">
+            <text class="ai-chat__text">{{ message.content }}</text>
+          </view>
+
+          <view v-if="message.ai?.ui?.steps?.length" class="ai-chat__steps">
+            <text class="ai-chat__steps-title">推荐步骤</text>
+            <text v-for="step in message.ai.ui.steps" :key="step" class="ai-chat__step">{{ step }}</text>
+          </view>
+
+          <view v-if="message.ai?.route?.path" class="ai-chat__route-card" @tap="runRoute(message.ai)">
+            <view class="ai-chat__route-icon">
+              <image class="ai-chat__route-image" src="/static/icons/ai_route.png" mode="aspectFit" />
+            </view>
+            <view class="ai-chat__route-copy">
+              <text class="ai-chat__route-title">{{ message.ai.ui.primaryActionText || "前往推荐入口" }}</text>
+              <text class="ai-chat__route-desc">{{ message.ai.route.reason || message.ai.ui.entryLocation }}</text>
+            </view>
+            <image class="ai-chat__route-arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
+          </view>
+        </view>
+        <view id="last-message"></view>
+      </view>
+    </scroll-view>
+
+    <view class="ai-chat__composer">
+      <view class="ai-chat__input-wrap">
+        <input
+          class="ai-chat__input"
+          v-model="draft"
+          confirm-type="send"
+          placeholder="问我校园卡、跑腿、课表、成绩..."
+          :disabled="isLoading"
+          @confirm="ask"
+        />
+      </view>
+      <button class="ai-chat__send" :disabled="isLoading" @tap="ask">
+        <image class="ai-chat__send-icon" src="/static/icons/ai_send.png" mode="aspectFit" />
+      </button>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { computed, ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
+import AppHeader from "@/components/AppHeader.vue";
+import { chatWithAi } from "@/apis/ai";
+import { getAiUserContext, getCurrentPagePath, normalizeAiResult, runAiRoute } from "@/utils/aiRoute";
+
+const quickPrompts = ["帮我拿快递怎么发布", "校园卡怎么充值", "怎么看我的课表", "失物招领在哪里"];
+const draft = ref("");
+const isLoading = ref(false);
+const messages = ref([
+  {
+    id: "ai-welcome",
+    role: "assistant",
+    content: "你好，我是校园 AI 助手。你可以直接说想做什么，我会给你推荐入口和操作步骤。",
+  },
+]);
+
+const lastMessageId = computed(() => "last-message");
+
+function askWithText(text) {
+  draft.value = text;
+  ask();
+}
+
+async function ask() {
+  const query = draft.value.trim();
+  if (!query || isLoading.value) return;
+  draft.value = "";
+  messages.value.push({ id: `user-${Date.now()}`, role: "user", content: query });
+  isLoading.value = true;
+  try {
+    const result = normalizeAiResult(
+      await chatWithAi(
+        {
+          query,
+          currentPath: "/pages/ai/chat",
+          userContext: getAiUserContext(),
+        },
+        { hideLoading: true },
+      ),
+    );
+    messages.value.push({
+      id: `ai-${Date.now()}`,
+      role: "assistant",
+      content: result.reply,
+      ai: result,
+    });
+  } catch (error) {
+    messages.value.push({
+      id: `ai-${Date.now()}`,
+      role: "assistant",
+      content: "AI 助手暂时不可用，请稍后再试。",
+    });
+  } finally {
+    isLoading.value = false;
+  }
+}
+
+function runRoute(ai) {
+  runAiRoute(ai);
+}
+
+onLoad((options = {}) => {
+  const query = decodeURIComponent(options.query || "");
+  if (query) {
+    draft.value = query;
+    ask();
+  } else {
+    getCurrentPagePath();
+  }
+});
+</script>
+
+<style lang="scss" scoped>
+@import "@/styles/variables.scss";
+
+.ai-chat {
+  min-height: 100vh;
+  background: $surface;
+
+  &__head-icon {
+    width: 42rpx;
+    height: 42rpx;
+  }
+
+  &__body {
+    height: calc(100vh - 220rpx);
+    padding: $spacing-16 $spacing-32 180rpx;
+    box-sizing: border-box;
+  }
+
+  &__hero {
+    display: flex;
+    align-items: center;
+    padding: $spacing-32;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: $shadow-ambient;
+  }
+
+  &__hero-icon,
+  &__route-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: $radius-xl;
+    background: $surface_container_high;
+  }
+
+  &__hero-icon {
+    width: 92rpx;
+    height: 92rpx;
+    margin-right: $spacing-24;
+  }
+
+  &__hero-image {
+    width: 56rpx;
+    height: 56rpx;
+  }
+
+  &__hero-copy,
+  &__route-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__hero-title,
+  &__hero-desc,
+  &__text,
+  &__steps-title,
+  &__step,
+  &__route-title,
+  &__route-desc {
+    display: block;
+  }
+
+  &__hero-title {
+    color: $text-primary;
+    font-size: $font-size-lg-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__hero-desc {
+    margin-top: $spacing-8;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    line-height: 1.55;
+  }
+
+  &__suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-16;
+    margin-top: $spacing-28;
+  }
+
+  &__suggestion {
+    padding: $spacing-12 $spacing-20;
+    border-radius: 32rpx;
+    background: $surface_container_lowest;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__messages {
+    margin-top: $spacing-32;
+  }
+
+  &__message {
+    margin-bottom: $spacing-28;
+  }
+
+  &__message--user {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  &__bubble {
+    max-width: 88%;
+    padding: $spacing-24 $spacing-28;
+    border-radius: $radius-2xl $radius-2xl $radius-2xl $radius-sm;
+    background: $surface_container_lowest;
+    box-shadow: $shadow-sm;
+  }
+
+  &__message--user &__bubble {
+    border-radius: $radius-2xl $radius-2xl $radius-sm $radius-2xl;
+    background: linear-gradient(135deg, $primary, $primary_container);
+    color: $on_primary;
+  }
+
+  &__text {
+    color: inherit;
+    font-size: $font-size-sm-rpx;
+    line-height: 1.75;
+    white-space: pre-line;
+  }
+
+  &__steps,
+  &__route-card {
+    max-width: 88%;
+    margin-top: $spacing-16;
+    padding: $spacing-24;
+    border-radius: $radius-xl;
+    background: $surface_container_lowest;
+  }
+
+  &__steps-title {
+    margin-bottom: $spacing-12;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__step {
+    margin-top: $spacing-8;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    line-height: 1.6;
+  }
+
+  &__route-card {
+    display: flex;
+    align-items: center;
+    box-shadow: inset 0 0 0 2rpx rgba(0, 93, 167, 0.12);
+  }
+
+  &__route-icon {
+    width: 72rpx;
+    height: 72rpx;
+    margin-right: $spacing-20;
+  }
+
+  &__route-image {
+    width: 40rpx;
+    height: 40rpx;
+  }
+
+  &__route-title {
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__route-desc {
+    margin-top: $spacing-6;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    line-height: 1.45;
+  }
+
+  &__route-arrow {
+    width: 28rpx;
+    height: 28rpx;
+    margin-left: $spacing-16;
+  }
+
+  &__composer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    padding: $spacing-24 $spacing-32 calc(24rpx + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(20rpx);
+    box-shadow: 0 -12rpx 40rpx rgba(29, 46, 81, 0.08);
+  }
+
+  &__input-wrap {
+    flex: 1;
+    min-width: 0;
+    height: 88rpx;
+    padding: 0 $spacing-28;
+    border-radius: 44rpx;
+    background: $surface_container_high;
+    box-sizing: border-box;
+  }
+
+  &__input {
+    width: 100%;
+    height: 88rpx;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__send {
+    width: 88rpx;
+    height: 88rpx;
+    margin-left: $spacing-16;
+    border-radius: $radius-full;
+    background: linear-gradient(135deg, $primary, $primary_container);
+  }
+
+  &__send-icon {
+    width: 42rpx;
+    height: 42rpx;
+  }
+}
+</style>

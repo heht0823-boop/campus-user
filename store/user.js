@@ -31,9 +31,33 @@ function mapUser(user = {}) {
     email: user.email || "",
     phone: user.phone || "",
     gender: user.gender,
-    authStatus: user.authStatus,
-    isOnline: user.isOnline,
+    authStatus: Number(user.authStatus || 0),
+    isOnline: user.isOnline === true || Number(user.isOnline || 0) === 1 ? 1 : 0,
     createTime: user.createTime || "",
+  };
+}
+
+function mapNotifySettings(settings = {}) {
+  return {
+    systemNotify: Number(settings.systemNotify ?? settings.system ?? 0),
+    orderNotify: Number(settings.orderNotify ?? settings.order ?? 0),
+    commentNotify: Number(settings.commentNotify ?? settings.comment ?? 0),
+    likeNotify: Number(settings.likeNotify ?? settings.like ?? 0),
+  };
+}
+
+function mapAddress(item = {}) {
+  return {
+    id: item.id,
+    contactName: item.contactName || "",
+    contactPhone: item.contactPhone || "",
+    province: item.province || "",
+    city: item.city || "",
+    district: item.district || "",
+    detailAddress: item.detailAddress || "",
+    tag: item.tag || "",
+    isDefault: Number(item.isDefault || 0),
+    createTime: item.createTime || "",
   };
 }
 
@@ -74,8 +98,8 @@ export const useUserStore = defineStore("user", () => {
     if (notifySettings.value && !force) return notifySettings.value;
     return runWithLoading(async () => {
       const res = await getNotifySettings();
-      notifySettings.value = res;
-      return res;
+      notifySettings.value = mapNotifySettings(res);
+      return notifySettings.value;
     });
   }
 
@@ -116,7 +140,7 @@ export const useUserStore = defineStore("user", () => {
     if (addresses.value.length && !force) return addresses.value;
     return runWithLoading(async () => {
       const res = await getAddresses();
-      addresses.value = Array.isArray(res.list) ? res.list : [];
+      addresses.value = Array.isArray(res.list) ? res.list.map(mapAddress) : [];
       return addresses.value;
     });
   }
@@ -156,7 +180,7 @@ export const useUserStore = defineStore("user", () => {
   async function saveNotifySetting(settingKey, status) {
     return runWithLoading(async () => {
       const res = await updateNotifySetting({ settingKey, status });
-      notifySettings.value = { ...(notifySettings.value || {}), [settingKey]: status ? 1 : 0, ...res };
+      notifySettings.value = mapNotifySettings({ ...(notifySettings.value || {}), [settingKey]: status ? 1 : 0, ...res });
       return res;
     });
   }

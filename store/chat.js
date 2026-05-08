@@ -13,10 +13,7 @@ function mapSession(item = {}) {
     otherUserAvatar: item.otherUserAvatar || item.avatar || "",
     lastMessage: item.lastMessage || "",
     lastMessageTime: item.lastMessageTime || "",
-    createTime: item.createTime || "",
     unreadCount: item.unreadCount || 0,
-    avatar: item.avatar || item.otherUserAvatar || "",
-    nickname: item.nickname || item.username || item.otherUserName || "",
   };
 }
 
@@ -24,10 +21,14 @@ function mapMessage(item = {}) {
   return {
     id: item.id || item.msgId,
     sessionId: item.sessionId,
+    senderId: item.senderId,
+    receiverId: item.receiverId,
     msgType: item.msgType,
     content: item.content || "",
+    fileUrl: item.fileUrl || "",
     voiceDuration: item.voiceDuration,
-    createTime: item.createTime || item.sendTime || "",
+    status: item.status,
+    createTime: item.createTime || "",
     isMine: Boolean(item.isMine),
   };
 }
@@ -70,7 +71,7 @@ export const useChatStore = defineStore("chat", () => {
   }
 
   async function ensureSession(targetUserId) {
-    if (currentSession.value?.sessionId) return currentSession.value.sessionId;
+    if (currentSession.value?.sessionId && (!targetUserId || String(currentSession.value.targetUserId || currentSession.value.otherUserId) === String(targetUserId))) return currentSession.value.sessionId;
     return runWithLoading(async () => {
       const res = await createChatSession({ targetUserId: Number(targetUserId) });
       currentSession.value = mapSession(res);
@@ -78,8 +79,8 @@ export const useChatStore = defineStore("chat", () => {
     });
   }
 
-  function setSession(sessionId) {
-    currentSession.value = { sessionId: Number(sessionId) };
+  function setSession(sessionId, session = {}) {
+    currentSession.value = mapSession({ ...session, sessionId: Number(sessionId) });
     messages.value = [];
     sentMessages.value = [];
   }

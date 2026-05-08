@@ -38,7 +38,7 @@
         <view v-for="item in displayScores" :key="item.id" class="score-page__card" @tap="openDetail(item)">
           <view class="score-page__card-head flex-between">
             <view class="score-page__course">
-              <text class="score-page__badge">{{ item.courseTypeName }}</text>
+              <text class="score-page__badge">{{ item.semester || "成绩记录" }}</text>
               <text class="score-page__name ellipsis">{{ item.courseName }}</text>
             </view>
             <view class="score-page__score flex-col-center">
@@ -46,7 +46,7 @@
               <text class="score-page__score-label">得分</text>
             </view>
           </view>
-          <view class="score-page__stats flex-start">
+          <view class="score-page__stats">
             <view class="score-page__stat">
               <text class="score-page__stat-label">绩点</text>
               <text class="score-page__stat-value">{{ item.gpa }}</text>
@@ -56,8 +56,8 @@
               <text class="score-page__stat-value">{{ item.credit }}</text>
             </view>
             <view class="score-page__stat">
-              <text class="score-page__stat-label">成绩</text>
-              <text class="score-page__stat-value">{{ item.grade }}</text>
+              <text class="score-page__stat-label">排名</text>
+              <text class="score-page__stat-value">{{ item.classRank || "-" }}</text>
             </view>
           </view>
         </view>
@@ -114,10 +114,10 @@ onMounted(loadScores);
 
 .score-page {
   min-height: 100vh;
-  background: $surface;
+  background: #f5f7ff;
 
   &__body {
-    padding: 0 $spacing-32 $spacing-64;
+    padding: 0 $spacing-24 $spacing-64;
   }
 
   &__avatar {
@@ -167,72 +167,90 @@ onMounted(loadScores);
   }
 
   &__card {
-    margin-bottom: $spacing-40;
-    padding: $spacing-40 $spacing-48;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    margin-bottom: 38rpx;
+    padding: 42rpx 46rpx 46rpx;
+    border-radius: 48rpx;
+    background: #ffffff;
+    box-shadow: 0 22rpx 60rpx rgba(52, 76, 136, 0.06);
+  }
+
+  &__card-head {
+    align-items: flex-start;
   }
 
   &__course {
     flex: 1;
     min-width: 0;
-    padding-right: $spacing-24;
+    padding-right: 32rpx;
   }
 
   &__badge {
     display: inline-block;
-    padding: $spacing-4 $spacing-16;
-    margin-bottom: $spacing-12;
-    border-radius: $radius-md;
-    background: $bg-info;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
+    min-width: 104rpx;
+    height: 42rpx;
+    padding: 0 18rpx;
+    margin-bottom: 16rpx;
+    border-radius: 14rpx;
+    background: #edf3ff;
+    color: #0069b7;
+    font-size: 28rpx;
+    line-height: 42rpx;
+    text-align: center;
   }
 
   &__name {
     display: block;
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
+    color: #16274f;
+    font-size: 42rpx;
     font-weight: $font-weight-medium;
+    line-height: 1.22;
   }
 
   &__score {
+    flex-shrink: 0;
     width: 96rpx;
+    align-items: center;
   }
 
   &__score-num {
-    color: #0073cc;
-    font-size: $font-size-3xl-rpx;
+    color: #0069b7;
+    font-size: 64rpx;
+    font-weight: 400;
+    line-height: 1;
   }
 
   &__score-label {
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    margin-top: 8rpx;
+    color: #7b88a8;
+    font-size: 24rpx;
   }
 
   &__stats {
-    margin-top: $spacing-32;
-    padding-top: $spacing-28;
-    background: linear-gradient(to bottom, rgba(230, 233, 255, 0.8), rgba(230, 233, 255, 0));
-  }
-
-  &__stat {
-    width: 96rpx;
-    margin-right: $spacing-40;
+    display: grid;
+    grid-template-columns: repeat(3, 112rpx);
+    column-gap: 32rpx;
+    margin-top: 40rpx;
+    padding-top: 32rpx;
+    border-top: 1rpx solid #e8edf7;
   }
 
   &__stat-label {
     display: block;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    color: #667597;
+    font-size: 26rpx;
+    line-height: 1.2;
   }
 
   &__stat-value {
     display: block;
-    margin-top: $spacing-8;
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
+    margin-top: 10rpx;
+    color: #172852;
+    font-size: 34rpx;
+    line-height: 1.1;
+  }
+
+  &__stat:last-child .score-page__stat-value {
+    color: #0069b7;
   }
 
   &__empty {

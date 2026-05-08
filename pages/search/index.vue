@@ -33,7 +33,7 @@
       <view v-if="aiMode" class="search-page__ai">
         <view class="search-page__ai-head flex-start">
           <view class="search-page__ai-icon flex-center">
-            <image src="/static/icons/ai_decoration.png" mode="aspectFit" />
+            <image src="/static/icons/ai_assistant.png" mode="aspectFit" />
           </view>
           <view>
             <text class="search-page__ai-title">{{ aiTitle }}</text>
@@ -42,6 +42,16 @@
         </view>
         <view class="search-page__ai-bubble">
           <text>{{ aiText }}</text>
+        </view>
+        <view v-if="hasAiRoute" class="search-page__ai-action" @tap="runAiAction">
+          <view class="search-page__ai-action-icon flex-center">
+            <image src="/static/icons/ai_route.png" mode="aspectFit" />
+          </view>
+          <view class="search-page__ai-action-copy">
+            <text class="search-page__ai-action-title">{{ aiPrimaryText }}</text>
+            <text class="search-page__ai-action-desc">{{ aiActionReason }}</text>
+          </view>
+          <image class="search-page__ai-action-arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
       </view>
 
@@ -122,6 +132,8 @@
 import { computed, onMounted, ref } from "vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useSearchStore } from "@/store/search";
+import { getAiUserContext, getCurrentPagePath, runAiRoute } from "@/utils/aiRoute";
+import { getStatusBarHeight } from "@/utils/system";
 
 const HISTORY_KEY = "campus_search_history";
 const searchStore = useSearchStore();
@@ -140,8 +152,8 @@ const tabs = [
 ];
 
 const hotItems = [
-  { text: "校园跑腿", path: "/pages/life/errand", icon: "/static/icons/errand.png" },
-  { text: "失物招领", path: "/pages/life/lost", icon: "/static/icons/lost_found.png" },
+  { text: "校园跑腿", path: "/pages/life/index", icon: "/static/icons/errand.png" },
+  { text: "失物招领", path: "/pages/life/index", icon: "/static/icons/lost_found.png" },
   { text: "官方公告", path: "/pages/education/index", icon: "/static/icons/announcement.png" },
   { text: "课表查询", path: "/pages/timetable/index", icon: "/static/icons/home_timetable.png" },
 ];
@@ -150,7 +162,7 @@ const headStyle = computed(() => {
   return `padding-top:${statusBarHeight.value}px;`;
 });
 
-const aiModeIcon = computed(() => (aiMode.value ? "/static/icons/open_ai.png" : "/static/icons/close_ai.png"));
+const aiModeIcon = computed(() => (aiMode.value ? "/static/icons/ai_mode_on.png" : "/static/icons/ai_mode_off.png"));
 const aiTitle = computed(() => (searchStore.aiStreaming ? "AI 智能分析中" : "AI 智能分析"));
 const aiSubtitle = computed(() => {
   if (searchStore.aiStreaming) return "正在根据输入内容生成分析...";
@@ -161,6 +173,9 @@ const aiText = computed(() => {
   if (searchStore.aiReply?.reply) return searchStore.aiReply.reply;
   return "开启 AI 模式后，输入你想搜索的课程、失物、跑腿或公告，我会帮你整理相关线索。";
 });
+const hasAiRoute = computed(() => Boolean(searchStore.aiReply?.route?.path));
+const aiPrimaryText = computed(() => searchStore.aiReply?.ui?.primaryActionText || "前往推荐入口");
+const aiActionReason = computed(() => searchStore.aiReply?.route?.reason || searchStore.aiReply?.ui?.entryLocation || "AI 已为你找到合适入口");
 
 const feedSource = computed(() => searchStore.list);
 const filteredFeed = computed(() => {
@@ -171,8 +186,7 @@ const filteredFeed = computed(() => {
 onMounted(() => {
   loadHistory();
   try {
-    const systemInfo = uni.getSystemInfoSync();
-    statusBarHeight.value = systemInfo.statusBarHeight || statusBarHeight.value;
+    statusBarHeight.value = getStatusBarHeight(statusBarHeight.value);
   } catch (error) {}
 });
 
@@ -181,9 +195,13 @@ async function submit() {
   if (!value) return;
   addHistory(value);
   try {
-    await searchStore.fetchList({ keyword: value, page: 1, pageSize: 20 });
+    const result = await searchStore.fetchList({ keyword: value, page: 1, pageSize: 10 });
     if (aiMode.value) {
-      await searchStore.streamAiReply(value);
+      await searchStore.fetchAiReply(value, {
+        currentPath: getCurrentPagePath() || "/pages/search/index",
+        searchResults: result.list || [],
+        userContext: getAiUserContext(),
+      });
     }
   } catch (error) {}
 }
@@ -193,6 +211,10 @@ function toggleAiMode() {
   if (!aiMode.value) {
     searchStore.aiReply = null;
   }
+}
+
+function runAiAction() {
+  runAiRoute(searchStore.aiReply);
 }
 
 function loadHistory() {
@@ -426,6 +448,60 @@ function displayDesc(value) {
     color: $text-primary;
     font-size: $font-size-sm-rpx;
     line-height: 1.8;
+  }
+
+  &__ai-action {
+    display: flex;
+    align-items: center;
+    margin-top: $spacing-20;
+    padding: $spacing-24;
+    border-radius: $radius-xl;
+    background: $surface_container_lowest;
+    box-shadow: inset 0 0 0 2rpx rgba(0, 93, 167, 0.1);
+  }
+
+  &__ai-action-icon {
+    flex-shrink: 0;
+    width: 72rpx;
+    height: 72rpx;
+    margin-right: $spacing-20;
+    border-radius: $radius-lg;
+    background: $surface_container_high;
+  }
+
+  &__ai-action-icon image {
+    width: 40rpx;
+    height: 40rpx;
+  }
+
+  &__ai-action-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__ai-action-title,
+  &__ai-action-desc {
+    display: block;
+  }
+
+  &__ai-action-title {
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__ai-action-desc {
+    margin-top: $spacing-6;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    line-height: 1.45;
+  }
+
+  &__ai-action-arrow {
+    flex-shrink: 0;
+    width: 28rpx;
+    height: 28rpx;
+    margin-left: $spacing-16;
   }
 
   &__section-head,

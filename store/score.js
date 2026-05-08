@@ -2,31 +2,26 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { getScoreCheck, getScoreDetail, getScores } from "@/apis/score";
 
-function toGrade(score) {
-  if (score >= 90) return "A";
-  if (score >= 80) return "B";
-  if (score >= 70) return "C";
-  if (score >= 60) return "D";
-  return "F";
-}
-
 function mapScore(item = {}) {
   return {
     id: item.id || item.courseId,
     courseId: item.courseId,
     courseName: item.courseName || "",
     teacherId: item.teacherId,
+    teacherName: item.teacherName || "",
     semester: item.semester || "",
     score: item.score,
     gpa: item.gpa,
     credit: item.credit,
     usualScore: item.usualScore,
+    usualWeight: item.usualWeight,
     midScore: item.midScore,
+    midWeight: item.midWeight,
     finalScore: item.finalScore,
+    finalWeight: item.finalWeight,
     classRank: item.classRank,
+    rankingPercent: item.rankingPercent,
     teacherComment: item.teacherComment || "",
-    grade: toGrade(Number(item.score || 0)),
-    courseTypeName: item.courseType === 2 ? "选修课" : "必修课",
     createTime: item.createTime || "",
   };
 }

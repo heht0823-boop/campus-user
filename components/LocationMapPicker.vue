@@ -12,16 +12,16 @@
       @regionchange="handleRegionChange"
     />
     <view class="location-map__toolbar" :class="{ 'location-map__toolbar--hidden': !toolbarVisible }">
-      <view>
-        <text>{{ selectedTitle }}</text>
-        <text>{{ selectedAddress }}</text>
+      <view class="location-map__info">
+        <text class="location-map__title">{{ selectedTitle }}</text>
+        <text class="location-map__address">{{ selectedAddress }}</text>
       </view>
       <view class="location-map__zoom">
-        <button @tap.stop="changeScale(1)">
-          <image src="/static/icons/map_add.png" mode="aspectFit" />
+        <button class="location-map__zoom-button" @tap.stop="changeScale(1)">
+          <image class="location-map__zoom-icon" src="/static/icons/map_add.png" mode="aspectFit" />
         </button>
-        <button @tap.stop="changeScale(-1)">
-          <image src="/static/icons/map_minus.png" mode="aspectFit" />
+        <button class="location-map__zoom-button" @tap.stop="changeScale(-1)">
+          <image class="location-map__zoom-icon" src="/static/icons/map_minus.png" mode="aspectFit" />
         </button>
       </view>
     </view>
@@ -187,18 +187,19 @@ function selectByTap(event) {
     transform: translateY(24rpx);
   }
 
-  &__toolbar text {
+  &__title,
+  &__address {
     display: block;
   }
 
-  &__toolbar text:first-child {
+  &__title {
     max-width: 440rpx;
     color: $text-primary;
     font-size: $font-size-sm-rpx;
     line-height: 1.25;
   }
 
-  &__toolbar text:nth-child(2) {
+  &__address {
     max-width: 440rpx;
     margin-top: $spacing-6;
     color: $text-secondary;
@@ -212,7 +213,7 @@ function selectByTap(event) {
     flex-shrink: 0;
   }
 
-  &__zoom button {
+  &__zoom-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -226,7 +227,7 @@ function selectByTap(event) {
     line-height: 52rpx;
   }
 
-  &__zoom image {
+  &__zoom-icon {
     width: 28rpx;
     height: 28rpx;
   }

@@ -9,35 +9,30 @@
     </view>
     <view class="page-body lost-page__body">
       <view class="lost-page__seg flex-between">
-        <text :class="{ 'lost-page__active': lostType === 2 }" @tap="lostType = 2">我捡到的</text>
-        <text :class="{ 'lost-page__active': lostType === 1 }" @tap="lostType = 1">我丢失的</text>
+        <view :class="{ 'lost-page__active': activeTab === 'all' }" @tap="activeTab = 'all'">
+          <image class="icon-card" src="/static/icons/lost_found.png" mode="aspectFit" />
+          <text>全部</text>
+        </view>
+        <view :class="{ 'lost-page__active': activeTab === 'mine' }" @tap="activeTab = 'mine'">
+          <image class="icon-card" src="/static/icons/feature_publish_mine.png" mode="aspectFit" />
+          <text>我的发布</text>
+        </view>
       </view>
 
       <text class="lost-page__kicker">CAMPUS PULSE</text>
       <text class="lost-page__title">最近发布</text>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !lostList.length"
+        v-if="businessStore.isLoading || businessStore.error || !displayList.length"
         :loading="businessStore.isLoading"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !lostList.length"
+        :empty="!businessStore.isLoading && !displayList.length"
         empty-text="暂无失物招领"
         @retry="loadList"
       />
 
       <view v-else>
-        <view v-for="item in lostList" :key="item.id" class="lost-page__card" @tap="openDetail(item)">
-          <image v-if="item.image" class="lost-page__image" :src="item.image" mode="aspectFill" />
-          <view v-else class="lost-page__image flex-center">
-            <text>{{ lostType === 2 ? "拾取" : "丢失" }}</text>
-          </view>
-          <view class="lost-page__content">
-            <text class="lost-page__card-title">{{ item.title }}</text>
-            <text class="lost-page__location">{{ item.location }}</text>
-            <text class="lost-page__time">{{ timeText(item.createTime) }}</text>
-          </view>
-          <text class="lost-page__badge">{{ lostType === 2 ? "捡到物品" : "寻求丢失" }}</text>
-        </view>
+        <LostFoundCard v-for="item in displayList" :key="item.id" :item="item" @select="openDetail" />
       </view>
 
       <button class="lost-page__publish" @tap="goPublish">
@@ -49,18 +44,27 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import LostFoundCard from "@/components/life/LostFoundCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
-const lostType = ref(2);
+const activeTab = ref("all");
 const lostList = computed(() => businessStore.list.filter((item) => item.moduleType === "lost" || item.type === "lost"));
+const myLostList = computed(() => businessStore.publishes.filter((item) => item.moduleType === "lost" || item.type === "lost"));
+const displayList = computed(() => {
+  if (activeTab.value === "mine") return myLostList.value;
+  return lostList.value;
+});
 
 async function loadList() {
   try {
-    await businessStore.fetchList({ moduleType: "lost", page: 1, pageSize: 20 });
+    await Promise.all([
+      businessStore.fetchList({ moduleType: "lost", page: 1, pageSize: 20 }),
+      businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 }),
+    ]);
   } catch (error) {}
 }
 
@@ -73,11 +77,6 @@ function openDetail(item) {
   uni.navigateTo({ url: `/pages/life/lost-detail?id=${item.id}` });
 }
 
-function timeText(value) {
-  return value ? String(value).slice(0, 16).replace("T", " ") : "";
-}
-
-watch(lostType, loadList);
 onMounted(loadList);
 </script>
 
@@ -105,14 +104,21 @@ onMounted(loadList);
     background: $surface_container_low;
   }
 
-  &__seg text {
+  &__seg view {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 50%;
     height: 72rpx;
     border-radius: $radius-lg;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
-    line-height: 72rpx;
-    text-align: center;
+  }
+
+  &__seg image {
+    display: block;
+    flex-shrink: 0;
+    margin-right: 10rpx;
   }
 
   &__active {
@@ -132,57 +138,6 @@ onMounted(loadList);
     margin-bottom: $spacing-40;
     color: $text-primary;
     font-size: $font-size-3xl-rpx;
-  }
-
-  &__card {
-    position: relative;
-    display: flex;
-    min-height: 188rpx;
-    margin-bottom: $spacing-32;
-    padding: $spacing-32;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
-  }
-
-  &__image {
-    width: 148rpx;
-    height: 148rpx;
-    margin-right: $spacing-28;
-    border-radius: $radius-lg;
-    background: $surface_container;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__card-title {
-    display: block;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
-  }
-
-  &__location,
-  &__time {
-    display: block;
-    margin-top: $spacing-12;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__badge {
-    position: absolute;
-    right: $spacing-24;
-    top: $spacing-24;
-    padding: $spacing-6 $spacing-18;
-    border-radius: $radius-xl;
-    background: $bg-info;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
   }
 
   &__publish {

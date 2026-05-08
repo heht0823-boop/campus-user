@@ -5,25 +5,22 @@ import { getExamDetail, getExams } from "@/apis/exam";
 import { getClassDetail, getClassNoticeDetail, joinClass } from "@/apis/classes";
 import { getProfile } from "@/apis/user";
 
-const DEFAULT_IMAGE = "";
-
 function mapCourse(item = {}) {
-  const image = item.avatar || item.courseAvatar || item.cover || item.image || "";
   return {
     id: item.id || item.courseId,
     courseId: item.courseId || item.id,
+    courseName: item.courseName || item.name || "",
     name: item.name || item.courseName || "",
     teacherId: item.teacherId,
     teacherUserId: item.teacherUserId,
     teacherName: item.teacherName || "",
-    teacherAvatar: item.teacherAvatar || DEFAULT_IMAGE,
+    teacherAvatar: item.teacherAvatar || "",
     credit: item.credit,
     type: item.type,
-    typeText: item.type === 2 ? "选修课" : "必修课",
     college: item.college || "",
     maxStudent: item.maxStudent,
     currentCount: item.currentCount,
-    description: item.description || "",
+    description: item.description || item.content || "",
     tags: item.tags ? String(item.tags).split(",") : [],
     semester: item.semester || "",
     evaluationStatus: item.evaluationStatus,
@@ -34,7 +31,6 @@ function mapCourse(item = {}) {
     isSelected: Boolean(item.isSelected),
     location: item.location || "",
     timeText: item.timeText || "",
-    image: image || DEFAULT_IMAGE,
   };
 }
 
@@ -42,12 +38,21 @@ function mapExam(item = {}) {
   return {
     id: item.id,
     courseId: item.courseId,
+    courseCode: item.courseCode || "",
     courseName: item.courseName || "",
+    teacherName: item.teacherName || "",
     examDate: item.examDate || "",
     examTime: item.examTime || "",
+    duration: item.duration,
     location: item.location || "",
+    building: item.building || "",
+    room: item.room || "",
+    campus: item.campus || "",
     seat: item.seat || "",
     status: item.status || "",
+    statusText: item.statusText || "",
+    daysLeft: item.daysLeft,
+    reviewProgress: item.reviewProgress || 0,
     attendStatus: item.attendStatus,
     rules: item.rules || [],
     mapImage: item.mapImage || "",
@@ -63,7 +68,7 @@ function mapClassNotice(item = {}) {
     type: item.type || "班级通知",
     location: item.location || "",
     publisherName: item.publisherName || "",
-    publisherAvatar: item.publisherAvatar || DEFAULT_IMAGE,
+    publisherAvatar: item.publisherAvatar || "",
     createTime: item.createTime || "",
   };
 }
@@ -75,7 +80,7 @@ function mapClassInfo(item = {}) {
     major: item.major || "",
     semester: item.semester || "",
     college: item.college || "",
-    avatar: item.avatar || DEFAULT_IMAGE,
+    avatar: item.avatar || "",
     teacherName: item.teacherName || "",
     teacherPhone: item.teacherPhone || "",
     teacherEmail: item.teacherEmail || "",

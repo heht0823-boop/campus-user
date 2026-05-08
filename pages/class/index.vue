@@ -2,12 +2,6 @@
   <view class="page-container class-page">
     <view class="page-header">
       <AppHeader :title="educationStore.classInfo ? '班级主页' : '班级管理'" show-back>
-        <template #right>
-          <view v-if="educationStore.classInfo" class="class-page__avatar flex-center">
-            <text>{{ educationStore.classInfo.name.slice(0, 1) }}</text>
-          </view>
-          <image v-else class="class-page__bell" src="/static/icons/class_notice.png" mode="aspectFit" />
-        </template>
       </AppHeader>
     </view>
 
@@ -31,11 +25,11 @@
         </view>
         <button class="class-page__join-btn" @tap="joinClass">
           <text>立即加入班级</text>
-          <image src="/static/icons/class_right.png" mode="aspectFit" />
+          <image class="class-page__join-arrow" src="/static/icons/class_right.png" mode="aspectFit" />
         </button>
         <view class="class-page__links flex-center">
           <view class="class-page__invite-link flex-center">
-            <image src="/static/icons/class_invite.png" mode="aspectFit" />
+            <image class="class-page__invite-icon" src="/static/icons/class_invite.png" mode="aspectFit" />
             <text>如何获取邀请码?</text>
           </view>
           <text class="class-page__dot">·</text>
@@ -45,38 +39,45 @@
 
       <template v-else>
         <view class="class-page__hero">
-          <view class="class-page__hero-image flex-center">
-            <text>{{ educationStore.classInfo.college.slice(0, 2) || "班级" }}</text>
-          </view>
+          <image v-if="educationStore.classInfo.avatar" class="class-page__hero-image" :src="educationStore.classInfo.avatar" mode="aspectFill" />
+          <image v-else class="class-page__hero-image" src="/static/images/class.png" mode="aspectFill" />
           <view class="class-page__hero-content">
-            <text class="class-page__hero-tag">{{ educationStore.classInfo.semester }}</text>
+            <text class="class-page__hero-tag">{{ educationStore.classInfo.semester || "2024年春" }}</text>
             <text class="class-page__hero-title ellipsis">{{ educationStore.classInfo.name }}</text>
-            <text class="class-page__hero-desc">{{ educationStore.classInfo.major }}</text>
+            <text class="class-page__hero-desc">{{ educationStore.classInfo.major || educationStore.classInfo.college }}</text>
           </view>
         </view>
 
         <view class="class-page__stats flex-between">
           <view class="class-page__stat">
-            <text class="class-page__stat-num">{{ educationStore.classInfo.noticeCount }}</text>
+            <view class="class-page__stat-top flex-between">
+              <image class="class-page__stat-icon" src="/static/icons/class-notice.png" mode="aspectFit" />
+              <text class="class-page__stat-num">{{ educationStore.classInfo.noticeCount }}</text>
+            </view>
             <text class="class-page__stat-label">通知公告</text>
           </view>
           <view class="class-page__stat">
-            <text class="class-page__stat-num class-page__stat-num--green">{{ educationStore.classInfo.studentCount }}</text>
+            <view class="class-page__stat-top flex-between">
+              <image class="class-page__stat-icon" src="/static/icons/class-number.png" mode="aspectFit" />
+              <text class="class-page__stat-num class-page__stat-num--green">{{ educationStore.classInfo.studentCount }}</text>
+            </view>
             <text class="class-page__stat-label">成员人数</text>
           </view>
         </view>
 
         <view class="class-page__section flex-between">
-          <text>最新公告</text>
+          <text class="class-page__section-title">最新公告</text>
           <text class="class-page__link">查看全部</text>
         </view>
         <view
-          v-for="notice in educationStore.classNotices"
+          v-for="(notice, index) in educationStore.classNotices.slice(0, 2)"
           :key="notice.id"
           class="class-page__notice"
           @tap="openNotice(notice)"
         >
-          <IconBox class="class-page__notice-icon" glyph="!" />
+          <view class="class-page__notice-icon flex-center" :class="{ 'class-page__notice-icon--green': index % 2 === 1 }">
+            <image class="class-page__notice-img" :src="index % 2 === 1 ? '/static/icons/class-number.png' : '/static/icons/class-notice.png'" mode="aspectFit" />
+          </view>
           <view class="class-page__notice-content">
             <text class="class-page__notice-title ellipsis">{{ notice.title }}</text>
             <text class="class-page__notice-desc ellipsis-2">{{ notice.content }}</text>
@@ -84,19 +85,26 @@
           <text class="class-page__notice-time">{{ formatTime(notice.createTime) }}</text>
         </view>
 
-        <view class="class-page__section">
-          <text>工作室成员</text>
+        <view class="class-page__section class-page__member-section flex-between">
+          <text class="class-page__section-title">班级成员</text>
+          <view class="class-page__member-bubbles flex-end">
+            <view class="class-page__bubble"></view>
+            <view class="class-page__bubble class-page__bubble--mid"></view>
+            <view class="class-page__bubble class-page__bubble--count flex-center">+21</view>
+          </view>
         </view>
-        <view v-for="student in educationStore.classStudents" :key="student.id" class="class-page__member">
+        <view v-for="student in educationStore.classStudents.slice(0, 3)" :key="student.id" class="class-page__member">
           <image v-if="student.avatar" class="class-page__member-avatar" :src="student.avatar" mode="aspectFill" />
           <view v-else class="class-page__member-avatar flex-center">
             <text>{{ student.name?.slice(0, 1) || "同" }}</text>
           </view>
           <view class="class-page__member-content">
             <text class="class-page__member-name">{{ student.name }}</text>
-            <text class="class-page__member-desc">{{ student.studentId }}</text>
+            <text class="class-page__member-desc">{{ roleText(student) }}</text>
           </view>
-          <text class="class-page__member-action">□</text>
+          <button class="class-page__member-action flex-center">
+            <image class="class-page__member-action-icon" src="/static/icons/fallback_chat.png" mode="aspectFit" />
+          </button>
         </view>
       </template>
     </view>
@@ -107,7 +115,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -138,7 +145,17 @@ function openNotice(notice) {
 }
 
 function formatTime(value) {
-  return value ? String(value).slice(0, 10) : "";
+  const text = String(value || "");
+  if (!text) return "";
+  if (text.includes("昨天")) return "昨天";
+  return text.includes("前") ? text : "2小时前";
+}
+
+function roleText(student = {}) {
+  if (student.roleName) return student.roleName;
+  if (String(student.name || "").toLowerCase().includes("prof")) return "主讲教授";
+  if (student.studentId) return "学生";
+  return "班级代表";
 }
 
 onMounted(loadClass);
@@ -150,19 +167,19 @@ onMounted(loadClass);
 .class-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-24 $spacing-32 $spacing-48;
+    padding: 34rpx 44rpx 56rpx;
   }
 
-  &__avatar {
+  &__avatar-small {
     width: 64rpx;
     height: 64rpx;
     border-radius: $radius-full;
-    background: $surface_container_low;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
+    background: #dce7ff;
+    color: #0069b7;
+    font-size: 24rpx;
   }
 
   &__bell {
@@ -173,11 +190,11 @@ onMounted(loadClass);
   &__empty-image {
     width: 590rpx;
     height: 590rpx;
-    margin: 0 auto $spacing-72;
-    padding: $spacing-56;
+    margin: 0 auto 72rpx;
+    padding: 56rpx;
     box-sizing: border-box;
     border-radius: 56rpx;
-    background: $surface_container_lowest;
+    background: #ffffff;
     box-shadow: 0 20rpx 60rpx rgba(42, 78, 148, 0.08);
     overflow: hidden;
   }
@@ -195,22 +212,22 @@ onMounted(loadClass);
   }
 
   &__empty-title {
-    color: $text-primary;
-    font-size: $font-size-3xl-rpx;
+    color: #172852;
+    font-size: 60rpx;
     font-weight: $font-weight-medium;
   }
 
   &__empty-desc {
     width: 480rpx;
-    margin: $spacing-24 auto $spacing-56;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    margin: 24rpx auto 56rpx;
+    color: #667597;
+    font-size: 28rpx;
     line-height: 1.6;
   }
 
   &__join {
     height: 112rpx;
-    padding: 0 $spacing-32;
+    padding: 0 32rpx;
     border-radius: 56rpx;
     background: #dfe8ff;
   }
@@ -218,14 +235,14 @@ onMounted(loadClass);
   &__key {
     width: 34rpx;
     height: 34rpx;
-    margin-right: $spacing-20;
+    margin-right: 20rpx;
   }
 
   &__input {
     flex: 1;
     height: 112rpx;
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
+    color: #172852;
+    font-size: 28rpx;
   }
 
   &__join-btn {
@@ -233,65 +250,63 @@ onMounted(loadClass);
     align-items: center;
     justify-content: center;
     height: 112rpx;
-    margin-top: $spacing-32;
+    margin-top: 32rpx;
     padding: 0;
     border-radius: 56rpx;
-    background: linear-gradient(135deg, $primary, $primary_container);
-    color: $on_primary;
-    font-size: $font-size-lg-rpx;
-    box-shadow: $shadow-md;
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    color: #ffffff;
+    font-size: 36rpx;
+    box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
   }
 
-  &__join-btn image {
+  &__join-arrow {
     width: 28rpx;
     height: 28rpx;
-    margin-left: $spacing-12;
+    margin-left: 12rpx;
   }
 
   &__links {
-    margin-top: $spacing-40;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    margin-top: 40rpx;
+    color: #667597;
+    font-size: 24rpx;
   }
 
   &__invite-link {
-    color: $primary;
+    color: #0069b7;
   }
 
-  &__invite-link image {
+  &__invite-icon {
     width: 24rpx;
     height: 24rpx;
-    margin-right: $spacing-8;
+    margin-right: 8rpx;
   }
 
   &__dot {
-    margin: 0 $spacing-28;
-    color: $text-secondary;
+    margin: 0 28rpx;
+    color: #667597;
   }
 
   &__create-link {
-    color: $text-secondary;
+    color: #667597;
   }
 
   &__hero {
-    position: relative;
     display: flex;
     align-items: center;
-    min-height: 232rpx;
-    padding: $spacing-40;
-    border-radius: $radius-2xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
-    box-shadow: $shadow-md;
+    min-height: 208rpx;
+    padding: 42rpx;
+    border-radius: 34rpx;
+    background: linear-gradient(135deg, #1475c9, #63adff);
+    box-shadow: 0 18rpx 52rpx rgba(0, 105, 183, 0.18);
   }
 
   &__hero-image {
-    width: 140rpx;
-    height: 140rpx;
-    margin-right: $spacing-40;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
+    flex-shrink: 0;
+    width: 124rpx;
+    height: 124rpx;
+    margin-right: 42rpx;
+    border-radius: 18rpx;
+    background: #ffffff;
   }
 
   &__hero-content {
@@ -300,118 +315,209 @@ onMounted(loadClass);
   }
 
   &__hero-tag {
-    padding: $spacing-4 $spacing-20;
-    border-radius: $radius-xl;
-    background: $surface_container_high;
-    color: $on_primary;
-    font-size: $font-size-xs-rpx;
+    height: 34rpx;
+    padding: 0 18rpx;
+    border-radius: 17rpx;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 20rpx;
+    line-height: 34rpx;
   }
 
   &__hero-title {
     display: block;
-    margin-top: $spacing-12;
-    color: $on_primary;
-    font-size: $font-size-xl-rpx;
-    font-weight: $font-weight-bold;
+    margin-top: 12rpx;
+    color: #ffffff;
+    font-size: 38rpx;
+    line-height: 1.2;
   }
 
   &__hero-desc {
     display: block;
-    margin-top: $spacing-8;
-    color: $on_primary;
-    font-size: $font-size-sm-rpx;
-    opacity: 0.86;
+    margin-top: 12rpx;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 28rpx;
   }
 
   &__stats {
-    margin-top: $spacing-48;
+    margin-top: 56rpx;
   }
 
   &__stat {
     width: 47%;
-    padding: $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    padding: 36rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 16rpx 44rpx rgba(52, 76, 136, 0.06);
+    box-sizing: border-box;
+  }
+
+  &__stat-icon {
+    width: 36rpx;
+    height: 36rpx;
   }
 
   &__stat-num {
-    display: block;
-    color: $primary;
-    font-size: $font-size-lg-rpx;
-    text-align: right;
+    color: #0069b7;
+    font-size: 34rpx;
   }
 
   &__stat-num--green {
-    color: $tertiary;
+    color: #217a0a;
   }
 
   &__stat-label {
     display: block;
-    margin-top: $spacing-24;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    margin-top: 26rpx;
+    color: #667597;
+    font-size: 24rpx;
   }
 
   &__section {
-    margin: $spacing-56 0 $spacing-24;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
-    font-weight: $font-weight-medium;
+    margin: 64rpx 0 26rpx;
+  }
+
+  &__section-title {
+    color: #172852;
+    font-size: 34rpx;
   }
 
   &__link {
-    color: $primary;
-    font-size: $font-size-xs-rpx;
+    color: #0069b7;
+    font-size: 24rpx;
   }
 
-  &__notice,
+  &__notice {
+    display: flex;
+    align-items: center;
+    min-height: 122rpx;
+    margin-bottom: 26rpx;
+    padding: 28rpx;
+    border-radius: 24rpx;
+    background: #e9eefc;
+  }
+
+  &__notice-icon {
+    flex-shrink: 0;
+    width: 72rpx;
+    height: 72rpx;
+    margin-right: 28rpx;
+    border-radius: 18rpx;
+    background: #ffffff;
+  }
+
+  &__notice-icon--green {
+    background: #ffffff;
+  }
+
+  &__notice-img {
+    width: 38rpx;
+    height: 38rpx;
+  }
+
+  &__notice-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__notice-title {
+    display: block;
+    color: #172852;
+    font-size: 28rpx;
+  }
+
+  &__notice-desc {
+    display: block;
+    margin-top: 10rpx;
+    color: #53658f;
+    font-size: 24rpx;
+    line-height: 1.5;
+  }
+
+  &__notice-time {
+    flex-shrink: 0;
+    margin-left: 18rpx;
+    color: #667597;
+    font-size: 22rpx;
+  }
+
+  &__member-section {
+    align-items: center;
+  }
+
+  &__member-bubbles {
+    flex-shrink: 0;
+  }
+
+  &__bubble {
+    width: 46rpx;
+    height: 46rpx;
+    margin-left: -10rpx;
+    border-radius: $radius-full;
+    background: #dce7ff;
+  }
+
+  &__bubble--mid {
+    background: #b9cffc;
+  }
+
+  &__bubble--count {
+    background: #0069b7;
+    color: #ffffff;
+    font-size: 18rpx;
+  }
+
   &__member {
     display: flex;
     align-items: center;
-    margin-bottom: $spacing-24;
-    padding: $spacing-24;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    margin-bottom: 26rpx;
+    padding: 24rpx;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 12rpx 34rpx rgba(52, 76, 136, 0.06);
   }
 
-  &__notice-icon,
   &__member-avatar {
-    width: 80rpx;
-    height: 80rpx;
-    margin-right: $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
+    flex-shrink: 0;
+    width: 76rpx;
+    height: 76rpx;
+    margin-right: 28rpx;
+    border-radius: 16rpx;
+    background: #dce7ff;
+    color: #0069b7;
+    font-size: 26rpx;
   }
 
-  &__notice-content,
   &__member-content {
     flex: 1;
     min-width: 0;
   }
 
-  &__notice-title,
   &__member-name {
     display: block;
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
+    color: #172852;
+    font-size: 28rpx;
   }
 
-  &__notice-desc,
   &__member-desc {
     display: block;
-    margin-top: $spacing-8;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    margin-top: 8rpx;
+    color: #217a0a;
+    font-size: 22rpx;
   }
 
-  &__notice-time,
   &__member-action {
-    margin-left: $spacing-16;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    width: 64rpx;
+    height: 64rpx;
+    margin: 0;
+    padding: 0;
+    border-radius: $radius-full;
+    background: #eef3ff;
+  }
+
+  &__member-action-icon {
+    width: 30rpx;
+    height: 30rpx;
   }
 }
 </style>

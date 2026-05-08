@@ -2,9 +2,6 @@
   <view class="page-container assistant-page">
     <view class="page-header">
       <AppHeader title="选课助手" show-back>
-        <template #right>
-          <image class="assistant-page__more" src="/static/icons/course_choice_three.png" mode="aspectFit" />
-        </template>
       </AppHeader>
     </view>
 
@@ -52,18 +49,17 @@
       <view v-else>
         <view v-for="item in educationStore.electives" :key="item.courseId" class="assistant-page__course">
           <view class="assistant-page__avatar flex-center" @tap="openCourse(item)">
-            <image v-if="courseAvatar(item)" :src="courseAvatar(item)" mode="aspectFill" />
-            <text v-else>{{ courseInitial(item) }}</text>
+            <text>{{ courseInitial(item) }}</text>
           </view>
           <view class="assistant-page__course-main" @tap="openCourse(item)">
-            <text class="assistant-page__course-title ellipsis">{{ item.name }}</text>
+            <text class="assistant-page__course-title ellipsis">{{ item.courseName || item.name }}</text>
             <view class="assistant-page__course-desc flex-start">
               <text :class="seatsClass(item)"></text>
               <text>{{ seatsText(item) }}</text>
             </view>
           </view>
           <button class="assistant-page__plus flex-center" @tap="checkConflict(item)">
-            <image src="/static/icons/plus.png" mode="aspectFit" />
+            <image src="/static/icons/plus-blue.png" mode="aspectFit" />
           </button>
         </view>
       </view>
@@ -137,12 +133,8 @@ function seatsClass(item) {
   return left > 0 ? "assistant-page__dot assistant-page__dot--ok" : "assistant-page__dot assistant-page__dot--full";
 }
 
-function courseAvatar(item) {
-  return item.image || item.avatar || item.courseAvatar || item.cover || "";
-}
-
 function courseInitial(item) {
-  return String(item.name || "课").trim().slice(0, 1);
+  return String(item.courseName || item.name || "课").trim().slice(0, 1);
 }
 
 function conflictTimeText(item) {

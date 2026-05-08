@@ -139,7 +139,7 @@ const authStore = useAuthStore();
 const userStore = useUserStore();
 const businessStore = useBusinessStore();
 
-const isAuthed = computed(() => userStore.detail?.authStatus === 2);
+const isAuthed = computed(() => userStore.detail?.authStatus === 1);
 const authText = computed(() => (isAuthed.value ? "已实名" : "未实名"));
 const authStatusIcon = computed(() => (isAuthed.value ? "/static/icons/safe.png" : "/static/icons/identify_safe.png"));
 const onlineText = computed(() => (userStore.detail?.isOnline === 1 ? "在线" : "离线"));
@@ -185,6 +185,11 @@ const quickMenus = [
     icon: "/static/icons/exam_plan.png",
   },
   {
+    text: "AI 助手",
+    path: "/pages/ai/chat",
+    icon: "/static/icons/ai_assistant.png",
+  },
+  {
     text: "我要发布",
     path: "/pages/life/publish",
     icon: "/static/icons/publish.png",
@@ -212,6 +217,12 @@ const menuSections = computed(() => [
   {
     title: "账号服务",
     items: [
+      {
+        text: "AI 助手",
+        desc: "问入口、查流程、获得校园服务推荐",
+        path: "/pages/ai/chat",
+        icon: "/static/icons/ai_assistant.png",
+      },
       {
         text: "实名认证",
         desc: isAuthed.value ? "已完成校园身份认证" : "认证后可使用完整校园服务",

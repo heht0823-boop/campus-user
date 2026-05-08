@@ -15,7 +15,6 @@ function mapRecord(item = {}) {
     id: item.id,
     amount: item.amount,
     type: item.type,
-    typeText: item.type === 1 ? "充值" : "消费",
     location: item.location || "",
     orderNo: item.orderNo || "",
     createTime: item.createTime || "",

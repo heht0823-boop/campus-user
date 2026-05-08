@@ -32,27 +32,53 @@
 
       <view v-else class="exam-page__list">
         <view v-for="item in educationStore.exams" :key="item.id" class="exam-page__card" @tap="openDetail(item)">
-          <view class="exam-page__card-top flex-between">
-            <text class="exam-page__badge">{{ item.status === "ended" ? "已结束" : "即将进行" }}</text>
-            <text class="exam-page__mark">♡</text>
-          </view>
+          <text class="exam-page__badge" :class="{ 'exam-page__badge--ended': item.status === 'ended' }">{{ examStatusText(item) }}</text>
           <text class="exam-page__title ellipsis">{{ item.courseName }}</text>
-          <view class="exam-page__meta flex-wrap">
-            <view class="exam-page__meta-item">
-              <text class="exam-page__meta-label">时间</text>
-              <text class="exam-page__meta-value">{{ item.examTime }}</text>
+          <view class="exam-page__meta">
+            <view class="exam-page__meta-item flex-start">
+              <view class="exam-page__meta-icon flex-center">
+                <image class="icon-card" src="/static/icons/exam-tiner.png" mode="aspectFit" />
+              </view>
+              <view>
+                <text class="exam-page__meta-label">时间</text>
+                <text class="exam-page__meta-value">{{ item.examTime }}</text>
+              </view>
             </view>
-            <view class="exam-page__meta-item">
-              <text class="exam-page__meta-label">教室</text>
-              <text class="exam-page__meta-value">{{ item.location }}</text>
+            <view class="exam-page__meta-item flex-start">
+              <view class="exam-page__meta-icon flex-center">
+                <image class="icon-card" src="/static/icons/exam-classroom.png" mode="aspectFit" />
+              </view>
+              <view>
+                <text class="exam-page__meta-label">教室</text>
+                <text class="exam-page__meta-value">{{ item.location }}</text>
+              </view>
             </view>
-            <view class="exam-page__meta-item">
-              <text class="exam-page__meta-label">座位</text>
-              <text class="exam-page__meta-value">{{ item.seat || "-" }}</text>
+            <view class="exam-page__meta-item flex-start">
+              <view class="exam-page__meta-icon flex-center">
+                <image class="icon-card" src="/static/icons/exam-seat.png" mode="aspectFit" />
+              </view>
+              <view>
+                <text class="exam-page__meta-label">座位</text>
+                <text class="exam-page__meta-value">{{ item.seat || "-" }}</text>
+              </view>
             </view>
-            <view class="exam-page__meta-item">
-              <text class="exam-page__meta-label">日期</text>
-              <text class="exam-page__meta-value">{{ item.examDate }}</text>
+            <view class="exam-page__meta-item flex-start">
+              <view class="exam-page__meta-icon flex-center">
+                <image class="icon-card" src="/static/icons/exam-date.png" mode="aspectFit" />
+              </view>
+              <view>
+                <text class="exam-page__meta-label">日期</text>
+                <text class="exam-page__meta-value">{{ formatDate(item.examDate) }}</text>
+              </view>
+            </view>
+          </view>
+          <view v-if="item.status !== 'ended'" class="exam-page__progress">
+            <view class="exam-page__progress-head flex-between">
+              <text>备考进度</text>
+              <text>{{ item.reviewProgress || 0 }}%</text>
+            </view>
+            <view class="exam-page__progress-track">
+              <view :style="{ width: `${item.reviewProgress || 0}%` }"></view>
             </view>
           </view>
         </view>
@@ -93,6 +119,16 @@ function openDetail(item) {
   uni.navigateTo({ url: `/pages/exam/detail?id=${item.id}` });
 }
 
+function examStatusText(item) {
+  if (item.status === "ended") return "已结束";
+  return item.statusText || (item.daysLeft ? `${item.daysLeft}天后` : "即将开始");
+}
+
+function formatDate(value) {
+  const [year, month, day] = String(value || "").split("-");
+  return year && month && day ? `${Number(month)}月${Number(day)}日` : value || "";
+}
+
 onMounted(loadExams);
 </script>
 
@@ -102,90 +138,145 @@ onMounted(loadExams);
 .exam-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 38rpx 48rpx 56rpx;
   }
 
   &__more {
-    color: $text-secondary;
-    font-size: $font-size-lg-rpx;
+    color: #172852;
+    font-size: 32rpx;
+    line-height: 1;
   }
 
   &__seg {
     height: 96rpx;
-    margin-bottom: $spacing-56;
-    padding: $spacing-12;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    margin-bottom: 44rpx;
+    padding: 10rpx;
+    border-radius: 22rpx;
+    background: #eef3ff;
   }
 
   &__seg-item {
     width: 33.33%;
-    height: 72rpx;
-    border-radius: $radius-lg;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 72rpx;
+    height: 76rpx;
+    border-radius: 18rpx;
+    color: #53658f;
+    font-size: 26rpx;
+    line-height: 76rpx;
     text-align: center;
   }
 
   &__seg-item--active {
-    background: $surface_container_lowest;
-    color: $primary;
-    box-shadow: $shadow-sm;
+    background: #ffffff;
+    color: #0069b7;
+    box-shadow: 0 10rpx 24rpx rgba(52, 76, 136, 0.08);
   }
 
   &__card {
-    margin-bottom: $spacing-48;
-    padding: $spacing-48;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    margin-bottom: 48rpx;
+    padding: 48rpx;
+    border-radius: 48rpx;
+    background: #ffffff;
+    box-shadow: 0 18rpx 54rpx rgba(52, 76, 136, 0.06);
   }
 
   &__badge {
-    padding: $spacing-8 $spacing-24;
-    border-radius: $radius-xl;
-    background: $bg-success;
-    color: $tertiary;
-    font-size: $font-size-xs-rpx;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 92rpx;
+    height: 40rpx;
+    padding: 0 18rpx;
+    border-radius: 20rpx;
+    background: #d5f7c7;
+    color: #3c9b1e;
+    font-size: 22rpx;
   }
 
-  &__mark {
-    color: $primary_container;
-    font-size: $font-size-lg-rpx;
+  &__badge--ended {
+    background: #e8eefc;
+    color: #7a86a5;
   }
 
   &__title {
     display: block;
-    margin-top: $spacing-32;
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
+    margin-top: 34rpx;
+    color: #172852;
+    font-size: 32rpx;
     font-weight: $font-weight-medium;
+    line-height: 1.35;
   }
 
   &__meta {
-    margin-top: $spacing-32;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32rpx;
+    row-gap: 28rpx;
+    margin-top: 42rpx;
   }
 
   &__meta-item {
-    width: 50%;
-    margin-bottom: $spacing-28;
+    min-width: 0;
+  }
+
+  &__meta-icon {
+    flex-shrink: 0;
+    width: 76rpx;
+    height: 76rpx;
+    margin-right: 22rpx;
+    border-radius: 18rpx;
+    background: #eef3ff;
+  }
+
+  &__meta-icon image {
+    display: block;
+    flex-shrink: 0;
   }
 
   &__meta-label {
     display: block;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    color: #667597;
+    font-size: 20rpx;
+    line-height: 1.2;
   }
 
   &__meta-value {
     display: block;
-    margin-top: $spacing-6;
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
+    margin-top: 8rpx;
+    color: #172852;
+    font-size: 24rpx;
+    line-height: 1.25;
+  }
+
+  &__progress {
+    margin-top: 44rpx;
+    padding-top: 42rpx;
+    border-top: 1rpx solid #edf1f8;
+  }
+
+  &__progress-head {
+    margin-bottom: 16rpx;
+    color: #667597;
+    font-size: 22rpx;
+  }
+
+  &__progress-head text:last-child {
+    color: #0069b7;
+  }
+
+  &__progress-track {
+    height: 10rpx;
+    overflow: hidden;
+    border-radius: 8rpx;
+    background: #d9e4ff;
+  }
+
+  &__progress-track view {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #0069b7, #87b9ff);
   }
 }
 </style>

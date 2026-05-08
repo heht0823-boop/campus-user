@@ -1,3 +1,5 @@
+import mockServer from "@/data/mock/mockServer";
+
 // 基础配置
 const baseURL = "http://localhost:3000/api";
 const timeout = 5000;
@@ -25,6 +27,15 @@ function request(options) {
       },
       ...restOptions,
     };
+
+    const mockResponse = mockServer.request({
+      url,
+      method: config.method,
+      data: config.data,
+    });
+    if (mockResponse) {
+      return mockResponse.then(resolve);
+    }
 
     // 1. 自动携带 Token
     const token = uni.getStorageSync("token");

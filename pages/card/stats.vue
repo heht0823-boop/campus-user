@@ -89,7 +89,7 @@
               <image :src="recordIcon(item)" mode="aspectFit" />
             </view>
             <view class="stats-page__record-copy">
-              <text class="stats-page__record-title ellipsis">{{ item.location || item.typeText }}</text>
+              <text class="stats-page__record-title ellipsis">{{ recordTitle(item) }}</text>
               <text class="stats-page__record-time">{{ formatTime(item.createTime) }} · 校园卡支付</text>
             </view>
             <view class="stats-page__record-money">
@@ -201,6 +201,10 @@ function typeName(item) {
   const text = String(item.location || "");
   if (text.includes("超市")) return "购物";
   return "餐饮";
+}
+
+function recordTitle(item) {
+  return item.location || (item.type === 1 ? "校园卡充值" : "校园卡消费");
 }
 
 onMounted(loadStats);

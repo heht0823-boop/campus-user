@@ -17,7 +17,7 @@
       <template v-else>
         <image v-if="cover" class="detail-page__cover" :src="cover" mode="aspectFill" />
         <view v-else class="detail-page__cover detail-page__cover-empty">
-          <IconBox class="detail-page__cover-icon" glyph="▣" />
+          <IconBox class="detail-page__cover-icon" src="/static/icons/fallback_product.png" />
         </view>
 
         <view class="detail-page__main">
@@ -34,14 +34,14 @@
 
         <view class="detail-page__info">
           <view v-if="detail.createTime" class="detail-page__info-item">
-            <IconBox class="detail-page__info-icon" glyph="◷" />
+          <IconBox class="detail-page__info-icon" src="/static/icons/fallback_time.png" />
             <view>
               <text>发布于</text>
               <text>{{ detail.createTime }}</text>
             </view>
           </view>
           <view v-if="detail.location" class="detail-page__info-item">
-            <IconBox class="detail-page__info-icon" glyph="⌖" />
+          <IconBox class="detail-page__info-icon" src="/static/icons/fallback_location.png" />
             <view>
               <text>交易地点</text>
               <text>{{ detail.location }}</text>
@@ -51,7 +51,7 @@
 
         <view v-if="detail.publisherName || detail.userId" class="detail-page__seller" @tap="goProfile">
           <image v-if="detail.publisherAvatar" class="detail-page__seller-avatar" :src="detail.publisherAvatar" mode="aspectFill" />
-          <IconBox v-else class="detail-page__seller-avatar" glyph="人" />
+        <IconBox v-else class="detail-page__seller-avatar" src="/static/icons/fallback_user.png" />
           <view>
             <text>{{ detail.publisherName || "发布者" }}</text>
             <text>{{ [detail.publisherCollege, detail.publisherMajor].filter(Boolean).join(" · ") || "查看主页" }}</text>
@@ -72,7 +72,7 @@
           </view>
           <view v-for="item in detail.comments" :key="item.id" class="detail-page__comment">
             <image v-if="item.userAvatar" class="detail-page__comment-avatar" :src="item.userAvatar" mode="aspectFill" />
-            <IconBox v-else class="detail-page__comment-avatar" glyph="人" />
+            <IconBox v-else class="detail-page__comment-avatar" src="/static/icons/fallback_user.png" />
             <view>
               <text>{{ item.userName || "同学" }}</text>
               <text>{{ item.content }}</text>
@@ -126,7 +126,7 @@ function goBuy() {
 
 function goProfile() {
   if (!detail.value?.userId) return;
-  uni.navigateTo({ url: `/pages/user/other?userId=${detail.value.userId}` });
+  uni.navigateTo({ url: `/pages/user/other?id=${detail.value.userId}` });
 }
 
 function goChat() {

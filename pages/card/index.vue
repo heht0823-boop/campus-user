@@ -80,7 +80,7 @@
               <image :src="recordIcon(item)" mode="aspectFit" />
             </view>
             <view class="card-page__record-copy">
-              <text class="card-page__record-title ellipsis">{{ item.location || item.typeText }}</text>
+              <text class="card-page__record-title ellipsis">{{ recordTitle(item) }}</text>
               <text class="card-page__record-time">{{ formatTime(item.createTime) }}</text>
             </view>
             <text class="card-page__record-money" :class="{ 'card-page__record-money--income': item.type === 1 }">
@@ -159,6 +159,10 @@ function recordIcon(item) {
   if (item.type === 1) return "/static/icons/card_recharge.png";
   if (String(item.location || "").includes("超市")) return "/static/icons/card_shop.png";
   return "/static/icons/card_eat.png";
+}
+
+function recordTitle(item) {
+  return item.location || (item.type === 1 ? "校园卡充值" : "校园卡消费");
 }
 
 onMounted(loadInfo);

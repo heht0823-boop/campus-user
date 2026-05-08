@@ -5,7 +5,11 @@
         <image v-if="showBack" class="app-header__icon" src="/static/icons/arrow_left.png" mode="aspectFit" />
         <image v-else-if="icon" class="app-header__logo" :src="icon" mode="aspectFill" />
       </view>
-      <text class="app-header__title ellipsis">{{ title }}</text>
+      <view class="app-header__title">
+        <slot name="title">
+          <text class="app-header__title-text ellipsis">{{ title }}</text>
+        </slot>
+      </view>
       <view class="app-header__side flex-end">
         <slot name="right">
           <text v-if="rightText" class="app-header__right-text">{{ rightText }}</text>
@@ -17,6 +21,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { getMenuButtonRectCompat, getStatusBarHeight, getWindowInfoCompat } from "@/utils/system";
 
 const props = defineProps({
   title: {
@@ -50,14 +55,12 @@ const barStyle = computed(() => {
 
 onMounted(() => {
   try {
-    const systemInfo = uni.getSystemInfoSync();
-    statusBarHeight.value = systemInfo.statusBarHeight || statusBarHeight.value;
+    const windowInfo = getWindowInfoCompat();
+    statusBarHeight.value = getStatusBarHeight(statusBarHeight.value);
 
-    if (uni.getMenuButtonBoundingClientRect) {
-      const menu = uni.getMenuButtonBoundingClientRect();
-      capsuleWidth.value = menu.width || 0;
-      capsuleRight.value = Math.max((systemInfo.windowWidth || 0) - (menu.right || 0), 0);
-    }
+    const menu = getMenuButtonRectCompat();
+    capsuleWidth.value = menu.width || 0;
+    capsuleRight.value = Math.max((windowInfo.windowWidth || 0) - (menu.right || 0), 0);
   } catch (error) {}
 });
 
@@ -87,9 +90,17 @@ function handleBack() {
   }
 
   &__title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: 1;
     min-width: 0;
     padding: 0 $spacing-16;
+  }
+
+  &__title-text {
+    display: block;
+    width: 100%;
     font-family: $font-family-display;
     font-size: $font-size-lg-rpx;
     font-weight: $font-weight-medium;

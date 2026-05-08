@@ -21,13 +21,11 @@
       <view v-else-if="displayList.length" class="feedback-page__list">
         <view v-for="item in displayList" :key="item.id" class="feedback-page__card" @tap="openDetail(item)">
           <view class="feedback-page__card-head flex-between">
-            <text class="feedback-page__status" :class="{ 'feedback-page__status--pending': !isReplied(item) }">{{ item.statusText }}</text>
+            <text class="feedback-page__status" :class="{ 'feedback-page__status--pending': !isReplied(item) }">{{ statusText(item) }}</text>
             <text class="feedback-page__time">{{ formatDate(item.createTime) }}</text>
           </view>
           <text class="feedback-page__title">{{ item.title }}</text>
           <text class="feedback-page__content ellipsis-3">{{ item.content }}</text>
-
-          <image v-if="item.imageList?.[0]" class="feedback-page__cover" :src="item.imageList[0]" mode="aspectFill" />
 
           <view v-if="item.handleContent" class="feedback-page__reply flex-start">
             <image src="/static/icons/feedback_sure.png" mode="aspectFit" />
@@ -114,6 +112,10 @@ function summary(value) {
 
 function isReplied(item) {
   return item.status === 1 || Boolean(item.handleContent);
+}
+
+function statusText(item) {
+  return isReplied(item) ? "已回复" : "处理中";
 }
 
 onMounted(loadList);

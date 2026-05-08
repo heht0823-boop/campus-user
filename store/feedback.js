@@ -21,7 +21,6 @@ function mapFeedback(item = {}) {
     title: item.title || "",
     content: item.content || "",
     status: item.status,
-    statusText: item.status === 1 || item.handleContent ? "已回复" : "处理中",
     handleDepartment: item.handleDepartment || "",
     handleContent: item.handleContent || "",
     handleTime: item.handleTime || "",

@@ -1,7 +1,7 @@
 <template>
   <view class="page-container updates-page">
     <view class="page-header">
-      <AppHeader title="最新动态" show-back>
+      <AppHeader title="教务公告" show-back>
         <template #right>
           <image class="updates-page__more" src="/static/icons/three_bot.png" mode="aspectFit" />
         </template>
@@ -18,9 +18,9 @@
     >
       <view class="updates-page__body">
         <view class="updates-page__intro">
-          <text class="updates-page__eyebrow">CAMPUS PULSE</text>
-          <text class="updates-page__title">全部动态</text>
-          <text class="updates-page__desc">校园公告、活动通知和服务动态会在这里持续更新。</text>
+          <text class="updates-page__eyebrow">ACADEMIC NOTICE</text>
+          <text class="updates-page__title">教务公告</text>
+          <text class="updates-page__desc">课程、考试、成绩和教务服务相关通知会在这里持续更新。</text>
         </view>
 
         <StateBlock
@@ -53,7 +53,7 @@
           <view class="updates-page__footer">
             <text v-if="isLoadingMore">正在加载更多...</text>
             <text v-else-if="hasMore">继续下拉查看更多</text>
-            <text v-else>没有更多动态了</text>
+            <text v-else>没有更多公告了</text>
           </view>
         </view>
 
@@ -61,8 +61,8 @@
           <view class="updates-page__empty-icon flex-center">
             <image src="/static/icons/announcement.png" mode="aspectFit" />
           </view>
-          <text class="updates-page__empty-title">暂无动态</text>
-          <text class="updates-page__empty-desc">接口返回内容后会展示在这里。</text>
+          <text class="updates-page__empty-title">暂无公告</text>
+          <text class="updates-page__empty-desc">接口返回教务公告后会展示在这里。</text>
         </view>
       </view>
     </scroll-view>
@@ -97,7 +97,6 @@ function mapAnnouncement(item = {}) {
     content: item.content || "",
     viewCount: item.viewCount || 0,
     createTime: item.createTime || "",
-    image: item.image || item.cover || item.imageList?.[0] || "",
   };
 }
 

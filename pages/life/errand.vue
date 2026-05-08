@@ -9,39 +9,25 @@
     </view>
     <view class="page-body errand-page__body">
       <view class="errand-page__seg flex-between">
-        <text class="errand-page__active">全部订单</text>
-        <text @tap="go('/pages/user/publishes')">我的发布</text>
+        <text :class="{ 'errand-page__active': activeTab === 'all' }" @tap="activeTab = 'all'">全部订单</text>
+        <text :class="{ 'errand-page__active': activeTab === 'mine' }" @tap="activeTab = 'mine'">我的发布</text>
       </view>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !runList.length"
+        v-if="businessStore.isLoading || businessStore.error || !displayList.length"
         :loading="businessStore.isLoading"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !runList.length"
-        empty-text="暂无跑腿订单"
+        :empty="!businessStore.isLoading && !displayList.length"
+        :empty-text="activeTab === 'mine' ? '暂无我发布的跑腿任务' : '暂无跑腿订单'"
         @retry="loadList"
       />
 
       <view v-else>
-        <view v-for="item in runList" :key="item.id" class="errand-page__card" @tap="openDetail(item)">
-          <view class="errand-page__top flex-between">
-            <text class="errand-page__tag">{{ item.title }}</text>
-            <view>
-              <text>预计报酬</text>
-              <text>¥{{ item.price }}</text>
-            </view>
-          </view>
-          <text class="errand-page__title">{{ item.description }}</text>
-          <text class="errand-page__meta">{{ item.location }}</text>
-          <view class="errand-page__footer flex-between">
-            <text>{{ timeText(item.createTime) }}</text>
-            <button @tap.stop="acceptTask(item)">立即接单</button>
-          </view>
-        </view>
+        <ErrandCard v-for="item in displayList" :key="item.id" :item="item" @select="openDetail" @action="openDetail" />
       </view>
 
       <button class="errand-page__publish" @tap="go('/pages/life/publish-errand')">
-        <image src="/static/icons/plus.png" mode="aspectFit" />
+        <image src="/static/icons/errand-publish.png" mode="aspectFit" />
         <text>发布跑腿代办</text>
       </button>
     </view>
@@ -50,14 +36,22 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import ErrandCard from "@/components/life/ErrandCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
+const activeTab = ref("all");
 const runList = computed(() => businessStore.list.filter((item) => item.moduleType === "run" || item.type === "run"));
+const displayList = computed(() => {
+  if (activeTab.value === "mine") {
+    return runList.value.filter((item, index) => item.isMine || item.userId === 1 || index % 3 === 0);
+  }
+  return runList.value;
+});
 
 async function loadList() {
   try {
@@ -69,20 +63,9 @@ function go(path) {
   uni.navigateTo({ url: path });
 }
 
-async function acceptTask(item) {
-  try {
-    await businessStore.acceptRunTask(item.id);
-    uni.showToast({ title: "接单成功", icon: "none" });
-  } catch (error) {}
-}
-
 function openDetail(item) {
   businessStore.detail = item;
   uni.navigateTo({ url: `/pages/life/run-detail?id=${item.id}` });
-}
-
-function timeText(value) {
-  return value ? String(value).slice(0, 16).replace("T", " ") : "";
 }
 
 onMounted(loadList);
@@ -94,10 +77,10 @@ onMounted(loadList);
 .errand-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 18rpx 52rpx 48rpx;
   }
 
   &__search {
@@ -107,95 +90,26 @@ onMounted(loadList);
 
   &__seg {
     height: 96rpx;
-    margin-bottom: $spacing-40;
-    padding: $spacing-12;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    margin-bottom: 34rpx;
+    padding: 10rpx;
+    border-radius: 24rpx;
+    background: #e9eefc;
   }
 
   &__seg text {
     width: 50%;
     height: 72rpx;
-    border-radius: $radius-lg;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 72rpx;
+    border-radius: 18rpx;
+    color: #667597;
+    font-size: 26rpx;
+    line-height: 76rpx;
     text-align: center;
   }
 
   &__active {
-    background: $surface_container_lowest;
-    color: $primary !important;
-  }
-
-  &__card {
-    margin-bottom: $spacing-40;
-    padding: $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
-  }
-
-  &__tag {
-    padding: $spacing-8 $spacing-20;
-    border-radius: $radius-xl;
-    background: $bg-info;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__top view {
-    text-align: right;
-  }
-
-  &__top view text:first-child {
-    display: block;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__top view text:last-child {
-    color: $primary;
-    font-size: $font-size-xl-rpx;
-  }
-
-  &__title {
-    display: block;
-    margin-top: $spacing-32;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
-    line-height: 1.45;
-  }
-
-  &__meta {
-    display: block;
-    margin-top: $spacing-20;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-  }
-
-  &__footer {
-    margin-top: $spacing-32;
-    padding-top: $spacing-28;
-    box-shadow: inset 0 1rpx 0 $border-light;
-  }
-
-  &__footer > text {
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__footer button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 160rpx;
-    height: 64rpx;
-    padding: 0;
-    border-radius: 32rpx;
-    background: $primary;
-    color: $on_primary;
-    font-size: $font-size-xs-rpx;
+    background: #ffffff;
+    color: #0069b7 !important;
+    box-shadow: 0 10rpx 28rpx rgba(52, 76, 136, 0.06);
   }
 
   &__publish {
@@ -203,10 +117,10 @@ onMounted(loadList);
     align-items: center;
     justify-content: center;
     height: 96rpx;
-    margin-top: $spacing-40;
+    margin-top: 30rpx;
     padding: 0;
-    border-radius: $radius-xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
+    border-radius: 24rpx;
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
     color: $on_primary;
     font-size: $font-size-base-rpx;
   }

@@ -12,7 +12,7 @@
       "path": "pages/home/updates",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "最新动态",
+        "navigationBarTitleText": "教务公告",
         "backgroundColor": "#f6f6ff"
       }
     },
@@ -204,6 +204,15 @@
       }
     },
     {
+      "path": "pages/ai/chat",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "AI 助手",
+
+        "backgroundColor": "#f6f6ff"
+      }
+    },
+    {
       "path": "pages/message/index",
       "style": {
         "navigationStyle": "custom",
@@ -325,33 +334,6 @@
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "用户协议与隐私",
-
-        "backgroundColor": "#f6f6ff"
-      }
-    },
-    {
-      "path": "pages/life/secondhand",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "二手列表",
-
-        "backgroundColor": "#f6f6ff"
-      }
-    },
-    {
-      "path": "pages/life/errand",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "跑腿列表",
-
-        "backgroundColor": "#f6f6ff"
-      }
-    },
-    {
-      "path": "pages/life/lost",
-      "style": {
-        "navigationStyle": "custom",
-        "navigationBarTitleText": "失物招领",
 
         "backgroundColor": "#f6f6ff"
       }

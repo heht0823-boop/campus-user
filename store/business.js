@@ -23,7 +23,10 @@ function mapOrder(item = {}) {
     businessTitle: item.businessTitle || "",
     amount: item.amount,
     status: item.status,
+    statusText: item.statusText || "",
     payStatus: item.payStatus,
+    address: item.address || item.location || "",
+    description: item.description || "",
     createTime: item.createTime || "",
     image: item.image || "",
   };
@@ -42,24 +45,33 @@ function normalizeImageList(value) {
 function mapFavorite(item = {}) {
   const imageList = normalizeImageList(item.imageList);
   const moduleType = item.moduleType || item.type || "";
+  const title = item.title || item.name || "";
+  const description = item.description || item.content || "";
+  const publisherCollege = item.publisherCollege || item.college || "";
+  const publisherMajor = item.publisherMajor || item.major || "";
   return {
     id: item.id,
     userId: item.userId,
     publisherName: item.publisherName || item.sellerName || "",
     publisherAvatar: item.publisherAvatar || item.sellerAvatar || "",
+    publisherCollege,
+    publisherMajor,
     type: item.type || moduleType,
     moduleType,
-    title: item.title || item.name || "",
-    name: item.name || item.title || "",
-    description: item.description || "",
+    title,
+    name: item.name || title,
+    description,
+    isMine: Boolean(item.isMine),
     price: item.price,
+    reward: item.reward,
     location: item.location || item.startLocation || item.endLocation || "",
     startLocation: item.startLocation || item.fromLocation || "",
     endLocation: item.endLocation || item.toLocation || "",
-    eventTime: item.eventTime || item.lostTime || "",
+    eventTime: item.eventTime || "",
     deadline: item.deadline || "",
     remark: item.remark || "",
     status: item.status,
+    statusText: item.statusText || "",
     isLiked: Boolean(item.isLiked),
     isFavorited: Boolean(item.isFavorited),
     likeCount: item.likeCount || 0,
@@ -166,7 +178,8 @@ export const useBusinessStore = defineStore("business", () => {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
       const res = await getMyPublish({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
-      publishes.value = nextPage === 1 ? res.list || [] : publishes.value.concat(res.list || []);
+      const nextList = (res.list || []).map(mapFavorite);
+      publishes.value = nextPage === 1 ? nextList : publishes.value.concat(nextList);
       return res;
     });
   }

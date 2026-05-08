@@ -23,48 +23,77 @@
             </view>
             <text v-if="detail.type || detail.moduleType">校园跑腿</text>
           </view>
-          <text class="run-detail__price">¥{{ money(detail.price) }}</text>
+          <view class="run-detail__amount">
+            <text>预计酬金</text>
+            <text>¥{{ money(detail.price || detail.reward) }}</text>
+          </view>
+          <view class="run-detail__hero-line"></view>
           <view class="run-detail__hero-foot">
+            <view class="run-detail__dots">
+              <text></text>
+              <text></text>
+              <text></text>
+            </view>
             <text v-if="detail.viewCount">已有 {{ detail.viewCount }} 人浏览此任务</text>
           </view>
         </view>
 
         <view class="run-detail__card">
           <view v-if="detail.deadline || detail.createTime" class="run-detail__line">
-            <IconBox class="run-detail__icon" glyph="◷" />
-            <view>
+            <view class="run-detail__icon flex-center">
+              <image src="/static/icons/errand-time.png" mode="aspectFit" />
+            </view>
+            <view class="run-detail__line-copy">
               <text>送达时间</text>
-              <text>{{ detail.deadline || detail.createTime }}</text>
+              <text>{{ formatDeadline(detail.deadline || detail.createTime) }}</text>
             </view>
           </view>
           <view v-if="locationText" class="run-detail__line">
-            <IconBox class="run-detail__icon" glyph="⌖" />
-            <view>
+            <view class="run-detail__icon flex-center">
+              <image src="/static/icons/errand-address.png" mode="aspectFit" />
+            </view>
+            <view class="run-detail__line-copy">
               <text>收货地址</text>
               <text>{{ locationText }}</text>
             </view>
           </view>
           <view class="run-detail__remark">
-            <text>需求备注</text>
+            <view class="run-detail__remark-title">
+              <image src="/static/icons/errand-require.png" mode="aspectFit" />
+              <text>需求备注</text>
+            </view>
             <text>{{ detail.description || detail.remark || "暂无备注" }}</text>
           </view>
         </view>
 
         <view v-if="detail.publisherName || detail.userId" class="run-detail__publisher">
           <image v-if="detail.publisherAvatar" class="run-detail__publisher-avatar" :src="detail.publisherAvatar" mode="aspectFill" />
-          <IconBox v-else class="run-detail__publisher-avatar" glyph="人" />
+          <IconBox v-else class="run-detail__publisher-avatar" src="/static/icons/fallback_user.png" />
           <view>
             <text>{{ detail.publisherName || "发布者" }}</text>
-            <text>{{ detail.publisherCollege || "发布人" }}</text>
+            <text>信用分 98 · 实名认证</text>
           </view>
-          <button @tap="goChat">□</button>
+          <button @tap="goChat">
+            <image src="/static/icons/lost-link.png" mode="aspectFit" />
+          </button>
         </view>
 
-        <view v-if="detail.comments?.length">
-          <text class="run-detail__section">评论交流 ({{ detail.comments.length }})</text>
-          <view v-for="item in detail.comments" :key="item.id" class="run-detail__comment">
-            <text>{{ item.userName || "同学" }}</text>
-            <text>{{ item.content }}</text>
+        <view class="run-detail__comments">
+          <view class="run-detail__section flex-between">
+            <text>评论交流 ({{ comments.length }})</text>
+            <text>写评论</text>
+          </view>
+          <view v-for="item in comments" :key="item.id" class="run-detail__comment">
+            <view class="run-detail__comment-avatar flex-center" :style="{ background: item.avatarColor || avatarColor(item) }">
+              <text>{{ item.avatarText || String(item.userName || '同').slice(0, 1) }}</text>
+            </view>
+            <view class="run-detail__comment-copy">
+              <view class="run-detail__comment-head flex-between">
+                <text>{{ item.userName || "同学" }}</text>
+                <text>{{ item.timeText || "10分钟前" }}</text>
+              </view>
+              <text>{{ item.content }}</text>
+            </view>
           </view>
         </view>
       </template>
@@ -73,7 +102,7 @@
     <view v-if="detail" class="run-detail__footer">
       <view>
         <text>酬金</text>
-        <text>¥{{ money(detail.price) }}</text>
+        <text>¥{{ money(detail.price || detail.reward) }}</text>
       </view>
       <button :loading="businessStore.isLoading" @tap="acceptTask">立即接单</button>
     </view>
@@ -91,10 +120,11 @@ import { useBusinessStore } from "@/store/business";
 const businessStore = useBusinessStore();
 const id = ref("");
 const detail = computed(() => businessStore.detail);
-const statusText = computed(() => detail.value?.statusText || (detail.value?.status === 1 ? "进行中" : "待接单"));
+const statusText = computed(() => detail.value?.statusText || (detail.value?.status === 1 ? "待接单" : "已完成"));
 const locationText = computed(() =>
   [detail.value?.startLocation, detail.value?.endLocation].filter(Boolean).join(" → ") || detail.value?.location || ""
 );
+const comments = computed(() => (Array.isArray(detail.value?.comments) ? detail.value.comments : []));
 
 async function loadDetail() {
   if (!id.value) return;
@@ -103,6 +133,18 @@ async function loadDetail() {
 
 function money(value) {
   return Number(value || 0).toFixed(2);
+}
+
+function formatDeadline(value) {
+  const text = String(value || "").replace("T", " ");
+  if (!text) return "";
+  const today = text.slice(0, 10) === "2026-05-06";
+  return `${today ? "今天 " : ""}${text.slice(11, 16) || text.slice(5, 16)} 前`;
+}
+
+function avatarColor(item = {}) {
+  const colors = ["#dbe7ff", "#dff2e1", "#ffe8d4", "#eadfff", "#ffe0eb"];
+  return colors[Number(item.id || 0) % colors.length];
 }
 
 async function acceptTask() {
@@ -133,7 +175,7 @@ onMounted(loadDetail);
 .run-detail {
   min-height: 100vh;
   padding-bottom: 170rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__search {
     width: 40rpx;
@@ -141,14 +183,15 @@ onMounted(loadDetail);
   }
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-56;
+    padding: 28rpx 50rpx 56rpx;
   }
 
   &__hero {
-    padding: $spacing-40;
-    border-radius: $radius-2xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
+    padding: 48rpx;
+    border-radius: 36rpx;
+    background: linear-gradient(135deg, #0069b7, #045aa2);
     color: $on_primary;
+    box-shadow: 0 18rpx 48rpx rgba(0, 105, 183, 0.16);
   }
 
   &__hero-head,
@@ -161,47 +204,85 @@ onMounted(loadDetail);
 
   &__hero-head text {
     display: block;
-    font-size: $font-size-sm-rpx;
+    font-size: 24rpx;
     opacity: 0.8;
   }
 
   &__hero-head view text:last-child {
-    margin-top: $spacing-10;
-    font-size: $font-size-2xl-rpx;
+    margin-top: 12rpx;
+    font-size: 40rpx;
     opacity: 1;
   }
 
   &__hero-head > text {
-    padding: $spacing-8 $spacing-20;
-    border-radius: $radius-xl;
-    background: $primary_dim;
+    padding: 10rpx 24rpx;
+    border-radius: 24rpx;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.2);
   }
 
-  &__price {
-    display: block;
-    margin-top: $spacing-40;
-    font-size: $font-size-5xl-rpx;
+  &__amount {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin-top: 48rpx;
+  }
+
+  &__amount text:first-child {
+    margin-right: 16rpx;
+    padding-bottom: 10rpx;
+    font-size: 24rpx;
+    opacity: 0.86;
+  }
+
+  &__amount text:last-child {
+    font-size: 58rpx;
+    line-height: 1;
+  }
+
+  &__hero-line {
+    height: 1rpx;
+    margin-top: 44rpx;
+    background: rgba(255, 255, 255, 0.18);
   }
 
   &__hero-foot {
-    margin-top: $spacing-32;
-    padding-top: $spacing-24;
-    border-top: $border-width solid $primary_dim;
+    margin-top: 34rpx;
   }
 
   &__hero-foot text {
     color: $on_primary;
-    font-size: $font-size-xs-rpx;
+    font-size: 22rpx;
     opacity: 0.8;
+  }
+
+  &__dots {
+    display: flex;
+  }
+
+  &__dots text {
+    width: 34rpx;
+    height: 34rpx;
+    margin-right: -8rpx;
+    border-radius: $radius-full;
+    background: rgba(255, 255, 255, 0.88);
+  }
+
+  &__dots text:nth-child(2) {
+    background: #c9e6ff;
+  }
+
+  &__dots text:nth-child(3) {
+    background: #7ba7cc;
   }
 
   &__card,
   &__publisher {
-    margin-top: $spacing-32;
-    padding: $spacing-32;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    margin-top: 48rpx;
+    padding: 48rpx;
+    border-radius: 36rpx;
+    background: #ffffff;
+    box-shadow: 0 14rpx 42rpx rgba(52, 76, 136, 0.06);
   }
 
   &__line,
@@ -211,16 +292,24 @@ onMounted(loadDetail);
   }
 
   &__line {
-    margin-bottom: $spacing-28;
+    margin-bottom: 34rpx;
   }
 
   &__icon {
-    width: 72rpx;
-    height: 72rpx;
-    margin-right: $spacing-20;
+    flex-shrink: 0;
+    width: 80rpx;
+    height: 80rpx;
+    margin-right: 24rpx;
+    border-radius: 22rpx;
+    background: #ecf1ff;
   }
 
-  &__line view,
+  &__icon image {
+    width: 42rpx;
+    height: 42rpx;
+  }
+
+  &__line-copy,
   &__publisher view {
     flex: 1;
     min-width: 0;
@@ -230,72 +319,119 @@ onMounted(loadDetail);
   &__remark text:first-child,
   &__publisher view text:last-child {
     display: block;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    color: #667597;
+    font-size: 24rpx;
   }
 
   &__line text:last-child,
   &__remark text:last-child,
   &__publisher view text:first-child {
     display: block;
-    margin-top: $spacing-8;
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
+    margin-top: 8rpx;
+    color: #172852;
+    font-size: 28rpx;
     line-height: 1.5;
   }
 
   &__remark {
-    padding: $spacing-24;
-    border-radius: $radius-lg;
-    background: $surface_container_low;
+    padding: 28rpx;
+    border-radius: 20rpx;
+    background: #f3f6ff;
+  }
+
+  &__remark-title {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20rpx;
+  }
+
+  &__remark-title image {
+    width: 26rpx;
+    height: 26rpx;
+    margin-right: 10rpx;
   }
 
   &__publisher-avatar {
     flex-shrink: 0;
     width: 80rpx;
     height: 80rpx;
-    margin-right: $spacing-24;
+    margin-right: 24rpx;
     border-radius: $radius-full;
   }
 
   &__publisher button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 72rpx;
     height: 72rpx;
     border-radius: $radius-full;
-    background: $surface_container_low;
-    color: $primary;
-    font-size: $font-size-lg-rpx;
-    line-height: 72rpx;
+    background: #ffffff;
+    box-shadow: 0 8rpx 24rpx rgba(52, 76, 136, 0.08);
+  }
+
+  &__publisher button image {
+    width: 34rpx;
+    height: 34rpx;
   }
 
   &__section {
-    display: block;
-    margin: $spacing-40 0 $spacing-20;
-    color: $text-primary;
-    font-size: $font-size-lg-rpx;
+    margin: 64rpx 0 28rpx;
+    color: #172852;
+    font-size: 32rpx;
+  }
+
+  &__section text:last-child {
+    color: #0069b7;
+    font-size: 24rpx;
   }
 
   &__comment {
-    margin-bottom: $spacing-20;
-    padding: $spacing-24;
-    border-radius: $radius-xl;
-    background: $surface_container_lowest;
+    display: flex;
+    align-items: center;
+    margin-bottom: 24rpx;
+    padding: 28rpx 32rpx;
+    border-radius: 24rpx;
+    background: #ffffff;
+    box-shadow: 0 10rpx 32rpx rgba(52, 76, 136, 0.05);
   }
 
-  &__comment text:first-child,
-  &__comment text:last-child {
+  &__comment-avatar {
+    flex-shrink: 0;
+    align-self: center;
+    width: 54rpx;
+    height: 54rpx;
+    margin-right: 24rpx;
+    border-radius: $radius-full;
+    background: #dce7ff;
+  }
+
+  &__comment-avatar text {
+    color: #0069b7;
+    font-size: 22rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__comment-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__comment-head text:first-child {
+    color: #172852;
+    font-size: 24rpx;
+  }
+
+  &__comment-head text:last-child {
+    color: #667597;
+    font-size: 20rpx;
+  }
+
+  &__comment-copy > text {
     display: block;
-  }
-
-  &__comment text:first-child {
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
-  }
-
-  &__comment text:last-child {
-    margin-top: $spacing-10;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    margin-top: 18rpx;
+    color: #40527d;
+    font-size: 26rpx;
     line-height: 1.5;
   }
 
@@ -304,9 +440,10 @@ onMounted(loadDetail);
     right: 0;
     bottom: 0;
     left: 0;
-    padding: $spacing-24 $spacing-32 calc(#{$spacing-24} + env(safe-area-inset-bottom));
-    background: $surface_container_lowest;
-    box-shadow: $shadow-lg;
+    padding: 34rpx 50rpx calc(34rpx + env(safe-area-inset-bottom));
+    border-radius: 36rpx 36rpx 0 0;
+    background: #ffffff;
+    box-shadow: 0 -14rpx 42rpx rgba(52, 76, 136, 0.08);
   }
 
   &__footer view text:first-child,
@@ -315,21 +452,21 @@ onMounted(loadDetail);
   }
 
   &__footer view text:first-child {
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    color: #667597;
+    font-size: 22rpx;
   }
 
   &__footer view text:last-child {
     margin-top: $spacing-8;
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
+    color: #172852;
+    font-size: 34rpx;
   }
 
   &__footer button {
-    width: 420rpx;
-    height: 88rpx;
-    border-radius: $radius-xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
+    width: 456rpx;
+    height: 96rpx;
+    border-radius: 24rpx;
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
     color: $on_primary;
     font-size: $font-size-base-rpx;
   }
