@@ -3,21 +3,34 @@
     <view class="page-header">
       <AppHeader title="二手列表" show-back>
         <template #right>
-          <image class="second-page__search" src="/static/icons/search.png" mode="aspectFit" />
+          <image
+            class="second-page__search"
+            src="/static/icons/search.png"
+            mode="aspectFit"
+          />
         </template>
       </AppHeader>
     </view>
     <view class="page-body second-page__body">
       <view class="second-page__seg flex-start">
-        <text :class="{ 'second-page__seg-active': activeTab === 'all' }" @tap="activeTab = 'all'">全部商品</text>
-        <text :class="{ 'second-page__seg-active': activeTab === 'mine' }" @tap="activeTab = 'mine'">我的发布</text>
+        <text
+          :class="{ 'second-page__seg-active': activeTab === 'all' }"
+          @tap="activeTab = 'all'"
+          >全部商品</text
+        >
+        <text
+          :class="{ 'second-page__seg-active': activeTab === 'mine' }"
+          @tap="activeTab = 'mine'"
+          >我的发布</text
+        >
       </view>
 
+      <Skeleton v-if="businessStore.isLoading" type="grid" :count="4" />
+
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !displayList.length"
-        :loading="businessStore.isLoading"
+        v-else-if="businessStore.error || !displayList.length"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !displayList.length"
+        :empty="!displayList.length"
         empty-text="暂无二手商品"
         @retry="loadList"
       />
@@ -33,7 +46,10 @@
         />
       </view>
 
-      <button class="second-page__publish" @tap="go('/pages/life/publish-second')">
+      <button
+        class="second-page__publish"
+        @tap="go('/pages/life/publish-second')"
+      >
         <image src="/static/icons/plus.png" mode="aspectFit" />
         <text>发布二手商品</text>
       </button>
@@ -46,13 +62,18 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
+import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
 const activeTab = ref("all");
-const mySecondList = computed(() => businessStore.publishes.filter((item) => item.moduleType === "second" || item.type === "second"));
+const mySecondList = computed(() =>
+  businessStore.publishes.filter(
+    (item) => item.moduleType === "second" || item.type === "second",
+  ),
+);
 const displayList = computed(() => {
   if (activeTab.value === "mine") return mySecondList.value;
   return businessStore.secondHandList;
@@ -62,7 +83,11 @@ async function loadList() {
   try {
     await Promise.all([
       businessStore.fetchSecondHandList({ page: 1, pageSize: 20 }),
-      businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 }),
+      businessStore.fetchPublishes({
+        tabType: "publish",
+        page: 1,
+        pageSize: 60,
+      }),
     ]);
   } catch (error) {}
 }

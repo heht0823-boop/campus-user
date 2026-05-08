@@ -23,8 +23,12 @@
         <text class="home-page__search-text">搜索功能、动态或公告</text>
       </view>
 
+      <template v-if="announcementStore.isLoading">
+        <Skeleton type="banner" />
+      </template>
+
       <swiper
-        v-if="announcements.length"
+        v-else-if="announcements.length"
         class="home-page__banner"
         circular
         autoplay
@@ -46,7 +50,6 @@
 
       <StateBlock
         v-else
-        :loading="announcementStore.isLoading"
         :error="announcementStore.error"
         :empty="!announcementStore.isLoading"
         empty-text="暂无公告"
@@ -54,12 +57,16 @@
       />
 
       <view
-        v-if="announcements[0]"
+        v-if="!announcementStore.isLoading && announcements[0]"
         class="home-page__notice flex-between"
         @tap="openAnnouncement(announcements[0])"
       >
         <view class="home-page__notice-main flex-start">
-          <image class="icon-card" src="/static/icons/home-notice.png" mode="aspectFit" />
+          <image
+            class="icon-card"
+            src="/static/icons/home-notice.png"
+            mode="aspectFit"
+          />
           <text class="home-page__notice-title ellipsis">{{
             announcements[0].title
           }}</text>
@@ -67,7 +74,11 @@
         <text class="home-page__notice-arrow">›</text>
       </view>
 
-      <view class="home-page__menu flex-center flex-wrap">
+      <template v-if="announcementStore.isLoading">
+        <Skeleton type="menu" :count="8" />
+      </template>
+
+      <view v-else class="home-page__menu flex-center flex-wrap">
         <view
           v-for="item in menus"
           :key="item.text"
@@ -102,10 +113,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
 import NoticeCard from "@/components/NoticeCard.vue";
+import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useAnnouncementStore } from "@/store/announcement";
@@ -128,7 +140,14 @@ async function loadPage() {
 }
 
 function go(path) {
-  if (["/pages/home/index", "/pages/education/index", "/pages/life/index", "/pages/mine/index"].includes(path)) {
+  if (
+    [
+      "/pages/home/index",
+      "/pages/education/index",
+      "/pages/life/index",
+      "/pages/mine/index",
+    ].includes(path)
+  ) {
     uni.switchTab({ url: path });
     return;
   }

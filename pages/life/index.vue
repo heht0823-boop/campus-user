@@ -26,28 +26,34 @@
         </text>
       </view>
 
+      <Skeleton v-if="businessStore.isLoading" type="card" :count="4" />
+
       <StateBlock
-        v-if="
-          businessStore.isLoading ||
-          businessStore.error ||
-          !displayList.length
-        "
-        :loading="businessStore.isLoading"
+        v-else-if="businessStore.error || !displayList.length"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !displayList.length"
+        :empty="!displayList.length"
         :empty-text="emptyText"
         @retry="loadList"
       />
 
       <view v-else class="life-page__list">
-        <template v-for="(item, index) in displayList" :key="`${item.moduleType}-${item.id}`">
+        <template
+          v-for="(item, index) in displayList"
+          :key="`${item.moduleType}-${item.id}`"
+        >
           <view v-if="moduleOf(item) === 'lost'" class="life-page__module-card">
             <LostFoundCard :item="item" @select="openItem" />
           </view>
-          <view v-else-if="moduleOf(item) === 'run'" class="life-page__module-card">
+          <view
+            v-else-if="moduleOf(item) === 'run'"
+            class="life-page__module-card"
+          >
             <ErrandCard :item="item" @select="openItem" @action="openItem" />
           </view>
-          <view v-else-if="moduleOf(item) === 'second'" class="life-page__module-card">
+          <view
+            v-else-if="moduleOf(item) === 'second'"
+            class="life-page__module-card"
+          >
             <SecondHandCard :item="item" :index="index" @select="openItem" />
           </view>
         </template>
@@ -71,6 +77,7 @@ import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
+import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -89,7 +96,9 @@ const displayList = computed(() => {
       .map((type) => businessStore.list.find((item) => moduleOf(item) === type))
       .filter(Boolean);
   }
-  return businessStore.list.filter((item) => moduleOf(item) === moduleType.value);
+  return businessStore.list.filter(
+    (item) => moduleOf(item) === moduleType.value,
+  );
 });
 const publishPath = computed(() => {
   const map = {

@@ -371,7 +371,9 @@ async function submit() {
     uni.showToast({ title: "发布成功", icon: "none" });
     uni.navigateBack({ delta: 1 });
   } catch (error) {
-  } finally {
+      console.error('发布失败:', error);
+      uni.showToast({ title: error?.msg || error?.message || '发布失败，请稍后重试', icon: 'none' });
+    } finally {
     isSubmitting.value = false;
   }
 }

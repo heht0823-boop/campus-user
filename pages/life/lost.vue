@@ -3,18 +3,36 @@
     <view class="page-header">
       <AppHeader title="失物招领" show-back>
         <template #right>
-          <image class="lost-page__search" src="/static/icons/search.png" mode="aspectFit" />
+          <image
+            class="lost-page__search"
+            src="/static/icons/search.png"
+            mode="aspectFit"
+          />
         </template>
       </AppHeader>
     </view>
     <view class="page-body lost-page__body">
       <view class="lost-page__seg flex-between">
-        <view :class="{ 'lost-page__active': activeTab === 'all' }" @tap="activeTab = 'all'">
-          <image class="icon-card" src="/static/icons/lost_found.png" mode="aspectFit" />
+        <view
+          :class="{ 'lost-page__active': activeTab === 'all' }"
+          @tap="activeTab = 'all'"
+        >
+          <image
+            class="icon-card"
+            src="/static/icons/lost_found.png"
+            mode="aspectFit"
+          />
           <text>全部</text>
         </view>
-        <view :class="{ 'lost-page__active': activeTab === 'mine' }" @tap="activeTab = 'mine'">
-          <image class="icon-card" src="/static/icons/feature_publish_mine.png" mode="aspectFit" />
+        <view
+          :class="{ 'lost-page__active': activeTab === 'mine' }"
+          @tap="activeTab = 'mine'"
+        >
+          <image
+            class="icon-card"
+            src="/static/icons/feature_publish_mine.png"
+            mode="aspectFit"
+          />
           <text>我的发布</text>
         </view>
       </view>
@@ -22,17 +40,23 @@
       <text class="lost-page__kicker">CAMPUS PULSE</text>
       <text class="lost-page__title">最近发布</text>
 
+      <Skeleton v-if="businessStore.isLoading" type="list" :count="4" />
+
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !displayList.length"
-        :loading="businessStore.isLoading"
+        v-else-if="businessStore.error || !displayList.length"
         :error="businessStore.error"
-        :empty="!businessStore.isLoading && !displayList.length"
+        :empty="!displayList.length"
         empty-text="暂无失物招领"
         @retry="loadList"
       />
 
       <view v-else>
-        <LostFoundCard v-for="item in displayList" :key="item.id" :item="item" @select="openDetail" />
+        <LostFoundCard
+          v-for="item in displayList"
+          :key="item.id"
+          :item="item"
+          @select="openDetail"
+        />
       </view>
 
       <button class="lost-page__publish" @tap="goPublish">
@@ -47,13 +71,22 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
+import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
 const activeTab = ref("all");
-const lostList = computed(() => businessStore.list.filter((item) => item.moduleType === "lost" || item.type === "lost"));
-const myLostList = computed(() => businessStore.publishes.filter((item) => item.moduleType === "lost" || item.type === "lost"));
+const lostList = computed(() =>
+  businessStore.list.filter(
+    (item) => item.moduleType === "lost" || item.type === "lost",
+  ),
+);
+const myLostList = computed(() =>
+  businessStore.publishes.filter(
+    (item) => item.moduleType === "lost" || item.type === "lost",
+  ),
+);
 const displayList = computed(() => {
   if (activeTab.value === "mine") return myLostList.value;
   return lostList.value;
@@ -63,7 +96,11 @@ async function loadList() {
   try {
     await Promise.all([
       businessStore.fetchList({ moduleType: "lost", page: 1, pageSize: 20 }),
-      businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 }),
+      businessStore.fetchPublishes({
+        tabType: "publish",
+        page: 1,
+        pageSize: 60,
+      }),
     ]);
   } catch (error) {}
 }

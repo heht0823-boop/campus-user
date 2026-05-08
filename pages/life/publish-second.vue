@@ -85,7 +85,10 @@ async function openAddressPopup() {
   addressPopupVisible.value = true;
   try {
     await userStore.fetchAddresses(true);
-  } catch (error) {}
+  } catch (error) {
+      console.error('发布失败:', error);
+      uni.showToast({ title: error?.msg || error?.message || '发布失败，请稍后重试', icon: 'none' });
+    }
 }
 
 function selectAddress(item) {
@@ -116,7 +119,10 @@ async function submit() {
     await businessStore.createSecondHand({ ...form, price: Number(form.price), imageList: imagePaths.value.slice(0, 3) });
     uni.showToast({ title: "发布成功", icon: "none" });
     uni.navigateBack({ delta: 1 });
-  } catch (error) {}
+  } catch (error) {
+      console.error('发布失败:', error);
+      uni.showToast({ title: error?.msg || error?.message || '发布失败，请稍后重试', icon: 'none' });
+    }
 }
 </script>
 

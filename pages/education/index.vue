@@ -22,7 +22,22 @@
         <text class="edu-page__tab" @tap="go('/pages/home/updates')">公告</text>
       </view>
 
-      <view class="edu-page__next-card" @tap="go('/pages/timetable/index')">
+      <template v-if="timetableStore.isLoading">
+        <view class="edu-page__next-card-skeleton">
+          <view class="skeleton__banner-image"></view>
+          <view class="skeleton__banner-content">
+            <view class="skeleton__banner-kicker"></view>
+            <view class="skeleton__banner-title"></view>
+            <view class="skeleton__banner-title" style="width: 60%"></view>
+          </view>
+        </view>
+      </template>
+
+      <view
+        v-else
+        class="edu-page__next-card"
+        @tap="go('/pages/timetable/index')"
+      >
         <view class="edu-page__book-mark"></view>
         <view class="edu-page__next-kicker">WEEK 08 · TODAY</view>
         <view class="edu-page__next-head flex-between">
@@ -33,20 +48,49 @@
           nextCourse?.courseName || "高等数学 (II)"
         }}</text>
         <view class="edu-page__next-place flex-start">
-          <image class="icon-card" src="/static/icons/education_address.png" mode="aspectFit" />
+          <image
+            class="icon-card"
+            src="/static/icons/education_address.png"
+            mode="aspectFit"
+          />
           <text>{{ nextCourse?.location || "主教学楼 302" }}</text>
         </view>
         <view v-if="nextCourse" class="edu-page__next-time flex-between">
           <view class="flex-start">
-            <image class="icon-card" src="/static/icons/education-time.png" mode="aspectFit" />
+            <image
+              class="icon-card"
+              src="/static/icons/education-time.png"
+              mode="aspectFit"
+            />
             <text>{{ courseTimeText }}</text>
           </view>
-          <image class="edu-page__right-icon" src="/static/icons/education-right.png" mode="aspectFit" />
+          <image
+            class="edu-page__right-icon"
+            src="/static/icons/education-right.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
 
       <text class="edu-page__section">教务工具</text>
-      <view class="edu-page__tools flex-between">
+
+      <template v-if="timetableStore.isLoading">
+        <view class="edu-page__tools-skeleton flex-between">
+          <view
+            v-for="i in 4"
+            :key="i"
+            class="edu-page__tool-skeleton flex-col-center"
+          >
+            <view
+              class="skeleton__menu-icon"
+              style="width: 78rpx; height: 78rpx"
+            ></view>
+            <view class="skeleton__menu-text" style="width: 60rpx"></view>
+          </view>
+        </view>
+      </template>
+
+      <view v-else class="edu-page__tools flex-between">
         <view
           v-for="item in tools"
           :key="item.text"
@@ -59,14 +103,40 @@
       </view>
 
       <text class="edu-page__section">常用功能</text>
-      <view v-for="item in features" :key="item.text">
+
+      <template v-if="timetableStore.isLoading">
+        <view v-for="i in 2" :key="i" class="edu-page__feature-skeleton">
+          <view
+            class="skeleton__menu-icon"
+            style="width: 92rpx; height: 92rpx"
+          ></view>
+          <view class="edu-page__feature-content-skeleton">
+            <view class="skeleton__title" style="width: 50%"></view>
+            <view class="skeleton__desc" style="width: 70%"></view>
+          </view>
+          <view
+            class="skeleton__rect"
+            style="width: 28rpx; height: 28rpx; border-radius: 50%"
+          ></view>
+        </view>
+      </template>
+
+      <view v-else v-for="item in features" :key="item.text">
         <view class="edu-page__feature" @tap="go(item.path)">
-          <IconBox class="edu-page__feature-icon" :class="item.iconClass" :src="item.icon" />
+          <IconBox
+            class="edu-page__feature-icon"
+            :class="item.iconClass"
+            :src="item.icon"
+          />
           <view class="edu-page__feature-content">
             <text class="edu-page__feature-title">{{ item.text }}</text>
             <text class="edu-page__feature-desc">{{ item.desc }}</text>
           </view>
-          <image class="edu-page__arrow" src="/static/icons/education-right.png" mode="aspectFit" />
+          <image
+            class="edu-page__arrow"
+            src="/static/icons/education-right.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
       <text class="edu-page__disclaimer">DISCLAIMER</text>
@@ -79,9 +149,10 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
+import Skeleton from "@/components/Skeleton.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useTimetableStore } from "@/store/timetable";
 
@@ -385,6 +456,40 @@ onMounted(async () => {
     margin-top: 18rpx;
     font-size: 22rpx;
     line-height: 1.6;
+  }
+
+  &__next-card-skeleton {
+    position: relative;
+    overflow: hidden;
+    min-height: 420rpx;
+    padding: 58rpx 52rpx 48rpx;
+    border-radius: 48rpx;
+    background: $surface_container_high;
+  }
+
+  &__tools-skeleton {
+    gap: 22rpx;
+  }
+
+  &__tool-skeleton {
+    width: 23%;
+    height: 170rpx;
+  }
+
+  &__feature-skeleton {
+    display: flex;
+    align-items: center;
+    min-height: 146rpx;
+    margin-bottom: 34rpx;
+    padding: 28rpx 34rpx;
+    border-radius: 38rpx;
+    background: #ffffff;
+  }
+
+  &__feature-content-skeleton {
+    flex: 1;
+    min-width: 0;
+    margin-left: 30rpx;
   }
 }
 </style>

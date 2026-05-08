@@ -11,11 +11,21 @@ function pageOf(list, params = {}) {
   const page = Number(params.page || 1);
   const pageSize = Number(params.pageSize || 20);
   const start = (page - 1) * pageSize;
-  return { list: list.slice(start, start + pageSize), total: list.length, page, pageSize };
+  return {
+    list: list.slice(start, start + pageSize),
+    total: list.length,
+    page,
+    pageSize,
+  };
 }
 
 function findById(list, id) {
-  return list.find((item) => String(item.id) === String(id) || String(item.courseId) === String(id)) || list[0];
+  return (
+    list.find(
+      (item) =>
+        String(item.id) === String(id) || String(item.courseId) === String(id),
+    ) || list[0]
+  );
 }
 
 function ok(data) {
@@ -125,7 +135,11 @@ function scoreList(item = {}) {
 }
 
 function scoreDetail(item = {}) {
-  return { ...scoreList(item), teacherName: item.teacherName, rankingPercent: item.rankingPercent || item.rankPercent };
+  return {
+    ...scoreList(item),
+    teacherName: item.teacherName,
+    rankingPercent: item.rankingPercent || item.rankPercent,
+  };
 }
 
 function scoreCheck(item = {}) {
@@ -168,9 +182,31 @@ function businessCommon(item = {}) {
 
 function businessList(item = {}) {
   const base = businessCommon(item);
-  if (item.moduleType === "lost") return { ...base, title: item.title, location: item.location, eventTime: item.eventTime, remark: item.remark };
-  if (item.moduleType === "run") return { ...base, title: item.title, location: item.location, startLocation: item.startLocation, endLocation: item.endLocation, price: item.price, deadline: item.deadline };
-  return { ...base, title: item.title, name: item.name, price: item.price, location: item.location };
+  if (item.moduleType === "lost")
+    return {
+      ...base,
+      title: item.title,
+      location: item.location,
+      eventTime: item.eventTime,
+      remark: item.remark,
+    };
+  if (item.moduleType === "run")
+    return {
+      ...base,
+      title: item.title,
+      location: item.location,
+      startLocation: item.startLocation,
+      endLocation: item.endLocation,
+      price: item.price,
+      deadline: item.deadline,
+    };
+  return {
+    ...base,
+    title: item.title,
+    name: item.name,
+    price: item.price,
+    location: item.location,
+  };
 }
 
 function businessDetail(item = {}) {
@@ -255,7 +291,11 @@ function messageList(item = {}) {
 }
 
 function messageDetail(item = {}) {
-  return { ...messageList(item), relatedType: item.relatedType, cover: item.cover };
+  return {
+    ...messageList(item),
+    relatedType: item.relatedType,
+    cover: item.cover,
+  };
 }
 
 function chatSession(item = {}) {
@@ -309,11 +349,24 @@ function search(params = {}) {
   const keyword = String(params.keyword || "").trim();
   const pool = [
     ...db.businesses,
-    ...db.courses.map((item) => ({ ...item, type: "course", title: item.courseName, teacher: item.teacherName })),
-    ...db.feedbacks.map((item) => ({ ...item, type: "feedback", description: item.content })),
+    ...db.courses.map((item) => ({
+      ...item,
+      type: "course",
+      title: item.courseName,
+      teacher: item.teacherName,
+    })),
+    ...db.feedbacks.map((item) => ({
+      ...item,
+      type: "feedback",
+      description: item.content,
+    })),
   ];
   const matched = keyword
-    ? pool.filter((item) => `${item.title || item.name || ""}${item.description || ""}${item.location || ""}${item.teacher || ""}`.includes(keyword))
+    ? pool.filter((item) =>
+        `${item.title || item.name || ""}${item.description || ""}${item.location || ""}${item.teacher || ""}`.includes(
+          keyword,
+        ),
+      )
     : pool;
   const toResult = (item = {}) => ({
     id: item.id,
@@ -330,18 +383,25 @@ function search(params = {}) {
     createTime: item.createTime,
     image: item.image,
   });
-  return pageOf((matched.length ? matched : pool.slice(0, 12)).map(toResult), params);
+  return pageOf(
+    (matched.length ? matched : pool.slice(0, 12)).map(toResult),
+    params,
+  );
 }
 
 function cardStats(params = {}) {
   const expenses = db.records.filter((item) => item.type === 2);
-  const sumBy = (category) => expenses.filter((item) => item.category === category).reduce((total, item) => total + Number(item.amount || 0), 0);
+  const sumBy = (category) =>
+    expenses
+      .filter((item) => item.category === category)
+      .reduce((total, item) => total + Number(item.amount || 0), 0);
   const eating = sumBy("eating");
   const shopping = sumBy("shopping");
   const entertainment = sumBy("entertainment");
   const other = sumBy("other");
   const total = eating + shopping + entertainment + other;
-  const toPercent = (value) => (total ? Number(((value / total) * 100).toFixed(1)) : 0);
+  const toPercent = (value) =>
+    total ? Number(((value / total) * 100).toFixed(1)) : 0;
   const trend = Array.from({ length: 30 }, (_, index) => ({
     date: `2026-05-${String(index + 1).padStart(2, "0")}`,
     amount: Number((8 + ((index * 7) % 46) + (index % 4) * 2.6).toFixed(2)),
@@ -362,12 +422,23 @@ function cardStats(params = {}) {
 
 function cardInfoStats() {
   const expenses = db.records.filter((item) => item.type === 2);
-  const sumBy = (category) => expenses.filter((item) => item.category === category).reduce((total, item) => total + Number(item.amount || 0), 0);
+  const sumBy = (category) =>
+    expenses
+      .filter((item) => item.category === category)
+      .reduce((total, item) => total + Number(item.amount || 0), 0);
   const eatingTotal = Number(sumBy("eating").toFixed(2));
   const shoppingTotal = Number(sumBy("shopping").toFixed(2));
-  const otherTotal = Number(expenses.filter((item) => !["eating", "shopping"].includes(item.category)).reduce((total, item) => total + Number(item.amount || 0), 0).toFixed(2));
-  const monthTotal = Number((eatingTotal + shoppingTotal + otherTotal).toFixed(2));
-  const percent = (value) => (monthTotal ? Number(((value / monthTotal) * 100).toFixed(1)) : 0);
+  const otherTotal = Number(
+    expenses
+      .filter((item) => !["eating", "shopping"].includes(item.category))
+      .reduce((total, item) => total + Number(item.amount || 0), 0)
+      .toFixed(2),
+  );
+  const monthTotal = Number(
+    (eatingTotal + shoppingTotal + otherTotal).toFixed(2),
+  );
+  const percent = (value) =>
+    monthTotal ? Number(((value / monthTotal) * 100).toFixed(1)) : 0;
   return {
     monthTotal,
     eatingTotal,
@@ -380,100 +451,464 @@ function cardInfoStats() {
 }
 
 const routes = [
-  ["GET", /^\/announcements$/, ({ data }) => pageOf(db.announcements.map(announcement), data)],
-  ["GET", /^\/announcements\/(\d+)$/, ({ match }) => announcement(findById(db.announcements, match[1]))],
-  ["POST", /^\/auth\/(wx-login|login)$/, () => ({ token: "mock-token", user: db.users[0] })],
-  ["GET", /^\/users\/profile$/, () => ({ user: db.users[0], recentPosts: db.businesses.slice(0, 8).map((item) => ({ id: item.id, title: item.title, content: item.description, viewCount: item.viewCount, likeCount: item.likeCount, commentCount: item.commentCount, createTime: item.createTime })) })],
-  ["GET", /^\/users\/(\d+)\/public-profile$/, ({ match }) => ({ user: { ...findById(db.users, match[1]), bio: "热爱校园服务与前端开发。", publishCount: 12, likeCount: 88, isFollowed: false }, posts: db.businesses.slice(0, 8).map((item) => ({ id: item.id, moduleType: item.moduleType, title: item.title, description: item.description, image: item.image, likeCount: item.likeCount, createTime: item.createTime })) })],
-  ["GET", /^\/users\/notify-settings$/, () => ({ systemNotify: 1, orderNotify: 1, commentNotify: 1, likeNotify: 1 })],
+  [
+    "GET",
+    /^\/announcements$/,
+    ({ data }) => pageOf(db.announcements.map(announcement), data),
+  ],
+  [
+    "GET",
+    /^\/announcements\/(\d+)$/,
+    ({ match }) => announcement(findById(db.announcements, match[1])),
+  ],
+  [
+    "POST",
+    /^\/auth\/(wx-login|login)$/,
+    () => ({ token: "mock-token", user: db.users[0] }),
+  ],
+  [
+    "GET",
+    /^\/users\/profile$/,
+    () => ({
+      user: db.users[0],
+      recentPosts: db.businesses
+        .slice(0, 8)
+        .map((item) => ({
+          id: item.id,
+          title: item.title,
+          content: item.description,
+          viewCount: item.viewCount,
+          likeCount: item.likeCount,
+          commentCount: item.commentCount,
+          createTime: item.createTime,
+        })),
+    }),
+  ],
+  [
+    "GET",
+    /^\/users\/(\d+)\/public-profile$/,
+    ({ match }) => ({
+      user: {
+        ...findById(db.users, match[1]),
+        bio: "热爱校园服务与前端开发。",
+        publishCount: 12,
+        likeCount: 88,
+        isFollowed: false,
+      },
+      posts: db.businesses
+        .slice(0, 8)
+        .map((item) => ({
+          id: item.id,
+          moduleType: item.moduleType,
+          title: item.title,
+          description: item.description,
+          image: item.image,
+          likeCount: item.likeCount,
+          createTime: item.createTime,
+        })),
+    }),
+  ],
+  [
+    "GET",
+    /^\/users\/notify-settings$/,
+    () => ({
+      systemNotify: 1,
+      orderNotify: 1,
+      commentNotify: 1,
+      likeNotify: 1,
+    }),
+  ],
   ["GET", /^\/users\/addresses$/, () => ({ list: db.addresses })],
-  ["POST", /^\/users\/addresses$/, ({ data }) => {
-    const address = { id: Date.now(), ...data, isDefault: Number(data.isDefault || 0), createTime: "2026-05-06 09:00:00" };
-    if (address.isDefault === 1) db.addresses.forEach((item) => { item.isDefault = 0; });
-    db.addresses.unshift(address);
-    return address;
-  }],
-  ["PUT", /^\/users\/addresses\/default$/, ({ data }) => {
-    db.addresses.forEach((item) => { item.isDefault = String(item.id) === String(data.addressId) ? 1 : 0; });
-    return { addressId: data.addressId, message: "已设为默认地址" };
-  }],
-  ["PUT", /^\/users\/notify-settings$/, ({ data }) => ({ [data.settingKey]: data.status ? 1 : 0 })],
-  ["PUT", /^\/users\/addresses\/(\d+)$/, ({ match, data }) => {
-    const address = findById(db.addresses, match[1]);
-    Object.assign(address, data);
-    return address;
-  }],
-  ["DELETE", /^\/users\/addresses\/(\d+)$/, ({ match }) => {
-    const index = db.addresses.findIndex((item) => String(item.id) === String(match[1]));
-    if (index >= 0) db.addresses.splice(index, 1);
-    if (db.addresses.length && !db.addresses.some((item) => item.isDefault === 1)) db.addresses[0].isDefault = 1;
-    return { success: true, message: "已删除地址" };
-  }],
-  ["GET", /^\/businesses$/, ({ data }) => pageOf(((data.moduleType && data.moduleType !== "all") ? db.businesses.filter((item) => item.moduleType === data.moduleType) : db.businesses).map(businessList), data)],
+  [
+    "POST",
+    /^\/users\/addresses$/,
+    ({ data }) => {
+      const address = {
+        id: Date.now(),
+        ...data,
+        isDefault: Number(data.isDefault || 0),
+        createTime: "2026-05-06 09:00:00",
+      };
+      if (address.isDefault === 1)
+        db.addresses.forEach((item) => {
+          item.isDefault = 0;
+        });
+      db.addresses.unshift(address);
+      return address;
+    },
+  ],
+  [
+    "PUT",
+    /^\/users\/addresses\/default$/,
+    ({ data }) => {
+      db.addresses.forEach((item) => {
+        item.isDefault = String(item.id) === String(data.addressId) ? 1 : 0;
+      });
+      return { addressId: data.addressId, message: "已设为默认地址" };
+    },
+  ],
+  [
+    "PUT",
+    /^\/users\/notify-settings$/,
+    ({ data }) => ({ [data.settingKey]: data.status ? 1 : 0 }),
+  ],
+  [
+    "PUT",
+    /^\/users\/addresses\/(\d+)$/,
+    ({ match, data }) => {
+      const address = findById(db.addresses, match[1]);
+      Object.assign(address, data);
+      return address;
+    },
+  ],
+  [
+    "DELETE",
+    /^\/users\/addresses\/(\d+)$/,
+    ({ match }) => {
+      const index = db.addresses.findIndex(
+        (item) => String(item.id) === String(match[1]),
+      );
+      if (index >= 0) db.addresses.splice(index, 1);
+      if (
+        db.addresses.length &&
+        !db.addresses.some((item) => item.isDefault === 1)
+      )
+        db.addresses[0].isDefault = 1;
+      return { success: true, message: "已删除地址" };
+    },
+  ],
+  [
+    "GET",
+    /^\/businesses$/,
+    ({ data }) =>
+      pageOf(
+        (data.moduleType && data.moduleType !== "all"
+          ? db.businesses.filter((item) => item.moduleType === data.moduleType)
+          : db.businesses
+        ).map(businessList),
+        data,
+      ),
+  ],
   ["GET", /^\/businesses\/comments$/, ({ data }) => pageOf(db.comments, data)],
-  ["GET", /^\/businesses\/favorites$/, ({ data }) => pageOf(db.businesses.filter((item) => item.isFavorited).concat(db.businesses.slice(0, 5)).map(businessFavorite), data)],
-  ["GET", /^\/businesses\/orders$/, ({ data }) => {
-    const orderType = data.orderType || "all";
-    const list = orderType && orderType !== "all" ? orders().filter((item) => item.businessType === orderType) : orders();
-    return pageOf(list, data);
-  }],
-  ["GET", /^\/businesses\/orders\/(\d+)$/, ({ match }) => findById(orders(), match[1])],
-  ["GET", /^\/businesses\/my-publish$/, ({ data }) => {
-    const tabType = data.tabType || "publish";
-    const source = tabType === "accept"
-      ? db.businesses.filter((item) => item.moduleType === "run").concat(db.businesses.filter((item) => item.moduleType === "second").slice(0, 2)).map(myPublish)
-      : db.businesses.slice(0, 18).map(myPublish);
-    return pageOf(source, data);
-  }],
-  ["GET", /^\/businesses\/second-hand\/list$/, ({ data }) => pageOf(db.businesses.filter((item) => item.moduleType === "second").map(businessList), data)],
-  ["GET", /^\/businesses\/second-hand\/my$/, ({ data }) => pageOf(db.businesses.filter((item) => item.moduleType === "second").map(myPublish), data)],
-  ["GET", /^\/businesses\/(lost|run|second)\/(\d+)$/, ({ match }) => businessDetail(findById(db.businesses.filter((item) => item.moduleType === match[1]), match[2]))],
-  ["GET", /^\/courses\/electives$/, ({ data }) => ({ ...pageOf(db.courses.map(courseElective), data), creditStats: { earnedElectiveCredits: 12, requiredCredits: 16, completedRequiredCredits: 10, progress: 75 } })],
-  ["GET", /^\/courses\/evaluations$/, ({ data }) => pageOf(db.courses.map(courseEvaluation), data)],
-  ["GET", /^\/courses\/timetables\/my$/, () => ({ list: db.timetables.map(timetable) })],
-  ["GET", /^\/courses\/(\d+)$/, ({ match }) => courseElective(findById(db.courses, match[1]))],
-  ["POST", /^\/courses\/check-conflict$/, () => ({ hasConflict: false, conflicts: [] })],
-  ["GET", /^\/exams$/, ({ data }) => {
-    const filterType = data.filterType || "all";
-    const exams = filterType && filterType !== "all" ? db.exams.filter((item) => item.status === filterType) : db.exams;
-    return pageOf(exams, data);
-  }],
+  [
+    "GET",
+    /^\/businesses\/favorites$/,
+    ({ data }) =>
+      pageOf(
+        db.businesses
+          .filter((item) => item.isFavorited)
+          .concat(db.businesses.slice(0, 5))
+          .map(businessFavorite),
+        data,
+      ),
+  ],
+  [
+    "GET",
+    /^\/businesses\/orders$/,
+    ({ data }) => {
+      const orderType = data.orderType || "all";
+      const list =
+        orderType && orderType !== "all"
+          ? orders().filter((item) => item.businessType === orderType)
+          : orders();
+      return pageOf(list, data);
+    },
+  ],
+  [
+    "GET",
+    /^\/businesses\/orders\/(\d+)$/,
+    ({ match }) => findById(orders(), match[1]),
+  ],
+  [
+    "GET",
+    /^\/businesses\/my-publish$/,
+    ({ data }) => {
+      const tabType = data.tabType || "publish";
+      const source =
+        tabType === "accept"
+          ? db.businesses
+              .filter((item) => item.moduleType === "run")
+              .concat(
+                db.businesses
+                  .filter((item) => item.moduleType === "second")
+                  .slice(0, 2),
+              )
+              .map(myPublish)
+          : db.businesses.slice(0, 18).map(myPublish);
+      return pageOf(source, data);
+    },
+  ],
+  [
+    "GET",
+    /^\/businesses\/second-hand\/list$/,
+    ({ data }) =>
+      pageOf(
+        db.businesses
+          .filter((item) => item.moduleType === "second")
+          .map(businessList),
+        data,
+      ),
+  ],
+  [
+    "GET",
+    /^\/businesses\/second-hand\/my$/,
+    ({ data }) =>
+      pageOf(
+        db.businesses
+          .filter((item) => item.moduleType === "second")
+          .map(myPublish),
+        data,
+      ),
+  ],
+  [
+    "GET",
+    /^\/businesses\/(lost|run|second)\/(\d+)$/,
+    ({ match }) =>
+      businessDetail(
+        findById(
+          db.businesses.filter((item) => item.moduleType === match[1]),
+          match[2],
+        ),
+      ),
+  ],
+  [
+    "GET",
+    /^\/courses\/electives$/,
+    ({ data }) => ({
+      ...pageOf(db.courses.map(courseElective), data),
+      creditStats: {
+        earnedElectiveCredits: 12,
+        requiredCredits: 16,
+        completedRequiredCredits: 10,
+        progress: 75,
+      },
+    }),
+  ],
+  [
+    "GET",
+    /^\/courses\/evaluations$/,
+    ({ data }) => pageOf(db.courses.map(courseEvaluation), data),
+  ],
+  [
+    "GET",
+    /^\/courses\/timetables\/my$/,
+    () => ({ list: db.timetables.map(timetable) }),
+  ],
+  [
+    "GET",
+    /^\/courses\/(\d+)$/,
+    ({ match }) => courseElective(findById(db.courses, match[1])),
+  ],
+  [
+    "POST",
+    /^\/courses\/check-conflict$/,
+    () => ({ hasConflict: false, conflicts: [] }),
+  ],
+  [
+    "GET",
+    /^\/exams$/,
+    ({ data }) => {
+      const filterType = data.filterType || "all";
+      const exams =
+        filterType && filterType !== "all"
+          ? db.exams.filter((item) => item.status === filterType)
+          : db.exams;
+      return pageOf(exams, data);
+    },
+  ],
   ["GET", /^\/exams\/(\d+)$/, ({ match }) => findById(db.exams, match[1])],
   ["GET", /^\/classes\/(\d+)$/, () => db.classDetail],
-  ["GET", /^\/classes\/notices\/(\d+)$/, ({ match }) => findById(db.classDetail.noticeList, match[1])],
-  ["GET", /^\/scores\/check$/, () => ({ personalData: { gpaList: db.scores.map((item) => ({ courseId: item.courseId, courseName: item.courseName, semester: item.semester, score: item.score, gpa: item.gpa, credit: item.credit })), averageGpa: 3.84, totalCredits: 124, ranking: 5, rankingPercent: 5 }, recentScores: db.scores.slice(0, 8).map(scoreCheck) })],
+  [
+    "GET",
+    /^\/classes\/notices\/(\d+)$/,
+    ({ match }) => findById(db.classDetail.noticeList, match[1]),
+  ],
+  [
+    "GET",
+    /^\/scores\/check$/,
+    () => ({
+      personalData: {
+        gpaList: db.scores.map((item) => ({
+          courseId: item.courseId,
+          courseName: item.courseName,
+          semester: item.semester,
+          score: item.score,
+          gpa: item.gpa,
+          credit: item.credit,
+        })),
+        averageGpa: 3.84,
+        totalCredits: 124,
+        ranking: 5,
+        rankingPercent: 5,
+      },
+      recentScores: db.scores.slice(0, 8).map(scoreCheck),
+    }),
+  ],
   ["GET", /^\/scores$/, ({ data }) => pageOf(db.scores.map(scoreList), data)],
-  ["GET", /^\/scores\/(\d+)$/, ({ match }) => scoreDetail(findById(db.scores, match[1]))],
-  ["GET", /^\/feedbacks$/, ({ data }) => pageOf(db.feedbacks.map(feedbackList), data)],
-  ["GET", /^\/feedbacks\/(\d+)$/, ({ match }) => feedbackDetail(findById(db.feedbacks, match[1]))],
-  ["GET", /^\/messages$/, ({ data }) => pageOf(db.messages.map(messageList), data)],
-  ["GET", /^\/messages\/(\d+)$/, ({ match }) => messageDetail(findById(db.messages, match[1]))],
-  ["GET", /^\/cards\/info$/, ({ data }) => ({ card: { id: 1, cardNo: "2026000001", balance: 128.6, status: 1 }, consumptionStats: cardInfoStats(), records: pageOf(db.records.map(cardRecord), data) })],
-  ["GET", /^\/cards\/records$/, ({ data }) => pageOf(db.records.map(cardRecord), data)],
-  ["GET", /^\/cards\/pay-code$/, () => ({ cardId: 1, cardNo: "2026000001", balance: 128.6, barcode: "MOCK-PAY-20260506", qrCodeContent: "MOCK-PAY-20260506", expiresAt: "2026-05-06 23:59:00", refreshInterval: 60 })],
+  [
+    "GET",
+    /^\/scores\/(\d+)$/,
+    ({ match }) => scoreDetail(findById(db.scores, match[1])),
+  ],
+  [
+    "GET",
+    /^\/feedbacks$/,
+    ({ data }) => pageOf(db.feedbacks.map(feedbackList), data),
+  ],
+  [
+    "GET",
+    /^\/feedbacks\/(\d+)$/,
+    ({ match }) => feedbackDetail(findById(db.feedbacks, match[1])),
+  ],
+  [
+    "GET",
+    /^\/messages$/,
+    ({ data }) => pageOf(db.messages.map(messageList), data),
+  ],
+  [
+    "GET",
+    /^\/messages\/(\d+)$/,
+    ({ match }) => messageDetail(findById(db.messages, match[1])),
+  ],
+  [
+    "GET",
+    /^\/cards\/info$/,
+    ({ data }) => ({
+      card: { id: 1, cardNo: "2026000001", balance: 128.6, status: 1 },
+      consumptionStats: cardInfoStats(),
+      records: pageOf(db.records.map(cardRecord), data),
+    }),
+  ],
+  [
+    "GET",
+    /^\/cards\/records$/,
+    ({ data }) => pageOf(db.records.map(cardRecord), data),
+  ],
+  [
+    "GET",
+    /^\/cards\/pay-code$/,
+    () => ({
+      cardId: 1,
+      cardNo: "2026000001",
+      balance: 128.6,
+      barcode: "MOCK-PAY-20260506",
+      qrCodeContent: "MOCK-PAY-20260506",
+      expiresAt: "2026-05-06 23:59:00",
+      refreshInterval: 60,
+    }),
+  ],
   ["GET", /^\/cards\/consumption-stats$/, ({ data }) => cardStats(data)],
   ["GET", /^\/search$/, ({ data }) => search(data)],
-  ["POST", /^\/chats\/sessions$/, ({ data }) => {
-    const user = findById(db.users, data.targetUserId || 2);
-    const existing = db.sessions.find((item) => String(item.otherUserId) === String(user.id) || String(item.targetUserId) === String(user.id));
-    if (existing) return chatSession(existing);
-    const session = { id: Date.now(), sessionId: Date.now(), userId1: 1, userId2: user.id, targetUserId: user.id, otherUserId: user.id, otherUserName: user.name, otherUserAvatar: user.avatar, lastMessage: "", lastMessageTime: "", unreadCount: 0 };
-    db.sessions.unshift(session);
-    return chatSession(session);
-  }],
-  ["GET", /^\/chats\/sessions$/, ({ data }) => pageOf(db.sessions.map(chatSession), data)],
-  ["GET", /^\/chats\/sessions\/(\d+)\/messages$/, ({ match, data }) => {
-    const matched = db.chatMessages.filter((item) => String(item.sessionId) === String(match[1]));
-    return { session: chatSession(findById(db.sessions, match[1])), ...pageOf((matched.length >= 5 ? matched : db.chatMessages.slice(0, 8)).map(chatMessage), data) };
-  }],
-  ["POST", /^\/chats\/messages$/, ({ data }) => {
-    const message = { id: Date.now(), sessionId: data.sessionId, msgType: data.msgType || 1, content: data.content || "", isMine: true, createTime: "2026-05-06 16:30:00" };
-    db.chatMessages.push(message);
-    return chatMessage(message);
-  }],
-  ["PUT", /^\/messages\/(\d+)\/read$/, ({ match }) => ({ id: Number(match[1]), isRead: 1, success: true })],
-  ["PUT", /^\/messages\/read-all$/, () => ({ updatedCount: db.messages.length, success: true })],
-  ["POST", /^\/ai\/chat$/, ({ data }) => ({ reply: `已基于本地 MockServer 分析：${data.query || "校园服务"}。你可以继续查看搜索结果、生活服务、成绩、考试和公告详情。`, route: { action: "none" }, tips: ["当前为本地模拟回复", "所有列表与详情数据均来自 MockServer"] })],
+  [
+    "POST",
+    /^\/chats\/sessions$/,
+    ({ data }) => {
+      const user = findById(db.users, data.targetUserId || 2);
+      const existing = db.sessions.find(
+        (item) =>
+          String(item.otherUserId) === String(user.id) ||
+          String(item.targetUserId) === String(user.id),
+      );
+      if (existing) return chatSession(existing);
+      const session = {
+        id: Date.now(),
+        sessionId: Date.now(),
+        userId1: 1,
+        userId2: user.id,
+        targetUserId: user.id,
+        otherUserId: user.id,
+        otherUserName: user.name,
+        otherUserAvatar: user.avatar,
+        lastMessage: "",
+        lastMessageTime: "",
+        unreadCount: 0,
+      };
+      db.sessions.unshift(session);
+      return chatSession(session);
+    },
+  ],
+  [
+    "GET",
+    /^\/chats\/sessions$/,
+    ({ data }) => pageOf(db.sessions.map(chatSession), data),
+  ],
+  [
+    "GET",
+    /^\/chats\/sessions\/(\d+)\/messages$/,
+    ({ match, data }) => {
+      const matched = db.chatMessages.filter(
+        (item) => String(item.sessionId) === String(match[1]),
+      );
+      return {
+        session: chatSession(findById(db.sessions, match[1])),
+        ...pageOf(
+          (matched.length >= 5 ? matched : db.chatMessages.slice(0, 8)).map(
+            chatMessage,
+          ),
+          data,
+        ),
+      };
+    },
+  ],
+  [
+    "POST",
+    /^\/chats\/messages$/,
+    ({ data }) => {
+      const message = {
+        id: Date.now(),
+        sessionId: data.sessionId,
+        msgType: data.msgType || 1,
+        content: data.content || "",
+        isMine: true,
+        createTime: "2026-05-06 16:30:00",
+      };
+      db.chatMessages.push(message);
+      return chatMessage(message);
+    },
+  ],
+  [
+    "PUT",
+    /^\/messages\/(\d+)\/read$/,
+    ({ match }) => ({ id: Number(match[1]), isRead: 1, success: true }),
+  ],
+  [
+    "PUT",
+    /^\/messages\/read-all$/,
+    () => ({ updatedCount: db.messages.length, success: true }),
+  ],
+  [
+    "POST",
+    /^\/ai\/chat$/,
+    ({ data }) => ({
+      reply: `已基于本地 MockServer 分析：${data.query || "校园服务"}。你可以继续查看搜索结果、生活服务、成绩、考试和公告详情。`,
+      route: { action: "none" },
+      tips: ["当前为本地模拟回复", "所有列表与详情数据均来自 MockServer"],
+    }),
+  ],
+  [
+    "POST",
+    /^\/businesses\/lost-found$/,
+    ({ data }) => ({
+      code: 200,
+      data: { id: Date.now(), type: "lost", message: "发布成功" },
+    }),
+  ],
+  [
+    "POST",
+    /^\/businesses\/errand$/,
+    ({ data }) => ({
+      code: 200,
+      data: { id: Date.now(), type: "run", message: "发布成功" },
+    }),
+  ],
+  [
+    "POST",
+    /^\/businesses\/second-hand$/,
+    ({ data }) => ({
+      code: 200,
+      data: { id: Date.now(), type: "second", message: "发布成功" },
+    }),
+  ],
 ];
 
 function resolve(config = {}) {
@@ -486,7 +921,15 @@ function resolve(config = {}) {
     if (match) return ok(handler({ match, data: config.data || {}, config }));
   }
   if (method !== "GET") {
-    return ok({ id: Date.now(), msg: "mock success", message: "mock success", success: true, isLiked: true, isFavorited: true, isFollowed: true });
+    return ok({
+      id: Date.now(),
+      msg: "mock success",
+      message: "mock success",
+      success: true,
+      isLiked: true,
+      isFavorited: true,
+      isFollowed: true,
+    });
   }
   return undefined;
 }
