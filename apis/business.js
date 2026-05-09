@@ -2,14 +2,16 @@ import request from "@/utils/request";
 import { splitUploadFiles } from "@/utils/upload";
 
 function publishWithImages(url, data = {}) {
-  const { imageList, images, files, ...restData } = data;
+  const { imageList, images, files, imagePaths, ...restData } = data;
   const candidates = Array.isArray(files)
     ? files
-    : Array.isArray(images)
-      ? images
-      : Array.isArray(imageList)
-        ? imageList
-        : [];
+    : Array.isArray(imagePaths)
+      ? imagePaths
+      : Array.isArray(images)
+        ? images
+        : Array.isArray(imageList)
+          ? imageList
+          : [];
   const { localFiles, remoteUrls } = splitUploadFiles(candidates);
   if (localFiles.length) {
     return request.upload(url, {

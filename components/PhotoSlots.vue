@@ -2,7 +2,9 @@
   <view class="photo-slots">
     <view class="photo-slots__head flex-between">
       <text class="photo-slots__title">{{ title }}</text>
-      <text class="photo-slots__count">{{ modelValue.length }} / {{ max }}</text>
+      <text class="photo-slots__count"
+        >{{ modelValue.length }} / {{ max }}</text
+      >
     </view>
     <view class="photo-slots__list flex-between">
       <view
@@ -19,7 +21,11 @@
           mode="aspectFill"
         />
         <template v-else-if="index === modelValue.length + 1">
-          <image class="photo-slots__icon" src="/static/icons/publish_camera_line.png" mode="aspectFit" />
+          <image
+            class="photo-slots__icon"
+            src="/static/icons/publish_camera_line.png"
+            mode="aspectFit"
+          />
           <text class="photo-slots__add-text">添加照片</text>
         </template>
       </view>
@@ -63,6 +69,7 @@ function chooseImages() {
     success(res) {
       const tempPaths = res.tempFilePaths || [];
       const nextPhotos = props.modelValue.concat(tempPaths).slice(0, props.max);
+      console.log("nextPhotos:", nextPhotos);
       emit("update:modelValue", nextPhotos);
     },
   });
