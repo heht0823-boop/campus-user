@@ -94,6 +94,7 @@ import { formatUserAddress } from "@/utils/location";
 const businessStore = useBusinessStore();
 const userStore = useUserStore();
 const imagePaths = ref([]);
+console.log(imagePaths.value);
 const addressPopupVisible = ref(false);
 const selectedMapLocation = ref({});
 const selectedMapAddress = ref("");

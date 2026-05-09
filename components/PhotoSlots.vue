@@ -2,23 +2,23 @@
   <view class="photo-slots">
     <view class="photo-slots__head flex-between">
       <text class="photo-slots__title">{{ title }}</text>
-      <text class="photo-slots__count">{{ photos.length }} / {{ max }}</text>
+      <text class="photo-slots__count">{{ modelValue.length }} / {{ max }}</text>
     </view>
     <view class="photo-slots__list flex-between">
       <view
         v-for="index in max"
         :key="index"
         class="photo-slots__slot flex-col-center"
-        :class="{ 'photo-slots__slot--entry': index === photos.length + 1 }"
+        :class="{ 'photo-slots__slot--entry': index === modelValue.length + 1 }"
         @tap="handleSlotTap(index)"
       >
         <image
-          v-if="photos[index - 1]"
+          v-if="index <= modelValue.length"
           class="photo-slots__preview"
-          :src="photos[index - 1]"
+          :src="modelValue[index - 1]"
           mode="aspectFill"
         />
-        <template v-else-if="index === photos.length + 1">
+        <template v-else-if="index === modelValue.length + 1">
           <image class="photo-slots__icon" src="/static/icons/publish_camera_line.png" mode="aspectFit" />
           <text class="photo-slots__add-text">添加照片</text>
         </template>
@@ -28,8 +28,6 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
-
 const props = defineProps({
   title: {
     type: String,
@@ -46,15 +44,14 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["update:modelValue"]);
-const photos = computed(() => props.modelValue.slice(0, props.max));
 
 function handleSlotTap(index) {
-  if (photos.value[index - 1]) return;
+  if (index <= props.modelValue.length) return;
   chooseImages();
 }
 
 function chooseImages() {
-  const count = props.max - photos.value.length;
+  const count = props.max - props.modelValue.length;
   if (count <= 0) {
     uni.showToast({ title: `最多上传 ${props.max} 张图片`, icon: "none" });
     return;
@@ -64,7 +61,8 @@ function chooseImages() {
     sizeType: ["compressed"],
     sourceType: ["album", "camera"],
     success(res) {
-      const nextPhotos = photos.value.concat(res.tempFilePaths || []).slice(0, props.max);
+      const tempPaths = res.tempFilePaths || [];
+      const nextPhotos = props.modelValue.concat(tempPaths).slice(0, props.max);
       emit("update:modelValue", nextPhotos);
     },
   });

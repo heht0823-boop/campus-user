@@ -155,8 +155,10 @@ import IconBox from "@/components/IconBox.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useTimetableStore } from "@/store/timetable";
+import { useUserStore } from "@/store/user";
 
 const timetableStore = useTimetableStore();
+const userStore = useUserStore();
 const nextCourse = computed(() => timetableStore.dayCourses[0]);
 const courseTimeText = computed(() => {
   const section = String(nextCourse.value?.section || "");
@@ -189,22 +191,34 @@ const tools = [
     icon: "/static/icons/academic_announcement.png",
   },
 ];
-const features = [
-  {
-    text: "成绩一键查",
-    path: "/pages/score/quick",
-    icon: "/static/icons/quick_score_check.png",
-    iconClass: "edu-page__feature-icon--score",
-    desc: "快速获取本学期最新成绩明细",
-  },
-  {
-    text: "选课助手",
-    path: "/pages/course/assistant",
-    icon: "/static/icons/eduction-choice.png",
-    iconClass: "edu-page__feature-icon--choice",
-    desc: "基于课程数据的选课推荐",
-  },
-];
+const features = computed(() => {
+  const base = [
+    {
+      text: "成绩一键查",
+      path: "/pages/score/quick",
+      icon: "/static/icons/quick_score_check.png",
+      iconClass: "edu-page__feature-icon--score",
+      desc: "快速获取本学期最新成绩明细",
+    },
+    {
+      text: "选课助手",
+      path: "/pages/course/assistant",
+      icon: "/static/icons/eduction-choice.png",
+      iconClass: "edu-page__feature-icon--choice",
+      desc: "基于课程数据的选课推荐",
+    },
+  ];
+  if (Number(userStore.detail?.role) === 2) {
+    base.unshift({
+      text: "老师工作台",
+      path: "/pages/teacher/index",
+      icon: "/static/icons/class_manage.png",
+      iconClass: "edu-page__feature-icon--teacher",
+      desc: "管理负责班级、通知，查看成绩考试与评教",
+    });
+  }
+  return base;
+});
 
 function go(path) {
   uni.navigateTo({ url: path });
@@ -212,7 +226,7 @@ function go(path) {
 
 onMounted(async () => {
   try {
-    await timetableStore.fetchList();
+    await Promise.all([timetableStore.fetchList(), userStore.fetchProfile()]);
   } catch (error) {}
 });
 </script>
@@ -411,6 +425,10 @@ onMounted(async () => {
 
   &__feature-icon--choice {
     background: #fff0a7;
+  }
+
+  &__feature-icon--teacher {
+    background: #e4edff;
   }
 
   &__feature-content {

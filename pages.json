@@ -122,6 +122,15 @@
       }
     },
     {
+      "path": "pages/teacher/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "老师工作台",
+
+        "backgroundColor": "#f6f6ff"
+      }
+    },
+    {
       "path": "pages/exam/index",
       "style": {
         "navigationStyle": "custom",

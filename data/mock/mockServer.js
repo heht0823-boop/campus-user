@@ -651,6 +651,157 @@ const routes = [
   ],
   [
     "GET",
+    /^\/teacher\/classes\/my$/,
+    () => ({
+      list: [
+        {
+          ...db.classDetail.classInfo,
+          inviteCode: "ABC123",
+          status: 1,
+        },
+      ],
+    }),
+  ],
+  [
+    "POST",
+    /^\/teacher\/classes\/create$/,
+    ({ data }) => ({
+      id: Date.now(),
+      ...data,
+      inviteCode: "NEW888",
+      status: 1,
+      studentCount: 0,
+      createTime: new Date().toISOString(),
+    }),
+  ],
+  [
+    "GET",
+    /^\/teacher\/classes\/(\d+)$/,
+    () => ({
+      ...db.classDetail.classInfo,
+      inviteCode: "ABC123",
+      status: 1,
+    }),
+  ],
+  [
+    "PUT",
+    /^\/teacher\/classes\/(\d+)$/,
+    ({ data }) => ({
+      ...db.classDetail.classInfo,
+      ...data,
+      inviteCode: "ABC123",
+      status: data.status ?? 1,
+    }),
+  ],
+  [
+    "PUT",
+    /^\/teacher\/classes\/(\d+)\/reset-invite-code$/,
+    () => ({ inviteCode: "T" + String(Math.floor(Math.random() * 900000 + 100000)), message: "邀请码已重置" }),
+  ],
+  [
+    "GET",
+    /^\/teacher\/classes\/(\d+)\/students$/,
+    ({ data }) => {
+      const keyword = String(data.keyword || "");
+      const list = db.classDetail.studentList
+        .filter((item) => !keyword || `${item.name}${item.studentId}`.includes(keyword))
+        .map((item) => ({ ...item, userId: item.id }));
+      return pageOf(list, data);
+    },
+  ],
+  [
+    "GET",
+    /^\/teacher\/classes\/(\d+)\/notices$/,
+    ({ data }) => pageOf(db.classDetail.noticeList, data),
+  ],
+  [
+    "POST",
+    /^\/teacher\/classes\/(\d+)\/notices$/,
+    ({ data }) => ({
+      id: Date.now(),
+      type: "班级通知",
+      status: 1,
+      publisherName: "李明",
+      createTime: new Date().toISOString(),
+      ...data,
+    }),
+  ],
+  [
+    "PUT",
+    /^\/teacher\/classes\/(\d+)\/notices\/(\d+)$/,
+    ({ match, data }) => ({ ...findById(db.classDetail.noticeList, match[2]), ...data }),
+  ],
+  [
+    "DELETE",
+    /^\/teacher\/classes\/(\d+)\/notices\/(\d+)$/,
+    () => ({ success: true, message: "删除通知成功" }),
+  ],
+  [
+    "GET",
+    /^\/teacher\/notices\/(\d+)$/,
+    ({ match }) => findById(db.classDetail.noticeList, match[1]),
+  ],
+  [
+    "GET",
+    /^\/teacher\/scores\/class\/(\d+)$/,
+    ({ data }) =>
+      pageOf(
+        db.scores.map((item, index) => ({
+          ...scoreList(item),
+          userId: db.users[index % db.users.length].id,
+          userName: db.users[index % db.users.length].name,
+          studentId: db.users[index % db.users.length].studentId,
+        })),
+        data,
+      ),
+  ],
+  [
+    "GET",
+    /^\/teacher\/scores\/class\/(\d+)\/student\/(\d+)$/,
+    ({ match }) => ({
+      student: findById(db.users, match[2]),
+      scores: db.scores.slice(0, 4).map(scoreList),
+      statistics: { totalCourses: 4, totalCredit: 14, avgScore: 88 },
+    }),
+  ],
+  [
+    "GET",
+    /^\/teacher\/exams\/my$/,
+    ({ data }) => pageOf(db.exams, data),
+  ],
+  [
+    "GET",
+    /^\/teacher\/exams\/class\/(\d+)$/,
+    ({ data }) => pageOf(db.exams.map((item) => ({ ...item, studentCount: db.users.length })), data),
+  ],
+  ["GET", /^\/teacher\/exams\/(\d+)$/, ({ match }) => ({ ...findById(db.exams, match[1]), students: db.users.slice(0, 12) })],
+  [
+    "GET",
+    /^\/teacher\/evaluations\/class\/(\d+)\/statistics$/,
+    () => ({
+      classId: 1,
+      semester: "2025-2026-2",
+      totalTasks: 35,
+      submitCount: 30,
+      pendingCount: 5,
+      averageScore: 4.62,
+      courseStatistics: db.courses.slice(0, 3).map((item) => ({
+        courseId: item.courseId,
+        courseName: item.courseName,
+        totalTasks: 35,
+        submitCount: 30,
+        pendingCount: 5,
+        averageScore: 4.62,
+      })),
+    }),
+  ],
+  [
+    "GET",
+    /^\/teacher\/timetables\/my$/,
+    () => ({ list: db.timetables.map(timetable) }),
+  ],
+  [
+    "GET",
     /^\/businesses\/second-hand\/my$/,
     ({ data }) =>
       pageOf(

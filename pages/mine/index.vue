@@ -55,7 +55,7 @@
             </view>
             <view class="mine-page__identity-card">
               <view class="mine-page__identity-row">
-                <text>学号</text>
+                <text>{{ identityIdLabel }}</text>
                 <text class="ellipsis">{{ userStore.detail.studentId || "待完善" }}</text>
               </view>
               <view class="mine-page__identity-row">
@@ -149,6 +149,8 @@ const onlineIcon = computed(() =>
 const publishCount = computed(() => businessStore.publishes.length);
 const orderCount = computed(() => businessStore.orders.length);
 const favoriteCount = computed(() => businessStore.favorites.length);
+const isTeacher = computed(() => Number(userStore.detail?.role) === 2);
+const identityIdLabel = computed(() => (isTeacher.value ? "工号" : "学号"));
 
 const stats = computed(() => [
   {
@@ -168,35 +170,60 @@ const stats = computed(() => [
   },
 ]);
 
-const quickMenus = [
-  {
-    text: "我的课表",
-    path: "/pages/timetable/index",
-    icon: "/static/icons/home_timetable.png",
-  },
-  {
-    text: "成绩查询",
-    path: "/pages/score/index",
-    icon: "/static/icons/score_green.png",
-  },
-  {
-    text: "考试计划",
-    path: "/pages/exam/index",
-    icon: "/static/icons/exam_plan.png",
-  },
-  {
-    text: "AI 助手",
-    path: "/pages/ai/chat",
-    icon: "/static/icons/ai_assistant.png",
-  },
-  {
-    text: "我要发布",
-    path: "/pages/life/publish",
-    icon: "/static/icons/publish.png",
-  },
-];
+const quickMenus = computed(() => {
+  const items = [
+    {
+      text: "我的课表",
+      path: "/pages/timetable/index",
+      icon: "/static/icons/home_timetable.png",
+    },
+    {
+      text: "成绩查询",
+      path: "/pages/score/index",
+      icon: "/static/icons/score_green.png",
+    },
+    {
+      text: "考试计划",
+      path: "/pages/exam/index",
+      icon: "/static/icons/exam_plan.png",
+    },
+    {
+      text: "AI 助手",
+      path: "/pages/ai/chat",
+      icon: "/static/icons/ai_assistant.png",
+    },
+    {
+      text: "我要发布",
+      path: "/pages/life/publish",
+      icon: "/static/icons/publish.png",
+    },
+  ];
+  if (isTeacher.value) {
+    items.unshift({
+      text: "老师端",
+      path: "/pages/teacher/index",
+      icon: "/static/icons/class_manage.png",
+    });
+  }
+  return items;
+});
 
 const menuSections = computed(() => [
+  ...(isTeacher.value
+    ? [
+        {
+          title: "老师服务",
+          items: [
+            {
+              text: "老师工作台",
+              desc: "班级、通知、成绩、考试与评教管理",
+              path: "/pages/teacher/index",
+              icon: "/static/icons/class_manage.png",
+            },
+          ],
+        },
+      ]
+    : []),
   {
     title: "生活服务",
     items: [
