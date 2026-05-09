@@ -172,20 +172,24 @@ export function streamChatWithAi(data, options = {}) {
             }
             return;
           }
+          let content = "";
           try {
             const json = JSON.parse(text);
-            const content =
+            content =
               json.choices?.[0]?.delta?.content ||
+              json.choices?.[0]?.message?.content ||
               json.content ||
               json.reply ||
+              json.text ||
               "";
-            if (content) {
-              fullText += content;
-              options.onMessage?.(content, fullText);
-            }
           } catch {
-            fullText += text;
-            options.onMessage?.(text, fullText);
+            if (!/^\s*[\[\{]/.test(text)) {
+              content = text;
+            }
+          }
+          if (content) {
+            fullText += content;
+            options.onMessage?.(content, fullText);
           }
         });
       });
