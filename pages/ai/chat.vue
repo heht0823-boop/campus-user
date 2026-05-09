@@ -3,19 +3,33 @@
     <view class="page-header">
       <AppHeader title="AI 助手" show-back>
         <template #right>
-          <image class="ai-chat__head-icon" src="/static/icons/ai_assistant.png" mode="aspectFit" />
+          <image
+            class="ai-chat__head-icon"
+            src="/static/icons/ai_assistant.png"
+            mode="aspectFit"
+          />
         </template>
       </AppHeader>
     </view>
 
-    <scroll-view class="ai-chat__body" scroll-y :scroll-into-view="lastMessageId">
+    <scroll-view
+      class="ai-chat__body"
+      scroll-y
+      :scroll-into-view="lastMessageId"
+    >
       <view class="ai-chat__hero">
         <view class="ai-chat__hero-icon">
-          <image class="ai-chat__hero-image" src="/static/icons/ai_assistant.png" mode="aspectFit" />
+          <image
+            class="ai-chat__hero-image"
+            src="/static/icons/ai_assistant.png"
+            mode="aspectFit"
+          />
         </view>
         <view class="ai-chat__hero-copy">
           <text class="ai-chat__hero-title">校园服务 AI 助手</text>
-          <text class="ai-chat__hero-desc">可以帮你找入口、解释流程、推荐最合适的校园功能。</text>
+          <text class="ai-chat__hero-desc"
+            >已接入 DeepSeek 云端大模型，更精准理解你的需求</text
+          >
         </view>
       </view>
 
@@ -44,20 +58,53 @@
 
           <view v-if="message.ai?.ui?.steps?.length" class="ai-chat__steps">
             <text class="ai-chat__steps-title">推荐步骤</text>
-            <text v-for="step in message.ai.ui.steps" :key="step" class="ai-chat__step">{{ step }}</text>
+            <text
+              v-for="step in message.ai.ui.steps"
+              :key="step"
+              class="ai-chat__step"
+              >{{ step }}</text
+            >
           </view>
 
-          <view v-if="message.ai?.route?.path" class="ai-chat__route-card" @tap="runRoute(message.ai)">
+          <view
+            v-if="message.ai?.route?.path"
+            class="ai-chat__route-card"
+            @tap="runRoute(message.ai)"
+          >
             <view class="ai-chat__route-icon">
-              <image class="ai-chat__route-image" src="/static/icons/ai_route.png" mode="aspectFit" />
+              <image
+                class="ai-chat__route-image"
+                src="/static/icons/ai_route.png"
+                mode="aspectFit"
+              />
             </view>
             <view class="ai-chat__route-copy">
-              <text class="ai-chat__route-title">{{ message.ai.ui.primaryActionText || "前往推荐入口" }}</text>
-              <text class="ai-chat__route-desc">{{ message.ai.route.reason || message.ai.ui.entryLocation }}</text>
+              <text class="ai-chat__route-title">{{
+                message.ai.ui.primaryActionText || "前往推荐入口"
+              }}</text>
+              <text class="ai-chat__route-desc">{{
+                message.ai.route.reason || message.ai.ui.entryLocation
+              }}</text>
             </view>
-            <image class="ai-chat__route-arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
+            <image
+              class="ai-chat__route-arrow"
+              src="/static/icons/arrow_right.png"
+              mode="aspectFit"
+            />
           </view>
         </view>
+
+        <view v-if="isLoading" class="ai-chat__message">
+          <view class="ai-chat__bubble ai-chat__bubble--thinking">
+            <text class="ai-chat__thinking-text">AI 正在思考</text>
+            <view class="ai-chat__dots">
+              <view class="ai-chat__dot"></view>
+              <view class="ai-chat__dot"></view>
+              <view class="ai-chat__dot"></view>
+            </view>
+          </view>
+        </view>
+
         <view id="last-message"></view>
       </view>
     </scroll-view>
@@ -74,7 +121,11 @@
         />
       </view>
       <button class="ai-chat__send" :disabled="isLoading" @tap="ask">
-        <image class="ai-chat__send-icon" src="/static/icons/ai_send.png" mode="aspectFit" />
+        <image
+          class="ai-chat__send-icon"
+          src="/static/icons/ai_send.png"
+          mode="aspectFit"
+        />
       </button>
     </view>
   </view>
@@ -85,16 +136,27 @@ import { computed, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import { chatWithAi } from "@/apis/ai";
-import { getAiUserContext, getCurrentPagePath, normalizeAiResult, runAiRoute } from "@/utils/aiRoute";
+import {
+  getAiUserContext,
+  getCurrentPagePath,
+  normalizeAiResult,
+  runAiRoute,
+} from "@/utils/aiRoute";
 
-const quickPrompts = ["帮我拿快递怎么发布", "校园卡怎么充值", "怎么看我的课表", "失物招领在哪里"];
+const quickPrompts = [
+  "帮我拿快递怎么发布",
+  "校园卡怎么充值",
+  "怎么看我的课表",
+  "失物招领在哪里",
+];
 const draft = ref("");
 const isLoading = ref(false);
 const messages = ref([
   {
     id: "ai-welcome",
     role: "assistant",
-    content: "你好，我是校园 AI 助手。你可以直接说想做什么，我会给你推荐入口和操作步骤。",
+    content:
+      "你好，我是校园 AI 助手。你可以直接说想做什么，我会给你推荐入口和操作步骤。",
   },
 ]);
 
@@ -109,7 +171,11 @@ async function ask() {
   const query = draft.value.trim();
   if (!query || isLoading.value) return;
   draft.value = "";
-  messages.value.push({ id: `user-${Date.now()}`, role: "user", content: query });
+  messages.value.push({
+    id: `user-${Date.now()}`,
+    role: "user",
+    content: query,
+  });
   isLoading.value = true;
   try {
     const result = normalizeAiResult(
@@ -380,6 +446,58 @@ onLoad((options = {}) => {
   &__send-icon {
     width: 42rpx;
     height: 42rpx;
+  }
+
+  &__bubble--thinking {
+    display: flex;
+    align-items: center;
+    min-height: 64rpx;
+    padding: $spacing-20 $spacing-28;
+    border-radius: $radius-2xl $radius-2xl $radius-2xl $radius-sm;
+    background: $surface_container_lowest;
+    box-shadow: $shadow-sm;
+  }
+
+  &__thinking-text {
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    margin-right: $spacing-12;
+  }
+
+  &__dots {
+    display: flex;
+    align-items: center;
+  }
+
+  &__dot {
+    width: 12rpx;
+    height: 12rpx;
+    margin-right: 8rpx;
+    border-radius: $radius-full;
+    background: $primary;
+    animation: dot-pulse 1.4s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+      margin-right: 0;
+    }
+  }
+}
+
+@keyframes dot-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2);
   }
 }
 </style>

@@ -10,7 +10,11 @@
 
       <view class="search-page__control">
         <view class="search-page__box flex-start">
-          <image src="/static/icons/search.png" class="search-page__icon" mode="aspectFit" />
+          <image
+            src="/static/icons/search.png"
+            class="search-page__icon"
+            mode="aspectFit"
+          />
           <input
             v-model="keyword"
             class="search-page__input"
@@ -21,8 +25,15 @@
         </view>
 
         <view class="search-page__mode flex-col-center" @tap="toggleAiMode">
-          <view class="search-page__mode-switch" :class="{ 'search-page__mode-switch--active': aiMode }">
-            <image :src="aiModeIcon" class="search-page__mode-icon" mode="aspectFit" />
+          <view
+            class="search-page__mode-switch"
+            :class="{ 'search-page__mode-switch--active': aiMode }"
+          >
+            <image
+              :src="aiModeIcon"
+              class="search-page__mode-icon"
+              mode="aspectFit"
+            />
           </view>
           <text>AI 模式</text>
         </view>
@@ -32,7 +43,10 @@
     <view class="page-body search-page__body">
       <view v-if="aiMode" class="search-page__ai">
         <view class="search-page__ai-head flex-start">
-          <view class="search-page__ai-icon flex-center">
+          <view
+            class="search-page__ai-icon flex-center"
+            :class="{ 'search-page__ai-icon--active': searchStore.aiStreaming }"
+          >
             <image src="/static/icons/ai_assistant.png" mode="aspectFit" />
           </view>
           <view>
@@ -40,18 +54,45 @@
             <text class="search-page__ai-subtitle">{{ aiSubtitle }}</text>
           </view>
         </view>
-        <view class="search-page__ai-bubble">
-          <text>{{ aiText }}</text>
+        <view
+          class="search-page__ai-bubble"
+          :class="{
+            'search-page__ai-bubble--loading': searchStore.aiStreaming,
+          }"
+        >
+          <text v-if="!searchStore.aiStreaming || searchStore.aiReply?.reply">{{
+            aiText
+          }}</text>
+          <view v-else class="search-page__ai-thinking">
+            <text class="search-page__ai-thinking-text">AI 正在分析</text>
+            <view class="search-page__ai-dots">
+              <view class="search-page__ai-dot"></view>
+              <view class="search-page__ai-dot"></view>
+              <view class="search-page__ai-dot"></view>
+            </view>
+          </view>
         </view>
-        <view v-if="hasAiRoute" class="search-page__ai-action" @tap="runAiAction">
+        <view
+          v-if="hasAiRoute"
+          class="search-page__ai-action"
+          @tap="runAiAction"
+        >
           <view class="search-page__ai-action-icon flex-center">
             <image src="/static/icons/ai_route.png" mode="aspectFit" />
           </view>
           <view class="search-page__ai-action-copy">
-            <text class="search-page__ai-action-title">{{ aiPrimaryText }}</text>
-            <text class="search-page__ai-action-desc">{{ aiActionReason }}</text>
+            <text class="search-page__ai-action-title">{{
+              aiPrimaryText
+            }}</text>
+            <text class="search-page__ai-action-desc">{{
+              aiActionReason
+            }}</text>
           </view>
-          <image class="search-page__ai-action-arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
+          <image
+            class="search-page__ai-action-arrow"
+            src="/static/icons/arrow_right.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
 
@@ -67,7 +108,12 @@
         <text v-else class="search-page__clear" @tap="clearHistory">清空</text>
       </view>
       <view v-if="historyList.length" class="search-page__history">
-        <text v-for="item in historyList" :key="item" @tap="searchHistory(item)">{{ item }}</text>
+        <text
+          v-for="item in historyList"
+          :key="item"
+          @tap="searchHistory(item)"
+          >{{ item }}</text
+        >
       </view>
       <view v-else class="search-page__empty">暂无搜索历史</view>
 
@@ -75,7 +121,12 @@
         <text>热门推荐</text>
       </view>
       <view v-if="hotItems.length" class="search-page__hot">
-        <view v-for="item in hotItems" :key="item.text" class="search-page__hot-item flex-col-center" @tap="go(item.path)">
+        <view
+          v-for="item in hotItems"
+          :key="item.text"
+          class="search-page__hot-item flex-col-center"
+          @tap="go(item.path)"
+        >
           <view class="search-page__hot-icon flex-center">
             <image :src="item.icon" mode="aspectFit" />
           </view>
@@ -107,9 +158,22 @@
       />
 
       <view v-else-if="filteredFeed.length" class="search-page__results">
-        <view v-for="item in filteredFeed" :key="`${item.type}-${item.id}`" class="search-page__result" @tap="openResult(item)">
-          <image v-if="item.image" class="search-page__thumb" :src="item.image" mode="aspectFill" />
-          <view v-else class="search-page__thumb search-page__thumb--empty flex-center">
+        <view
+          v-for="item in filteredFeed"
+          :key="`${item.type}-${item.id}`"
+          class="search-page__result"
+          @tap="openResult(item)"
+        >
+          <image
+            v-if="item.image"
+            class="search-page__thumb"
+            :src="item.image"
+            mode="aspectFill"
+          />
+          <view
+            v-else
+            class="search-page__thumb search-page__thumb--empty flex-center"
+          >
             <image :src="resultIcon(item)" mode="aspectFit" />
           </view>
           <view class="search-page__content">
@@ -117,13 +181,19 @@
               <text class="search-page__tag">{{ item.typeText }}</text>
               <text>{{ formatTime(item.createTime) }}</text>
             </view>
-            <text class="search-page__title">{{ displayTitle(item.title) }}</text>
-            <text class="search-page__desc">{{ displayDesc(item.description) }}</text>
+            <text class="search-page__title">{{
+              displayTitle(item.title)
+            }}</text>
+            <text class="search-page__desc">{{
+              displayDesc(item.description)
+            }}</text>
           </view>
         </view>
         <text class="search-page__more">查看更多搜索结果⌄</text>
       </view>
-      <view v-else class="search-page__empty search-page__empty--feed">暂无全站动态</view>
+      <view v-else class="search-page__empty search-page__empty--feed"
+        >暂无全站动态</view
+      >
     </view>
   </view>
 </template>
@@ -132,7 +202,11 @@
 import { computed, onMounted, ref } from "vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useSearchStore } from "@/store/search";
-import { getAiUserContext, getCurrentPagePath, runAiRoute } from "@/utils/aiRoute";
+import {
+  getAiUserContext,
+  getCurrentPagePath,
+  runAiRoute,
+} from "@/utils/aiRoute";
 import { getStatusBarHeight } from "@/utils/system";
 
 const HISTORY_KEY = "campus_search_history";
@@ -152,18 +226,40 @@ const tabs = [
 ];
 
 const hotItems = [
-  { text: "校园跑腿", path: "/pages/life/index", icon: "/static/icons/errand.png" },
-  { text: "失物招领", path: "/pages/life/index", icon: "/static/icons/lost_found.png" },
-  { text: "官方公告", path: "/pages/education/index", icon: "/static/icons/announcement.png" },
-  { text: "课表查询", path: "/pages/timetable/index", icon: "/static/icons/home_timetable.png" },
+  {
+    text: "校园跑腿",
+    path: "/pages/life/index",
+    icon: "/static/icons/errand.png",
+  },
+  {
+    text: "失物招领",
+    path: "/pages/life/index",
+    icon: "/static/icons/lost_found.png",
+  },
+  {
+    text: "官方公告",
+    path: "/pages/education/index",
+    icon: "/static/icons/announcement.png",
+  },
+  {
+    text: "课表查询",
+    path: "/pages/timetable/index",
+    icon: "/static/icons/home_timetable.png",
+  },
 ];
 
 const headStyle = computed(() => {
   return `padding-top:${statusBarHeight.value}px;`;
 });
 
-const aiModeIcon = computed(() => (aiMode.value ? "/static/icons/ai_mode_on.png" : "/static/icons/ai_mode_off.png"));
-const aiTitle = computed(() => (searchStore.aiStreaming ? "AI 智能分析中" : "AI 智能分析"));
+const aiModeIcon = computed(() =>
+  aiMode.value
+    ? "/static/icons/ai_mode_on.png"
+    : "/static/icons/ai_mode_off.png",
+);
+const aiTitle = computed(() =>
+  searchStore.aiStreaming ? "AI 智能分析中" : "AI 智能分析",
+);
 const aiSubtitle = computed(() => {
   if (searchStore.aiStreaming) return "正在根据输入内容生成分析...";
   if (searchStore.aiReply?.reply) return "已完成本次校园信息分析";
@@ -174,8 +270,15 @@ const aiText = computed(() => {
   return "开启 AI 模式后，输入你想搜索的课程、失物、跑腿或公告，我会帮你整理相关线索。";
 });
 const hasAiRoute = computed(() => Boolean(searchStore.aiReply?.route?.path));
-const aiPrimaryText = computed(() => searchStore.aiReply?.ui?.primaryActionText || "前往推荐入口");
-const aiActionReason = computed(() => searchStore.aiReply?.route?.reason || searchStore.aiReply?.ui?.entryLocation || "AI 已为你找到合适入口");
+const aiPrimaryText = computed(
+  () => searchStore.aiReply?.ui?.primaryActionText || "前往推荐入口",
+);
+const aiActionReason = computed(
+  () =>
+    searchStore.aiReply?.route?.reason ||
+    searchStore.aiReply?.ui?.entryLocation ||
+    "AI 已为你找到合适入口",
+);
 
 const feedSource = computed(() => searchStore.list);
 const filteredFeed = computed(() => {
@@ -195,7 +298,11 @@ async function submit() {
   if (!value) return;
   addHistory(value);
   try {
-    const result = await searchStore.fetchList({ keyword: value, page: 1, pageSize: 10 });
+    const result = await searchStore.fetchList({
+      keyword: value,
+      page: 1,
+      pageSize: 10,
+    });
     if (aiMode.value) {
       await searchStore.fetchAiReply(value, {
         currentPath: getCurrentPagePath() || "/pages/search/index",
@@ -227,7 +334,10 @@ function loadHistory() {
 }
 
 function addHistory(value) {
-  historyList.value = [value, ...historyList.value.filter((item) => item !== value)].slice(0, 8);
+  historyList.value = [
+    value,
+    ...historyList.value.filter((item) => item !== value),
+  ].slice(0, 8);
   uni.setStorageSync(HISTORY_KEY, historyList.value);
 }
 
@@ -242,7 +352,12 @@ function searchHistory(value) {
 }
 
 function go(path) {
-  const tabPages = ["/pages/home/index", "/pages/education/index", "/pages/life/index", "/pages/mine/index"];
+  const tabPages = [
+    "/pages/home/index",
+    "/pages/education/index",
+    "/pages/life/index",
+    "/pages/mine/index",
+  ];
   if (tabPages.includes(path)) {
     uni.switchTab({ url: path });
     return;
@@ -504,6 +619,53 @@ function displayDesc(value) {
     margin-left: $spacing-16;
   }
 
+  &__ai-icon--active {
+    animation: ai-icon-pulse 2s ease-in-out infinite;
+  }
+
+  &__ai-bubble--loading {
+    border-color: rgba(0, 93, 167, 0.2);
+    background: linear-gradient(
+      135deg,
+      rgba(221, 229, 255, 0.4),
+      rgba(238, 242, 255, 0.3)
+    );
+  }
+
+  &__ai-thinking {
+    display: flex;
+    align-items: center;
+  }
+
+  &__ai-thinking-text {
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    margin-right: $spacing-12;
+  }
+
+  &__ai-dots {
+    display: flex;
+    align-items: center;
+  }
+
+  &__ai-dot {
+    width: 12rpx;
+    height: 12rpx;
+    margin-right: 8rpx;
+    border-radius: $radius-full;
+    background: $primary;
+    animation: dot-pulse 1.4s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+      margin-right: 0;
+    }
+  }
+
   &__section-head,
   &__feed-head {
     margin-top: $spacing-40;
@@ -675,6 +837,29 @@ function displayDesc(value) {
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
     text-align: center;
+  }
+}
+
+@keyframes dot-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes ai-icon-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 93, 167, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 16rpx rgba(0, 93, 167, 0);
   }
 }
 </style>
