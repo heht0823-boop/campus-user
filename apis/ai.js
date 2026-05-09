@@ -1,14 +1,7 @@
-import mockServer from "@/data/mock/mockServer";
-
 const baseURL = "http://localhost:3000/api";
 
 function requestRaw(url, data = {}, options = {}) {
   return new Promise((resolve, reject) => {
-    const mockResponse = mockServer.request({ url, method: "POST", data });
-    if (mockResponse) {
-      return mockResponse.then(resolve);
-    }
-
     if (!options.hideLoading) {
       uni.showLoading({ title: "思考中...", mask: true });
     }
@@ -28,7 +21,10 @@ function requestRaw(url, data = {}, options = {}) {
         uni.hideLoading();
         if (response.statusCode < 200 || response.statusCode >= 300) {
           const error = response.data || response;
-          uni.showToast({ title: error?.reply || error?.msg || "AI 助手暂时不可用", icon: "none" });
+          uni.showToast({
+            title: error?.reply || error?.msg || "AI 助手暂时不可用",
+            icon: "none",
+          });
           reject(error);
           return;
         }
@@ -61,13 +57,6 @@ export function chatWithAi(data, options = {}) {
  */
 export function streamChatWithAi(data, options = {}) {
   return new Promise((resolve, reject) => {
-    const mockText = `MockServer 流式回复：${data.query || "校园服务"}。当前页面数据已由本地 mock 完整填充。`;
-    if (mockServer.enabled) {
-      options.onMessage?.(mockText, mockText);
-      resolve({ reply: mockText });
-      return;
-    }
-
     const token = uni.getStorageSync("token");
     let fullText = "";
     const requestTask = uni.request({
@@ -106,7 +95,8 @@ export function streamChatWithAi(data, options = {}) {
 
 function decodeChunk(chunk) {
   if (typeof chunk === "string") return chunk;
-  if (typeof TextDecoder !== "undefined") return new TextDecoder("utf-8").decode(chunk);
+  if (typeof TextDecoder !== "undefined")
+    return new TextDecoder("utf-8").decode(chunk);
   return String.fromCharCode.apply(null, new Uint8Array(chunk));
 }
 

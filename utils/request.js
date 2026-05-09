@@ -1,5 +1,3 @@
-import mockServer from "@/data/mock/mockServer";
-
 // 基础配置
 const baseURL = "http://localhost:3000/api";
 const timeout = 5000;
@@ -27,15 +25,6 @@ function request(options) {
       },
       ...restOptions,
     };
-
-    const mockResponse = mockServer.request({
-      url,
-      method: config.method,
-      data: config.data,
-    });
-    if (mockResponse) {
-      return mockResponse.then(resolve);
-    }
 
     // 1. 自动携带 Token
     const token = uni.getStorageSync("token");
@@ -68,7 +57,10 @@ function request(options) {
         uni.hideLoading();
 
         const res = response.data;
-        if (response.statusCode && (response.statusCode < 200 || response.statusCode >= 300)) {
+        if (
+          response.statusCode &&
+          (response.statusCode < 200 || response.statusCode >= 300)
+        ) {
           const msg =
             res?.msg ||
             (response.statusCode === 401 && config.authRequired === false
@@ -166,7 +158,9 @@ function pickStreamText(raw) {
   if (!value || value === "[DONE]") return "";
   try {
     const json = JSON.parse(value);
-    return json.content || json.delta || json.reply || json.text || json.data || "";
+    return (
+      json.content || json.delta || json.reply || json.text || json.data || ""
+    );
   } catch (error) {
     return value;
   }
@@ -262,7 +256,10 @@ export default {
         },
         success: (response) => {
           const res = response.data;
-          if (response.statusCode && (response.statusCode < 200 || response.statusCode >= 300)) {
+          if (
+            response.statusCode &&
+            (response.statusCode < 200 || response.statusCode >= 300)
+          ) {
             const msg = res?.msg || `请求错误 ${response.statusCode}`;
             uni.showToast({ title: msg, icon: "none", duration: 2500 });
             reject(res || response);
@@ -293,7 +290,11 @@ export default {
       if (requestTask?.onChunkReceived) {
         requestTask.onChunkReceived((response) => {
           receivedChunk = true;
-          buffer = consumeSseChunk(decodeChunk(response.data), onMessage, buffer);
+          buffer = consumeSseChunk(
+            decodeChunk(response.data),
+            onMessage,
+            buffer,
+          );
         });
       }
     });
@@ -363,7 +364,8 @@ export default {
       else if (formData.files && formData.files.length > 0) {
         const { files, file, ...extraFormData } = formData;
         const compactData = compactFormData(extraFormData);
-        const fieldName = options.filesFieldName || options.fieldName || "files";
+        const fieldName =
+          options.filesFieldName || options.fieldName || "files";
         const header = {
           Authorization: uni.getStorageSync("token")
             ? `Bearer ${uni.getStorageSync("token")}`
