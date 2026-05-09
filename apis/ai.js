@@ -1,5 +1,23 @@
+import { normalizeAiResult } from "@/utils/aiRoute";
+
 const baseURL = "http://localhost:3000/api";
 const AI_TIMEOUT = 60000;
+
+function stripCodeFences(text) {
+  if (typeof text !== "string") return text;
+  return text
+    .replace(/```json\s*/gi, "")
+    .replace(/```\s*/g, "")
+    .trim();
+}
+
+function parseAiJson(raw) {
+  try {
+    if (typeof raw === "string") return JSON.parse(stripCodeFences(raw));
+    if (raw && typeof raw === "object") return raw;
+  } catch (e) {}
+  return null;
+}
 
 function requestRaw(url, data = {}, options = {}) {
   return new Promise((resolve, reject) => {
@@ -29,7 +47,15 @@ function requestRaw(url, data = {}, options = {}) {
           reject(error);
           return;
         }
-        resolve(response.data);
+        const body = response.data;
+        const parsed = parseAiJson(body);
+        if (parsed) {
+          resolve(normalizeAiResult(parsed));
+        } else if (typeof body === "string") {
+          resolve(normalizeAiResult({ reply: body }));
+        } else {
+          resolve(normalizeAiResult(body || {}));
+        }
       },
       fail(error) {
         uni.hideLoading();
@@ -42,21 +68,21 @@ function requestRaw(url, data = {}, options = {}) {
 }
 
 /**
- * AI 对话。后端已切换为 DeepSeek 云端大模型，接口格式保持一致。
- * @param {Object} data 请求体。
- * @param {string} data.query 问题内容，必填。
- * @param {string} [data.currentPath] 当前页面路径。
- * @param {Object} [data.userContext] 用户上下文。
- * @param {Array} [data.searchResults] 搜索页 AI 模式传入的搜索结果。
- * @returns {Promise<Object>} AI 回复、路由建议与 UI 提示。
+ * AI 对话（普通，短文本场景）。
+ * 后端返回完整 JSON → 前端路由+图标二次校验后返回。
  */
 export function chatWithAi(data, options = {}) {
   return requestRaw("/ai/chat", data, options);
 }
 
 /**
- * AI 流式对话。支持 DeepSeek SSE 格式（choices[0].delta.content）。
- * 通过 onMessage 回调逐字推送，完成后 resolve 完整文本。
+ * AI 流式对话（长文本 + 打字机效果）。
+ *
+ * 后端 SSE 逐字推送 reply 文本，最后发送 [DONE] 标记。
+ * 兼容 DeepSeek SSE 格式（choices[0].delta.content）。
+ *
+ * options.onMessage(chunk, fullText) 逐字回调供打字机渲染。
+ * resolve 时返回带校验的完整结构化结果（reply 为 fullText）。
  */
 export function streamChatWithAi(data, options = {}) {
   return new Promise((resolve, reject) => {
@@ -69,7 +95,7 @@ export function streamChatWithAi(data, options = {}) {
       resolved = true;
       clearTimeout(timeoutId);
       uni.hideLoading();
-      resolve(result);
+      resolve(normalizeAiResult(result));
     };
 
     const safeReject = (error) => {
@@ -115,13 +141,18 @@ export function streamChatWithAi(data, options = {}) {
           return;
         }
         if (!requestTask?.onChunkReceived) {
-          const reply =
-            response.data?.reply ||
-            response.data?.content ||
-            response.data?.choices?.[0]?.message?.content ||
-            fullText ||
-            "";
-          safeResolve({ reply });
+          const body = response.data;
+          const parsed = parseAiJson(body);
+          if (parsed) {
+            safeResolve(parsed);
+          } else {
+            safeResolve({
+              reply:
+                typeof body === "string"
+                  ? body
+                  : body?.reply || body?.content || fullText || "",
+            });
+          }
         }
       },
       fail: safeReject,
@@ -133,7 +164,12 @@ export function streamChatWithAi(data, options = {}) {
         const texts = parseSseChunk(chunk);
         texts.forEach((text) => {
           if (text === "[DONE]") {
-            safeResolve({ reply: fullText });
+            const parsed = parseAiJson(fullText);
+            if (parsed) {
+              safeResolve(parsed);
+            } else {
+              safeResolve({ reply: fullText });
+            }
             return;
           }
           try {

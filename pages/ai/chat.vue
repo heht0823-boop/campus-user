@@ -39,9 +39,8 @@
           :key="item"
           class="ai-chat__suggestion"
           @tap="askWithText(item)"
+          >{{ item }}</text
         >
-          {{ item }}
-        </text>
       </view>
 
       <view class="ai-chat__messages">
@@ -59,10 +58,10 @@
           <view v-if="message.ai?.ui?.steps?.length" class="ai-chat__steps">
             <text class="ai-chat__steps-title">推荐步骤</text>
             <text
-              v-for="step in message.ai.ui.steps"
-              :key="step"
+              v-for="(step, si) in message.ai.ui.steps"
+              :key="si"
               class="ai-chat__step"
-              >{{ step }}</text
+              >{{ si + 1 }}. {{ step }}</text
             >
           </view>
 
@@ -74,7 +73,7 @@
             <view class="ai-chat__route-icon">
               <image
                 class="ai-chat__route-image"
-                src="/static/icons/ai_route.png"
+                :src="routeIcon(message.ai)"
                 mode="aspectFit"
               />
             </view>
@@ -92,9 +91,40 @@
               mode="aspectFit"
             />
           </view>
+
+          <view v-if="message.ai?.resources?.length" class="ai-chat__resources">
+            <text class="ai-chat__resources-title">推荐功能</text>
+            <view class="ai-chat__resources-grid">
+              <view
+                v-for="(res, ri) in message.ai.resources"
+                :key="ri"
+                class="ai-chat__resource-chip flex-col-center"
+                @tap="goResource(res)"
+              >
+                <image
+                  class="ai-chat__resource-icon"
+                  :src="validateIcon(res.url)"
+                  mode="aspectFit"
+                />
+                <text class="ai-chat__resource-text">{{
+                  res.name || "功能"
+                }}</text>
+              </view>
+            </view>
+          </view>
+
+          <view v-if="message.ai?.suggestions?.length" class="ai-chat__hints">
+            <text
+              v-for="(hint, hi) in message.ai.suggestions"
+              :key="hi"
+              class="ai-chat__hint"
+              @tap="askWithText(hint)"
+              >{{ hint }}</text
+            >
+          </view>
         </view>
 
-        <view v-if="isLoading" class="ai-chat__message">
+        <view v-if="isLoading && !streamingMessageId" class="ai-chat__message">
           <view class="ai-chat__bubble ai-chat__bubble--thinking">
             <text class="ai-chat__thinking-text">AI 正在思考</text>
             <view class="ai-chat__dots">
@@ -102,6 +132,16 @@
               <view class="ai-chat__dot"></view>
               <view class="ai-chat__dot"></view>
             </view>
+          </view>
+        </view>
+
+        <view
+          v-if="streamingMessageId && streamingMessage"
+          class="ai-chat__message"
+        >
+          <view class="ai-chat__bubble">
+            <text class="ai-chat__text">{{ streamingMessage.content }}</text>
+            <text class="ai-chat__cursor">|</text>
           </view>
         </view>
 
@@ -135,12 +175,14 @@
 import { computed, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
-import { chatWithAi } from "@/apis/ai";
+import { streamChatWithAi } from "@/apis/ai";
+import { ROUTE_ICON_MAP } from "@/data/knowledge/campusKnowledge";
 import {
   getAiUserContext,
   getCurrentPagePath,
-  normalizeAiResult,
   runAiRoute,
+  validateIcon,
+  validateRoute,
 } from "@/utils/aiRoute";
 
 const quickPrompts = [
@@ -151,6 +193,8 @@ const quickPrompts = [
 ];
 const draft = ref("");
 const isLoading = ref(false);
+const streamingMessageId = ref("");
+const streamingMessage = ref(null);
 const messages = ref([
   {
     id: "ai-welcome",
@@ -167,39 +211,76 @@ function askWithText(text) {
   ask();
 }
 
+function routeIcon(ai) {
+  const resources = ai?.resources || [];
+  const icon = resources.find((r) => r.type === "icon");
+  return icon?.url || "/static/icons/ai_route.png";
+}
+
+function goResource(res) {
+  const matched = Object.entries(ROUTE_ICON_MAP).find(([, v]) => v === res.url);
+  if (matched) {
+    const validated = validateRoute({ path: matched[0], action: "navigateTo" });
+    if (validated.action !== "none") {
+      runAiRoute({ route: validated });
+      return;
+    }
+  }
+  uni.showToast({ title: "功能暂未开放", icon: "none" });
+}
+
 async function ask() {
   const query = draft.value.trim();
   if (!query || isLoading.value) return;
   draft.value = "";
-  messages.value.push({
-    id: `user-${Date.now()}`,
-    role: "user",
-    content: query,
-  });
+
+  const userMsgId = `user-${Date.now()}`;
+  messages.value.push({ id: userMsgId, role: "user", content: query });
+
+  const aiMsgId = `ai-${Date.now()}`;
+  messages.value.push({ id: aiMsgId, role: "assistant", content: "" });
+
+  streamingMessageId.value = aiMsgId;
+  streamingMessage.value = { id: aiMsgId, role: "assistant", content: "" };
   isLoading.value = true;
+
   try {
-    const result = normalizeAiResult(
-      await chatWithAi(
-        {
-          query,
-          currentPath: "/pages/ai/chat",
-          userContext: getAiUserContext(),
+    const result = await streamChatWithAi(
+      {
+        query,
+        currentPath: "/pages/ai/chat",
+        userContext: getAiUserContext(),
+      },
+      {
+        hideLoading: true,
+        onMessage: (chunk, fullText) => {
+          streamingMessage.value.content = fullText;
         },
-        { hideLoading: true },
-      ),
+      },
     );
-    messages.value.push({
-      id: `ai-${Date.now()}`,
-      role: "assistant",
-      content: result.reply,
-      ai: result,
-    });
+
+    const idx = messages.value.findIndex((m) => m.id === aiMsgId);
+    if (idx >= 0) {
+      messages.value[idx] = {
+        id: aiMsgId,
+        role: "assistant",
+        content: result.reply,
+        ai: result,
+      };
+    }
+    streamingMessageId.value = "";
+    streamingMessage.value = null;
   } catch (error) {
-    messages.value.push({
-      id: `ai-${Date.now()}`,
-      role: "assistant",
-      content: "AI 助手暂时不可用，请稍后再试。",
-    });
+    const idx = messages.value.findIndex((m) => m.id === aiMsgId);
+    if (idx >= 0) {
+      messages.value[idx] = {
+        id: aiMsgId,
+        role: "assistant",
+        content: "AI 助手暂时不可用，请稍后再试。",
+      };
+    }
+    streamingMessageId.value = "";
+    streamingMessage.value = null;
   } finally {
     isLoading.value = false;
   }
@@ -280,7 +361,10 @@ onLoad((options = {}) => {
   &__steps-title,
   &__step,
   &__route-title,
-  &__route-desc {
+  &__route-desc,
+  &__resources-title,
+  &__resource-text,
+  &__hint {
     display: block;
   }
 
@@ -347,8 +431,27 @@ onLoad((options = {}) => {
     white-space: pre-line;
   }
 
+  &__cursor {
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+    animation: cursor-blink 1s step-end infinite;
+    margin-left: 2rpx;
+  }
+
+  @keyframes cursor-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+
   &__steps,
-  &__route-card {
+  &__route-card,
+  &__resources,
+  &__hints {
     max-width: 88%;
     margin-top: $spacing-16;
     padding: $spacing-24;
@@ -403,6 +506,51 @@ onLoad((options = {}) => {
     width: 28rpx;
     height: 28rpx;
     margin-left: $spacing-16;
+  }
+
+  &__resources-title {
+    margin-bottom: $spacing-16;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__resources-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-16;
+  }
+
+  &__resource-chip {
+    padding: $spacing-16 $spacing-20;
+    border-radius: $radius-lg;
+    background: $surface_container_low;
+    min-width: 148rpx;
+  }
+
+  &__resource-icon {
+    width: 44rpx;
+    height: 44rpx;
+    margin-bottom: $spacing-8;
+  }
+
+  &__resource-text {
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    text-align: center;
+  }
+
+  &__hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-12;
+  }
+
+  &__hint {
+    padding: $spacing-10 $spacing-20;
+    border-radius: 28rpx;
+    background: rgba(0, 93, 167, 0.08);
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__composer {

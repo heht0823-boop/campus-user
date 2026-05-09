@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 import { searchAll } from "@/apis/search";
 import { chatWithAi, streamChatWithAi } from "@/apis/ai";
-import { getAiUserContext, getCurrentPagePath, normalizeAiResult } from "@/utils/aiRoute";
+import { getAiUserContext, getCurrentPagePath } from "@/utils/aiRoute";
 
 function mapResult(item = {}) {
   const typeMap = {
@@ -56,7 +56,11 @@ export const useSearchStore = defineStore("search", () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const res = await searchAll({ keyword: nextKeyword, page: nextPage, pageSize: params.pageSize || size.value });
+      const res = await searchAll({
+        keyword: nextKeyword,
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+      });
       const nextList = (res.list || []).map(mapResult);
       keyword.value = nextKeyword;
       list.value = nextPage === 1 ? nextList : list.value.concat(nextList);
@@ -85,14 +89,14 @@ export const useSearchStore = defineStore("search", () => {
         },
         { hideLoading: true },
       );
-      aiReply.value = normalizeAiResult(res);
-      return aiReply.value;
+      aiReply.value = res;
+      return res;
     } catch (err) {
       aiError.value = err;
-      aiReply.value = normalizeAiResult({
+      aiReply.value = {
         reply: "AI 助手暂时不可用，请稍后再试。",
         route: { action: "none" },
-      });
+      };
       return aiReply.value;
     } finally {
       aiStreaming.value = false;
@@ -108,12 +112,15 @@ export const useSearchStore = defineStore("search", () => {
         { query },
         {
           onMessage: (chunk, fullText) => {
-            aiReply.value = { reply: fullText };
+            aiReply.value = {
+              ...aiReply.value,
+              reply: fullText,
+            };
           },
         },
       );
-      aiReply.value = { reply: res.reply || aiReply.value?.reply || "" };
-      return aiReply.value;
+      aiReply.value = res;
+      return res;
     } catch (err) {
       aiError.value = err;
       aiReply.value = { reply: "AI 分析暂时不可用，请稍后再试。" };

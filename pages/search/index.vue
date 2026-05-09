@@ -94,6 +94,35 @@
             mode="aspectFit"
           />
         </view>
+
+        <view v-if="aiResources.length" class="search-page__ai-resources">
+          <text class="search-page__ai-resources-title">推荐功能</text>
+          <view class="search-page__ai-resources-grid">
+            <view
+              v-for="(res, ri) in aiResources"
+              :key="ri"
+              class="search-page__ai-resource-chip"
+              @tap="goResource(res)"
+            >
+              <image
+                class="search-page__ai-resource-icon"
+                :src="res.url"
+                mode="aspectFit"
+              />
+              <text class="search-page__ai-resource-text">{{ res.name }}</text>
+            </view>
+          </view>
+        </view>
+
+        <view v-if="aiSuggestions.length" class="search-page__ai-suggestions">
+          <text
+            v-for="(hint, hi) in aiSuggestions"
+            :key="hi"
+            class="search-page__ai-hint"
+            @tap="searchHistory(hint)"
+            >{{ hint }}</text
+          >
+        </view>
       </view>
 
       <view class="search-page__section-head flex-between">
@@ -202,10 +231,13 @@
 import { computed, onMounted, ref } from "vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useSearchStore } from "@/store/search";
+import { ROUTE_ICON_MAP } from "@/data/knowledge/campusKnowledge";
 import {
   getAiUserContext,
   getCurrentPagePath,
   runAiRoute,
+  validateIcon,
+  validateRoute,
 } from "@/utils/aiRoute";
 import { getStatusBarHeight } from "@/utils/system";
 
@@ -322,6 +354,30 @@ function toggleAiMode() {
 
 function runAiAction() {
   runAiRoute(searchStore.aiReply);
+}
+
+const aiResources = computed(() => {
+  const list = searchStore.aiReply?.resources || [];
+  return list
+    .filter((r) => r && r.url)
+    .map((r) => ({ ...r, url: validateIcon(r.url) }));
+});
+
+const aiSuggestions = computed(() => {
+  return searchStore.aiReply?.suggestions || [];
+});
+
+function goResource(res) {
+  if (!res?.url) return;
+  const entry = Object.entries(ROUTE_ICON_MAP).find(([, v]) => v === res.url);
+  if (entry) {
+    const validated = validateRoute({ path: entry[0], action: "navigateTo" });
+    if (validated.action !== "none") {
+      runAiRoute({ route: validated });
+      return;
+    }
+  }
+  uni.showToast({ title: "功能暂未开放", icon: "none" });
 }
 
 function loadHistory() {
@@ -664,6 +720,62 @@ function displayDesc(value) {
       animation-delay: 0.4s;
       margin-right: 0;
     }
+  }
+
+  &__ai-resources {
+    margin-top: $spacing-24;
+    padding: $spacing-24;
+    border-radius: $radius-xl;
+    background: $surface_container_lowest;
+  }
+
+  &__ai-resources-title {
+    display: block;
+    margin-bottom: $spacing-16;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+  }
+
+  &__ai-resources-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-16;
+  }
+
+  &__ai-resource-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: $spacing-16 $spacing-20;
+    border-radius: $radius-lg;
+    background: $surface_container_low;
+    min-width: 148rpx;
+  }
+
+  &__ai-resource-icon {
+    width: 44rpx;
+    height: 44rpx;
+    margin-bottom: $spacing-8;
+  }
+
+  &__ai-resource-text {
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__ai-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-12;
+    margin-top: $spacing-20;
+  }
+
+  &__ai-hint {
+    padding: $spacing-10 $spacing-20;
+    border-radius: 28rpx;
+    background: rgba(0, 93, 167, 0.08);
+    color: $primary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__section-head,

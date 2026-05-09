@@ -1,99 +1,130 @@
-export const allowedAiRoutes = [
-  "/pages/home/index",
-  "/pages/education/index",
-  "/pages/life/index",
-  "/pages/mine/index",
-  "/pages/search/index",
-  "/pages/timetable/index",
-  "/pages/timetable/publish",
-  "/pages/score/index",
-  "/pages/score/quick",
-  "/pages/exam/index",
-  "/pages/course/assistant",
-  "/pages/course/list",
-  "/pages/evaluation/index",
-  "/pages/class/index",
-  "/pages/life/publish",
-  "/pages/life/publish-second",
-  "/pages/life/publish-errand",
-  "/pages/life/publish-lost",
-  "/pages/card/index",
-  "/pages/card/recharge",
-  "/pages/card/paycode",
-  "/pages/card/loss",
-  "/pages/card/records",
-  "/pages/card/stats",
-  "/pages/message/index",
-  "/pages/user/profile",
-  "/pages/user/address",
-  "/pages/user/auth",
-  "/pages/user/orders",
-  "/pages/user/publishes",
-  "/pages/user/favorites",
-  "/pages/user/settings",
-  "/pages/user/about",
-  "/pages/feedback/index",
-  "/pages/feedback/publish",
-  "/pages/login/index",
-  "/pages/ai/chat",
-];
+import {
+  VALID_ROUTES,
+  TAB_ROUTES,
+  ROUTE_ICON_MAP,
+  VALID_ICONS,
+  FALLBACK_ICON,
+} from "@/data/knowledge/campusKnowledge";
 
-export const tabAiRoutes = ["/pages/home/index", "/pages/education/index", "/pages/life/index", "/pages/mine/index"];
-
-export function normalizeAiRoute(route = {}) {
+/**
+ * 路由二次校验 —— 确保 AI 返回的 path 真实存在
+ */
+export function validateRoute(route = {}) {
   const path = route.path || "";
-  if (!path || !allowedAiRoutes.includes(path)) {
+  const action = route.action || "navigateTo";
+
+  if (!path || !VALID_ROUTES.has(path)) {
     return {
       action: "none",
       path: "",
       query: {},
       fullPath: "",
       requiresLogin: false,
-      reason: "AI 返回了不存在的页面",
+      reason: route.reason || "AI 返回了不存在的页面",
     };
   }
 
-  const nextRoute = {
-    action: route.action || "navigateTo",
+  let correctedAction = action;
+  if (TAB_ROUTES.has(path)) {
+    correctedAction = "switchTab";
+  } else if (path === "/pages/login/index") {
+    correctedAction = "reLaunch";
+  } else if (path === "/pages/user/auth-result") {
+    correctedAction = "redirectTo";
+  }
+
+  const query = route.query || {};
+  const fullPath = route.fullPath || buildFullPath(path, query);
+
+  return {
+    action: correctedAction,
     path,
-    query: route.query || {},
-    fullPath: route.fullPath || buildFullPath(path, route.query || {}),
+    query,
+    fullPath,
     requiresLogin: Boolean(route.requiresLogin),
     reason: route.reason || "",
   };
-
-  if (tabAiRoutes.includes(path)) {
-    nextRoute.action = "switchTab";
-    nextRoute.fullPath = path;
-  } else if (path === "/pages/login/index") {
-    nextRoute.action = "reLaunch";
-  }
-
-  return nextRoute;
 }
 
-export function normalizeAiResult(result = {}) {
+/**
+ * 图标二次校验 —— 确保图标文件真实存在
+ */
+export function validateIcon(url) {
+  if (typeof url === "string" && VALID_ICONS.has(url)) return url;
+  return FALLBACK_ICON;
+}
+
+/**
+ * 资源数组校验 —— 过滤并修正 resources
+ */
+export function validateResources(resources = []) {
+  if (!Array.isArray(resources)) return [];
+  return resources
+    .map((r) => {
+      if (!r || !r.url) return null;
+      if (VALID_ICONS.has(r.url)) return r;
+      return { ...r, url: FALLBACK_ICON };
+    })
+    .filter(Boolean);
+}
+
+/**
+ * 补充路由对应的图标到 resources
+ */
+export function attachRouteIcon(routePath, resources = []) {
+  const list = Array.isArray(resources) ? [...resources] : [];
+  const icon = ROUTE_ICON_MAP[routePath];
+  if (icon && !list.some((r) => r.type === "icon" && r.url === icon)) {
+    list.unshift({ type: "icon", name: "推荐入口", url: icon });
+  }
+  return validateResources(list);
+}
+
+/**
+ * 规范化 AI 返回 —— 路由+图标二次校验+兜底
+ */
+export function normalizeAiResult(raw = {}) {
+  const route = validateRoute(raw.route);
+  const resources = attachRouteIcon(route.path, raw.resources);
+
   return {
-    reply: result.reply || "我还没有找到合适的回答。",
-    intent: result.intent || "unknown",
-    confidence: Number(result.confidence || 0),
-    route: normalizeAiRoute(result.route),
+    reply: raw.reply || "我还没有找到合适的回答，换个说法试试？",
+    intent: raw.intent || "unknown",
+    confidence: Number(raw.confidence || 0),
+    route,
     ui: {
-      entryLocation: result.ui?.entryLocation || "",
-      steps: Array.isArray(result.ui?.steps) ? result.ui.steps : [],
-      primaryActionText: result.ui?.primaryActionText || "",
-      relatedActions: Array.isArray(result.ui?.relatedActions) ? result.ui.relatedActions : [],
+      entryLocation: raw.ui?.entryLocation || "",
+      steps: Array.isArray(raw.ui?.steps) ? raw.ui.steps : [],
+      primaryActionText: raw.ui?.primaryActionText || "",
+      relatedActions: Array.isArray(raw.ui?.relatedActions)
+        ? raw.ui.relatedActions
+        : [],
     },
-    resources: Array.isArray(result.resources) ? result.resources : [],
-    dataRequest: result.dataRequest || {},
-    suggestions: Array.isArray(result.suggestions) ? result.suggestions : [],
+    resources,
+    dataRequest: raw.dataRequest || {},
+    suggestions: Array.isArray(raw.suggestions)
+      ? raw.suggestions.slice(0, 4)
+      : [],
   };
 }
 
+/**
+ * 生成兜底结果
+ */
+export function fallbackAiResult(reply = "AI 助手暂时不可用，请稍后再试。") {
+  return normalizeAiResult({ reply, route: { action: "none" } });
+}
+
+/**
+ * 执行 AI 路由跳转
+ */
 export function runAiRoute(result) {
-  const route = normalizeAiRoute(result?.route);
+  const route = result?.route || validateRoute(result?.route);
   if (!route.path || route.action === "none") {
-    uni.showToast({ title: route.reason || "暂无可跳转入口", icon: "none" });
+    uni.showToast({
+      title: route.reason || "暂无可跳转入口",
+      icon: "none",
+    });
     return false;
   }
 
@@ -116,17 +147,17 @@ export function runAiRoute(result) {
 }
 
 export function buildFullPath(path, query = {}) {
-  const queryString = Object.keys(query || {})
-    .filter((key) => query[key] !== undefined && query[key] !== null && query[key] !== "")
-    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(query[key])}`)
+  const str = Object.keys(query || {})
+    .filter((k) => query[k] !== undefined && query[k] !== null && query[k] !== "")
+    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k])}`)
     .join("&");
-  return queryString ? `${path}?${queryString}` : path;
+  return str ? `${path}?${str}` : path;
 }
 
 export function getCurrentPagePath() {
   const pages = getCurrentPages();
-  const currentPage = pages[pages.length - 1];
-  return currentPage?.route ? `/${currentPage.route}` : "";
+  const page = pages[pages.length - 1];
+  return page?.route ? `/${page.route}` : "";
 }
 
 export function getAiUserContext() {
