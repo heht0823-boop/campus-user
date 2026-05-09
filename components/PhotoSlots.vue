@@ -69,7 +69,6 @@ function chooseImages() {
     success(res) {
       const tempPaths = res.tempFilePaths || [];
       const nextPhotos = props.modelValue.concat(tempPaths).slice(0, props.max);
-      console.log("nextPhotos:", nextPhotos);
       emit("update:modelValue", nextPhotos);
     },
   });

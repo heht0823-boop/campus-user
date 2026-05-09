@@ -359,58 +359,63 @@ export default {
           },
         });
       }
-      // 处理多张图片上传
+      // 处理多张图片上传（微信小程序不支持 files 参数，用 Promise.all 逐张上传）
       else if (formData.files && formData.files.length > 0) {
         const { files, file, ...extraFormData } = formData;
-        uni.uploadFile({
-          url: baseURL + url,
-          method: options.method || "POST",
-          files: files.map((filePath) => ({ name: options.filesFieldName || options.fieldName || "files", uri: filePath })),
-          formData: compactFormData(extraFormData),
-          header: {
-            Authorization: uni.getStorageSync("token")
-              ? `Bearer ${uni.getStorageSync("token")}`
-              : "",
-            ...options.header,
-          },
-          success: (res) => {
+        const compactData = compactFormData(extraFormData);
+        const fieldName = options.filesFieldName || options.fieldName || "files";
+        const header = {
+          Authorization: uni.getStorageSync("token")
+            ? `Bearer ${uni.getStorageSync("token")}`
+            : "",
+          ...options.header,
+        };
+
+        const uploadTasks = files.map((filePath) => {
+          return new Promise((resolveFile, rejectFile) => {
+            uni.uploadFile({
+              url: baseURL + url,
+              method: options.method || "POST",
+              filePath,
+              name: fieldName,
+              formData: compactData,
+              header,
+              success: (res) => {
+                try {
+                  const response = JSON.parse(res.data);
+                  if (response.code === 200) {
+                    resolveFile(response.data);
+                  } else {
+                    rejectFile(response);
+                  }
+                } catch (error) {
+                  rejectFile(error);
+                }
+              },
+              fail: rejectFile,
+            });
+          });
+        });
+
+        Promise.all(uploadTasks)
+          .then((results) => {
             uni.hideLoading();
-            try {
-              const response = JSON.parse(res.data);
-              if (response.code === 200) {
-                const data = response.data || {};
-                const list = Array.isArray(data.list) ? data.list : [];
-                resolve({
-                  ...data,
-                  urls: list.map((item) => item.url).filter(Boolean),
-                });
-              } else {
-                uni.showToast({
-                  title: response.msg || "上传失败",
-                  icon: "none",
-                  duration: 2000,
-                });
-                reject(response);
-              }
-            } catch (error) {
-              uni.showToast({
-                title: "上传失败",
-                icon: "none",
-                duration: 2000,
-              });
-              reject(error);
-            }
-          },
-          fail: (error) => {
+            const urls = results.map((r) => (r && r.url) || r).filter(Boolean);
+            resolve({ urls });
+          })
+          .catch((error) => {
             uni.hideLoading();
+            const errorMsg =
+              error && typeof error === "object"
+                ? error.msg || error.message || "上传失败"
+                : "上传失败";
             uni.showToast({
-              title: "上传失败",
+              title: errorMsg,
               icon: "none",
               duration: 2000,
             });
             reject(error);
-          },
-        });
+          });
       } else {
         uni.hideLoading();
         uni.showToast({

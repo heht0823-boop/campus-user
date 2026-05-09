@@ -6,35 +6,72 @@
 
     <view class="page-body publish-lost__body">
       <view class="publish-lost__seg flex-between">
-        <text class="publish-lost__seg-item" :class="{ 'publish-lost__seg-item--active': form.lostType === 2 }" @tap="form.lostType = 2">捡到物品</text>
-        <text class="publish-lost__seg-item" :class="{ 'publish-lost__seg-item--active': form.lostType === 1 }" @tap="form.lostType = 1">丢失物品</text>
+        <text
+          class="publish-lost__seg-item"
+          :class="{ 'publish-lost__seg-item--active': form.lostType === 2 }"
+          @tap="form.lostType = 2"
+          >捡到物品</text
+        >
+        <text
+          class="publish-lost__seg-item"
+          :class="{ 'publish-lost__seg-item--active': form.lostType === 1 }"
+          @tap="form.lostType = 1"
+          >丢失物品</text
+        >
       </view>
 
       <view class="publish-lost__field">
         <text class="publish-lost__label">物品名称</text>
-        <input class="publish-lost__input" v-model="form.name" placeholder="例如：蓝色帆布包" />
+        <input
+          class="publish-lost__input"
+          v-model="form.name"
+          placeholder="例如：蓝色帆布包"
+        />
       </view>
 
       <view class="publish-lost__field">
         <view class="publish-lost__label-row">
-          <image class="publish-lost__label-icon" src="/static/icons/publish_location_line.png" mode="aspectFit" />
+          <image
+            class="publish-lost__label-icon"
+            src="/static/icons/publish_location_line.png"
+            mode="aspectFit"
+          />
           <text class="publish-lost__label">地点</text>
         </view>
         <view class="publish-lost__action-input">
-          <input class="publish-lost__input publish-lost__input--action" v-model="form.location" placeholder="例如：图书馆三楼阅览室" />
-          <text class="publish-lost__action-text" @tap="openAddressPopup">获取</text>
+          <input
+            class="publish-lost__input publish-lost__input--action"
+            v-model="form.location"
+            placeholder="例如：图书馆三楼阅览室"
+          />
+          <text class="publish-lost__action-text" @tap="openAddressPopup"
+            >获取</text
+          >
         </view>
       </view>
 
       <view class="publish-lost__field">
         <view class="publish-lost__label-row">
-          <image class="publish-lost__label-icon" src="/static/icons/publish_time_line.png" mode="aspectFit" />
+          <image
+            class="publish-lost__label-icon"
+            src="/static/icons/publish_time_line.png"
+            mode="aspectFit"
+          />
           <text class="publish-lost__label">时间</text>
         </view>
         <picker mode="date" :value="form.lostTime" @change="chooseTime">
           <view class="publish-lost__input-wrap">
-            <input class="publish-lost__input" :value="form.lostTime" disabled placeholder="请选择时间" />
-            <image class="publish-lost__right-icon" src="/static/icons/publish_calendar_line.png" mode="aspectFit" />
+            <input
+              class="publish-lost__input"
+              :value="form.lostTime"
+              disabled
+              placeholder="请选择时间"
+            />
+            <image
+              class="publish-lost__right-icon"
+              src="/static/icons/publish_calendar_line.png"
+              mode="aspectFit"
+            />
           </view>
         </picker>
       </view>
@@ -43,40 +80,79 @@
 
       <view class="publish-lost__field">
         <text class="publish-lost__label">详细描述</text>
-        <textarea class="publish-lost__textarea" v-model="form.content" placeholder="请详细描述物品特征、包含内容等，方便失主确认..." />
+        <textarea
+          class="publish-lost__textarea"
+          v-model="form.content"
+          placeholder="请详细描述物品特征、包含内容等，方便失主确认..."
+        />
       </view>
 
       <view class="publish-lost__field">
         <text class="publish-lost__label">备注</text>
-        <input class="publish-lost__input publish-lost__input--short" v-model="form.remark" placeholder="有什么需要注意的" />
+        <input
+          class="publish-lost__input publish-lost__input--short"
+          v-model="form.remark"
+          placeholder="有什么需要注意的"
+        />
       </view>
     </view>
 
     <view class="publish-lost__footer">
       <button class="publish-lost__button" @tap="submit">
-        <image class="publish-lost__button-icon" src="/static/icons/publish_rocket_white.png" mode="aspectFit" />
+        <image
+          class="publish-lost__button-icon"
+          src="/static/icons/publish_rocket_white.png"
+          mode="aspectFit"
+        />
         <text class="publish-lost__button-text">立即发布</text>
       </button>
     </view>
 
-    <view v-if="addressPopupVisible" class="publish-lost__popup" @tap="addressPopupVisible = false">
+    <view
+      v-if="addressPopupVisible"
+      class="publish-lost__popup"
+      @tap="addressPopupVisible = false"
+    >
       <view class="publish-lost__popup-panel" @tap.stop>
         <view class="publish-lost__popup-head flex-between">
           <text class="publish-lost__popup-title">选择地点</text>
-          <text class="publish-lost__popup-close" @tap="addressPopupVisible = false">关闭</text>
+          <text
+            class="publish-lost__popup-close"
+            @tap="addressPopupVisible = false"
+            >关闭</text
+          >
         </view>
-        <view v-if="userStore.addresses.length" class="publish-lost__address-list">
-          <view v-for="item in userStore.addresses" :key="item.id" class="publish-lost__address-card" @tap="selectAddress(item)">
-            <text class="publish-lost__address-name">{{ item.contactName }} {{ item.tag || "" }}</text>
-            <text class="publish-lost__address-detail">{{ formatUserAddress(item) }}</text>
+        <view
+          v-if="userStore.addresses.length"
+          class="publish-lost__address-list"
+        >
+          <view
+            v-for="item in userStore.addresses"
+            :key="item.id"
+            class="publish-lost__address-card"
+            @tap="selectAddress(item)"
+          >
+            <text class="publish-lost__address-name"
+              >{{ item.contactName }} {{ item.tag || "" }}</text
+            >
+            <text class="publish-lost__address-detail">{{
+              formatUserAddress(item)
+            }}</text>
           </view>
         </view>
         <view class="publish-lost__map-head">
           <text class="publish-lost__map-title">在地图上标注并选择地址</text>
-          <text class="publish-lost__map-desc">{{ selectedMapAddress || "点击地图选择校内具体地点" }}</text>
+          <text class="publish-lost__map-desc">{{
+            selectedMapAddress || "点击地图选择校内具体地点"
+          }}</text>
         </view>
-        <LocationMapPicker :location="selectedMapLocation" @select="applyMapLocation" />
-        <button class="publish-lost__map-button" @tap="confirmMapLocation">使用地图地址</button>
+        <LocationMapPicker
+          :location="selectedMapLocation"
+          @select="applyMapLocation"
+        />
+        <button class="publish-lost__map-button" @tap="confirmMapLocation">
+          使用地图地址
+        </button>
       </view>
     </view>
   </view>
@@ -94,11 +170,17 @@ import { formatUserAddress } from "@/utils/location";
 const businessStore = useBusinessStore();
 const userStore = useUserStore();
 const imagePaths = ref([]);
-console.log(imagePaths.value);
 const addressPopupVisible = ref(false);
 const selectedMapLocation = ref({});
 const selectedMapAddress = ref("");
-const form = reactive({ lostType: 2, name: "", location: "", lostTime: "", content: "", remark: "" });
+const form = reactive({
+  lostType: 2,
+  name: "",
+  location: "",
+  lostTime: "",
+  content: "",
+  remark: "",
+});
 
 function chooseTime(event) {
   form.lostTime = event.detail.value;
@@ -109,9 +191,12 @@ async function openAddressPopup() {
   try {
     await userStore.fetchAddresses(true);
   } catch (error) {
-      console.error('发布失败:', error);
-      uni.showToast({ title: error?.msg || error?.message || '发布失败，请稍后重试', icon: 'none' });
-    }
+    console.error("发布失败:", error);
+    uni.showToast({
+      title: error?.msg || error?.message || "发布失败，请稍后重试",
+      icon: "none",
+    });
+  }
 }
 
 function selectAddress(item) {
@@ -121,7 +206,8 @@ function selectAddress(item) {
 
 function applyMapLocation(location = {}) {
   selectedMapLocation.value = location;
-  selectedMapAddress.value = location.detailAddress || location.address || location.name || "";
+  selectedMapAddress.value =
+    location.detailAddress || location.address || location.name || "";
 }
 
 function confirmMapLocation() {
@@ -139,13 +225,19 @@ async function submit() {
     return;
   }
   try {
-    await businessStore.createLostFound({ ...form, imageList: imagePaths.value.slice(0, 3) });
+    await businessStore.createLostFound({
+      ...form,
+      imageList: imagePaths.value.slice(0, 3),
+    });
     uni.showToast({ title: "发布成功", icon: "none" });
     uni.navigateBack({ delta: 1 });
   } catch (error) {
-      console.error('发布失败:', error);
-      uni.showToast({ title: error?.msg || error?.message || '发布失败，请稍后重试', icon: 'none' });
-    }
+    console.error("发布失败:", error);
+    uni.showToast({
+      title: error?.msg || error?.message || "发布失败，请稍后重试",
+      icon: "none",
+    });
+  }
 }
 </script>
 
