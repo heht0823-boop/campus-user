@@ -22,7 +22,11 @@
       </view>
 
       <StateBlock
-        v-if="educationStore.isLoading || educationStore.error || !educationStore.exams.length"
+        v-if="
+          educationStore.isLoading ||
+          educationStore.error ||
+          !educationStore.exams.length
+        "
         :loading="educationStore.isLoading"
         :error="educationStore.error"
         :empty="!educationStore.isLoading && !educationStore.exams.length"
@@ -31,13 +35,26 @@
       />
 
       <view v-else class="exam-page__list">
-        <view v-for="item in educationStore.exams" :key="item.id" class="exam-page__card" @tap="openDetail(item)">
-          <text class="exam-page__badge" :class="{ 'exam-page__badge--ended': item.status === 'ended' }">{{ examStatusText(item) }}</text>
+        <view
+          v-for="item in educationStore.exams"
+          :key="item.id"
+          class="exam-page__card"
+          @tap="openDetail(item)"
+        >
+          <text
+            class="exam-page__badge"
+            :class="{ 'exam-page__badge--ended': item.status === 'ended' }"
+            >{{ examStatusText(item) }}</text
+          >
           <text class="exam-page__title ellipsis">{{ item.courseName }}</text>
           <view class="exam-page__meta">
             <view class="exam-page__meta-item flex-start">
               <view class="exam-page__meta-icon flex-center">
-                <image class="icon-card" src="/static/icons/exam-tiner.png" mode="aspectFit" />
+                <image
+                  class="icon-card"
+                  src="/static/icons/exam-tiner.png"
+                  mode="aspectFit"
+                />
               </view>
               <view>
                 <text class="exam-page__meta-label">时间</text>
@@ -46,7 +63,11 @@
             </view>
             <view class="exam-page__meta-item flex-start">
               <view class="exam-page__meta-icon flex-center">
-                <image class="icon-card" src="/static/icons/exam-classroom.png" mode="aspectFit" />
+                <image
+                  class="icon-card"
+                  src="/static/icons/exam-classroom.png"
+                  mode="aspectFit"
+                />
               </view>
               <view>
                 <text class="exam-page__meta-label">教室</text>
@@ -55,20 +76,32 @@
             </view>
             <view class="exam-page__meta-item flex-start">
               <view class="exam-page__meta-icon flex-center">
-                <image class="icon-card" src="/static/icons/exam-seat.png" mode="aspectFit" />
+                <image
+                  class="icon-card"
+                  src="/static/icons/exam-seat.png"
+                  mode="aspectFit"
+                />
               </view>
               <view>
                 <text class="exam-page__meta-label">座位</text>
-                <text class="exam-page__meta-value">{{ item.seat || "-" }}</text>
+                <text class="exam-page__meta-value">{{
+                  item.seat || "-"
+                }}</text>
               </view>
             </view>
             <view class="exam-page__meta-item flex-start">
               <view class="exam-page__meta-icon flex-center">
-                <image class="icon-card" src="/static/icons/exam-date.png" mode="aspectFit" />
+                <image
+                  class="icon-card"
+                  src="/static/icons/exam-date.png"
+                  mode="aspectFit"
+                />
               </view>
               <view>
                 <text class="exam-page__meta-label">日期</text>
-                <text class="exam-page__meta-value">{{ formatDate(item.examDate) }}</text>
+                <text class="exam-page__meta-value">{{
+                  formatDate(item.examDate)
+                }}</text>
               </view>
             </view>
           </view>
@@ -82,13 +115,12 @@
             </view>
           </view>
         </view>
-        <PaginationBar
-          :page="educationStore.page"
-          :page-size="educationStore.size"
-          :total="educationStore.total"
+        <LoadMore
           :loading="educationStore.isLoading"
-          @prev="loadExams(educationStore.page - 1)"
-          @next="loadExams(educationStore.page + 1)"
+          :has-more="educationStore.exams.length < educationStore.total"
+          :total="educationStore.total"
+          :current-length="educationStore.exams.length"
+          @loadmore="loadMoreExams"
         />
       </view>
     </view>
@@ -99,7 +131,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -114,8 +146,21 @@ const filters = [
 
 async function loadExams(page = 1) {
   try {
-    await educationStore.fetchExams({ filterType: filterType.value, page, pageSize: educationStore.size || 20 });
+    await educationStore.fetchExams({
+      filterType: filterType.value,
+      page,
+      pageSize: educationStore.size || 20,
+    });
   } catch (error) {}
+}
+
+function loadMoreExams() {
+  const nextPage = educationStore.page + 1;
+  educationStore.fetchExams({
+    filterType: filterType.value,
+    page: nextPage,
+    pageSize: educationStore.size || 20,
+  });
 }
 
 function switchFilter(value) {
@@ -130,12 +175,16 @@ function openDetail(item) {
 
 function examStatusText(item) {
   if (item.status === "ended") return "已结束";
-  return item.statusText || (item.daysLeft ? `${item.daysLeft}天后` : "即将开始");
+  return (
+    item.statusText || (item.daysLeft ? `${item.daysLeft}天后` : "即将开始")
+  );
 }
 
 function formatDate(value) {
   const [year, month, day] = String(value || "").split("-");
-  return year && month && day ? `${Number(month)}月${Number(day)}日` : value || "";
+  return year && month && day
+    ? `${Number(month)}月${Number(day)}日`
+    : value || "";
 }
 
 onMounted(loadExams);

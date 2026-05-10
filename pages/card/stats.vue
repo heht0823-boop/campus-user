@@ -3,7 +3,11 @@
     <view class="page-header">
       <AppHeader title="消费统计" show-back>
         <template #right>
-          <image class="stats-page__export" src="/static/icons/compose_export.png" mode="aspectFit" />
+          <image
+            class="stats-page__export"
+            src="/static/icons/compose_export.png"
+            mode="aspectFit"
+          />
         </template>
       </AppHeader>
     </view>
@@ -44,7 +48,9 @@
               :class="{ 'stats-page__bar--active': index === activeTrendIndex }"
               :style="{ height: `${barHeight(item.amount)}rpx` }"
             >
-              <text v-if="index === activeTrendIndex">¥{{ shortMoney(item.amount) }}</text>
+              <text v-if="index === activeTrendIndex"
+                >¥{{ shortMoney(item.amount) }}</text
+              >
             </view>
           </view>
           <view v-else class="stats-page__empty-card">
@@ -56,16 +62,26 @@
         <view class="stats-page__card">
           <text class="stats-page__section-title">分类占比</text>
           <view v-if="hasBreakdown" class="stats-page__category">
-            <view class="stats-page__donut flex-center" :style="{ background: donutBackground }">
+            <view
+              class="stats-page__donut flex-center"
+              :style="{ background: donutBackground }"
+            >
               <view class="stats-page__donut-core flex-col-center">
                 <text>MAIN</text>
                 <text>{{ mainCategory.name }}</text>
               </view>
             </view>
             <view class="stats-page__legend">
-              <view v-for="item in categories" :key="item.key" class="stats-page__legend-row flex-between">
+              <view
+                v-for="item in categories"
+                :key="item.key"
+                class="stats-page__legend-row flex-between"
+              >
                 <view class="flex-start">
-                  <text class="stats-page__dot" :style="{ background: item.color }"></text>
+                  <text
+                    class="stats-page__dot"
+                    :style="{ background: item.color }"
+                  ></text>
                   <text>{{ item.name }}</text>
                 </view>
                 <text>{{ item.percent }}%</text>
@@ -84,26 +100,38 @@
         </view>
 
         <view v-if="cardStore.records.length" class="stats-page__records">
-          <view v-for="item in cardStore.records" :key="item.id" class="stats-page__record">
-            <view class="stats-page__record-icon flex-center" :class="{ 'stats-page__record-icon--income': item.type === 1 }">
+          <view
+            v-for="item in cardStore.records"
+            :key="item.id"
+            class="stats-page__record"
+          >
+            <view
+              class="stats-page__record-icon flex-center"
+              :class="{ 'stats-page__record-icon--income': item.type === 1 }"
+            >
               <image :src="recordIcon(item)" mode="aspectFit" />
             </view>
             <view class="stats-page__record-copy">
-              <text class="stats-page__record-title ellipsis">{{ recordTitle(item) }}</text>
-              <text class="stats-page__record-time">{{ formatTime(item.createTime) }} · 校园卡支付</text>
+              <text class="stats-page__record-title ellipsis">{{
+                recordTitle(item)
+              }}</text>
+              <text class="stats-page__record-time"
+                >{{ formatTime(item.createTime) }} · 校园卡支付</text
+              >
             </view>
             <view class="stats-page__record-money">
-              <text :class="{ 'stats-page__income': item.type === 1 }">{{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}</text>
+              <text :class="{ 'stats-page__income': item.type === 1 }"
+                >{{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}</text
+              >
               <text>{{ typeName(item) }}</text>
             </view>
           </view>
-          <PaginationBar
-            :page="cardStore.page"
-            :page-size="cardStore.size"
-            :total="cardStore.total"
+          <LoadMore
             :loading="cardStore.isLoading"
-            @prev="loadStats(cardStore.page - 1)"
-            @next="loadStats(cardStore.page + 1)"
+            :has-more="cardStore.records.length < cardStore.total"
+            :total="cardStore.total"
+            :current-length="cardStore.records.length"
+            @loadmore="loadMoreRecords"
           />
         </view>
 
@@ -121,21 +149,30 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
 
 const cardStore = useCardStore();
-const trend = computed(() => (Array.isArray(cardStore.statsDetail?.trend) ? cardStore.statsDetail.trend : []));
+const trend = computed(() =>
+  Array.isArray(cardStore.statsDetail?.trend)
+    ? cardStore.statsDetail.trend
+    : [],
+);
 const breakdown = computed(() => cardStore.statsDetail?.breakdown || {});
-const totalExpense = computed(() => Number(cardStore.statsDetail?.thisMonthTotal || 0));
-const percentChange = computed(() => Number(cardStore.statsDetail?.percentChange || 0).toFixed(1));
+const totalExpense = computed(() =>
+  Number(cardStore.statsDetail?.thisMonthTotal || 0),
+);
+const percentChange = computed(() =>
+  Number(cardStore.statsDetail?.percentChange || 0).toFixed(1),
+);
 const activeTrendIndex = computed(() => {
   if (!trend.value.length) return -1;
   let index = 0;
   trend.value.forEach((item, current) => {
-    if (Number(item.amount || 0) > Number(trend.value[index]?.amount || 0)) index = current;
+    if (Number(item.amount || 0) > Number(trend.value[index]?.amount || 0))
+      index = current;
   });
   return index;
 });
@@ -147,13 +184,40 @@ const activeMonth = computed(() => {
 });
 
 const categories = computed(() => [
-  { key: "eating", name: "餐饮", percent: percent("eatingPercent"), color: "#006bb8" },
-  { key: "shopping", name: "购物", percent: percent("shoppingPercent"), color: "#246900" },
-  { key: "entertainment", name: "娱乐", percent: percent("entertainmentPercent"), color: "#2d66c3" },
-  { key: "other", name: "其他", percent: percent("otherPercent"), color: "#6f7b99" },
+  {
+    key: "eating",
+    name: "餐饮",
+    percent: percent("eatingPercent"),
+    color: "#006bb8",
+  },
+  {
+    key: "shopping",
+    name: "购物",
+    percent: percent("shoppingPercent"),
+    color: "#246900",
+  },
+  {
+    key: "entertainment",
+    name: "娱乐",
+    percent: percent("entertainmentPercent"),
+    color: "#2d66c3",
+  },
+  {
+    key: "other",
+    name: "其他",
+    percent: percent("otherPercent"),
+    color: "#6f7b99",
+  },
 ]);
-const hasBreakdown = computed(() => categories.value.some((item) => item.percent > 0));
-const mainCategory = computed(() => categories.value.reduce((max, item) => (item.percent > max.percent ? item : max), categories.value[0]));
+const hasBreakdown = computed(() =>
+  categories.value.some((item) => item.percent > 0),
+);
+const mainCategory = computed(() =>
+  categories.value.reduce(
+    (max, item) => (item.percent > max.percent ? item : max),
+    categories.value[0],
+  ),
+);
 const donutBackground = computed(() => {
   let start = 0;
   const segments = categories.value
@@ -170,8 +234,16 @@ const donutBackground = computed(() => {
 async function loadStats(page = 1) {
   try {
     const nextPage = Number(page) || 1;
-    await cardStore.fetchStats({ page: nextPage, pageSize: cardStore.size || 10 });
+    await cardStore.fetchStats({
+      page: nextPage,
+      pageSize: cardStore.size || 10,
+    });
   } catch (error) {}
+}
+
+function loadMoreRecords() {
+  const nextPage = cardStore.page + 1;
+  cardStore.fetchStats({ page: nextPage, pageSize: cardStore.size || 10 });
 }
 
 function percent(key) {
@@ -187,7 +259,10 @@ function shortMoney(value) {
 }
 
 function barHeight(value) {
-  const max = Math.max(...trend.value.map((item) => Number(item.amount || 0)), 1);
+  const max = Math.max(
+    ...trend.value.map((item) => Number(item.amount || 0)),
+    1,
+  );
   return Math.max(48, Math.round((Number(value || 0) / max) * 170));
 }
 

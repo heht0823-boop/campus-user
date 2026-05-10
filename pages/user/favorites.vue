@@ -4,7 +4,11 @@
       <AppHeader title="我的收藏" show-back>
         <template #right>
           <view class="favorites-page__mark">
-            <image class="favorites-page__mark-icon" src="/static/icons/lost-collect.png" mode="aspectFit" />
+            <image
+              class="favorites-page__mark-icon"
+              src="/static/icons/lost-collect.png"
+              mode="aspectFit"
+            />
           </view>
         </template>
       </AppHeader>
@@ -25,7 +29,11 @@
       </scroll-view>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !displayFavorites.length"
+        v-if="
+          businessStore.isLoading ||
+          businessStore.error ||
+          !displayFavorites.length
+        "
         :loading="businessStore.isLoading"
         :error="businessStore.error"
         :empty="!businessStore.isLoading && !displayFavorites.length"
@@ -34,24 +42,40 @@
       />
 
       <view v-else class="favorites-page__list">
-        <template v-for="(item, index) in displayFavorites" :key="`${moduleOf(item)}-${item.id}`">
+        <template
+          v-for="(item, index) in displayFavorites"
+          :key="`${moduleOf(item)}-${item.id}`"
+        >
           <view v-if="moduleOf(item) === 'lost'" class="favorites-page__card">
             <LostFoundCard :item="item" @select="openFavorite" />
           </view>
-          <view v-else-if="moduleOf(item) === 'run'" class="favorites-page__card">
-            <ErrandCard :item="item" @select="openFavorite" @action="openFavorite" />
+          <view
+            v-else-if="moduleOf(item) === 'run'"
+            class="favorites-page__card"
+          >
+            <ErrandCard
+              :item="item"
+              @select="openFavorite"
+              @action="openFavorite"
+            />
           </view>
-          <view v-else-if="moduleOf(item) === 'second'" class="favorites-page__card">
-            <SecondHandCard :item="item" :index="index" @select="openFavorite" />
+          <view
+            v-else-if="moduleOf(item) === 'second'"
+            class="favorites-page__card"
+          >
+            <SecondHandCard
+              :item="item"
+              :index="index"
+              @select="openFavorite"
+            />
           </view>
         </template>
-        <PaginationBar
-          :page="businessStore.page"
-          :page-size="businessStore.size"
-          :total="businessStore.total"
+        <LoadMore
           :loading="businessStore.isLoading"
-          @prev="loadFavorites(businessStore.page - 1)"
-          @next="loadFavorites(businessStore.page + 1)"
+          :has-more="displayFavorites.length < businessStore.total"
+          :total="businessStore.total"
+          :current-length="displayFavorites.length"
+          @loadmore="loadMoreFavorites"
         />
       </view>
     </view>
@@ -64,7 +88,7 @@ import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -80,13 +104,28 @@ const tabs = [
 ];
 const displayFavorites = computed(() => {
   if (moduleType.value === "all") return businessStore.favorites;
-  return businessStore.favorites.filter((item) => moduleOf(item) === moduleType.value);
+  return businessStore.favorites.filter(
+    (item) => moduleOf(item) === moduleType.value,
+  );
 });
 
 async function loadFavorites(page = 1) {
   try {
-    await businessStore.fetchFavorites({ moduleType: moduleType.value, page, pageSize: businessStore.size || 20 });
+    await businessStore.fetchFavorites({
+      moduleType: moduleType.value,
+      page,
+      pageSize: businessStore.size || 20,
+    });
   } catch (error) {}
+}
+
+function loadMoreFavorites() {
+  const nextPage = businessStore.page + 1;
+  businessStore.fetchFavorites({
+    moduleType: moduleType.value,
+    page: nextPage,
+    pageSize: businessStore.size || 20,
+  });
 }
 
 function switchType(value) {

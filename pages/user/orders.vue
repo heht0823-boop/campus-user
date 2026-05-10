@@ -3,19 +3,39 @@
     <view class="page-header">
       <AppHeader title="我的订单" show-back>
         <template #right>
-          <image class="orders-page__bell icon-size" src="/static/icons/order-notice.png" mode="aspectFit" />
+          <image
+            class="orders-page__bell icon-size"
+            src="/static/icons/order-notice.png"
+            mode="aspectFit"
+          />
         </template>
       </AppHeader>
     </view>
     <view class="page-body orders-page__body">
       <view class="orders-page__seg flex-between">
-        <text :class="{ 'orders-page__active': orderType === 'all' }" @tap="switchType('all')">全部</text>
-        <text :class="{ 'orders-page__active': orderType === 'run' }" @tap="switchType('run')">校园跑腿</text>
-        <text :class="{ 'orders-page__active': orderType === 'second' }" @tap="switchType('second')">二手交易</text>
+        <text
+          :class="{ 'orders-page__active': orderType === 'all' }"
+          @tap="switchType('all')"
+          >全部</text
+        >
+        <text
+          :class="{ 'orders-page__active': orderType === 'run' }"
+          @tap="switchType('run')"
+          >校园跑腿</text
+        >
+        <text
+          :class="{ 'orders-page__active': orderType === 'second' }"
+          @tap="switchType('second')"
+          >二手交易</text
+        >
       </view>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !displayOrders.length"
+        v-if="
+          businessStore.isLoading ||
+          businessStore.error ||
+          !displayOrders.length
+        "
         :loading="businessStore.isLoading"
         :error="businessStore.error"
         :empty="!businessStore.isLoading && !displayOrders.length"
@@ -24,14 +44,18 @@
       />
 
       <view v-else>
-        <OrderCard v-for="item in displayOrders" :key="item.id" :item="item" @select="openOrder" />
-        <PaginationBar
-          :page="businessStore.page"
-          :page-size="businessStore.size"
-          :total="businessStore.total"
+        <OrderCard
+          v-for="item in displayOrders"
+          :key="item.id"
+          :item="item"
+          @select="openOrder"
+        />
+        <LoadMore
           :loading="businessStore.isLoading"
-          @prev="loadOrders(businessStore.page - 1)"
-          @next="loadOrders(businessStore.page + 1)"
+          :has-more="displayOrders.length < businessStore.total"
+          :total="businessStore.total"
+          :current-length="displayOrders.length"
+          @loadmore="loadMoreOrders"
         />
       </view>
     </view>
@@ -43,7 +67,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import OrderCard from "@/components/life/OrderCard.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -52,13 +76,28 @@ const businessStore = useBusinessStore();
 const orderType = ref("all");
 const displayOrders = computed(() => {
   if (orderType.value === "all") return businessStore.orders;
-  return businessStore.orders.filter((item) => item.businessType === orderType.value);
+  return businessStore.orders.filter(
+    (item) => item.businessType === orderType.value,
+  );
 });
 
 async function loadOrders(page = 1) {
   try {
-    await businessStore.fetchOrders({ orderType: orderType.value, page, pageSize: businessStore.size || 20 });
+    await businessStore.fetchOrders({
+      orderType: orderType.value,
+      page,
+      pageSize: businessStore.size || 20,
+    });
   } catch (error) {}
+}
+
+function loadMoreOrders() {
+  const nextPage = businessStore.page + 1;
+  businessStore.fetchOrders({
+    orderType: orderType.value,
+    page: nextPage,
+    pageSize: businessStore.size || 20,
+  });
 }
 
 function switchType(value) {

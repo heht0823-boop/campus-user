@@ -4,7 +4,11 @@
       <AppHeader title="我的发布" show-back>
         <template #right>
           <view class="publishes-page__publish" @tap="go(publishPath)">
-            <image class="publishes-page__publish-icon" src="/static/icons/publish.png" mode="aspectFit" />
+            <image
+              class="publishes-page__publish-icon"
+              src="/static/icons/publish.png"
+              mode="aspectFit"
+            />
           </view>
         </template>
       </AppHeader>
@@ -24,7 +28,11 @@
       </view>
 
       <StateBlock
-        v-if="businessStore.isLoading || businessStore.error || !displayPublishes.length"
+        v-if="
+          businessStore.isLoading ||
+          businessStore.error ||
+          !displayPublishes.length
+        "
         :loading="businessStore.isLoading"
         :error="businessStore.error"
         :empty="!businessStore.isLoading && !displayPublishes.length"
@@ -33,7 +41,11 @@
       />
 
       <view v-else class="publishes-page__list">
-        <view v-for="item in displayPublishes" :key="`${moduleType(item)}-${item.id}`" class="publishes-page__card">
+        <view
+          v-for="item in displayPublishes"
+          :key="`${moduleType(item)}-${item.id}`"
+          class="publishes-page__card"
+        >
           <PublishManageCard
             :item="item"
             @detail="openPublish"
@@ -42,13 +54,12 @@
             @republish="republishItem"
           />
         </view>
-        <PaginationBar
-          :page="businessStore.page"
-          :page-size="businessStore.size"
-          :total="businessStore.total"
+        <LoadMore
           :loading="businessStore.isLoading"
-          @prev="loadPublishes(businessStore.page - 1)"
-          @next="loadPublishes(businessStore.page + 1)"
+          :has-more="displayPublishes.length < businessStore.total"
+          :total="businessStore.total"
+          :current-length="displayPublishes.length"
+          @loadmore="loadMorePublishes"
         />
       </view>
     </view>
@@ -60,7 +71,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import PublishManageCard from "@/components/life/PublishManageCard.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -93,6 +104,15 @@ async function loadPublishes(page = 1) {
       pageSize: businessStore.size || 20,
     });
   } catch (error) {}
+}
+
+function loadMorePublishes() {
+  const nextPage = businessStore.page + 1;
+  businessStore.fetchPublishes({
+    tabType: "publish",
+    page: nextPage,
+    pageSize: businessStore.size || 20,
+  });
 }
 
 function switchType(value) {

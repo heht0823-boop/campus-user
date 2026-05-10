@@ -1,8 +1,7 @@
 <template>
   <view class="page-container evaluation-page">
     <view class="page-header">
-      <AppHeader title="课程评教列表" show-back>
-      </AppHeader>
+      <AppHeader title="课程评教列表" show-back> </AppHeader>
     </view>
 
     <view class="page-body evaluation-page__body">
@@ -11,8 +10,18 @@
       <text class="evaluation-page__desc">您的反馈是提升教学质量的关键。</text>
 
       <view class="evaluation-page__seg flex-between">
-        <text class="evaluation-page__seg-item" :class="{ 'evaluation-page__seg-active': filterType === 'pending' }" @tap="switchFilter('pending')">待评教</text>
-        <text class="evaluation-page__seg-item" :class="{ 'evaluation-page__seg-active': filterType === 'evaluated' }" @tap="switchFilter('evaluated')">已评教</text>
+        <text
+          class="evaluation-page__seg-item"
+          :class="{ 'evaluation-page__seg-active': filterType === 'pending' }"
+          @tap="switchFilter('pending')"
+          >待评教</text
+        >
+        <text
+          class="evaluation-page__seg-item"
+          :class="{ 'evaluation-page__seg-active': filterType === 'evaluated' }"
+          @tap="switchFilter('evaluated')"
+          >已评教</text
+        >
       </view>
 
       <StateBlock
@@ -25,42 +34,75 @@
       />
 
       <view v-else>
-        <view v-for="item in list" :key="item.courseId" class="evaluation-page__card">
+        <view
+          v-for="item in list"
+          :key="item.courseId"
+          class="evaluation-page__card"
+        >
           <view class="evaluation-page__card-head flex-between">
             <view class="evaluation-page__card-copy">
-              <text class="evaluation-page__type">{{ item.semester || "课程评教" }}</text>
-              <text class="evaluation-page__title ellipsis-2">{{ item.courseName }}</text>
+              <text class="evaluation-page__type">{{
+                item.semester || "课程评教"
+              }}</text>
+              <text class="evaluation-page__title ellipsis-2">{{
+                item.courseName
+              }}</text>
               <view class="evaluation-page__teacher flex-start">
-                <image class="evaluation-page__teacher-icon" src="/static/icons/evalution-teacher.png" mode="aspectFit" />
-                <text class="evaluation-page__teacher-name ellipsis">{{ item.teacherName || "任课教师" }}</text>
+                <image
+                  class="evaluation-page__teacher-icon"
+                  src="/static/icons/evalution-teacher.png"
+                  mode="aspectFit"
+                />
+                <text class="evaluation-page__teacher-name ellipsis">{{
+                  item.teacherName || "任课教师"
+                }}</text>
               </view>
             </view>
-            <image v-if="item.teacherAvatar" class="evaluation-page__avatar" :src="item.teacherAvatar" mode="aspectFill" />
+            <image
+              v-if="item.teacherAvatar"
+              class="evaluation-page__avatar"
+              :src="item.teacherAvatar"
+              mode="aspectFill"
+            />
             <view v-else class="evaluation-page__avatar flex-center">
               <text>{{ avatarText(item.teacherName) }}</text>
             </view>
           </view>
           <button class="evaluation-page__button" @tap="openDetail(item)">
-            <text>{{ item.evaluationStatus === 1 ? "查看评价" : "立即评教" }}</text>
+            <text>{{
+              item.evaluationStatus === 1 ? "查看评价" : "立即评教"
+            }}</text>
             <text class="evaluation-page__button-arrow">›</text>
           </button>
         </view>
-        <PaginationBar
-          :page="educationStore.page"
-          :page-size="educationStore.size"
-          :total="educationStore.total"
+        <LoadMore
           :loading="educationStore.isLoading"
-          @prev="loadEvaluations(educationStore.page - 1)"
-          @next="loadEvaluations(educationStore.page + 1)"
+          :has-more="list.length < educationStore.total"
+          :total="educationStore.total"
+          :current-length="list.length"
+          @loadmore="loadMoreEvaluations"
         />
       </view>
 
-      <view v-if="!educationStore.isLoading && list.length && list.length >= educationStore.total" class="evaluation-page__done">
+      <view
+        v-if="
+          !educationStore.isLoading &&
+          list.length &&
+          list.length >= educationStore.total
+        "
+        class="evaluation-page__done"
+      >
         <view class="evaluation-page__done-icon flex-center">
-          <image class="evaluation-page__done-img" src="/static/icons/empty-box.svg" mode="aspectFit" />
+          <image
+            class="evaluation-page__done-img"
+            src="/static/icons/empty-box.svg"
+            mode="aspectFit"
+          />
         </view>
         <text class="evaluation-page__done-title">没有更多课程了</text>
-        <text class="evaluation-page__done-desc">您本学期的所有评教任务已加载完毕</text>
+        <text class="evaluation-page__done-desc"
+          >您本学期的所有评教任务已加载完毕</text
+        >
       </view>
     </view>
     <TabShell active="/pages/education/index" />
@@ -70,19 +112,36 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
 
 const educationStore = useEducationStore();
 const filterType = ref("pending");
-const list = computed(() => (filterType.value === "pending" ? educationStore.pendingEvaluations : educationStore.completedEvaluations));
+const list = computed(() =>
+  filterType.value === "pending"
+    ? educationStore.pendingEvaluations
+    : educationStore.completedEvaluations,
+);
 
 async function loadEvaluations(page = 1) {
   try {
-    await educationStore.fetchEvaluations({ filterType: filterType.value, page, pageSize: educationStore.size || 20 });
+    await educationStore.fetchEvaluations({
+      filterType: filterType.value,
+      page,
+      pageSize: educationStore.size || 20,
+    });
   } catch (error) {}
+}
+
+function loadMoreEvaluations() {
+  const nextPage = educationStore.page + 1;
+  educationStore.fetchEvaluations({
+    filterType: filterType.value,
+    page: nextPage,
+    pageSize: educationStore.size || 20,
+  });
 }
 
 function switchFilter(value) {

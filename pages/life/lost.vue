@@ -57,13 +57,12 @@
           :item="item"
           @select="openDetail"
         />
-        <PaginationBar
-          :page="pagination.page"
-          :page-size="pagination.pageSize"
-          :total="pagination.total"
+        <LoadMore
           :loading="businessStore.isLoading"
-          @prev="loadList(pagination.page - 1)"
-          @next="loadList(pagination.page + 1)"
+          :has-more="displayList.length < pagination.total"
+          :total="pagination.total"
+          :current-length="displayList.length"
+          @loadmore="loadMoreList"
         />
       </view>
 
@@ -79,7 +78,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
@@ -105,7 +104,11 @@ const displayList = computed(() => {
 async function loadList(page = 1) {
   try {
     const [listRes] = await Promise.all([
-      businessStore.fetchList({ moduleType: "lost", page, pageSize: pagination.pageSize }),
+      businessStore.fetchList({
+        moduleType: "lost",
+        page,
+        pageSize: pagination.pageSize,
+      }),
       businessStore.fetchPublishes({
         tabType: "publish",
         page: 1,
@@ -116,6 +119,15 @@ async function loadList(page = 1) {
     pagination.pageSize = listRes.pageSize || pagination.pageSize;
     pagination.total = listRes.total || 0;
   } catch (error) {}
+}
+
+function loadMoreList() {
+  const nextPage = pagination.page + 1;
+  businessStore.fetchList({
+    moduleType: "lost",
+    page: nextPage,
+    pageSize: pagination.pageSize,
+  });
 }
 
 function goPublish() {

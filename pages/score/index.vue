@@ -3,7 +3,12 @@
     <view class="page-header">
       <AppHeader title="学术工坊" show-back>
         <template #right>
-          <image v-if="userAvatar" class="score-page__avatar" :src="userAvatar" mode="aspectFill" />
+          <image
+            v-if="userAvatar"
+            class="score-page__avatar"
+            :src="userAvatar"
+            mode="aspectFill"
+          />
         </template>
       </AppHeader>
     </view>
@@ -35,11 +40,20 @@
       />
 
       <view v-else-if="displayScores.length" class="score-page__list">
-        <view v-for="item in displayScores" :key="item.id" class="score-page__card" @tap="openDetail(item)">
+        <view
+          v-for="item in displayScores"
+          :key="item.id"
+          class="score-page__card"
+          @tap="openDetail(item)"
+        >
           <view class="score-page__card-head flex-between">
             <view class="score-page__course">
-              <text class="score-page__badge">{{ item.semester || "成绩记录" }}</text>
-              <text class="score-page__name ellipsis">{{ item.courseName }}</text>
+              <text class="score-page__badge">{{
+                item.semester || "成绩记录"
+              }}</text>
+              <text class="score-page__name ellipsis">{{
+                item.courseName
+              }}</text>
             </view>
             <view class="score-page__score flex-col-center">
               <text class="score-page__score-num">{{ item.score }}</text>
@@ -57,17 +71,18 @@
             </view>
             <view class="score-page__stat">
               <text class="score-page__stat-label">排名</text>
-              <text class="score-page__stat-value">{{ item.classRank || "-" }}</text>
+              <text class="score-page__stat-value">{{
+                item.classRank || "-"
+              }}</text>
             </view>
           </view>
         </view>
-        <PaginationBar
-          :page="scoreStore.page"
-          :page-size="scoreStore.size"
-          :total="scoreStore.total"
+        <LoadMore
           :loading="scoreStore.isLoading"
-          @prev="loadScores(scoreStore.page - 1)"
-          @next="loadScores(scoreStore.page + 1)"
+          :has-more="scoreStore.list.length < scoreStore.total"
+          :total="scoreStore.total"
+          :current-length="scoreStore.list.length"
+          @loadmore="loadMore"
         />
       </view>
 
@@ -76,7 +91,9 @@
           <image src="/static/icons/course_score.png" mode="aspectFit" />
         </view>
         <text class="score-page__empty-title">暂无成绩数据</text>
-        <text class="score-page__empty-desc">当前学期还没有接口返回的成绩，成绩发布后会显示在这里。</text>
+        <text class="score-page__empty-desc"
+          >当前学期还没有接口返回的成绩，成绩发布后会显示在这里。</text
+        >
         <button @tap="loadScores">刷新成绩</button>
       </view>
     </view>
@@ -86,7 +103,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useScoreStore } from "@/store/score";
 import { useUserStore } from "@/store/user";
@@ -95,16 +112,28 @@ const scoreStore = useScoreStore();
 const userStore = useUserStore();
 const userAvatar = computed(() => userStore.detail?.avatar || "");
 const displaySemesters = computed(() => scoreStore.semesters);
-const activeSemester = computed(() => scoreStore.activeSemester || displaySemesters.value[0]);
+const activeSemester = computed(
+  () => scoreStore.activeSemester || displaySemesters.value[0],
+);
 const displayScores = computed(() => {
-  if (!scoreStore.list.length && scoreStore.recentScores.length) return scoreStore.recentScores;
+  if (!scoreStore.list.length && scoreStore.recentScores.length)
+    return scoreStore.recentScores;
   return scoreStore.semesterScores;
 });
 
 async function loadScores(page = 1) {
   try {
-    await Promise.all([scoreStore.fetchCheck(), scoreStore.fetchList({ page, pageSize: scoreStore.size || 20 }), userStore.fetchProfile()]);
+    await Promise.all([
+      scoreStore.fetchCheck(),
+      scoreStore.fetchList({ page, pageSize: scoreStore.size || 20 }),
+      userStore.fetchProfile(),
+    ]);
   } catch (error) {}
+}
+
+function loadMore() {
+  const nextPage = scoreStore.page + 1;
+  loadScores(nextPage);
 }
 
 function openDetail(item) {

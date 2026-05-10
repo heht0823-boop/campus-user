@@ -18,7 +18,9 @@
       </view>
 
       <StateBlock
-        v-if="cardStore.isLoading || cardStore.error || !cardStore.records.length"
+        v-if="
+          cardStore.isLoading || cardStore.error || !cardStore.records.length
+        "
         :loading="cardStore.isLoading"
         :error="cardStore.error"
         :empty="!cardStore.isLoading && !cardStore.records.length"
@@ -29,17 +31,32 @@
       <template v-else>
         <view class="records-page__summary flex-between">
           <text>本月</text>
-          <text>支出 ¥{{ money(expenseTotal) }} / 收入 ¥{{ money(incomeTotal) }}</text>
+          <text
+            >支出 ¥{{ money(expenseTotal) }} / 收入 ¥{{
+              money(incomeTotal)
+            }}</text
+          >
         </view>
 
         <view class="records-page__list">
-          <view v-for="item in cardStore.records" :key="item.id" class="records-page__item">
-            <view class="records-page__icon flex-center" :class="{ 'records-page__icon--income': item.type === 1 }">
+          <view
+            v-for="item in cardStore.records"
+            :key="item.id"
+            class="records-page__item"
+          >
+            <view
+              class="records-page__icon flex-center"
+              :class="{ 'records-page__icon--income': item.type === 1 }"
+            >
               <image :src="recordIcon(item)" mode="aspectFit" />
             </view>
             <view class="records-page__copy">
-              <text class="records-page__name ellipsis">{{ recordTitle(item) }}</text>
-              <text class="records-page__time">{{ formatTime(item.createTime) }}</text>
+              <text class="records-page__name ellipsis">{{
+                recordTitle(item)
+              }}</text>
+              <text class="records-page__time">{{
+                formatTime(item.createTime)
+              }}</text>
             </view>
             <view class="records-page__money">
               <text :class="{ 'records-page__income': item.type === 1 }">
@@ -51,13 +68,12 @@
         </view>
 
         <view class="records-page__end">
-          <PaginationBar
-            :page="cardStore.page"
-            :page-size="cardStore.size"
-            :total="cardStore.total"
+          <LoadMore
             :loading="cardStore.isLoading"
-            @prev="loadRecords(cardStore.page - 1)"
-            @next="loadRecords(cardStore.page + 1)"
+            :has-more="cardStore.records.length < cardStore.total"
+            :total="cardStore.total"
+            :current-length="cardStore.records.length"
+            @loadmore="loadMoreRecords"
           />
         </view>
       </template>
@@ -69,7 +85,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
@@ -82,16 +98,25 @@ const activeMonth = computed(() => {
   return `${value}月`;
 });
 const incomeTotal = computed(() =>
-  cardStore.records.filter((item) => item.type === 1).reduce((sum, item) => sum + Number(item.amount || 0), 0),
+  cardStore.records
+    .filter((item) => item.type === 1)
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0),
 );
 const expenseTotal = computed(() =>
-  cardStore.records.filter((item) => item.type !== 1).reduce((sum, item) => sum + Number(item.amount || 0), 0),
+  cardStore.records
+    .filter((item) => item.type !== 1)
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0),
 );
 
 async function loadRecords(page = 1) {
   try {
     await cardStore.fetchRecords({ page, pageSize: cardStore.size || 20 });
   } catch (error) {}
+}
+
+function loadMoreRecords() {
+  const nextPage = cardStore.page + 1;
+  cardStore.fetchRecords({ page: nextPage, pageSize: cardStore.size || 20 });
 }
 
 function money(value) {

@@ -6,8 +6,16 @@
 
     <view class="page-body feedback-page__body">
       <view class="feedback-page__seg">
-        <text :class="{ 'feedback-page__seg-active': activeTab === 'all' }" @tap="switchTab('all')">全部反馈</text>
-        <text :class="{ 'feedback-page__seg-active': activeTab === 'mine' }" @tap="switchTab('mine')">我的反馈</text>
+        <text
+          :class="{ 'feedback-page__seg-active': activeTab === 'all' }"
+          @tap="switchTab('all')"
+          >全部反馈</text
+        >
+        <text
+          :class="{ 'feedback-page__seg-active': activeTab === 'mine' }"
+          @tap="switchTab('mine')"
+          >我的反馈</text
+        >
       </view>
 
       <StateBlock
@@ -19,15 +27,31 @@
       />
 
       <view v-else-if="displayList.length" class="feedback-page__list">
-        <view v-for="item in displayList" :key="item.id" class="feedback-page__card" @tap="openDetail(item)">
+        <view
+          v-for="item in displayList"
+          :key="item.id"
+          class="feedback-page__card"
+          @tap="openDetail(item)"
+        >
           <view class="feedback-page__card-head flex-between">
-            <text class="feedback-page__status" :class="{ 'feedback-page__status--pending': !isReplied(item) }">{{ statusText(item) }}</text>
-            <text class="feedback-page__time">{{ formatDate(item.createTime) }}</text>
+            <text
+              class="feedback-page__status"
+              :class="{ 'feedback-page__status--pending': !isReplied(item) }"
+              >{{ statusText(item) }}</text
+            >
+            <text class="feedback-page__time">{{
+              formatDate(item.createTime)
+            }}</text>
           </view>
           <text class="feedback-page__title">{{ item.title }}</text>
-          <text class="feedback-page__content ellipsis-3">{{ item.content }}</text>
+          <text class="feedback-page__content ellipsis-3">{{
+            item.content
+          }}</text>
 
-          <view v-if="item.handleContent" class="feedback-page__reply flex-start">
+          <view
+            v-if="item.handleContent"
+            class="feedback-page__reply flex-start"
+          >
             <image src="/static/icons/feedback_sure.png" mode="aspectFit" />
             <text>后勤部：{{ summary(item.handleContent) }}</text>
           </view>
@@ -45,14 +69,13 @@
         :empty-text="activeTab === 'mine' ? '暂无我的反馈' : '暂无反馈'"
         @retry="loadList"
       />
-      <PaginationBar
+      <LoadMore
         v-if="!feedbackStore.isLoading && displayList.length"
-        :page="feedbackStore.page"
-        :page-size="feedbackStore.size"
-        :total="feedbackStore.total"
         :loading="feedbackStore.isLoading"
-        @prev="loadList(feedbackStore.page - 1)"
-        @next="loadList(feedbackStore.page + 1)"
+        :has-more="feedbackStore.list.length < feedbackStore.total"
+        :total="feedbackStore.total"
+        :current-length="feedbackStore.list.length"
+        @loadmore="loadMore"
       />
 
       <button class="feedback-page__button" @tap="goPublish">
@@ -67,7 +90,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useFeedbackStore } from "@/store/feedback";
@@ -81,7 +104,9 @@ const displayList = computed(() => {
   if (activeTab.value === "all") return feedbackStore.list;
   const userId = userStore.detail?.id;
   if (!userId) return [];
-  return feedbackStore.list.filter((item) => String(item.userId) === String(userId));
+  return feedbackStore.list.filter(
+    (item) => String(item.userId) === String(userId),
+  );
 });
 
 async function loadList(page = 1) {
@@ -91,6 +116,11 @@ async function loadList(page = 1) {
       await userStore.fetchProfile();
     }
   } catch (error) {}
+}
+
+function loadMore() {
+  const nextPage = feedbackStore.page + 1;
+  loadList(nextPage);
 }
 
 async function switchTab(tab) {

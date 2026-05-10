@@ -5,7 +5,12 @@
         <template #right>
           <view class="message-page__actions">
             <text class="message-page__read" @tap="markAllRead">全部已读</text>
-            <image class="message-page__settings" src="/static/icons/settings.png" mode="aspectFit" @tap="goSettings" />
+            <image
+              class="message-page__settings"
+              src="/static/icons/settings.png"
+              mode="aspectFit"
+              @tap="goSettings"
+            />
           </view>
         </template>
       </AppHeader>
@@ -13,10 +18,22 @@
 
     <view class="page-body message-page__body">
       <view class="message-page__types flex-between">
-        <view v-for="item in types" :key="item.value" class="message-page__type flex-col-center" @tap="switchType(item.value)">
+        <view
+          v-for="item in types"
+          :key="item.value"
+          class="message-page__type flex-col-center"
+          @tap="switchType(item.value)"
+        >
           <view class="message-page__type-icon flex-center">
-            <image class="message-page__type-image" :src="item.icon" mode="aspectFit" />
-            <view v-if="unreadByType[item.type] > 0" class="message-page__badge">
+            <image
+              class="message-page__type-image"
+              :src="item.icon"
+              mode="aspectFit"
+            />
+            <view
+              v-if="unreadByType[item.type] > 0"
+              class="message-page__badge"
+            >
               <image src="/static/icons/notice_number.png" mode="aspectFit" />
               <text>{{ badgeText(unreadByType[item.type]) }}</text>
             </view>
@@ -28,7 +45,11 @@
       <text class="message-page__section">最近消息</text>
 
       <StateBlock
-        v-if="messageStore.isLoading || messageStore.error || !messageStore.list.length"
+        v-if="
+          messageStore.isLoading ||
+          messageStore.error ||
+          !messageStore.list.length
+        "
         :loading="messageStore.isLoading"
         :error="messageStore.error"
         :empty="!messageStore.isLoading && !messageStore.list.length"
@@ -37,26 +58,45 @@
       />
 
       <view v-else class="message-page__list">
-        <view v-for="item in messageStore.list" :key="item.id" class="message-page__item" @tap="openDetail(item)">
+        <view
+          v-for="item in messageStore.list"
+          :key="item.id"
+          class="message-page__item"
+          @tap="openDetail(item)"
+        >
           <view class="message-page__avatar flex-center">
-            <image class="message-page__avatar-icon" :src="messageIcon(item)" mode="aspectFit" />
+            <image
+              class="message-page__avatar-icon"
+              :src="messageIcon(item)"
+              mode="aspectFit"
+            />
           </view>
           <view class="message-page__content">
             <view class="message-page__line flex-between">
-              <text class="message-page__title">{{ displayTitle(item.title) }}</text>
-              <text class="message-page__time">{{ formatTime(item.createTime) }}</text>
+              <text class="message-page__title">{{
+                displayTitle(item.title)
+              }}</text>
+              <text class="message-page__time">{{
+                formatTime(item.createTime)
+              }}</text>
             </view>
-            <text class="message-page__desc">{{ displayContent(item.content) }}</text>
+            <text class="message-page__desc">{{
+              displayContent(item.content)
+            }}</text>
           </view>
-          <image v-if="item.isRead === 0" class="message-page__unread" src="/static/icons/notice_mark.png" mode="aspectFit" />
+          <image
+            v-if="item.isRead === 0"
+            class="message-page__unread"
+            src="/static/icons/notice_mark.png"
+            mode="aspectFit"
+          />
         </view>
-        <PaginationBar
-          :page="messageStore.page"
-          :page-size="messageStore.size"
-          :total="messageStore.total"
+        <LoadMore
           :loading="messageStore.isLoading"
-          @prev="loadMessages(messageStore.page - 1)"
-          @next="loadMessages(messageStore.page + 1)"
+          :has-more="messageStore.list.length < messageStore.total"
+          :total="messageStore.total"
+          :current-length="messageStore.list.length"
+          @loadmore="loadMoreMessages"
         />
       </view>
     </view>
@@ -68,16 +108,31 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useMessageStore } from "@/store/message";
 
 const messageStore = useMessageStore();
 const types = [
-  { text: "系统通知", value: "system", type: 1, icon: "/static/icons/system_notice.png" },
-  { text: "服务订单", value: "order", type: 2, icon: "/static/icons/server_order.png" },
-  { text: "互动提醒", value: "互动", type: 3, icon: "/static/icons/interact_notice.png" },
+  {
+    text: "系统通知",
+    value: "system",
+    type: 1,
+    icon: "/static/icons/system_notice.png",
+  },
+  {
+    text: "服务订单",
+    value: "order",
+    type: 2,
+    icon: "/static/icons/server_order.png",
+  },
+  {
+    text: "互动提醒",
+    value: "互动",
+    type: 3,
+    icon: "/static/icons/interact_notice.png",
+  },
 ];
 
 const unreadByType = computed(() => {
@@ -88,7 +143,7 @@ const unreadByType = computed(() => {
       }
       return counts;
     },
-    { 1: 0, 2: 0, 3: 0 }
+    { 1: 0, 2: 0, 3: 0 },
   );
 });
 
@@ -96,6 +151,11 @@ async function loadMessages(page = 1) {
   try {
     await messageStore.fetchList({ page, pageSize: messageStore.size || 20 });
   } catch (error) {}
+}
+
+function loadMoreMessages() {
+  const nextPage = messageStore.page + 1;
+  messageStore.fetchList({ page: nextPage, pageSize: messageStore.size || 20 });
 }
 
 function switchType(value) {

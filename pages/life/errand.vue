@@ -45,13 +45,12 @@
           @select="openDetail"
           @action="openDetail"
         />
-        <PaginationBar
-          :page="businessStore.page"
-          :page-size="businessStore.size"
-          :total="businessStore.total"
+        <LoadMore
           :loading="businessStore.isLoading"
-          @prev="loadList(businessStore.page - 1)"
-          @next="loadList(businessStore.page + 1)"
+          :has-more="displayList.length < businessStore.total"
+          :total="businessStore.total"
+          :current-length="displayList.length"
+          @loadmore="loadMoreList"
         />
       </view>
 
@@ -71,7 +70,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -95,8 +94,21 @@ const displayList = computed(() => {
 
 async function loadList(page = 1) {
   try {
-    await businessStore.fetchList({ moduleType: "run", page, pageSize: businessStore.size || 20 });
+    await businessStore.fetchList({
+      moduleType: "run",
+      page,
+      pageSize: businessStore.size || 20,
+    });
   } catch (error) {}
+}
+
+function loadMoreList() {
+  const nextPage = businessStore.page + 1;
+  businessStore.fetchList({
+    moduleType: "run",
+    page: nextPage,
+    pageSize: businessStore.size || 20,
+  });
 }
 
 function go(path) {

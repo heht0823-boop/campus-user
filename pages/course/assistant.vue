@@ -1,8 +1,7 @@
 <template>
   <view class="page-container assistant-page">
     <view class="page-header">
-      <AppHeader title="选课助手" show-back>
-      </AppHeader>
+      <AppHeader title="选课助手" show-back> </AppHeader>
     </view>
 
     <view class="page-body assistant-page__body">
@@ -10,10 +9,19 @@
         <view class="assistant-page__conflict-main">
           <text class="assistant-page__badge">课表冲突</text>
           <text class="assistant-page__conflict-title">检测到时间重叠</text>
-          <text class="assistant-page__conflict-text">{{ conflictSummary }}</text>
-          <view v-if="firstConflict" class="assistant-page__time-card" @tap="openCourse(firstConflict.newCourse || {})">
+          <text class="assistant-page__conflict-text">{{
+            conflictSummary
+          }}</text>
+          <view
+            v-if="firstConflict"
+            class="assistant-page__time-card"
+            @tap="openCourse(firstConflict.newCourse || {})"
+          >
             <view class="assistant-page__time-icon flex-center">
-              <image src="/static/icons/course_choice_deraction.png" mode="aspectFit" />
+              <image
+                src="/static/icons/course_choice_deraction.png"
+                mode="aspectFit"
+              />
             </view>
             <view class="assistant-page__time-main">
               <text>{{ conflictTimeText(firstConflict) }}</text>
@@ -21,9 +29,15 @@
             </view>
             <text class="assistant-page__time-arrow">›</text>
           </view>
-          <button class="assistant-page__resolve" @tap="resolveConflict">解决冲突</button>
+          <button class="assistant-page__resolve" @tap="resolveConflict">
+            解决冲突
+          </button>
         </view>
-        <image class="assistant-page__warning" src="/static/icons/course_choice.png" mode="aspectFit" />
+        <image
+          class="assistant-page__warning"
+          src="/static/icons/course_choice.png"
+          mode="aspectFit"
+        />
       </view>
 
       <view class="assistant-page__heading flex-between">
@@ -38,7 +52,11 @@
       </view>
 
       <StateBlock
-        v-if="educationStore.isLoading || educationStore.error || !educationStore.electives.length"
+        v-if="
+          educationStore.isLoading ||
+          educationStore.error ||
+          !educationStore.electives.length
+        "
         :loading="educationStore.isLoading"
         :error="educationStore.error"
         :empty="!educationStore.isLoading && !educationStore.electives.length"
@@ -47,35 +65,53 @@
       />
 
       <view v-else>
-        <view v-for="item in educationStore.electives" :key="item.courseId" class="assistant-page__course">
-          <view class="assistant-page__avatar flex-center" @tap="openCourse(item)">
+        <view
+          v-for="item in educationStore.electives"
+          :key="item.courseId"
+          class="assistant-page__course"
+        >
+          <view
+            class="assistant-page__avatar flex-center"
+            @tap="openCourse(item)"
+          >
             <text>{{ courseInitial(item) }}</text>
           </view>
           <view class="assistant-page__course-main" @tap="openCourse(item)">
-            <text class="assistant-page__course-title ellipsis">{{ item.courseName || item.name }}</text>
+            <text class="assistant-page__course-title ellipsis">{{
+              item.courseName || item.name
+            }}</text>
             <view class="assistant-page__course-desc flex-start">
               <text :class="seatsClass(item)"></text>
               <text>{{ seatsText(item) }}</text>
             </view>
           </view>
-          <button class="assistant-page__plus flex-center" @tap="checkConflict(item)">
+          <button
+            class="assistant-page__plus flex-center"
+            @tap="checkConflict(item)"
+          >
             <image src="/static/icons/plus-blue.png" mode="aspectFit" />
           </button>
         </view>
-        <PaginationBar
-          :page="educationStore.page"
-          :page-size="educationStore.size"
-          :total="educationStore.total"
+        <LoadMore
           :loading="educationStore.isLoading"
-          @prev="loadCourses(educationStore.page - 1)"
-          @next="loadCourses(educationStore.page + 1)"
+          :has-more="educationStore.electives.length < educationStore.total"
+          :total="educationStore.total"
+          :current-length="educationStore.electives.length"
+          @loadmore="loadMoreCourses"
         />
       </view>
 
-      <view v-if="educationStore.creditStats" class="assistant-page__stats flex-between">
+      <view
+        v-if="educationStore.creditStats"
+        class="assistant-page__stats flex-between"
+      >
         <view class="assistant-page__stat">
           <text>已选学分</text>
-          <text>{{ educationStore.creditStats.earnedElectiveCredits }}/{{ educationStore.creditStats.requiredCredits }}</text>
+          <text
+            >{{ educationStore.creditStats.earnedElectiveCredits }}/{{
+              educationStore.creditStats.requiredCredits
+            }}</text
+          >
         </view>
         <view class="assistant-page__stat">
           <text>必修进度</text>
@@ -90,15 +126,19 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
 import { updateCourseConflict } from "@/apis/course";
 
 const educationStore = useEducationStore();
-const hasConflict = computed(() => Boolean(educationStore.conflict?.hasConflict));
-const firstConflict = computed(() => educationStore.conflict?.conflicts?.[0] || null);
+const hasConflict = computed(() =>
+  Boolean(educationStore.conflict?.hasConflict),
+);
+const firstConflict = computed(
+  () => educationStore.conflict?.conflicts?.[0] || null,
+);
 const conflictSummary = computed(() => {
   const item = firstConflict.value;
   if (!item) return "";
@@ -112,8 +152,19 @@ async function loadCourses(page = 1) {
   try {
     const nextPage = Number(page) || 1;
     educationStore.conflict = null;
-    await educationStore.fetchElectives({ page: nextPage, pageSize: educationStore.size || 20 });
+    await educationStore.fetchElectives({
+      page: nextPage,
+      pageSize: educationStore.size || 20,
+    });
   } catch (error) {}
+}
+
+function loadMoreCourses() {
+  const nextPage = educationStore.page + 1;
+  educationStore.fetchElectives({
+    page: nextPage,
+    pageSize: educationStore.size || 20,
+  });
 }
 
 async function checkConflict(item) {
@@ -130,21 +181,28 @@ async function checkConflict(item) {
 function openCourse(item) {
   if (!item?.courseId && !item?.id) return;
   educationStore.courseDetail = item;
-  uni.navigateTo({ url: `/pages/course/detail?id=${item.courseId || item.id}` });
+  uni.navigateTo({
+    url: `/pages/course/detail?id=${item.courseId || item.id}`,
+  });
 }
 
 function seatsText(item) {
-  if (item.maxStudent == null || item.currentCount == null) return item.teacherName || "名额待公布";
+  if (item.maxStudent == null || item.currentCount == null)
+    return item.teacherName || "名额待公布";
   return `剩余 ${Math.max(item.maxStudent - item.currentCount, 0)} 个名额`;
 }
 
 function seatsClass(item) {
   const left = Number(item.maxStudent) - Number(item.currentCount || 0);
-  return left > 0 ? "assistant-page__dot assistant-page__dot--ok" : "assistant-page__dot assistant-page__dot--full";
+  return left > 0
+    ? "assistant-page__dot assistant-page__dot--ok"
+    : "assistant-page__dot assistant-page__dot--full";
 }
 
 function courseInitial(item) {
-  return String(item.courseName || item.name || "课").trim().slice(0, 1);
+  return String(item.courseName || item.name || "课")
+    .trim()
+    .slice(0, 1);
 }
 
 function conflictTimeText(item) {
