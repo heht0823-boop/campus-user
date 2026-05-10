@@ -29,8 +29,6 @@
             />
             <view
               class="campus-login__eye"
-              role="button"
-              :aria-label="passwordVisible ? '隐藏密码' : '显示密码'"
               @tap.stop="passwordVisible = !passwordVisible"
             >
               <image
@@ -59,7 +57,7 @@
           </text>
         </view>
 
-        <button class="campus-login__button" :disabled="authStore.isLoading" @tap="submit">
+        <button class="campus-login__button" :class="{ 'campus-login__button--disabled': authStore.isLoading }" :disabled="authStore.isLoading" @tap="submit">
           <image src="/static/icons/login_password_block.png" mode="aspectFit" />
           <text>{{ authStore.isLoading ? "登录中..." : "确认登录" }}</text>
         </button>
@@ -275,7 +273,7 @@ function goProtocol() {
     filter: brightness(0) invert(1);
   }
 
-  &__button[disabled] {
+  &__button--disabled {
     opacity: 0.72;
   }
 

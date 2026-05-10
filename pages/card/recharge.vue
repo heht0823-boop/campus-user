@@ -59,7 +59,7 @@
           <image class="recharge-page__check" :src="wechatSelected ? '/static/icons/pay_yes.png' : '/static/icons/pay_no.png'" mode="aspectFit" />
         </view>
 
-        <button class="recharge-page__button" :disabled="isSubmitting" @tap="submit">
+        <button class="recharge-page__button" :class="{ 'recharge-page__button--disabled': isSubmitting }" :disabled="isSubmitting" @tap="submit">
           {{ isSubmitting ? "充值中..." : `确认充值 ¥${finalAmountText}` }}
         </button>
         <text class="recharge-page__tip">充值即代表您同意《校园支付服务协议》，充值金额仅限校园内部消费。</text>
@@ -301,7 +301,7 @@ onMounted(loadInfo);
     box-shadow: 0 18rpx 40rpx rgba(0, 103, 182, 0.22);
   }
 
-  &__button[disabled] {
+  &__button--disabled {
     opacity: 0.72;
   }
 

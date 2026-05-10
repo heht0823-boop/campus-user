@@ -25,6 +25,14 @@
 
       <view v-else>
         <OrderCard v-for="item in displayOrders" :key="item.id" :item="item" @select="openOrder" />
+        <PaginationBar
+          :page="businessStore.page"
+          :page-size="businessStore.size"
+          :total="businessStore.total"
+          :loading="businessStore.isLoading"
+          @prev="loadOrders(businessStore.page - 1)"
+          @next="loadOrders(businessStore.page + 1)"
+        />
       </view>
     </view>
     <TabShell active="/pages/mine/index" />
@@ -35,6 +43,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import OrderCard from "@/components/life/OrderCard.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -46,9 +55,9 @@ const displayOrders = computed(() => {
   return businessStore.orders.filter((item) => item.businessType === orderType.value);
 });
 
-async function loadOrders() {
+async function loadOrders(page = 1) {
   try {
-    await businessStore.fetchOrders({ orderType: orderType.value, page: 1, pageSize: 20 });
+    await businessStore.fetchOrders({ orderType: orderType.value, page, pageSize: businessStore.size || 20 });
   } catch (error) {}
 }
 

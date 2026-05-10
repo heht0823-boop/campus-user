@@ -45,6 +45,14 @@
             <SecondHandCard :item="item" :index="index" @select="openFavorite" />
           </view>
         </template>
+        <PaginationBar
+          :page="businessStore.page"
+          :page-size="businessStore.size"
+          :total="businessStore.total"
+          :loading="businessStore.isLoading"
+          @prev="loadFavorites(businessStore.page - 1)"
+          @next="loadFavorites(businessStore.page + 1)"
+        />
       </view>
     </view>
     <TabShell active="/pages/mine/index" />
@@ -56,6 +64,7 @@ import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -74,9 +83,9 @@ const displayFavorites = computed(() => {
   return businessStore.favorites.filter((item) => moduleOf(item) === moduleType.value);
 });
 
-async function loadFavorites() {
+async function loadFavorites(page = 1) {
   try {
-    await businessStore.fetchFavorites({ moduleType: moduleType.value, page: 1, pageSize: 20 });
+    await businessStore.fetchFavorites({ moduleType: moduleType.value, page, pageSize: businessStore.size || 20 });
   } catch (error) {}
 }
 

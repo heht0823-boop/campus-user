@@ -65,7 +65,7 @@ export const useCardStore = defineStore("card", () => {
     return runWithLoading(async () => {
       const res = await getCardRecords({ page: nextPage, pageSize: params.pageSize || size.value });
       const list = (res.list || []).map(mapRecord);
-      records.value = nextPage === 1 ? list : records.value.concat(list);
+      records.value = params.append && nextPage > 1 ? records.value.concat(list) : list;
       total.value = res.total || 0;
       page.value = res.page || nextPage;
       size.value = res.pageSize || params.pageSize || size.value;
@@ -88,10 +88,15 @@ export const useCardStore = defineStore("card", () => {
   }
 
   async function fetchStats(params = {}) {
+    const nextPage = params.page || 1;
     return runWithLoading(async () => {
-      const res = await getConsumptionStats({ page: params.page || 1, pageSize: params.pageSize || size.value });
+      const res = await getConsumptionStats({ page: nextPage, pageSize: params.pageSize || size.value });
       statsDetail.value = res;
-      records.value = (res.records?.list || []).map(mapRecord);
+      const recordData = res.records || {};
+      records.value = (recordData.list || []).map(mapRecord);
+      total.value = recordData.total || 0;
+      page.value = recordData.page || nextPage;
+      size.value = recordData.pageSize || params.pageSize || size.value;
       return res;
     });
   }

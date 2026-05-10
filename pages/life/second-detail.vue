@@ -54,7 +54,7 @@
         <IconBox v-else class="detail-page__seller-avatar" src="/static/icons/fallback_user.png" />
           <view>
             <text>{{ detail.publisherName || "发布者" }}</text>
-            <text>{{ [detail.publisherCollege, detail.publisherMajor].filter(Boolean).join(" · ") || "查看主页" }}</text>
+            <text>{{ sellerSubtitle }}</text>
           </view>
           <button>查看主页</button>
         </view>
@@ -62,15 +62,15 @@
         <text class="detail-page__section">商品详情</text>
         <text class="detail-page__desc">{{ detail.description || detail.remark || "暂无详情描述" }}</text>
 
-        <view v-if="detail.imageList?.length > 1" class="detail-page__gallery">
-          <image v-for="item in detail.imageList.slice(1, 3)" :key="item" :src="item" mode="aspectFill" />
+        <view v-if="gallery.length" class="detail-page__gallery">
+          <image v-for="item in gallery" :key="item" :src="item" mode="aspectFill" />
         </view>
 
-        <view v-if="detail.comments?.length" class="detail-page__comments">
+        <view v-if="comments.length" class="detail-page__comments">
           <view class="detail-page__comment-head">
-            <text>大家都在问 ({{ detail.comments.length }})</text>
+            <text>大家都在问 ({{ comments.length }})</text>
           </view>
-          <view v-for="item in detail.comments" :key="item.id" class="detail-page__comment">
+          <view v-for="item in comments" :key="item.id" class="detail-page__comment">
             <image v-if="item.userAvatar" class="detail-page__comment-avatar" :src="item.userAvatar" mode="aspectFill" />
             <IconBox v-else class="detail-page__comment-avatar" src="/static/icons/fallback_user.png" />
             <view>
@@ -102,6 +102,9 @@ const businessStore = useBusinessStore();
 const id = ref("");
 const detail = computed(() => businessStore.detail);
 const cover = computed(() => detail.value?.image || detail.value?.imageList?.[0] || "");
+const gallery = computed(() => (Array.isArray(detail.value?.imageList) ? detail.value.imageList.slice(1, 3) : []));
+const comments = computed(() => (Array.isArray(detail.value?.comments) ? detail.value.comments : []));
+const sellerSubtitle = computed(() => [detail.value?.publisherCollege, detail.value?.publisherMajor].filter(Boolean).join(" · ") || "查看主页");
 
 async function loadDetail() {
   if (!id.value) return;

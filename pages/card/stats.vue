@@ -97,6 +97,14 @@
               <text>{{ typeName(item) }}</text>
             </view>
           </view>
+          <PaginationBar
+            :page="cardStore.page"
+            :page-size="cardStore.size"
+            :total="cardStore.total"
+            :loading="cardStore.isLoading"
+            @prev="loadStats(cardStore.page - 1)"
+            @next="loadStats(cardStore.page + 1)"
+          />
         </view>
 
         <view v-else class="stats-page__empty-list">
@@ -113,6 +121,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
@@ -158,9 +167,10 @@ const donutBackground = computed(() => {
   return `conic-gradient(${segments || "#e6e9ff 0% 100%"})`;
 });
 
-async function loadStats() {
+async function loadStats(page = 1) {
   try {
-    await cardStore.fetchStats({ page: 1, pageSize: 10 });
+    const nextPage = Number(page) || 1;
+    await cardStore.fetchStats({ page: nextPage, pageSize: cardStore.size || 10 });
   } catch (error) {}
 }
 

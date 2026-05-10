@@ -96,10 +96,10 @@
               </view>
 
               <!-- 操作步骤 -->
-              <view v-if="message.ai?.ui?.steps?.length" class="ai-chat__steps">
+              <view v-if="messageSteps(message).length" class="ai-chat__steps">
                 <text class="ai-chat__steps-title">📋 推荐步骤</text>
                 <text
-                  v-for="(step, si) in message.ai.ui.steps"
+                  v-for="(step, si) in messageSteps(message)"
                   :key="si"
                   class="ai-chat__step"
                   >{{ si + 1 }}. {{ step }}</text
@@ -108,7 +108,7 @@
 
               <!-- 路由跳转卡片 -->
               <view
-                v-if="message.ai?.route?.path"
+                v-if="hasMessageRoute(message)"
                 class="ai-chat__route-card"
                 @tap="runRoute(message.ai)"
               >
@@ -121,10 +121,10 @@
                 </view>
                 <view class="ai-chat__route-copy">
                   <text class="ai-chat__route-title">{{
-                    message.ai.ui.primaryActionText || "前往推荐入口"
+                    messagePrimaryText(message)
                   }}</text>
                   <text class="ai-chat__route-desc">{{
-                    message.ai.route.reason || message.ai.ui.entryLocation
+                    messageRouteDesc(message)
                   }}</text>
                 </view>
                 <image
@@ -136,13 +136,13 @@
 
               <!-- 推荐功能 -->
               <view
-                v-if="message.ai?.resources?.length"
+                v-if="messageResources(message).length"
                 class="ai-chat__resources"
               >
                 <text class="ai-chat__resources-title">🔗 推荐功能</text>
                 <view class="ai-chat__resources-grid">
                   <view
-                    v-for="(res, ri) in message.ai.resources"
+                    v-for="(res, ri) in messageResources(message)"
                     :key="ri"
                     class="ai-chat__resource-chip flex-col-center"
                     @tap="goResource(res)"
@@ -161,11 +161,11 @@
 
               <!-- 追问建议 -->
               <view
-                v-if="message.ai?.suggestions?.length"
+                v-if="messageSuggestions(message).length"
                 class="ai-chat__hints"
               >
                 <text
-                  v-for="(hint, hi) in message.ai.suggestions"
+                  v-for="(hint, hi) in messageSuggestions(message)"
                   :key="hi"
                   class="ai-chat__hint"
                   @tap="askWithText(hint)"
@@ -288,6 +288,33 @@ function routeIcon(ai) {
   const resources = ai?.resources || [];
   const icon = resources.find((r) => r.type === "icon");
   return icon?.url || "/static/icons/ai_route.png";
+}
+
+function messageSteps(message) {
+  const steps = message?.ai?.ui?.steps;
+  return Array.isArray(steps) ? steps : [];
+}
+
+function hasMessageRoute(message) {
+  return Boolean(message?.ai?.route?.path);
+}
+
+function messagePrimaryText(message) {
+  return message?.ai?.ui?.primaryActionText || "前往推荐入口";
+}
+
+function messageRouteDesc(message) {
+  return message?.ai?.route?.reason || message?.ai?.ui?.entryLocation || "";
+}
+
+function messageResources(message) {
+  const resources = message?.ai?.resources;
+  return Array.isArray(resources) ? resources : [];
+}
+
+function messageSuggestions(message) {
+  const suggestions = message?.ai?.suggestions;
+  return Array.isArray(suggestions) ? suggestions : [];
 }
 
 function goResource(res) {

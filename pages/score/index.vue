@@ -3,7 +3,7 @@
     <view class="page-header">
       <AppHeader title="学术工坊" show-back>
         <template #right>
-          <image v-if="userStore.detail?.avatar" class="score-page__avatar" :src="userStore.detail.avatar" mode="aspectFill" />
+          <image v-if="userAvatar" class="score-page__avatar" :src="userAvatar" mode="aspectFill" />
         </template>
       </AppHeader>
     </view>
@@ -61,6 +61,14 @@
             </view>
           </view>
         </view>
+        <PaginationBar
+          :page="scoreStore.page"
+          :page-size="scoreStore.size"
+          :total="scoreStore.total"
+          :loading="scoreStore.isLoading"
+          @prev="loadScores(scoreStore.page - 1)"
+          @next="loadScores(scoreStore.page + 1)"
+        />
       </view>
 
       <view v-else class="score-page__empty">
@@ -78,12 +86,14 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useScoreStore } from "@/store/score";
 import { useUserStore } from "@/store/user";
 
 const scoreStore = useScoreStore();
 const userStore = useUserStore();
+const userAvatar = computed(() => userStore.detail?.avatar || "");
 const displaySemesters = computed(() => scoreStore.semesters);
 const activeSemester = computed(() => scoreStore.activeSemester || displaySemesters.value[0]);
 const displayScores = computed(() => {
@@ -91,9 +101,9 @@ const displayScores = computed(() => {
   return scoreStore.semesterScores;
 });
 
-async function loadScores() {
+async function loadScores(page = 1) {
   try {
-    await Promise.all([scoreStore.fetchCheck(), scoreStore.fetchList({ page: 1, pageSize: 20 }), userStore.fetchProfile()]);
+    await Promise.all([scoreStore.fetchCheck(), scoreStore.fetchList({ page, pageSize: scoreStore.size || 20 }), userStore.fetchProfile()]);
   } catch (error) {}
 }
 

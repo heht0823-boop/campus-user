@@ -69,7 +69,7 @@
           <text>{{ detail.description || detail.remark || "暂无详细描述" }}</text>
           <view v-if="gallery.length" class="lost-detail__gallery">
             <image v-for="item in gallery" :key="item" :src="item" mode="aspectFill" />
-            <view v-if="detail.imageList?.length > 3" class="lost-detail__gallery-more"></view>
+            <view v-if="hasMoreImages" class="lost-detail__gallery-more"></view>
           </view>
         </view>
 
@@ -134,6 +134,7 @@ const detail = computed(() => businessStore.detail);
 const cover = computed(() => detail.value?.image || detail.value?.imageList?.[0] || "");
 const statusText = computed(() => detail.value?.statusText || (detail.value?.status === 1 ? "寻找中" : "已处理"));
 const gallery = computed(() => (Array.isArray(detail.value?.imageList) ? detail.value.imageList.slice(1, 3) : []));
+const hasMoreImages = computed(() => (Array.isArray(detail.value?.imageList) ? detail.value.imageList.length > 3 : false));
 const categoryText = computed(() => {
   const name = detail.value?.name || detail.value?.title || "物品";
   return name.replace(/^丢失|^拾到/, "");

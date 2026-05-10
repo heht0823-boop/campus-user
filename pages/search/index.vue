@@ -60,7 +60,7 @@
             'search-page__ai-bubble--loading': searchStore.aiStreaming,
           }"
         >
-          <text v-if="!searchStore.aiStreaming || searchStore.aiReply?.reply">{{
+          <text v-if="!searchStore.aiStreaming || hasAiReply">{{
             aiText
           }}</text>
           <view v-else class="search-page__ai-thinking">
@@ -218,7 +218,14 @@
             }}</text>
           </view>
         </view>
-        <text class="search-page__more">查看更多搜索结果⌄</text>
+        <LoadMore
+          :loading="searchStore.isLoading"
+          :has-more="filteredFeed.length < searchStore.total"
+          :total="searchStore.total"
+          :page-size="searchStore.size"
+          :current-length="filteredFeed.length"
+          @loadmore="loadMore"
+        />
       </view>
       <view v-else class="search-page__empty search-page__empty--feed"
         >暂无全站动态</view
@@ -229,6 +236,8 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { onReachBottom } from "@dcloudio/uni-app";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useSearchStore } from "@/store/search";
 import { ROUTE_ICON_MAP } from "@/data/knowledge/campusKnowledge";
@@ -301,6 +310,7 @@ const aiText = computed(() => {
   if (searchStore.aiReply?.reply) return searchStore.aiReply.reply;
   return "开启 AI 模式后，输入你想搜索的课程、失物、跑腿或公告，我会帮你整理相关线索。";
 });
+const hasAiReply = computed(() => Boolean(searchStore.aiReply?.reply));
 const hasAiRoute = computed(() => Boolean(searchStore.aiReply?.route?.path));
 const aiPrimaryText = computed(
   () => searchStore.aiReply?.ui?.primaryActionText || "前往推荐入口",
@@ -325,17 +335,19 @@ onMounted(() => {
   } catch (error) {}
 });
 
-async function submit() {
+async function submit(page = 1, append = false) {
+  const nextPage = Number(page) || 1;
   const value = keyword.value.trim();
   if (!value) return;
-  addHistory(value);
+  if (!append) addHistory(value);
   try {
     const result = await searchStore.fetchList({
       keyword: value,
-      page: 1,
+      page: nextPage,
       pageSize: 10,
+      append,
     });
-    if (aiMode.value) {
+    if (aiMode.value && !append) {
       await searchStore.fetchAiReply(value, {
         currentPath: getCurrentPagePath() || "/pages/search/index",
         searchResults: result.list || [],
@@ -344,6 +356,17 @@ async function submit() {
     }
   } catch (error) {}
 }
+
+async function loadMore() {
+  if (searchStore.isLoading) return;
+  const totalPages = Math.ceil(searchStore.total / (searchStore.size || 10));
+  if (searchStore.page >= totalPages) return;
+  await submit(searchStore.page + 1, true);
+}
+
+onReachBottom(() => {
+  loadMore();
+});
 
 function toggleAiMode() {
   aiMode.value = !aiMode.value;

@@ -62,6 +62,14 @@
             <image src="/static/icons/plus-blue.png" mode="aspectFit" />
           </button>
         </view>
+        <PaginationBar
+          :page="educationStore.page"
+          :page-size="educationStore.size"
+          :total="educationStore.total"
+          :loading="educationStore.isLoading"
+          @prev="loadCourses(educationStore.page - 1)"
+          @next="loadCourses(educationStore.page + 1)"
+        />
       </view>
 
       <view v-if="educationStore.creditStats" class="assistant-page__stats flex-between">
@@ -82,6 +90,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -99,10 +108,11 @@ const conflictSummary = computed(() => {
   return `${existing}（${info.location || "地点待定"}）与 ${next} 在同一时间重叠。`;
 });
 
-async function loadCourses() {
+async function loadCourses(page = 1) {
   try {
+    const nextPage = Number(page) || 1;
     educationStore.conflict = null;
-    await educationStore.fetchElectives({ page: 1, pageSize: 20 });
+    await educationStore.fetchElectives({ page: nextPage, pageSize: educationStore.size || 20 });
   } catch (error) {}
 }
 

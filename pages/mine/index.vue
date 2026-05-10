@@ -29,7 +29,7 @@
             mode="aspectFill"
           />
           <view v-else class="mine-page__avatar mine-page__avatar--text flex-center">
-            <text>{{ userStore.detail.name?.slice(0, 1) || "我" }}</text>
+            <text>{{ avatarText }}</text>
           </view>
 
           <view class="mine-page__info">
@@ -151,6 +151,7 @@ const orderCount = computed(() => businessStore.orders.length);
 const favoriteCount = computed(() => businessStore.favorites.length);
 const isTeacher = computed(() => Number(userStore.detail?.role) === 2);
 const identityIdLabel = computed(() => (isTeacher.value ? "工号" : "学号"));
+const avatarText = computed(() => String(userStore.detail?.name || "我").slice(0, 1));
 
 const stats = computed(() => [
   {

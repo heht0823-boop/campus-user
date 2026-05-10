@@ -44,6 +44,14 @@
           :index="index"
           @select="openDetail"
         />
+        <LoadMore
+          :loading="businessStore.isLoading"
+          :has-more="displayList.length < pagination.total"
+          :total="pagination.total"
+          :page-size="pagination.pageSize"
+          :current-length="displayList.length"
+          @loadmore="loadMore"
+        />
       </view>
 
       <button
@@ -59,9 +67,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
+import { onReachBottom } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -69,6 +79,7 @@ import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
 const activeTab = ref("all");
+const pagination = reactive({ page: 1, pageSize: 20, total: 0 });
 const mySecondList = computed(() =>
   businessStore.publishes.filter(
     (item) => item.moduleType === "second" || item.type === "second",
@@ -79,18 +90,36 @@ const displayList = computed(() => {
   return businessStore.secondHandList;
 });
 
-async function loadList() {
+async function loadList(page = 1, append = false) {
   try {
-    await Promise.all([
-      businessStore.fetchSecondHandList({ page: 1, pageSize: 20 }),
+    const [listRes] = await Promise.all([
+      businessStore.fetchSecondHandList({
+        page,
+        pageSize: pagination.pageSize,
+        append,
+      }),
       businessStore.fetchPublishes({
         tabType: "publish",
         page: 1,
         pageSize: 60,
       }),
     ]);
+    pagination.page = listRes.page || page;
+    pagination.pageSize = listRes.pageSize || pagination.pageSize;
+    pagination.total = listRes.total || 0;
   } catch (error) {}
 }
+
+async function loadMore() {
+  if (businessStore.isLoading) return;
+  const totalPages = Math.ceil(pagination.total / pagination.pageSize);
+  if (pagination.page >= totalPages) return;
+  await loadList(pagination.page + 1, true);
+}
+
+onReachBottom(() => {
+  loadMore();
+});
 
 function go(path) {
   uni.navigateTo({ url: path });

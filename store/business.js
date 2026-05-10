@@ -13,6 +13,7 @@ import {
   publishLostFound,
   publishSecondHand,
 } from "@/apis/business";
+import { normalizePagination } from "@/utils/pagination";
 
 function mapOrder(item = {}) {
   return {
@@ -111,9 +112,13 @@ export const useBusinessStore = defineStore("business", () => {
   }
 
   function syncPagination(res, nextPage, pageSize) {
-    total.value = res.total || 0;
-    page.value = res.page || nextPage;
-    size.value = res.pageSize || pageSize || size.value;
+    const pagination = normalizePagination(res, {
+      page: nextPage,
+      pageSize: pageSize || size.value,
+    });
+    total.value = pagination.total;
+    page.value = pagination.page;
+    size.value = pagination.pageSize;
   }
 
   async function fetchOrders(params = {}) {
@@ -121,7 +126,7 @@ export const useBusinessStore = defineStore("business", () => {
     return runWithLoading(async () => {
       const res = await getBusinessOrders({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
       const nextList = (res.list || []).map(mapOrder);
-      orders.value = nextPage === 1 ? nextList : orders.value.concat(nextList);
+      orders.value = params.append && nextPage > 1 ? orders.value.concat(nextList) : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -132,7 +137,7 @@ export const useBusinessStore = defineStore("business", () => {
     return runWithLoading(async () => {
       const res = await getBusinesses({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
       const nextList = (res.list || []).map(mapFavorite);
-      list.value = nextPage === 1 ? nextList : list.value.concat(nextList);
+      list.value = params.append && nextPage > 1 ? list.value.concat(nextList) : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -157,7 +162,7 @@ export const useBusinessStore = defineStore("business", () => {
           type: "second",
         }),
       );
-      secondHandList.value = nextPage === 1 ? nextList : secondHandList.value.concat(nextList);
+      secondHandList.value = params.append && nextPage > 1 ? secondHandList.value.concat(nextList) : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -168,7 +173,7 @@ export const useBusinessStore = defineStore("business", () => {
     return runWithLoading(async () => {
       const res = await getBusinessFavorites({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
       const nextList = (res.list || []).map(mapFavorite);
-      favorites.value = nextPage === 1 ? nextList : favorites.value.concat(nextList);
+      favorites.value = params.append && nextPage > 1 ? favorites.value.concat(nextList) : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -179,7 +184,8 @@ export const useBusinessStore = defineStore("business", () => {
     return runWithLoading(async () => {
       const res = await getMyPublish({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
       const nextList = (res.list || []).map(mapFavorite);
-      publishes.value = nextPage === 1 ? nextList : publishes.value.concat(nextList);
+      publishes.value = params.append && nextPage > 1 ? publishes.value.concat(nextList) : nextList;
+      syncPagination(res, nextPage, params.pageSize);
       return res;
     });
   }

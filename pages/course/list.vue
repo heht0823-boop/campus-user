@@ -39,24 +39,44 @@
       />
 
       <view v-else class="course-list__items">
-        <view v-for="item in displayList" :key="item.key" class="course-list__item" @tap="openCourse(item)">
+        <view
+          v-for="item in displayList"
+          :key="item.key"
+          class="course-list__item"
+          @tap="openCourse(item)"
+        >
           <view class="course-list__avatar flex-center">
             <text>{{ courseInitial(item) }}</text>
           </view>
           <view class="course-list__main">
             <view class="course-list__title-row flex-between">
-              <text class="course-list__title ellipsis">{{ item.courseName }}</text>
-              <text class="course-list__credit">{{ item.semester || "未分学期" }}</text>
+              <text class="course-list__title ellipsis">{{
+                item.courseName
+              }}</text>
+              <text class="course-list__credit">{{
+                item.semester || "未分学期"
+              }}</text>
             </view>
             <view class="course-list__meta flex-wrap">
               <text v-if="item.location">{{ item.location }}</text>
               <text>{{ item.timeText }}</text>
             </view>
           </view>
-          <image class="course-list__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
+          <image
+            class="course-list__arrow"
+            src="/static/icons/arrow_right.png"
+            mode="aspectFit"
+          />
         </view>
 
-        <text class="course-list__more">{{ hasMore ? "上拉加载更多" : "已显示全部课程" }}</text>
+        <LoadMore
+          :loading="isLoading"
+          :has-more="displayList.length < filteredList.length"
+          :total="filteredList.length"
+          :page-size="PAGE_SIZE"
+          :current-length="displayList.length"
+          @loadmore="loadMore"
+        />
       </view>
     </view>
   </view>
@@ -66,6 +86,7 @@
 import { computed, onMounted, ref } from "vue";
 import { onPullDownRefresh, onReachBottom } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { getMyTimetables } from "@/apis/course";
 
@@ -81,22 +102,29 @@ const error = ref(null);
 
 const courseList = computed(() => aggregateCourses(rawList.value));
 const displaySemesters = computed(() => {
-  const values = Array.from(new Set(courseList.value.map((item) => item.semester).filter(Boolean)));
+  const values = Array.from(
+    new Set(courseList.value.map((item) => item.semester).filter(Boolean)),
+  );
   return [ALL, ...values];
 });
 const filteredList = computed(() => {
   const key = keyword.value.trim().toLowerCase();
   return courseList.value.filter((item) => {
-    const matchedSemester = activeSemester.value === ALL || item.semester === activeSemester.value;
+    const matchedSemester =
+      activeSemester.value === ALL || item.semester === activeSemester.value;
     if (!matchedSemester) return false;
     if (!key) return true;
     return [item.courseName, item.location, item.timeText].some((value) =>
-      String(value || "").toLowerCase().includes(key),
+      String(value || "")
+        .toLowerCase()
+        .includes(key),
     );
   });
 });
-const displayList = computed(() => filteredList.value.slice(0, page.value * PAGE_SIZE));
-const hasMore = computed(() => displayList.value.length < filteredList.value.length);
+const displayList = computed(() => {
+  const start = (page.value - 1) * PAGE_SIZE;
+  return filteredList.value.slice(start, start + PAGE_SIZE);
+});
 
 function aggregateCourses(list) {
   const map = new Map();
@@ -119,7 +147,10 @@ function aggregateCourses(list) {
     const timeText = item.rows
       .map((row) => {
         const weekday = row.weekday ? `周${row.weekday}` : "";
-        const week = row.weekStart && row.weekEnd ? `第${row.weekStart}-${row.weekEnd}周` : "";
+        const week =
+          row.weekStart && row.weekEnd
+            ? `第${row.weekStart}-${row.weekEnd}周`
+            : "";
         return [week, weekday, row.section].filter(Boolean).join(" ");
       })
       .filter(Boolean)
@@ -149,9 +180,9 @@ function selectSemester(semester) {
 }
 
 function loadMore() {
-  if (hasMore.value) {
-    page.value += 1;
-  }
+  const totalPages = Math.ceil(filteredList.value.length / PAGE_SIZE);
+  if (page.value >= totalPages) return;
+  page.value += 1;
 }
 
 function openCourse(item) {
@@ -160,7 +191,9 @@ function openCourse(item) {
 }
 
 function courseInitial(item) {
-  return String(item.courseName || "课").trim().slice(0, 1);
+  return String(item.courseName || "课")
+    .trim()
+    .slice(0, 1);
 }
 
 onMounted(refresh);

@@ -66,7 +66,7 @@
         <image class="address-edit__online" src="/static/icons/online.png" mode="aspectFit" />
       </view>
 
-      <button class="address-edit__submit" :disabled="userStore.isLoading" @tap="submit">
+      <button class="address-edit__submit" :class="{ 'address-edit__submit--disabled': userStore.isLoading }" :disabled="userStore.isLoading" @tap="submit">
         {{ userStore.isLoading ? "保存中..." : "保存地址" }}
       </button>
     </view>
@@ -307,7 +307,7 @@ onLoad(async (options) => {
     box-shadow: 0 18rpx 40rpx rgba(0, 103, 182, 0.24);
   }
 
-  &__submit[disabled] {
+  &__submit--disabled {
     opacity: 0.72;
   }
 }

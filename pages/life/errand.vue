@@ -45,6 +45,14 @@
           @select="openDetail"
           @action="openDetail"
         />
+        <PaginationBar
+          :page="businessStore.page"
+          :page-size="businessStore.size"
+          :total="businessStore.total"
+          :loading="businessStore.isLoading"
+          @prev="loadList(businessStore.page - 1)"
+          @next="loadList(businessStore.page + 1)"
+        />
       </view>
 
       <button
@@ -63,6 +71,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -84,9 +93,9 @@ const displayList = computed(() => {
   return runList.value;
 });
 
-async function loadList() {
+async function loadList(page = 1) {
   try {
-    await businessStore.fetchList({ moduleType: "run", page: 1, pageSize: 20 });
+    await businessStore.fetchList({ moduleType: "run", page, pageSize: businessStore.size || 20 });
   } catch (error) {}
 }
 

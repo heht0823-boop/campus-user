@@ -50,6 +50,14 @@
           </view>
           <image v-if="item.isRead === 0" class="message-page__unread" src="/static/icons/notice_mark.png" mode="aspectFit" />
         </view>
+        <PaginationBar
+          :page="messageStore.page"
+          :page-size="messageStore.size"
+          :total="messageStore.total"
+          :loading="messageStore.isLoading"
+          @prev="loadMessages(messageStore.page - 1)"
+          @next="loadMessages(messageStore.page + 1)"
+        />
       </view>
     </view>
 
@@ -60,6 +68,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useMessageStore } from "@/store/message";
@@ -83,9 +92,9 @@ const unreadByType = computed(() => {
   );
 });
 
-async function loadMessages() {
+async function loadMessages(page = 1) {
   try {
-    await messageStore.fetchList({ page: 1, pageSize: 20 });
+    await messageStore.fetchList({ page, pageSize: messageStore.size || 20 });
   } catch (error) {}
 }
 

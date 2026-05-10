@@ -15,6 +15,7 @@ import {
   updateTeacherClass,
   updateTeacherNotice,
 } from "@/apis/teacher";
+import { normalizePagination } from "@/utils/pagination";
 
 function mapClass(item = {}) {
   return {
@@ -86,7 +87,9 @@ function mapExam(item = {}) {
     examDate: item.examDate || "",
     examTime: item.examTime || "",
     location: item.location || "",
-    studentCount: item.studentCount || (Array.isArray(item.students) ? item.students.length : 0),
+    studentCount:
+      item.studentCount ||
+      (Array.isArray(item.students) ? item.students.length : 0),
     status: item.status || "",
   };
 }
@@ -123,12 +126,23 @@ export const useTeacherStore = defineStore("teacher", () => {
   const page = ref(1);
   const size = ref(20);
 
-  const activeClass = computed(() => classes.value.find((item) => String(item.id) === String(activeClassId.value)) || null);
-  const publishedNotices = computed(() => notices.value.filter((item) => item.status !== 0));
+  const activeClass = computed(
+    () =>
+      classes.value.find(
+        (item) => String(item.id) === String(activeClassId.value),
+      ) || null,
+  );
+  const publishedNotices = computed(() =>
+    notices.value.filter((item) => item.status !== 0),
+  );
   const averageScore = computed(() => {
-    const valid = scores.value.map((item) => Number(item.score)).filter((value) => !Number.isNaN(value));
+    const valid = scores.value
+      .map((item) => Number(item.score))
+      .filter((value) => !Number.isNaN(value));
     if (!valid.length) return "--";
-    return Math.round(valid.reduce((sum, value) => sum + value, 0) / valid.length);
+    return Math.round(
+      valid.reduce((sum, value) => sum + value, 0) / valid.length,
+    );
   });
 
   async function runWithLoading(task) {
@@ -145,9 +159,13 @@ export const useTeacherStore = defineStore("teacher", () => {
   }
 
   function syncPage(res = {}, params = {}) {
-    total.value = res.total || 0;
-    page.value = res.page || params.page || 1;
-    size.value = res.pageSize || params.pageSize || size.value;
+    const pagination = normalizePagination(res, {
+      page: params.page || 1,
+      pageSize: params.pageSize || size.value,
+    });
+    total.value = pagination.total;
+    page.value = pagination.page;
+    size.value = pagination.pageSize;
   }
 
   async function fetchClasses(force = false) {
@@ -155,14 +173,17 @@ export const useTeacherStore = defineStore("teacher", () => {
     return runWithLoading(async () => {
       const res = await getTeacherClasses();
       classes.value = (res.list || []).map(mapClass);
-      if (!activeClassId.value && classes.value.length) activeClassId.value = classes.value[0].id;
+      if (!activeClassId.value && classes.value.length)
+        activeClassId.value = classes.value[0].id;
       return classes.value;
     });
   }
 
   async function saveClass(data, classId = activeClassId.value) {
     return runWithLoading(async () => {
-      const res = classId ? await updateTeacherClass(classId, data) : await createTeacherClass(data);
+      const res = classId
+        ? await updateTeacherClass(classId, data)
+        : await createTeacherClass(data);
       await fetchClasses(true);
       return res;
     });
@@ -230,7 +251,10 @@ export const useTeacherStore = defineStore("teacher", () => {
     });
   }
 
-  async function fetchEvaluationStats(classId = activeClassId.value, params = {}) {
+  async function fetchEvaluationStats(
+    classId = activeClassId.value,
+    params = {},
+  ) {
     return runWithLoading(async () => {
       const res = await getTeacherEvaluationStatistics(classId, params);
       evaluationStats.value = res;
@@ -240,7 +264,10 @@ export const useTeacherStore = defineStore("teacher", () => {
 
   async function fetchTimetables(params = {}) {
     return runWithLoading(async () => {
-      const res = await getTeacherTimetables({ classId: activeClassId.value, ...params });
+      const res = await getTeacherTimetables({
+        classId: activeClassId.value,
+        ...params,
+      });
       timetables.value = (res.list || []).map(mapTimetable);
       return res;
     });

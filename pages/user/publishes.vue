@@ -42,6 +42,14 @@
             @republish="republishItem"
           />
         </view>
+        <PaginationBar
+          :page="businessStore.page"
+          :page-size="businessStore.size"
+          :total="businessStore.total"
+          :loading="businessStore.isLoading"
+          @prev="loadPublishes(businessStore.page - 1)"
+          @next="loadPublishes(businessStore.page + 1)"
+        />
       </view>
     </view>
     <TabShell active="/pages/mine/index" />
@@ -52,6 +60,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import PublishManageCard from "@/components/life/PublishManageCard.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -76,12 +85,12 @@ const publishPath = computed(() => {
   return map[tabType.value] || "/pages/life/publish";
 });
 
-async function loadPublishes() {
+async function loadPublishes(page = 1) {
   try {
     await businessStore.fetchPublishes({
       tabType: "publish",
-      page: 1,
-      pageSize: 60,
+      page,
+      pageSize: businessStore.size || 20,
     });
   } catch (error) {}
 }

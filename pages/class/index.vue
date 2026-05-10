@@ -96,7 +96,7 @@
         <view v-for="student in educationStore.classStudents.slice(0, 3)" :key="student.id" class="class-page__member">
           <image v-if="student.avatar" class="class-page__member-avatar" :src="student.avatar" mode="aspectFill" />
           <view v-else class="class-page__member-avatar flex-center">
-            <text>{{ student.name?.slice(0, 1) || "同" }}</text>
+            <text>{{ studentInitial(student) }}</text>
           </view>
           <view class="class-page__member-content">
             <text class="class-page__member-name">{{ student.name }}</text>
@@ -156,6 +156,10 @@ function roleText(student = {}) {
   if (String(student.name || "").toLowerCase().includes("prof")) return "主讲教授";
   if (student.studentId) return "学生";
   return "班级代表";
+}
+
+function studentInitial(student = {}) {
+  return String(student.name || "同").slice(0, 1);
 }
 
 onMounted(loadClass);

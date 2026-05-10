@@ -64,12 +64,12 @@
           </view>
         </view>
 
-        <view v-if="detail.rules?.length" class="exam-detail__rules">
+        <view v-if="examRules.length" class="exam-detail__rules">
           <view class="exam-detail__rules-title flex-start">
             <image class="icon-card" src="/static/icons/exam-detail-notice.png" mode="aspectFit" />
             <text>考场规则</text>
           </view>
-          <view v-for="rule in detail.rules" :key="rule" class="exam-detail__rule flex-start">
+          <view v-for="rule in examRules" :key="rule" class="exam-detail__rule flex-start">
             <text></text>
             <text>{{ rule }}</text>
           </view>
@@ -102,6 +102,7 @@ import { useEducationStore } from "@/store/education";
 const educationStore = useEducationStore();
 let examId = "";
 const detail = computed(() => educationStore.examDetail);
+const examRules = computed(() => (Array.isArray(detail.value?.rules) ? detail.value.rules : []));
 
 async function loadDetail() {
   try {

@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { searchAll } from "@/apis/search";
-import { chatWithAi, streamChatWithAi } from "@/apis/ai";
+import { chatWithAi } from "@/apis/ai";
 import { getAiUserContext, getCurrentPagePath } from "@/utils/aiRoute";
 
 function mapResult(item = {}) {
@@ -63,7 +63,7 @@ export const useSearchStore = defineStore("search", () => {
       });
       const nextList = (res.list || []).map(mapResult);
       keyword.value = nextKeyword;
-      list.value = nextPage === 1 ? nextList : list.value.concat(nextList);
+      list.value = params.append && nextPage > 1 ? list.value.concat(nextList) : nextList;
       total.value = res.total || 0;
       page.value = res.page || nextPage;
       size.value = res.pageSize || params.pageSize || size.value;
@@ -103,33 +103,6 @@ export const useSearchStore = defineStore("search", () => {
     }
   }
 
-  async function streamAiReply(query) {
-    aiReply.value = { reply: "" };
-    aiStreaming.value = true;
-    aiError.value = null;
-    try {
-      const res = await streamChatWithAi(
-        { query },
-        {
-          onMessage: (chunk, fullText) => {
-            aiReply.value = {
-              ...aiReply.value,
-              reply: fullText,
-            };
-          },
-        },
-      );
-      aiReply.value = res;
-      return res;
-    } catch (err) {
-      aiError.value = err;
-      aiReply.value = { reply: "AI 分析暂时不可用，请稍后再试。" };
-      return aiReply.value;
-    } finally {
-      aiStreaming.value = false;
-    }
-  }
-
   return {
     list,
     detail,
@@ -144,6 +117,5 @@ export const useSearchStore = defineStore("search", () => {
     size,
     fetchList,
     fetchAiReply,
-    streamAiReply,
   };
 });

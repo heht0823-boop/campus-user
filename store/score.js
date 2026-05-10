@@ -78,7 +78,7 @@ export const useScoreStore = defineStore("score", () => {
     return runWithLoading(async () => {
       const res = await getScores({ page: nextPage, pageSize: params.pageSize || size.value });
       const nextList = (res.list || []).map(mapScore);
-      list.value = nextPage === 1 ? nextList : list.value.concat(nextList);
+      list.value = params.append && nextPage > 1 ? list.value.concat(nextList) : nextList;
       total.value = res.total || 0;
       page.value = res.page || nextPage;
       size.value = res.pageSize || params.pageSize || size.value;

@@ -87,7 +87,7 @@
           />
         </view>
 
-        <button class="eval-detail__submit" :disabled="isReadonly" @tap="submitEvaluation">
+        <button class="eval-detail__submit" :class="{ 'eval-detail__submit--disabled': isReadonly }" :disabled="isReadonly" @tap="submitEvaluation">
           {{ isReadonly ? "已完成评价" : "提交评价" }}
         </button>
       </template>
@@ -352,7 +352,7 @@ onMounted(loadDetail);
     border: none;
   }
 
-  &__submit[disabled] {
+  &__submit--disabled {
     color: rgba(255, 255, 255, 0.78);
     background: linear-gradient(135deg, #9cb8d8 0%, #b7d6f4 100%);
     box-shadow: none;

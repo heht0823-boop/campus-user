@@ -45,7 +45,7 @@
           <text class="edu-page__countdown">IN 15 MINS</text>
         </view>
         <text class="edu-page__next-title ellipsis">{{
-          nextCourse?.courseName || "高等数学 (II)"
+          nextCourseName
         }}</text>
         <view class="edu-page__next-place flex-start">
           <image
@@ -53,7 +53,7 @@
             src="/static/icons/education_address.png"
             mode="aspectFit"
           />
-          <text>{{ nextCourse?.location || "主教学楼 302" }}</text>
+          <text>{{ nextCourseLocation }}</text>
         </view>
         <view v-if="nextCourse" class="edu-page__next-time flex-between">
           <view class="flex-start">
@@ -160,6 +160,8 @@ import { useUserStore } from "@/store/user";
 const timetableStore = useTimetableStore();
 const userStore = useUserStore();
 const nextCourse = computed(() => timetableStore.dayCourses[0]);
+const nextCourseName = computed(() => nextCourse.value?.courseName || "高等数学 (II)");
+const nextCourseLocation = computed(() => nextCourse.value?.location || "主教学楼 302");
 const courseTimeText = computed(() => {
   const section = String(nextCourse.value?.section || "");
   if (section.includes("1-2")) return "08:00 - 09:40";

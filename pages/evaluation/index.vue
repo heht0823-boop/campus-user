@@ -45,9 +45,17 @@
             <text class="evaluation-page__button-arrow">›</text>
           </button>
         </view>
+        <PaginationBar
+          :page="educationStore.page"
+          :page-size="educationStore.size"
+          :total="educationStore.total"
+          :loading="educationStore.isLoading"
+          @prev="loadEvaluations(educationStore.page - 1)"
+          @next="loadEvaluations(educationStore.page + 1)"
+        />
       </view>
 
-      <view v-if="!educationStore.isLoading && list.length" class="evaluation-page__done">
+      <view v-if="!educationStore.isLoading && list.length && list.length >= educationStore.total" class="evaluation-page__done">
         <view class="evaluation-page__done-icon flex-center">
           <image class="evaluation-page__done-img" src="/static/icons/empty-box.svg" mode="aspectFit" />
         </view>
@@ -62,6 +70,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -70,16 +79,16 @@ const educationStore = useEducationStore();
 const filterType = ref("pending");
 const list = computed(() => (filterType.value === "pending" ? educationStore.pendingEvaluations : educationStore.completedEvaluations));
 
-async function loadEvaluations() {
+async function loadEvaluations(page = 1) {
   try {
-    await educationStore.fetchEvaluations({ filterType: filterType.value, page: 1, pageSize: 20 });
+    await educationStore.fetchEvaluations({ filterType: filterType.value, page, pageSize: educationStore.size || 20 });
   } catch (error) {}
 }
 
 function switchFilter(value) {
   if (filterType.value === value) return;
   filterType.value = value;
-  loadEvaluations();
+  loadEvaluations(1);
 }
 
 function openDetail(item) {

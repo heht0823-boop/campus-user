@@ -3,7 +3,11 @@
     <view class="page-header">
       <AppHeader title="教务公告" show-back>
         <template #right>
-          <image class="updates-page__more" src="/static/icons/three_bot.png" mode="aspectFit" />
+          <image
+            class="updates-page__more"
+            src="/static/icons/three_bot.png"
+            mode="aspectFit"
+          />
         </template>
       </AppHeader>
     </view>
@@ -20,7 +24,9 @@
         <view class="updates-page__intro">
           <text class="updates-page__eyebrow">ACADEMIC NOTICE</text>
           <text class="updates-page__title">教务公告</text>
-          <text class="updates-page__desc">课程、考试、成绩和教务服务相关通知会在这里持续更新。</text>
+          <text class="updates-page__desc"
+            >课程、考试、成绩和教务服务相关通知会在这里持续更新。</text
+          >
         </view>
 
         <StateBlock
@@ -50,11 +56,13 @@
             />
           </view>
 
-          <view class="updates-page__footer">
-            <text v-if="isLoadingMore">正在加载更多...</text>
-            <text v-else-if="hasMore">继续下拉查看更多</text>
-            <text v-else>没有更多公告了</text>
-          </view>
+          <LoadMore
+            :loading="isLoading || isLoadingMore"
+            :has-more="list.length < total"
+            :total="total"
+            :page-size="pageSize"
+            :current-length="list.length"
+          />
         </view>
 
         <view v-else class="updates-page__empty">
@@ -62,7 +70,9 @@
             <image src="/static/icons/announcement.png" mode="aspectFit" />
           </view>
           <text class="updates-page__empty-title">暂无公告</text>
-          <text class="updates-page__empty-desc">接口返回教务公告后会展示在这里。</text>
+          <text class="updates-page__empty-desc"
+            >接口返回教务公告后会展示在这里。</text
+          >
         </view>
       </view>
     </scroll-view>
@@ -70,9 +80,10 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import NoticeCard from "@/components/NoticeCard.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { getAnnouncements } from "@/apis/announcement";
 import { useAnnouncementStore } from "@/store/announcement";
@@ -86,7 +97,6 @@ const isLoading = ref(false);
 const isRefreshing = ref(false);
 const isLoadingMore = ref(false);
 const error = ref(null);
-const hasMore = computed(() => list.value.length < total.value);
 
 function mapAnnouncement(item = {}) {
   return {
@@ -100,20 +110,28 @@ function mapAnnouncement(item = {}) {
   };
 }
 
-async function loadPage(nextPage) {
-  isLoading.value = true;
+async function loadPage(nextPage, append = false) {
+  if (!append) {
+    isLoading.value = true;
+  }
   error.value = null;
   try {
     const res = await getAnnouncements({ page: nextPage, pageSize });
     const nextList = (res.list || []).map(mapAnnouncement);
-    list.value = nextPage === 1 ? nextList : list.value.concat(nextList);
+    if (append) {
+      list.value = list.value.concat(nextList);
+    } else {
+      list.value = nextList;
+    }
     total.value = res.total || 0;
     page.value = res.page || nextPage;
   } catch (err) {
     error.value = err;
     throw err;
   } finally {
-    isLoading.value = false;
+    if (!append) {
+      isLoading.value = false;
+    }
   }
 }
 
@@ -129,10 +147,12 @@ async function refreshList() {
 }
 
 async function loadMore() {
-  if (isLoading.value || isLoadingMore.value || !hasMore.value) return;
+  if (isLoading.value || isLoadingMore.value) return;
+  const totalPages = Math.max(1, Math.ceil(total.value / pageSize));
+  if (page.value >= totalPages) return;
   isLoadingMore.value = true;
   try {
-    await loadPage(page.value + 1);
+    await loadPage(page.value + 1, true);
   } catch (error) {
   } finally {
     isLoadingMore.value = false;

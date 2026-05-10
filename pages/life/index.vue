@@ -57,6 +57,14 @@
             <SecondHandCard :item="item" :index="index" @select="openItem" />
           </view>
         </template>
+        <LoadMore
+          :loading="businessStore.isLoading"
+          :has-more="displayList.length < businessStore.total"
+          :total="businessStore.total"
+          :page-size="businessStore.size"
+          :current-length="displayList.length"
+          @loadmore="loadMore"
+        />
       </view>
 
       <button class="life-page__fab" @tap="go(publishPath)">
@@ -73,9 +81,11 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { onReachBottom } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -91,11 +101,7 @@ const tabs = [
   { text: "二手交易", value: "second" },
 ];
 const displayList = computed(() => {
-  if (moduleType.value === "all") {
-    return ["lost", "run", "second"]
-      .map((type) => businessStore.list.find((item) => moduleOf(item) === type))
-      .filter(Boolean);
-  }
+  if (moduleType.value === "all") return businessStore.list;
   return businessStore.list.filter(
     (item) => moduleOf(item) === moduleType.value,
   );
@@ -117,15 +123,29 @@ const emptyText = computed(() => {
   return map[moduleType.value] || "暂无生活服务数据";
 });
 
-async function loadList() {
+async function loadList(page = 1, append = false) {
   try {
     await businessStore.fetchList({
       moduleType: moduleType.value,
-      page: 1,
-      pageSize: 20,
+      page,
+      pageSize: businessStore.size || 20,
+      append,
     });
   } catch (error) {}
 }
+
+async function loadMore() {
+  if (businessStore.isLoading) return;
+  const totalPages = Math.ceil(
+    businessStore.total / (businessStore.size || 20),
+  );
+  if (businessStore.page >= totalPages) return;
+  await loadList(businessStore.page + 1, true);
+}
+
+onReachBottom(() => {
+  loadMore();
+});
 
 function switchTab(value) {
   if (moduleType.value === value) return;

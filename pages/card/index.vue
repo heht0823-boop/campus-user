@@ -120,7 +120,7 @@ const budgetLeft = computed(() => {
 const monthRange = computed(() => {
   const first = cardStore.records[0]?.createTime;
   if (!first) return "本月消费统计";
-  const date = String(first).slice(0, 10).replaceAll("-", ".");
+  const date = String(first).slice(0, 10).replace(/-/g, ".");
   return `${date} 起`;
 });
 

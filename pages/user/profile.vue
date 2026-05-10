@@ -11,14 +11,14 @@
       <view class="profile-page__avatar-wrap flex-col-center" @tap="chooseAvatar">
         <image v-if="form.avatar" class="profile-page__avatar" :src="form.avatar" mode="aspectFill" />
         <view v-else class="profile-page__avatar flex-center">
-          <text>{{ form.nickname?.slice(0, 1) || "我" }}</text>
+          <text>{{ avatarText }}</text>
         </view>
         <text>点击更改头像</text>
       </view>
 
       <view class="profile-page__field">
         <text>学号</text>
-        <input :value="userStore.detail?.studentId" disabled placeholder="暂无学号" />
+        <input :value="studentId" disabled placeholder="暂无学号" />
       </view>
 
       <view class="profile-page__field">
@@ -27,7 +27,7 @@
       </view>
       <view class="profile-page__field">
         <text>邮箱地址</text>
-        <input :value="userStore.detail?.email" disabled placeholder="暂无邮箱" />
+        <input :value="email" disabled placeholder="暂无邮箱" />
       </view>
       <view class="profile-page__field">
         <text>联系电话</text>
@@ -54,7 +54,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, watch } from "vue";
+import { computed, onMounted, reactive, watch } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
 import { useUserStore } from "@/store/user";
@@ -66,6 +66,9 @@ const form = reactive({
   phone: "",
   gender: 2,
 });
+const avatarText = computed(() => String(form.nickname || "我").slice(0, 1));
+const studentId = computed(() => userStore.detail?.studentId || "");
+const email = computed(() => userStore.detail?.email || "");
 
 watch(
   () => userStore.detail,

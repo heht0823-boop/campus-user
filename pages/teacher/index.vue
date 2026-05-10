@@ -147,6 +147,15 @@
               <text class="teacher-page__tag" :class="{ 'teacher-page__tag--ok': item.authStatus === 1 }">{{ item.authStatus === 1 ? "已实名" : "未实名" }}</text>
             </view>
             <StateBlock v-if="!filteredStudents.length" empty empty-text="暂无学生数据" />
+            <PaginationBar
+              v-else
+              :page="teacherStore.page"
+              :page-size="teacherStore.size"
+              :total="teacherStore.total"
+              :loading="teacherStore.isLoading"
+              @prev="reloadCurrentTab(teacherStore.page - 1)"
+              @next="reloadCurrentTab(teacherStore.page + 1)"
+            />
           </view>
 
           <view v-else-if="activeTab === 'notices'" class="teacher-page__list">
@@ -162,6 +171,15 @@
               </view>
             </view>
             <StateBlock v-if="!teacherStore.notices.length" empty empty-text="暂无班级通知" />
+            <PaginationBar
+              v-else
+              :page="teacherStore.page"
+              :page-size="teacherStore.size"
+              :total="teacherStore.total"
+              :loading="teacherStore.isLoading"
+              @prev="reloadCurrentTab(teacherStore.page - 1)"
+              @next="reloadCurrentTab(teacherStore.page + 1)"
+            />
           </view>
 
           <view v-else-if="activeTab === 'scores'" class="teacher-page__list">
@@ -171,11 +189,20 @@
                 <text class="teacher-page__row-desc">{{ item.courseName }} · {{ item.semester }}</text>
               </view>
               <view class="teacher-page__score-value">
-                <text>{{ item.score ?? "--" }}</text>
+                <text>{{ scoreText(item) }}</text>
                 <text>排名 {{ item.classRank || "--" }}</text>
               </view>
             </view>
             <StateBlock v-if="!teacherStore.scores.length" empty empty-text="暂无成绩数据" />
+            <PaginationBar
+              v-else
+              :page="teacherStore.page"
+              :page-size="teacherStore.size"
+              :total="teacherStore.total"
+              :loading="teacherStore.isLoading"
+              @prev="reloadCurrentTab(teacherStore.page - 1)"
+              @next="reloadCurrentTab(teacherStore.page + 1)"
+            />
           </view>
 
           <view v-else-if="activeTab === 'exams'" class="teacher-page__list">
@@ -189,28 +216,37 @@
               </view>
             </view>
             <StateBlock v-if="!teacherStore.exams.length" empty empty-text="暂无考试安排" />
+            <PaginationBar
+              v-else
+              :page="teacherStore.page"
+              :page-size="teacherStore.size"
+              :total="teacherStore.total"
+              :loading="teacherStore.isLoading"
+              @prev="reloadCurrentTab(teacherStore.page - 1)"
+              @next="reloadCurrentTab(teacherStore.page + 1)"
+            />
           </view>
 
           <view v-else-if="activeTab === 'evaluation'" class="teacher-page__panel">
             <view class="teacher-page__eval-main">
-              <text>{{ teacherStore.evaluationStats?.averageScore || "--" }}</text>
+              <text>{{ evaluationAverage }}</text>
               <text>平均评教</text>
             </view>
             <view class="teacher-page__eval-grid">
               <view>
-                <text>{{ teacherStore.evaluationStats?.totalTasks || 0 }}</text>
+                <text>{{ evaluationTotalTasks }}</text>
                 <text>任务</text>
               </view>
               <view>
-                <text>{{ teacherStore.evaluationStats?.submitCount || 0 }}</text>
+                <text>{{ evaluationSubmitCount }}</text>
                 <text>已提交</text>
               </view>
               <view>
-                <text>{{ teacherStore.evaluationStats?.pendingCount || 0 }}</text>
+                <text>{{ evaluationPendingCount }}</text>
                 <text>待提交</text>
               </view>
             </view>
-            <view v-for="item in teacherStore.evaluationStats?.courseStatistics || []" :key="item.courseId" class="teacher-page__course-eval">
+            <view v-for="item in evaluationCourseStats" :key="item.courseId" class="teacher-page__course-eval">
               <view class="teacher-page__row-copy">
                 <text class="teacher-page__row-title">{{ item.courseName }}</text>
                 <text class="teacher-page__row-desc">已提交 {{ item.submitCount || 0 }} / {{ item.totalTasks || 0 }}</text>
@@ -239,6 +275,7 @@
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useTeacherStore } from "@/store/teacher";
 import { useUserStore } from "@/store/user";
@@ -256,6 +293,11 @@ const classForm = reactive({ name: "", major: "", semester: "", college: "" });
 const noticeForm = reactive({ title: "", content: "", location: "", type: "班级通知" });
 
 const isTeacher = computed(() => Number(userStore.detail?.role) === 2);
+const evaluationAverage = computed(() => teacherStore.evaluationStats?.averageScore || "--");
+const evaluationTotalTasks = computed(() => teacherStore.evaluationStats?.totalTasks || 0);
+const evaluationSubmitCount = computed(() => teacherStore.evaluationStats?.submitCount || 0);
+const evaluationPendingCount = computed(() => teacherStore.evaluationStats?.pendingCount || 0);
+const evaluationCourseStats = computed(() => teacherStore.evaluationStats?.courseStatistics || []);
 const metrics = computed(() => [
   { label: "班级", value: teacherStore.classes.length },
   { label: "学生", value: teacherStore.students.length },
@@ -375,8 +417,16 @@ function confirmDeleteNotice(item) {
   });
 }
 
-function reloadCurrentTab() {
-  if (activeTab.value === "students") teacherStore.fetchStudents(teacherStore.activeClassId, { keyword: keyword.value, page: 1, pageSize: 20 });
+function reloadCurrentTab(page = 1) {
+  const nextPage = Number(page) || 1;
+  if (activeTab.value === "students") teacherStore.fetchStudents(teacherStore.activeClassId, { keyword: keyword.value, page: nextPage, pageSize: teacherStore.size || 20 });
+  if (activeTab.value === "notices") teacherStore.fetchNotices(teacherStore.activeClassId, { page: nextPage, pageSize: teacherStore.size || 20 });
+  if (activeTab.value === "scores") teacherStore.fetchScores(teacherStore.activeClassId, { page: nextPage, pageSize: teacherStore.size || 20 });
+  if (activeTab.value === "exams") teacherStore.fetchExams(teacherStore.activeClassId, { page: nextPage, pageSize: teacherStore.size || 20 });
+}
+
+function scoreText(item = {}) {
+  return item.score == null ? "--" : item.score;
 }
 
 function dateText(value) {
@@ -389,10 +439,10 @@ function weekdayText(value) {
 
 watch(activeTab, (tab) => {
   if (!teacherStore.activeClassId) return;
-  if (tab === "students") teacherStore.fetchStudents(teacherStore.activeClassId, { page: 1, pageSize: 20 });
-  if (tab === "notices") teacherStore.fetchNotices(teacherStore.activeClassId, { page: 1, pageSize: 20 });
-  if (tab === "scores") teacherStore.fetchScores(teacherStore.activeClassId, { page: 1, pageSize: 20 });
-  if (tab === "exams") teacherStore.fetchExams(teacherStore.activeClassId, { page: 1, pageSize: 20 });
+  if (tab === "students") teacherStore.fetchStudents(teacherStore.activeClassId, { page: 1, pageSize: teacherStore.size || 20 });
+  if (tab === "notices") teacherStore.fetchNotices(teacherStore.activeClassId, { page: 1, pageSize: teacherStore.size || 20 });
+  if (tab === "scores") teacherStore.fetchScores(teacherStore.activeClassId, { page: 1, pageSize: teacherStore.size || 20 });
+  if (tab === "exams") teacherStore.fetchExams(teacherStore.activeClassId, { page: 1, pageSize: teacherStore.size || 20 });
   if (tab === "evaluation") teacherStore.fetchEvaluationStats(teacherStore.activeClassId);
   if (tab === "timetable") teacherStore.fetchTimetables({ classId: teacherStore.activeClassId });
 });

@@ -47,7 +47,7 @@
           <input v-model="password" password placeholder="请输入登录密码" />
         </view>
 
-        <button class="loss-page__button" :disabled="isSubmitting" @tap="submit">
+        <button class="loss-page__button" :class="{ 'loss-page__button--disabled': isSubmitting }" :disabled="isSubmitting" @tap="submit">
           <image src="/static/icons/ferfeit_block.png" mode="aspectFit" />
           <text>{{ submitText }}</text>
         </button>
@@ -256,7 +256,7 @@ onMounted(loadInfo);
     filter: brightness(0) invert(1);
   }
 
-  &__button[disabled] {
+  &__button--disabled {
     opacity: 0.72;
   }
 }

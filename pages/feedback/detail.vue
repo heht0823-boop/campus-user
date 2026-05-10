@@ -25,7 +25,7 @@
             <text>{{ formatTime(detail.createTime) }}</text>
           </view>
           <text class="feedback-detail__content">{{ detail.content }}</text>
-          <image v-if="detail.imageList?.[0]" class="feedback-detail__image" :src="detail.imageList[0]" mode="aspectFill" />
+          <image v-if="firstImage" class="feedback-detail__image" :src="firstImage" mode="aspectFill" />
         </view>
 
         <view class="feedback-detail__section flex-start">
@@ -82,6 +82,7 @@ import { useFeedbackStore } from "@/store/feedback";
 const feedbackStore = useFeedbackStore();
 let id = "";
 const detail = computed(() => feedbackStore.detail);
+const firstImage = computed(() => (Array.isArray(detail.value?.imageList) ? detail.value.imageList[0] || "" : ""));
 const isReplied = computed(() => detail.value?.status === 1 || Boolean(detail.value?.handleContent));
 const statusText = computed(() => (isReplied.value ? "已回复" : "处理中"));
 const currentSatisfaction = computed(() => Number(detail.value?.satisfaction || 0));

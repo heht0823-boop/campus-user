@@ -57,6 +57,14 @@
           :item="item"
           @select="openDetail"
         />
+        <PaginationBar
+          :page="pagination.page"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          :loading="businessStore.isLoading"
+          @prev="loadList(pagination.page - 1)"
+          @next="loadList(pagination.page + 1)"
+        />
       </view>
 
       <button class="lost-page__publish" @tap="goPublish">
@@ -68,15 +76,17 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
 const activeTab = ref("all");
+const pagination = reactive({ page: 1, pageSize: 20, total: 0 });
 const lostList = computed(() =>
   businessStore.list.filter(
     (item) => item.moduleType === "lost" || item.type === "lost",
@@ -92,16 +102,19 @@ const displayList = computed(() => {
   return lostList.value;
 });
 
-async function loadList() {
+async function loadList(page = 1) {
   try {
-    await Promise.all([
-      businessStore.fetchList({ moduleType: "lost", page: 1, pageSize: 20 }),
+    const [listRes] = await Promise.all([
+      businessStore.fetchList({ moduleType: "lost", page, pageSize: pagination.pageSize }),
       businessStore.fetchPublishes({
         tabType: "publish",
         page: 1,
         pageSize: 60,
       }),
     ]);
+    pagination.page = listRes.page || page;
+    pagination.pageSize = listRes.pageSize || pagination.pageSize;
+    pagination.total = listRes.total || 0;
   } catch (error) {}
 }
 

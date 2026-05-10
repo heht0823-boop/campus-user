@@ -51,8 +51,14 @@
         </view>
 
         <view class="records-page__end">
-          <view></view>
-          <text>已显示最近三个月的记录</text>
+          <PaginationBar
+            :page="cardStore.page"
+            :page-size="cardStore.size"
+            :total="cardStore.total"
+            :loading="cardStore.isLoading"
+            @prev="loadRecords(cardStore.page - 1)"
+            @next="loadRecords(cardStore.page + 1)"
+          />
         </view>
       </template>
     </view>
@@ -63,6 +69,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
@@ -81,9 +88,9 @@ const expenseTotal = computed(() =>
   cardStore.records.filter((item) => item.type !== 1).reduce((sum, item) => sum + Number(item.amount || 0), 0),
 );
 
-async function loadRecords() {
+async function loadRecords(page = 1) {
   try {
-    await cardStore.fetchRecords({ page: 1, pageSize: 30 });
+    await cardStore.fetchRecords({ page, pageSize: cardStore.size || 20 });
   } catch (error) {}
 }
 

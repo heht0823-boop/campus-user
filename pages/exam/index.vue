@@ -82,6 +82,14 @@
             </view>
           </view>
         </view>
+        <PaginationBar
+          :page="educationStore.page"
+          :page-size="educationStore.size"
+          :total="educationStore.total"
+          :loading="educationStore.isLoading"
+          @prev="loadExams(educationStore.page - 1)"
+          @next="loadExams(educationStore.page + 1)"
+        />
       </view>
     </view>
     <TabShell active="/pages/education/index" />
@@ -91,6 +99,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -103,15 +112,15 @@ const filters = [
   { text: "全部", value: "all" },
 ];
 
-async function loadExams() {
+async function loadExams(page = 1) {
   try {
-    await educationStore.fetchExams({ filterType: filterType.value, page: 1, pageSize: 20 });
+    await educationStore.fetchExams({ filterType: filterType.value, page, pageSize: educationStore.size || 20 });
   } catch (error) {}
 }
 
 function switchFilter(value) {
   filterType.value = value;
-  loadExams();
+  loadExams(1);
 }
 
 function openDetail(item) {

@@ -68,26 +68,30 @@ function requestRaw(url, data = {}, options = {}) {
 }
 
 /**
- * AI 对话（普通，短文本场景）。
- * 后端返回完整 JSON → 前端路由+图标二次校验后返回。
+ * AI 对话（搜索页使用）。
+ * 后端返回完整 JSON → 路由+图标二次校验后返回。
  */
 export function chatWithAi(data, options = {}) {
   return requestRaw("/ai/chat", data, options);
 }
 
 /**
- * AI 流式对话（长文本 + 打字机效果）。
+ * AI 流式对话（聊天页打字机）。
  *
- * 后端 SSE 逐字推送 reply 文本，最后发送 [DONE] 标记。
- * 兼容 DeepSeek SSE 格式（choices[0].delta.content）。
+ * SSE 协议：
+ *   data: <字符>    → 逐字追加到聊天气泡
+ *   data: [META]     → 下一行为 JSON（route + suggestions + resources）
+ *   data: [DONE]      → 结束流，resolve 完整结果
  *
- * options.onMessage(chunk, fullText) 逐字回调供打字机渲染。
- * resolve 时返回带校验的完整结构化结果（reply 为 fullText）。
+ * onMessage(chunk, fullText) 每收到一字触发一次。
+ * resolve 时返回 normalizeAiResult(reply + meta 合并的完整对象)。
  */
 export function streamChatWithAi(data, options = {}) {
   return new Promise((resolve, reject) => {
     const token = uni.getStorageSync("token");
     let fullText = "";
+    let metaRaw = "";
+    let phase = "text";
     let resolved = false;
 
     const safeResolve = (result) => {
@@ -113,7 +117,11 @@ export function streamChatWithAi(data, options = {}) {
 
     const timeoutId = setTimeout(() => {
       if (fullText) {
-        safeResolve({ reply: fullText });
+        const meta = parseAiJson(metaRaw);
+        safeResolve({
+          reply: fullText,
+          ...(meta || {}),
+        });
       } else {
         safeReject(new Error("AI 响应超时，请稍后再试"));
       }
@@ -123,12 +131,15 @@ export function streamChatWithAi(data, options = {}) {
       uni.showLoading({ title: "AI 思考中...", mask: true });
     }
 
+    let chunksReceived = false;
+
     const requestTask = uni.request({
       url: baseURL + "/ai/stream-chat",
       method: "POST",
       data,
       timeout: options.timeout || AI_TIMEOUT,
       enableChunked: true,
+      responseType: "text",
       header: {
         "Content-Type": "application/json",
         Accept: "text/event-stream",
@@ -136,60 +147,65 @@ export function streamChatWithAi(data, options = {}) {
         ...options.header,
       },
       success(response) {
+        if (resolved) return;
         if (response.statusCode < 200 || response.statusCode >= 300) {
           safeReject(response.data || response);
           return;
         }
-        if (!requestTask?.onChunkReceived) {
-          const body = response.data;
-          const parsed = parseAiJson(body);
-          if (parsed) {
-            safeResolve(parsed);
-          } else {
-            safeResolve({
-              reply:
-                typeof body === "string"
-                  ? body
-                  : body?.reply || body?.content || fullText || "",
-            });
-          }
+        if (chunksReceived) return;
+
+        const body = response.data;
+        const parsed = parseAiJson(body);
+        if (parsed) {
+          safeResolve(parsed);
+          return;
         }
+        safeResolve({
+          reply:
+            typeof body === "string"
+              ? body
+              : body?.reply || body?.content || "",
+        });
       },
       fail: safeReject,
     });
 
     if (requestTask?.onChunkReceived) {
       requestTask.onChunkReceived((response) => {
-        const chunk = decodeChunk(response.data);
-        const texts = parseSseChunk(chunk);
-        texts.forEach((text) => {
-          if (text === "[DONE]") {
-            const parsed = parseAiJson(fullText);
-            if (parsed) {
-              safeResolve(parsed);
-            } else {
-              safeResolve({ reply: fullText });
-            }
+        chunksReceived = true;
+
+        const lines = String(decodeChunk(response.data))
+          .split(/\r?\n/)
+          .filter(Boolean);
+
+        lines.forEach((line) => {
+          if (!line.startsWith("data: ")) return;
+
+          const payload = line.slice(6);
+
+          if (payload === "[DONE]") {
+            const meta = parseAiJson(metaRaw);
+            safeResolve({
+              reply: fullText,
+              ...(meta || {}),
+            });
             return;
           }
-          let content = "";
-          try {
-            const json = JSON.parse(text);
-            content =
-              json.choices?.[0]?.delta?.content ||
-              json.choices?.[0]?.message?.content ||
-              json.content ||
-              json.reply ||
-              json.text ||
-              "";
-          } catch {
-            if (!/^\s*[\[\{]/.test(text)) {
-              content = text;
-            }
+
+          if (payload === "[META]") {
+            phase = "meta";
+            return;
           }
-          if (content) {
-            fullText += content;
-            options.onMessage?.(content, fullText);
+
+          if (phase === "meta") {
+            metaRaw = payload;
+            phase = "text";
+            return;
+          }
+
+          if (payload) {
+            fullText += payload;
+            options.onMessage?.(payload, fullText);
           }
         });
       });
@@ -202,12 +218,4 @@ function decodeChunk(chunk) {
   if (typeof TextDecoder !== "undefined")
     return new TextDecoder("utf-8").decode(chunk);
   return String.fromCharCode.apply(null, new Uint8Array(chunk));
-}
-
-function parseSseChunk(chunk) {
-  return String(chunk || "")
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith("data:"))
-    .map((line) => line.replace(/^data:\s?/, ""))
-    .filter((line) => line && line !== "[DONE]");
 }

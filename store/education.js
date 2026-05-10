@@ -167,7 +167,7 @@ export const useEducationStore = defineStore("education", () => {
     return runWithLoading(async () => {
       const res = await getElectives({ page: nextPage, pageSize: params.pageSize || size.value });
       const nextList = (res.list || []).map(mapCourse);
-      electives.value = nextPage === 1 ? nextList : electives.value.concat(nextList);
+      electives.value = params.append && nextPage > 1 ? electives.value.concat(nextList) : nextList;
       creditStats.value = res.creditStats || null;
       syncPagination(res, nextPage, params.pageSize);
       return res;
@@ -179,7 +179,7 @@ export const useEducationStore = defineStore("education", () => {
     return runWithLoading(async () => {
       const res = await getEvaluations({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
       const nextList = (res.list || []).map(mapCourse);
-      evaluations.value = nextPage === 1 ? nextList : evaluations.value.concat(nextList);
+      evaluations.value = params.append && nextPage > 1 ? evaluations.value.concat(nextList) : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -190,7 +190,7 @@ export const useEducationStore = defineStore("education", () => {
     return runWithLoading(async () => {
       const res = await getExams({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
       const nextList = (res.list || []).map(mapExam);
-      exams.value = nextPage === 1 ? nextList : exams.value.concat(nextList);
+      exams.value = params.append && nextPage > 1 ? exams.value.concat(nextList) : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });

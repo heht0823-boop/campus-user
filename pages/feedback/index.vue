@@ -45,6 +45,15 @@
         :empty-text="activeTab === 'mine' ? '暂无我的反馈' : '暂无反馈'"
         @retry="loadList"
       />
+      <PaginationBar
+        v-if="!feedbackStore.isLoading && displayList.length"
+        :page="feedbackStore.page"
+        :page-size="feedbackStore.size"
+        :total="feedbackStore.total"
+        :loading="feedbackStore.isLoading"
+        @prev="loadList(feedbackStore.page - 1)"
+        @next="loadList(feedbackStore.page + 1)"
+      />
 
       <button class="feedback-page__button" @tap="goPublish">
         <image src="/static/icons/feedback_add.png" mode="aspectFit" />
@@ -58,6 +67,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import PaginationBar from "@/components/PaginationBar.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useFeedbackStore } from "@/store/feedback";
@@ -74,9 +84,9 @@ const displayList = computed(() => {
   return feedbackStore.list.filter((item) => String(item.userId) === String(userId));
 });
 
-async function loadList() {
+async function loadList(page = 1) {
   try {
-    await feedbackStore.fetchList({ page: 1, pageSize: 20 });
+    await feedbackStore.fetchList({ page, pageSize: feedbackStore.size || 20 });
     if (!userStore.detail) {
       await userStore.fetchProfile();
     }
@@ -102,7 +112,7 @@ function goPublish() {
 }
 
 function formatDate(value) {
-  return value ? String(value).slice(0, 10).replaceAll("-", ".") : "";
+  return value ? String(value).slice(0, 10).replace(/-/g, ".") : "";
 }
 
 function summary(value) {

@@ -8,7 +8,7 @@
       <view class="address-page__summary flex-between">
         <view class="address-page__summary-card address-page__summary-card--common">
           <text>常用地址</text>
-          <text>{{ defaultAddress?.city || defaultAddress?.district || "-" }}</text>
+          <text>{{ defaultAddressText }}</text>
           <image src="/static/icons/address_deraction.png" mode="aspectFit" />
         </view>
         <view class="address-page__summary-card">
@@ -75,6 +75,7 @@ import { useUserStore } from "@/store/user";
 
 const userStore = useUserStore();
 const defaultAddress = computed(() => userStore.addresses.find((item) => item.isDefault === 1));
+const defaultAddressText = computed(() => defaultAddress.value?.city || defaultAddress.value?.district || "-");
 const addressCount = computed(() => String(userStore.addresses.length).padStart(2, "0"));
 
 async function loadAddresses() {
