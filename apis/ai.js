@@ -1,6 +1,6 @@
 import { normalizeAiResult } from "@/utils/aiRoute";
 
-const baseURL = "http://localhost:3000/api";
+const baseURL = "https://localhost:3000/api";
 const AI_TIMEOUT = 60000;
 
 function stripCodeFences(text) {
@@ -21,7 +21,8 @@ function parseAiJson(raw) {
 
 function requestRaw(url, data = {}, options = {}) {
   return new Promise((resolve, reject) => {
-    if (!options.hideLoading) {
+    const shouldShowLoading = !options.hideLoading;
+    if (shouldShowLoading) {
       uni.showLoading({ title: "AI 思考中...", mask: true });
     }
 
@@ -37,7 +38,9 @@ function requestRaw(url, data = {}, options = {}) {
         ...options.header,
       },
       success(response) {
-        uni.hideLoading();
+        if (shouldShowLoading) {
+          uni.hideLoading();
+        }
         if (response.statusCode < 200 || response.statusCode >= 300) {
           const error = response.data || response;
           uni.showToast({
@@ -58,7 +61,9 @@ function requestRaw(url, data = {}, options = {}) {
         }
       },
       fail(error) {
-        uni.hideLoading();
+        if (shouldShowLoading) {
+          uni.hideLoading();
+        }
         const msg = error?.errMsg || "AI 请求异常";
         uni.showToast({ title: msg, icon: "none" });
         reject(error);
@@ -93,12 +98,15 @@ export function streamChatWithAi(data, options = {}) {
     let metaRaw = "";
     let phase = "text";
     let resolved = false;
+    const shouldShowLoading = !options.hideLoading;
 
     const safeResolve = (result) => {
       if (resolved) return;
       resolved = true;
       clearTimeout(timeoutId);
-      uni.hideLoading();
+      if (shouldShowLoading) {
+        uni.hideLoading();
+      }
       resolve(normalizeAiResult(result));
     };
 
@@ -106,7 +114,9 @@ export function streamChatWithAi(data, options = {}) {
       if (resolved) return;
       resolved = true;
       clearTimeout(timeoutId);
-      uni.hideLoading();
+      if (shouldShowLoading) {
+        uni.hideLoading();
+      }
       const msg =
         error && typeof error === "object"
           ? error.errMsg || error.msg || error.message || "AI 请求异常"
@@ -127,7 +137,7 @@ export function streamChatWithAi(data, options = {}) {
       }
     }, options.timeout || AI_TIMEOUT);
 
-    if (!options.hideLoading) {
+    if (shouldShowLoading) {
       uni.showLoading({ title: "AI 思考中...", mask: true });
     }
 

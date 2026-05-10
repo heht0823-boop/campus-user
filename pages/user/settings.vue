@@ -102,8 +102,19 @@ function checkVersion() {
 }
 
 function logout() {
-  authStore.logout();
-  uni.reLaunch({ url: "/pages/login/index" });
+  uni.showModal({
+    title: "提示",
+    content: "确定要退出登录吗？",
+    confirmText: "退出登录",
+    cancelText: "取消",
+    confirmColor: "#ef4444",
+    success: (res) => {
+      if (res.confirm) {
+        authStore.logout();
+        uni.reLaunch({ url: "/pages/login/index" });
+      }
+    },
+  });
 }
 </script>
 

@@ -9,7 +9,11 @@
     </AppHeader>
 
     <view class="page-body chat-page__body">
-      <StateBlock v-if="!targetUserId" empty empty-text="缺少会话对象，无法发起私信" />
+      <StateBlock
+        v-if="!targetUserId"
+        empty
+        empty-text="缺少会话对象，无法发起私信"
+      />
       <template v-else>
         <view class="chat-page__date flex-center">
           <text>今天</text>
@@ -25,7 +29,12 @@
           class="chat-page__row"
           :class="{ 'chat-page__row--mine': message.isMine }"
         >
-          <image v-if="!message.isMine" class="chat-page__avatar" :src="peerAvatar" mode="aspectFill" />
+          <image
+            v-if="!message.isMine"
+            class="chat-page__avatar"
+            :src="peerAvatar"
+            mode="aspectFill"
+          />
           <view class="chat-page__message">
             <view
               class="chat-page__bubble"
@@ -35,17 +44,35 @@
                 'chat-page__bubble--voice': message.msgType === 3,
               }"
             >
-              <image v-if="message.msgType === 2 && message.fileUrl" class="chat-page__message-image" :src="message.fileUrl" mode="aspectFill" />
-              <view v-else-if="message.msgType === 3" class="chat-page__voice flex-start">
+              <image
+                v-if="message.msgType === 2 && message.fileUrl"
+                class="chat-page__message-image"
+                :src="message.fileUrl"
+                mode="aspectFill"
+              />
+              <view
+                v-else-if="message.msgType === 3"
+                class="chat-page__voice flex-start"
+              >
                 <image src="/static/icons/chat-voice.png" mode="aspectFit" />
                 <view></view>
                 <text>{{ message.voiceDuration || 12 }}"</text>
               </view>
               <text v-else>{{ message.content }}</text>
             </view>
-            <text v-if="message.createTime" class="chat-page__time" :class="{ 'chat-page__time--mine': message.isMine }">{{ formatTime(message.createTime) }}</text>
+            <text
+              v-if="message.createTime"
+              class="chat-page__time"
+              :class="{ 'chat-page__time--mine': message.isMine }"
+              >{{ formatTime(message.createTime) }}</text
+            >
           </view>
-          <image v-if="message.isMine" class="chat-page__avatar" :src="myAvatar" mode="aspectFill" />
+          <image
+            v-if="message.isMine"
+            class="chat-page__avatar"
+            :src="myAvatar"
+            mode="aspectFill"
+          />
         </view>
       </template>
     </view>
@@ -54,11 +81,20 @@
       <button class="chat-page__tool">
         <image src="/static/icons/chat-plus.png" mode="aspectFit" />
       </button>
-      <input v-model="content" placeholder="输入消息..." confirm-type="send" @confirm="send" />
+      <input
+        v-model="content"
+        placeholder="输入消息..."
+        confirm-type="send"
+        @confirm="send"
+      />
       <button class="chat-page__emoji">
         <image src="/static/icons/chat-emoji.png" mode="aspectFit" />
       </button>
-      <button class="chat-page__send" :loading="chatStore.isLoading" @tap="send">
+      <button
+        class="chat-page__send"
+        :loading="chatStore.isLoading"
+        @tap="send"
+      >
         <image src="/static/icons/chat-send.png" mode="aspectFit" />
       </button>
     </view>
@@ -76,8 +112,14 @@ const targetUserId = ref("");
 const targetName = ref("");
 const content = ref("");
 const chatStore = useChatStore();
-const title = computed(() => targetName.value || chatStore.currentSession?.otherUserName || "私信");
-const peerAvatar = computed(() => chatStore.currentSession?.otherUserAvatar || "/static/icons/fallback_chat.png");
+const title = computed(
+  () => targetName.value || chatStore.currentSession?.otherUserName || "私信",
+);
+const peerAvatar = computed(
+  () =>
+    chatStore.currentSession?.otherUserAvatar ||
+    "/static/icons/fallback_chat.png",
+);
 const myAvatar = computed(() => "/static/icons/fallback_user.png");
 
 async function send() {
@@ -90,12 +132,23 @@ async function send() {
 }
 
 async function loadMessages() {
-  if (!targetUserId.value && !chatStore.currentSession?.sessionId) return;
+  if (!targetUserId.value && !chatStore.currentSession?.sessionId) {
+    uni.showToast({ title: "缺少聊天对象", icon: "none" });
+    return;
+  }
   try {
-    const sessionId = chatStore.currentSession?.sessionId || await chatStore.ensureSession(targetUserId.value);
+    const sessionId =
+      chatStore.currentSession?.sessionId ||
+      (await chatStore.ensureSession(targetUserId.value));
+    if (!sessionId) {
+      uni.showToast({ title: "创建会话失败", icon: "none" });
+      return;
+    }
     await chatStore.fetchMessages(sessionId, { page: 1, pageSize: 20 });
     await chatStore.markRead(sessionId);
-  } catch (error) {}
+  } catch (error) {
+    uni.showToast({ title: "加载消息失败", icon: "none" });
+  }
 }
 
 onLoad((options) => {
@@ -103,6 +156,10 @@ onLoad((options) => {
   targetName.value = options?.targetName || "";
   if (options?.sessionId) {
     chatStore.setSession(options.sessionId);
+  }
+  if (!targetUserId.value && !options?.sessionId) {
+    uni.showToast({ title: "缺少聊天对象", icon: "none" });
+    return;
   }
   loadMessages();
 });

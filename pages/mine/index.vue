@@ -3,7 +3,10 @@
     <view class="page-header">
       <AppHeader title="个人中心">
         <template #right>
-          <view class="mine-page__header-action" @tap="go('/pages/user/settings')">
+          <view
+            class="mine-page__header-action"
+            @tap="go('/pages/user/settings')"
+          >
             <image src="/static/icons/settings.png" mode="aspectFit" />
           </view>
         </template>
@@ -28,17 +31,25 @@
             :src="userStore.detail.avatar"
             mode="aspectFill"
           />
-          <view v-else class="mine-page__avatar mine-page__avatar--text flex-center">
+          <view
+            v-else
+            class="mine-page__avatar mine-page__avatar--text flex-center"
+          >
             <text>{{ avatarText }}</text>
           </view>
 
           <view class="mine-page__info">
             <view class="mine-page__name-line">
               <view class="mine-page__identity">
-                <text class="mine-page__name ellipsis">{{ userStore.detail.name || "未命名用户" }}</text>
+                <text class="mine-page__name ellipsis">{{
+                  userStore.detail.name || "未命名用户"
+                }}</text>
                 <view
                   class="mine-page__status"
-                  :class="{ 'mine-page__status--done': isAuthed, 'mine-page__status--clickable': !isAuthed }"
+                  :class="{
+                    'mine-page__status--done': isAuthed,
+                    'mine-page__status--clickable': !isAuthed,
+                  }"
                   @tap="goAuthIfNeeded"
                 >
                   <image :src="authStatusIcon" mode="aspectFit" />
@@ -49,22 +60,31 @@
                   <text>{{ onlineText }}</text>
                 </view>
               </view>
-              <button class="mine-page__edit flex-center" @tap="go('/pages/user/profile')">
+              <button
+                class="mine-page__edit flex-center"
+                @tap="go('/pages/user/profile')"
+              >
                 <image src="/static/icons/edit.png" mode="aspectFit" />
               </button>
             </view>
             <view class="mine-page__identity-card">
               <view class="mine-page__identity-row">
                 <text>{{ identityIdLabel }}</text>
-                <text class="ellipsis">{{ userStore.detail.studentId || "待完善" }}</text>
+                <text class="ellipsis">{{
+                  userStore.detail.studentId || "待完善"
+                }}</text>
               </view>
               <view class="mine-page__identity-row">
                 <text>学院</text>
-                <text class="ellipsis">{{ userStore.detail.college || "待完善" }}</text>
+                <text class="ellipsis">{{
+                  userStore.detail.college || "待完善"
+                }}</text>
               </view>
               <view class="mine-page__identity-row">
                 <text>专业</text>
-                <text class="ellipsis">{{ userStore.detail.major || "待完善" }}</text>
+                <text class="ellipsis">{{
+                  userStore.detail.major || "待完善"
+                }}</text>
               </view>
             </view>
           </view>
@@ -94,7 +114,11 @@
           </view>
         </view>
 
-        <view v-for="section in menuSections" :key="section.title" class="mine-page__section">
+        <view
+          v-for="section in menuSections"
+          :key="section.title"
+          class="mine-page__section"
+        >
           <text class="mine-page__section-title">{{ section.title }}</text>
           <view class="mine-page__list">
             <view
@@ -109,10 +133,18 @@
               <view class="mine-page__row-copy">
                 <text class="mine-page__row-title">{{ item.text }}</text>
               </view>
-              <view v-if="item.badge" class="mine-page__row-badge" :class="{ 'mine-page__row-badge--done': isAuthed }">
+              <view
+                v-if="item.badge"
+                class="mine-page__row-badge"
+                :class="{ 'mine-page__row-badge--done': isAuthed }"
+              >
                 <text>{{ item.badge }}</text>
               </view>
-              <image class="mine-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
+              <image
+                class="mine-page__arrow"
+                src="/static/icons/arrow_right.png"
+                mode="aspectFit"
+              />
             </view>
           </view>
         </view>
@@ -141,17 +173,25 @@ const businessStore = useBusinessStore();
 
 const isAuthed = computed(() => userStore.detail?.authStatus === 1);
 const authText = computed(() => (isAuthed.value ? "已实名" : "未实名"));
-const authStatusIcon = computed(() => (isAuthed.value ? "/static/icons/safe.png" : "/static/icons/identify_safe.png"));
-const onlineText = computed(() => (userStore.detail?.isOnline === 1 ? "在线" : "离线"));
+const authStatusIcon = computed(() =>
+  isAuthed.value ? "/static/icons/safe.png" : "/static/icons/identify_safe.png",
+);
+const onlineText = computed(() =>
+  userStore.detail?.isOnline === 1 ? "在线" : "离线",
+);
 const onlineIcon = computed(() =>
-  userStore.detail?.isOnline === 1 ? "/static/icons/online.png" : "/static/icons/offline.png",
+  userStore.detail?.isOnline === 1
+    ? "/static/icons/online.png"
+    : "/static/icons/offline.png",
 );
 const publishCount = computed(() => businessStore.publishes.length);
 const orderCount = computed(() => businessStore.orders.length);
 const favoriteCount = computed(() => businessStore.favorites.length);
 const isTeacher = computed(() => Number(userStore.detail?.role) === 2);
 const identityIdLabel = computed(() => (isTeacher.value ? "工号" : "学号"));
-const avatarText = computed(() => String(userStore.detail?.name || "我").slice(0, 1));
+const avatarText = computed(() =>
+  String(userStore.detail?.name || "我").slice(0, 1),
+);
 
 const stats = computed(() => [
   {
@@ -253,7 +293,9 @@ const menuSections = computed(() => [
       },
       {
         text: "实名认证",
-        desc: isAuthed.value ? "已完成校园身份认证" : "认证后可使用完整校园服务",
+        desc: isAuthed.value
+          ? "已完成校园身份认证"
+          : "认证后可使用完整校园服务",
         path: "/pages/user/auth",
         icon: "/static/icons/edit.png",
         badge: authText.value,
@@ -305,8 +347,19 @@ function goAuthIfNeeded() {
 }
 
 function logout() {
-  authStore.logout();
-  uni.reLaunch({ url: "/pages/login/index" });
+  uni.showModal({
+    title: "提示",
+    content: "确定要退出登录吗？",
+    confirmText: "退出登录",
+    cancelText: "取消",
+    confirmColor: "#ef4444",
+    success: (res) => {
+      if (res.confirm) {
+        authStore.logout();
+        uni.reLaunch({ url: "/pages/login/index" });
+      }
+    },
+  });
 }
 
 onMounted(loadPage);

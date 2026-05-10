@@ -72,9 +72,16 @@ export const useChatStore = defineStore("chat", () => {
   }
 
   async function ensureSession(targetUserId) {
+    if (!targetUserId) {
+      throw new Error("目标用户ID不能为空");
+    }
+    const targetUserIdNum = Number(targetUserId);
+    if (!targetUserIdNum || isNaN(targetUserIdNum)) {
+      throw new Error("目标用户ID无效");
+    }
     if (currentSession.value?.sessionId && (!targetUserId || String(currentSession.value.targetUserId || currentSession.value.otherUserId) === String(targetUserId))) return currentSession.value.sessionId;
     return runWithLoading(async () => {
-      const res = await createChatSession({ targetUserId: Number(targetUserId) });
+      const res = await createChatSession({ targetUserId: targetUserIdNum });
       currentSession.value = mapSession(res);
       return currentSession.value.sessionId;
     });

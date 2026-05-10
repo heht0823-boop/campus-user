@@ -1,4 +1,4 @@
-const SERVER_BASE = "http://localhost:3000";
+const SERVER_BASE = "https://localhost:3000";
 
 function isRemoteUrl(value) {
   if (typeof value !== "string") return false;
