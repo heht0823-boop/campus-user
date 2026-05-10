@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { getMessageDetail, getMessages, readAllMessages, readMessage } from "@/apis/message";
+import { toFullImageUrl } from "@/utils/upload";
 
 const TYPE_TEXT = {
   1: "系统通知",
@@ -18,7 +19,7 @@ function mapMessage(item = {}) {
     relatedId: item.relatedId,
     isRead: Number(item.isRead || 0),
     createTime: item.createTime || "",
-    cover: item.cover || "",
+    cover: toFullImageUrl(item.cover || ""),
     relatedType: item.relatedType || null,
   };
 }

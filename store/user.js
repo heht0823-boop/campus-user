@@ -14,6 +14,7 @@ import {
   updateNotifySetting,
   updateProfile,
 } from "@/apis/user";
+import { toFullImageUrl } from "@/utils/upload";
 
 const DEFAULT_IMAGE = "";
 
@@ -27,12 +28,13 @@ function mapUser(user = {}) {
     major: user.major || "",
     classId: user.classId,
     className: user.className || "",
-    avatar: user.avatar || DEFAULT_IMAGE,
+    avatar: toFullImageUrl(user.avatar || DEFAULT_IMAGE),
     email: user.email || "",
     phone: user.phone || "",
     gender: user.gender,
     authStatus: Number(user.authStatus || 0),
-    isOnline: user.isOnline === true || Number(user.isOnline || 0) === 1 ? 1 : 0,
+    isOnline:
+      user.isOnline === true || Number(user.isOnline || 0) === 1 ? 1 : 0,
     createTime: user.createTime || "",
   };
 }
@@ -121,8 +123,14 @@ export const useUserStore = defineStore("user", () => {
   async function toggleFollow(userId) {
     return runWithLoading(async () => {
       const res = await followUser(userId);
-      if (publicProfile.value && String(publicProfile.value.id) === String(userId)) {
-        publicProfile.value = { ...publicProfile.value, isFollowed: Boolean(res.isFollowed) };
+      if (
+        publicProfile.value &&
+        String(publicProfile.value.id) === String(userId)
+      ) {
+        publicProfile.value = {
+          ...publicProfile.value,
+          isFollowed: Boolean(res.isFollowed),
+        };
       }
       return res;
     });
@@ -180,7 +188,11 @@ export const useUserStore = defineStore("user", () => {
   async function saveNotifySetting(settingKey, status) {
     return runWithLoading(async () => {
       const res = await updateNotifySetting({ settingKey, status });
-      notifySettings.value = mapNotifySettings({ ...(notifySettings.value || {}), [settingKey]: status ? 1 : 0, ...res });
+      notifySettings.value = mapNotifySettings({
+        ...(notifySettings.value || {}),
+        [settingKey]: status ? 1 : 0,
+        ...res,
+      });
       return res;
     });
   }

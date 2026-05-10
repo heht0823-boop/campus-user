@@ -16,6 +16,7 @@ import {
   updateTeacherNotice,
 } from "@/apis/teacher";
 import { normalizePagination } from "@/utils/pagination";
+import { toFullImageUrl } from "@/utils/upload";
 
 function mapClass(item = {}) {
   return {
@@ -24,7 +25,7 @@ function mapClass(item = {}) {
     major: item.major || "",
     semester: item.semester || "",
     college: item.college || "",
-    avatar: item.avatar || "",
+    avatar: toFullImageUrl(item.avatar || ""),
     studentCount: item.studentCount || 0,
     inviteCode: item.inviteCode || "",
     status: item.status,

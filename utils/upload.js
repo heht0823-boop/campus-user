@@ -1,6 +1,16 @@
+const SERVER_BASE = "http://localhost:3000";
+
 function isRemoteUrl(value) {
   if (typeof value !== "string") return false;
   return /^(https?:\/\/(?!tmp\/)|\/uploads\/|data:)/i.test(value);
+}
+
+export function toFullImageUrl(path) {
+  if (typeof path !== "string" || !path) return path;
+  if (/^https?:\/\//i.test(path)) return path;
+  if (/^data:/i.test(path)) return path;
+  if (/^\//.test(path)) return `${SERVER_BASE}${path}`;
+  return path;
 }
 
 export function isLocalUploadPath(value) {

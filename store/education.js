@@ -4,6 +4,7 @@ import { getCourseDetail, getElectives, getEvaluations, checkCourseConflict, sel
 import { getExamDetail, getExams } from "@/apis/exam";
 import { getClassDetail, getClassNoticeDetail, joinClass } from "@/apis/classes";
 import { getProfile } from "@/apis/user";
+import { toFullImageUrl } from "@/utils/upload";
 
 function mapCourse(item = {}) {
   return {
@@ -14,7 +15,7 @@ function mapCourse(item = {}) {
     teacherId: item.teacherId,
     teacherUserId: item.teacherUserId,
     teacherName: item.teacherName || "",
-    teacherAvatar: item.teacherAvatar || "",
+    teacherAvatar: toFullImageUrl(item.teacherAvatar || ""),
     credit: item.credit,
     type: item.type,
     college: item.college || "",
@@ -55,7 +56,7 @@ function mapExam(item = {}) {
     reviewProgress: item.reviewProgress || 0,
     attendStatus: item.attendStatus,
     rules: item.rules || [],
-    mapImage: item.mapImage || "",
+    mapImage: toFullImageUrl(item.mapImage || ""),
     createTime: item.createTime || "",
   };
 }
@@ -68,7 +69,7 @@ function mapClassNotice(item = {}) {
     type: item.type || "班级通知",
     location: item.location || "",
     publisherName: item.publisherName || "",
-    publisherAvatar: item.publisherAvatar || "",
+    publisherAvatar: toFullImageUrl(item.publisherAvatar || ""),
     createTime: item.createTime || "",
   };
 }
@@ -80,7 +81,7 @@ function mapClassInfo(item = {}) {
     major: item.major || "",
     semester: item.semester || "",
     college: item.college || "",
-    avatar: item.avatar || "",
+    avatar: toFullImageUrl(item.avatar || ""),
     teacherName: item.teacherName || "",
     teacherPhone: item.teacherPhone || "",
     teacherEmail: item.teacherEmail || "",

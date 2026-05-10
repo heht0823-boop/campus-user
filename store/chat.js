@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { createChatSession, getChatSessionMessages, getChatSessions, readChatSession, sendChatMessage } from "@/apis/chat";
+import { toFullImageUrl } from "@/utils/upload";
 
 function mapSession(item = {}) {
   return {
@@ -10,7 +11,7 @@ function mapSession(item = {}) {
     targetUserId: item.targetUserId || item.otherUserId,
     otherUserId: item.otherUserId || item.targetUserId,
     otherUserName: item.otherUserName || item.nickname || item.username || "",
-    otherUserAvatar: item.otherUserAvatar || item.avatar || "",
+    otherUserAvatar: toFullImageUrl(item.otherUserAvatar || item.avatar || ""),
     lastMessage: item.lastMessage || "",
     lastMessageTime: item.lastMessageTime || "",
     unreadCount: item.unreadCount || 0,

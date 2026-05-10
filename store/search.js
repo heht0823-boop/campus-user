@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { searchAll } from "@/apis/search";
 import { chatWithAi } from "@/apis/ai";
 import { getAiUserContext, getCurrentPagePath } from "@/utils/aiRoute";
+import { toFullImageUrl } from "@/utils/upload";
 
 function mapResult(item = {}) {
   const typeMap = {
@@ -28,7 +29,7 @@ function mapResult(item = {}) {
     college: item.college || "",
     tags: item.tags || "",
     createTime: item.createTime || "",
-    image: item.image || "",
+    image: toFullImageUrl(item.image || ""),
   };
 }
 
@@ -63,7 +64,8 @@ export const useSearchStore = defineStore("search", () => {
       });
       const nextList = (res.list || []).map(mapResult);
       keyword.value = nextKeyword;
-      list.value = params.append && nextPage > 1 ? list.value.concat(nextList) : nextList;
+      list.value =
+        params.append && nextPage > 1 ? list.value.concat(nextList) : nextList;
       total.value = res.total || 0;
       page.value = res.page || nextPage;
       size.value = res.pageSize || params.pageSize || size.value;

@@ -1,15 +1,16 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { createFeedback, getFeedbackDetail, getFeedbacks, submitFeedbackSatisfaction } from "@/apis/feedback";
+import { toFullImageUrl } from "@/utils/upload";
 
 function normalizeImageList(value) {
-  if (Array.isArray(value)) return value.filter(Boolean);
+  if (Array.isArray(value)) return value.filter(Boolean).map(toFullImageUrl);
   if (typeof value !== "string" || !value) return [];
   try {
     const parsed = JSON.parse(value);
-    if (Array.isArray(parsed)) return parsed.filter(Boolean);
+    if (Array.isArray(parsed)) return parsed.filter(Boolean).map(toFullImageUrl);
   } catch (error) {}
-  return value.split(",").map((item) => item.trim()).filter(Boolean);
+  return value.split(",").map((item) => item.trim()).filter(Boolean).map(toFullImageUrl);
 }
 
 function mapFeedback(item = {}) {
@@ -17,7 +18,7 @@ function mapFeedback(item = {}) {
     id: item.id,
     userId: item.userId,
     userName: item.userName || "",
-    userAvatar: item.userAvatar || "",
+    userAvatar: toFullImageUrl(item.userAvatar || ""),
     title: item.title || "",
     content: item.content || "",
     status: item.status,

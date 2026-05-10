@@ -14,6 +14,7 @@ import {
   publishSecondHand,
 } from "@/apis/business";
 import { normalizePagination } from "@/utils/pagination";
+import { toFullImageUrl } from "@/utils/upload";
 
 function mapOrder(item = {}) {
   return {
@@ -29,18 +30,23 @@ function mapOrder(item = {}) {
     address: item.address || item.location || "",
     description: item.description || "",
     createTime: item.createTime || "",
-    image: item.image || "",
+    image: toFullImageUrl(item.image || ""),
   };
 }
 
 function normalizeImageList(value) {
-  if (Array.isArray(value)) return value.filter(Boolean);
+  if (Array.isArray(value)) return value.filter(Boolean).map(toFullImageUrl);
   if (typeof value !== "string" || !value) return [];
   try {
     const parsed = JSON.parse(value);
-    if (Array.isArray(parsed)) return parsed.filter(Boolean);
+    if (Array.isArray(parsed))
+      return parsed.filter(Boolean).map(toFullImageUrl);
   } catch (error) {}
-  return value.split(",").map((item) => item.trim()).filter(Boolean);
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map(toFullImageUrl);
 }
 
 function mapFavorite(item = {}) {
@@ -54,7 +60,9 @@ function mapFavorite(item = {}) {
     id: item.id,
     userId: item.userId,
     publisherName: item.publisherName || item.sellerName || "",
-    publisherAvatar: item.publisherAvatar || item.sellerAvatar || "",
+    publisherAvatar: toFullImageUrl(
+      item.publisherAvatar || item.sellerAvatar || "",
+    ),
     publisherCollege,
     publisherMajor,
     type: item.type || moduleType,
@@ -80,7 +88,7 @@ function mapFavorite(item = {}) {
     comments: Array.isArray(item.comments) ? item.comments : [],
     viewCount: item.viewCount || 0,
     createTime: item.createTime || "",
-    image: item.image || imageList[0] || "",
+    image: toFullImageUrl(item.image || imageList[0] || ""),
     imageList,
   };
 }
@@ -124,9 +132,16 @@ export const useBusinessStore = defineStore("business", () => {
   async function fetchOrders(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
-      const res = await getBusinessOrders({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const res = await getBusinessOrders({
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+        ...params,
+      });
       const nextList = (res.list || []).map(mapOrder);
-      orders.value = params.append && nextPage > 1 ? orders.value.concat(nextList) : nextList;
+      orders.value =
+        params.append && nextPage > 1
+          ? orders.value.concat(nextList)
+          : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -135,9 +150,14 @@ export const useBusinessStore = defineStore("business", () => {
   async function fetchList(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
-      const res = await getBusinesses({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const res = await getBusinesses({
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+        ...params,
+      });
       const nextList = (res.list || []).map(mapFavorite);
-      list.value = params.append && nextPage > 1 ? list.value.concat(nextList) : nextList;
+      list.value =
+        params.append && nextPage > 1 ? list.value.concat(nextList) : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -154,7 +174,10 @@ export const useBusinessStore = defineStore("business", () => {
   async function fetchSecondHandList(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
-      const res = await getSecondHandList({ page: nextPage, pageSize: params.pageSize || size.value });
+      const res = await getSecondHandList({
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+      });
       const nextList = (res.list || []).map((item) =>
         mapFavorite({
           ...item,
@@ -162,7 +185,10 @@ export const useBusinessStore = defineStore("business", () => {
           type: "second",
         }),
       );
-      secondHandList.value = params.append && nextPage > 1 ? secondHandList.value.concat(nextList) : nextList;
+      secondHandList.value =
+        params.append && nextPage > 1
+          ? secondHandList.value.concat(nextList)
+          : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -171,9 +197,16 @@ export const useBusinessStore = defineStore("business", () => {
   async function fetchFavorites(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
-      const res = await getBusinessFavorites({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const res = await getBusinessFavorites({
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+        ...params,
+      });
       const nextList = (res.list || []).map(mapFavorite);
-      favorites.value = params.append && nextPage > 1 ? favorites.value.concat(nextList) : nextList;
+      favorites.value =
+        params.append && nextPage > 1
+          ? favorites.value.concat(nextList)
+          : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -182,9 +215,16 @@ export const useBusinessStore = defineStore("business", () => {
   async function fetchPublishes(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
-      const res = await getMyPublish({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
+      const res = await getMyPublish({
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+        ...params,
+      });
       const nextList = (res.list || []).map(mapFavorite);
-      publishes.value = params.append && nextPage > 1 ? publishes.value.concat(nextList) : nextList;
+      publishes.value =
+        params.append && nextPage > 1
+          ? publishes.value.concat(nextList)
+          : nextList;
       syncPagination(res, nextPage, params.pageSize);
       return res;
     });
@@ -207,13 +247,23 @@ export const useBusinessStore = defineStore("business", () => {
   }
 
   function setDetail(id, moduleType = "") {
-    const pools = [list.value, secondHandList.value, favorites.value, publishes.value];
+    const pools = [
+      list.value,
+      secondHandList.value,
+      favorites.value,
+      publishes.value,
+    ];
     detail.value =
       pools
         .flat()
         .map((item) => (item.moduleType ? item : mapFavorite(item)))
-        .find((item) => String(item.id) === String(id) && (!moduleType || item.moduleType === moduleType || item.type === moduleType)) ||
-      null;
+        .find(
+          (item) =>
+            String(item.id) === String(id) &&
+            (!moduleType ||
+              item.moduleType === moduleType ||
+              item.type === moduleType),
+        ) || null;
     return detail.value;
   }
 
