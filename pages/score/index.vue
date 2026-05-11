@@ -233,7 +233,7 @@ onMounted(loadScores);
   &__name {
     display: block;
     color: $text-primary;
-    font-size: $font-size-md-rpx;
+    font-size: $font-size-base-rpx;
   }
 
   &__score {
