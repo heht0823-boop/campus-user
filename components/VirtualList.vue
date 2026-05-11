@@ -17,13 +17,17 @@
   >
     <view class="vl__phantom" :style="{ height: totalH + 'px' }">
       <view class="vl__content" :style="{ paddingTop: padTop + 'px' }">
-        <view
+        <VlItem
           v-for="(item, vi) in visibleList"
           :id="itemKey(item, startIdx + vi)"
           :key="itemKey(item, startIdx + vi)"
+          :item="item"
+          :index="startIdx + vi"
         >
-          <slot name="item" :item="item" :index="startIdx + vi" />
-        </view>
+          <template #default="scope">
+            <slot name="item" :item="scope.item" :index="scope.index" />
+          </template>
+        </VlItem>
       </view>
     </view>
 
@@ -44,7 +48,18 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, defineComponent, h, ref, watch } from "vue";
+
+const VlItem = defineComponent({
+  name: "VlItem",
+  props: ["item", "index"],
+  setup(props, { slots }) {
+    return () => {
+      const defaultSlot = slots.default?.();
+      return defaultSlot ? h("view", defaultSlot) : null;
+    };
+  },
+});
 
 const props = defineProps({
   list: { type: Array, default: () => [] },
