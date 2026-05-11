@@ -42,18 +42,8 @@
         :height="'calc(100vh - 340rpx)'"
         :loading="businessStore.isLoading"
         :total="pagination.total"
-        :page-size="pagination.pageSize"
-        @loadmore="loadMore"
-      >
-        <template #item="{ item, index }">
-          <SecondHandCard
-            class="second-page__item"
-            :item="item"
-            :index="index"
-            @select="openDetail"
-          />
-        </template>
-      </VirtualList>
+        :page-size="pagination.pageSize" :render-item="renderCard"
+        @loadmore="loadMore" />
 
       <button
         class="second-page__publish"
@@ -68,7 +58,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { h, computed, onMounted, reactive, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
 import VirtualList from "@/components/VirtualList.vue";
@@ -124,6 +114,11 @@ function go(path) {
 function openDetail(item) {
   businessStore.detail = item;
   uni.navigateTo({ url: `/pages/life/second-detail?id=${item.id}` });
+}
+
+
+function renderCard(item, index) {
+  return h(SecondHandCard, { class: 'second-page__item', item, index, onSelect: openDetail })
 }
 
 onMounted(loadList);

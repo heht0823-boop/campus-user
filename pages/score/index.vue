@@ -46,44 +46,8 @@
         :height="'calc(100vh - 420rpx)'"
         :loading="scoreStore.isLoading"
         :total="scoreStore.total"
-        :page-size="scoreStore.size || 20"
-        @loadmore="loadMore"
-      >
-        <template #item="{ item }">
-          <view class="score-page__card" @tap="openDetail(item)">
-            <view class="score-page__card-head flex-between">
-              <view class="score-page__course">
-                <text class="score-page__badge">{{
-                  item.semester || "成绩记录"
-                }}</text>
-                <text class="score-page__name ellipsis">{{
-                  item.courseName
-                }}</text>
-              </view>
-              <view class="score-page__score flex-col-center">
-                <text class="score-page__score-num">{{ item.score }}</text>
-                <text class="score-page__score-label">得分</text>
-              </view>
-            </view>
-            <view class="score-page__stats">
-              <view class="score-page__stat">
-                <text class="score-page__stat-label">绩点</text>
-                <text class="score-page__stat-value">{{ item.gpa }}</text>
-              </view>
-              <view class="score-page__stat">
-                <text class="score-page__stat-label">学分</text>
-                <text class="score-page__stat-value">{{ item.credit }}</text>
-              </view>
-              <view class="score-page__stat">
-                <text class="score-page__stat-label">排名</text>
-                <text class="score-page__stat-value">{{
-                  item.classRank || "-"
-                }}</text>
-              </view>
-            </view>
-          </view>
-        </template>
-      </VirtualList>
+        :page-size="scoreStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMore" />
 
       <view v-else class="score-page__empty">
         <view class="score-page__empty-icon flex-center">
@@ -100,7 +64,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { h, computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -144,6 +108,25 @@ function selectSemester(semester) {
   scoreStore.activeSemester = semester;
 }
 
+function renderCard(item) {
+  return h('view', { class: 'score-page__card', onClick: () => openDetail(item) }, [
+    h('view', { class: 'score-page__card-head flex-between' }, [
+      h('view', { class: 'score-page__course' }, [
+        h('text', { class: 'score-page__badge' }, item.semester || '成绩记录'),
+        h('text', { class: 'score-page__name ellipsis' }, item.courseName)
+      ]),
+      h('view', { class: 'score-page__score flex-col-center' }, [
+        h('text', { class: 'score-page__score-num' }, item.score),
+        h('text', { class: 'score-page__score-label' }, '得分')
+      ])
+    ]),
+    h('view', { class: 'score-page__stats' }, [
+      h('view', { class: 'score-page__stat' }, [h('text', { class: 'score-page__stat-label' }, '绩点'), h('text', { class: 'score-page__stat-value' }, item.gpa)]),
+      h('view', { class: 'score-page__stat' }, [h('text', { class: 'score-page__stat-label' }, '学分'), h('text', { class: 'score-page__stat-value' }, item.credit)]),
+      h('view', { class: 'score-page__stat' }, [h('text', { class: 'score-page__stat-label' }, '排名'), h('text', { class: 'score-page__stat-value' }, item.classRank || '-')])
+    ])
+  ])
+}
 onMounted(loadScores);
 </script>
 

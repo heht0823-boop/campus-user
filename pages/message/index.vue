@@ -64,40 +64,8 @@
           :height="'calc(100vh - 520rpx)'"
           :loading="messageStore.isLoading"
           :total="messageStore.total"
-          :page-size="messageStore.size || 20"
-          @loadmore="loadMoreMessages"
-        >
-          <template #item="{ item }">
-            <view class="message-page__item" @tap="openDetail(item)">
-              <view class="message-page__avatar flex-center">
-                <image
-                  class="message-page__avatar-icon"
-                  :src="messageIcon(item)"
-                  mode="aspectFit"
-                />
-              </view>
-              <view class="message-page__content">
-                <view class="message-page__line flex-between">
-                  <text class="message-page__title">{{
-                    displayTitle(item.title)
-                  }}</text>
-                  <text class="message-page__time">{{
-                    formatTime(item.createTime)
-                  }}</text>
-                </view>
-                <text class="message-page__desc">{{
-                  displayContent(item.content)
-                }}</text>
-              </view>
-              <image
-                v-if="item.isRead === 0"
-                class="message-page__unread"
-                src="/static/icons/notice_mark.png"
-                mode="aspectFit"
-              />
-            </view>
-          </template>
-        </VirtualList>
+          :page-size="messageStore.size || 20" :render-item="renderCard"
+          @loadmore="loadMoreMessages" />
       </view>
     </view>
 
@@ -106,7 +74,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { h, computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -205,6 +173,21 @@ function displayContent(value) {
   return truncate(value, 32);
 }
 
+function renderCard(item) {
+  return h('view', { class: 'message-page__item', onClick: () => openDetail(item) }, [
+    h('view', { class: 'message-page__avatar flex-center' }, [
+      h('image', { class: 'message-page__avatar-icon', src: messageIcon(item), mode: 'aspectFit' })
+    ]),
+    h('view', { class: 'message-page__content' }, [
+      h('view', { class: 'message-page__line flex-between' }, [
+        h('text', { class: 'message-page__title' }, displayTitle(item.title)),
+        h('text', { class: 'message-page__time' }, formatTime(item.createTime))
+      ]),
+      h('text', { class: 'message-page__desc' }, displayContent(item.content))
+    ]),
+    item.isRead === 0 ? h('image', { class: 'message-page__unread', src: '/static/icons/notice_mark.png', mode: 'aspectFit' }) : null
+  ])
+}
 onMounted(loadMessages);
 </script>
 

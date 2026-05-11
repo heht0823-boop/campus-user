@@ -9,9 +9,6 @@
     @scroll="onScroll"
     @scrolltolower="onScrollToLower"
     @refresherrefresh="$emit('refresh')"
-    @refresherpulling="$emit('refresherpulling', $event)"
-    @refresherrestore="$emit('refresherrestore', $event)"
-    @refresherabort="$emit('refresherabort', $event)"
   >
     <view class="vl__phantom" :style="{ height: totalH + 'px' }">
       <view class="vl__content" :style="{ paddingTop: padTop + 'px' }">
@@ -20,11 +17,8 @@
           :key="itemKey(item, startIdx + vi)"
           :item="item"
           :index="startIdx + vi"
-        >
-          <template #default="scope">
-            <slot name="item" :item="scope.item" :index="scope.index" />
-          </template>
-        </VlItem>
+          :render-item="renderItem"
+        />
       </view>
     </view>
 
@@ -44,6 +38,24 @@
   </scroll-view>
 </template>
 
+<script>
+import { defineComponent, h } from "vue";
+
+const VlItem = defineComponent({
+  name: "VlItem",
+  props: ["item", "index", "renderItem"],
+  setup(props) {
+    return () => {
+      const vn = props.renderItem(props.item, props.index);
+      if (Array.isArray(vn)) {
+        return h("view", vn);
+      }
+      return vn || h("view");
+    };
+  },
+});
+</script>
+
 <script setup>
 import { computed, ref } from "vue";
 
@@ -58,15 +70,10 @@ const props = defineProps({
   refresherEnabled: { type: Boolean, default: false },
   refresherTriggered: { type: Boolean, default: false },
   lowerThreshold: { type: Number, default: 200 },
+  renderItem: { type: Function, required: true },
 });
 
-const emit = defineEmits([
-  "loadmore",
-  "refresh",
-  "refresherpulling",
-  "refresherrestore",
-  "refresherabort",
-]);
+const emit = defineEmits(["loadmore", "refresh"]);
 
 const scrollY = ref(0);
 let scrollTimer = null;

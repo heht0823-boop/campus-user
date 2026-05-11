@@ -106,37 +106,8 @@
             :height="'calc(100vh - 780rpx)'"
             :loading="cardStore.isLoading"
             :total="cardStore.total"
-            :page-size="cardStore.size || 10"
-            @loadmore="loadMoreRecords"
-          >
-            <template #item="{ item }">
-              <view class="stats-page__record">
-                <view
-                  class="stats-page__record-icon flex-center"
-                  :class="{
-                    'stats-page__record-icon--income': item.type === 1,
-                  }"
-                >
-                  <image :src="recordIcon(item)" mode="aspectFit" />
-                </view>
-                <view class="stats-page__record-copy">
-                  <text class="stats-page__record-title ellipsis">{{
-                    recordTitle(item)
-                  }}</text>
-                  <text class="stats-page__record-time"
-                    >{{ formatTime(item.createTime) }} · 校园卡支付</text
-                  >
-                </view>
-                <view class="stats-page__record-money">
-                  <text :class="{ 'stats-page__income': item.type === 1 }"
-                    >{{ item.type === 1 ? "+" : "-"
-                    }}{{ money(item.amount) }}</text
-                  >
-                  <text>{{ typeName(item) }}</text>
-                </view>
-              </view>
-            </template>
-          </VirtualList>
+            :page-size="cardStore.size || 10" :render-item="renderCard"
+            @loadmore="loadMoreRecords" />
         </view>
 
         <view v-else class="stats-page__empty-list">
@@ -151,7 +122,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { h, computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -296,6 +267,21 @@ function recordTitle(item) {
   return item.location || (item.type === 1 ? "校园卡充值" : "校园卡消费");
 }
 
+function renderCard(item) {
+  return h('view', { class: 'stats-page__record' }, [
+    h('view', { class: 'stats-page__record-icon flex-center' + (item.type === 1 ? ' stats-page__record-icon--income' : '') }, [
+      h('image', { src: recordIcon(item), mode: 'aspectFit' })
+    ]),
+    h('view', { class: 'stats-page__record-copy' }, [
+      h('text', { class: 'stats-page__record-title ellipsis' }, recordTitle(item)),
+      h('text', { class: 'stats-page__record-time' }, formatTime(item.createTime) + ' \u00b7 \u6821\u56ed\u5361\u652f\u4ed8')
+    ]),
+    h('view', { class: 'stats-page__record-money' }, [
+      h('text', { class: item.type === 1 ? 'stats-page__income' : '' }, (item.type === 1 ? '+' : '-') + money(item.amount)),
+      h('text', {}, typeName(item))
+    ])
+  ])
+}
 onMounted(loadStats);
 </script>
 

@@ -44,26 +44,9 @@
         :loading="businessStore.isLoading"
         :total="businessStore.total"
         :page-size="businessStore.size || 20"
+        :render-item="renderCard"
         @loadmore="loadMore"
-      >
-        <template #item="{ item, index }">
-          <view v-if="moduleOf(item) === 'lost'" class="life-page__module-card">
-            <LostFoundCard :item="item" @select="openItem" />
-          </view>
-          <view
-            v-else-if="moduleOf(item) === 'run'"
-            class="life-page__module-card"
-          >
-            <ErrandCard :item="item" @select="openItem" @action="openItem" />
-          </view>
-          <view
-            v-else-if="moduleOf(item) === 'second'"
-            class="life-page__module-card"
-          >
-            <SecondHandCard :item="item" :index="index" @select="openItem" />
-          </view>
-        </template>
-      </VirtualList>
+      />
 
       <button class="life-page__fab" @tap="go(publishPath)">
         <image
@@ -79,6 +62,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { h } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
@@ -161,6 +145,14 @@ function openItem(item) {
 
 function moduleOf(item = {}) {
   return item.moduleType || item.type || item.businessType || "";
+}
+
+function renderCard(item, index) {
+  if (moduleOf(item) === "lost")
+    return h(LostFoundCard, { item, onSelect: openItem });
+  if (moduleOf(item) === "run")
+    return h(ErrandCard, { item, onSelect: openItem, onAction: openItem });
+  return h(SecondHandCard, { item, index, onSelect: openItem });
 }
 
 onMounted(loadList);

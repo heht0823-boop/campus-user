@@ -40,49 +40,8 @@
         :height="'calc(100vh - 480rpx)'"
         :loading="educationStore.isLoading"
         :total="educationStore.total"
-        :page-size="educationStore.size || 20"
-        @loadmore="loadMoreEvaluations"
-      >
-        <template #item="{ item }">
-          <view class="evaluation-page__card">
-            <view class="evaluation-page__card-head flex-between">
-              <view class="evaluation-page__card-copy">
-                <text class="evaluation-page__type">{{
-                  item.semester || "课程评教"
-                }}</text>
-                <text class="evaluation-page__title ellipsis-2">{{
-                  item.courseName
-                }}</text>
-                <view class="evaluation-page__teacher flex-start">
-                  <image
-                    class="evaluation-page__teacher-icon"
-                    src="/static/icons/evalution-teacher.png"
-                    mode="aspectFit"
-                  />
-                  <text class="evaluation-page__teacher-name ellipsis">{{
-                    item.teacherName || "任课教师"
-                  }}</text>
-                </view>
-              </view>
-              <image
-                v-if="item.teacherAvatar"
-                class="evaluation-page__avatar"
-                :src="item.teacherAvatar"
-                mode="aspectFill"
-              />
-              <view v-else class="evaluation-page__avatar flex-center">
-                <text>{{ avatarText(item.teacherName) }}</text>
-              </view>
-            </view>
-            <button class="evaluation-page__button" @tap="openDetail(item)">
-              <text>{{
-                item.evaluationStatus === 1 ? "查看评价" : "立即评教"
-              }}</text>
-              <text class="evaluation-page__button-arrow">›</text>
-            </button>
-          </view>
-        </template>
-      </VirtualList>
+        :page-size="educationStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMoreEvaluations" />
 
       <view
         v-if="
@@ -110,7 +69,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { h, computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -159,6 +118,27 @@ function avatarText(value) {
   return String(value || "师").slice(0, 1);
 }
 
+function renderCard(item) {
+  return h('view', { class: 'evaluation-page__card' }, [
+    h('view', { class: 'evaluation-page__card-head flex-between' }, [
+      h('view', { class: 'evaluation-page__card-copy' }, [
+        h('text', { class: 'evaluation-page__type' }, item.semester || '课程评教'),
+        h('text', { class: 'evaluation-page__title ellipsis-2' }, item.courseName),
+        h('view', { class: 'evaluation-page__teacher flex-start' }, [
+          h('image', { class: 'evaluation-page__teacher-icon', src: '/static/icons/evalution-teacher.png', mode: 'aspectFit' }),
+          h('text', { class: 'evaluation-page__teacher-name ellipsis' }, item.teacherName || '任课教师')
+        ])
+      ]),
+      item.teacherAvatar
+        ? h('image', { class: 'evaluation-page__avatar', src: item.teacherAvatar, mode: 'aspectFill' })
+        : h('view', { class: 'evaluation-page__avatar flex-center' }, [h('text', {}, avatarText(item.teacherName))])
+    ]),
+    h('button', { class: 'evaluation-page__button', onClick: () => openDetail(item) }, [
+      h('text', {}, item.evaluationStatus === 1 ? '查看评价' : '立即评教'),
+      h('text', { class: 'evaluation-page__button-arrow' }, '\u203a')
+    ])
+  ])
+}
 onMounted(loadEvaluations);
 </script>
 

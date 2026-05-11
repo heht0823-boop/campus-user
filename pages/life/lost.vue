@@ -57,16 +57,8 @@
         :height="'calc(100vh - 420rpx)'"
         :loading="businessStore.isLoading"
         :total="pagination.total"
-        :page-size="pagination.pageSize"
-        @loadmore="loadMoreList"
-      >
-        <template #item="{ item }">
-          <LostFoundCard
-            :item="item"
-            @select="openDetail"
-          />
-        </template>
-      </VirtualList>
+        :page-size="pagination.pageSize" :render-item="renderCard"
+        @loadmore="loadMoreList" />
 
       <button class="lost-page__publish" @tap="goPublish">
         <image src="/static/icons/plus.png" mode="aspectFit" />
@@ -77,7 +69,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { h, computed, onMounted, reactive, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
 import VirtualList from "@/components/VirtualList.vue";
@@ -139,6 +131,11 @@ function goPublish() {
 function openDetail(item) {
   businessStore.detail = item;
   uni.navigateTo({ url: `/pages/life/lost-detail?id=${item.id}` });
+}
+
+
+function renderCard(item, index) {
+  return h(LostFoundCard, { item, onSelect: openDetail })
 }
 
 onMounted(loadList);

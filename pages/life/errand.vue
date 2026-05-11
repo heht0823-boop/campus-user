@@ -44,17 +44,8 @@
         :height="'calc(100vh - 340rpx)'"
         :loading="businessStore.isLoading"
         :total="businessStore.total"
-        :page-size="businessStore.size || 20"
-        @loadmore="loadMoreList"
-      >
-        <template #item="{ item }">
-          <ErrandCard
-            :item="item"
-            @select="openDetail"
-            @action="openDetail"
-          />
-        </template>
-      </VirtualList>
+        :page-size="businessStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMoreList" />
 
       <button
         class="errand-page__publish"
@@ -69,7 +60,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { h, computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import VirtualList from "@/components/VirtualList.vue";
@@ -120,6 +111,11 @@ function go(path) {
 function openDetail(item) {
   businessStore.detail = item;
   uni.navigateTo({ url: `/pages/life/run-detail?id=${item.id}` });
+}
+
+
+function renderCard(item, index) {
+  return h(ErrandCard, { item, onSelect: openDetail, onAction: openDetail })
 }
 
 onMounted(loadList);

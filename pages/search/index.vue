@@ -194,37 +194,9 @@
           :loading="searchStore.isLoading"
           :total="searchStore.total"
           :page-size="searchStore.size"
+          :render-item="renderCard"
           @loadmore="loadMore"
-        >
-          <template #item="{ item }">
-            <view class="search-page__result" @tap="openResult(item)">
-              <image
-                v-if="item.image"
-                class="search-page__thumb"
-                :src="item.image"
-                mode="aspectFill"
-              />
-              <view
-                v-else
-                class="search-page__thumb search-page__thumb--empty flex-center"
-              >
-                <image :src="resultIcon(item)" mode="aspectFit" />
-              </view>
-              <view class="search-page__content">
-                <view class="search-page__meta flex-start">
-                  <text class="search-page__tag">{{ item.typeText }}</text>
-                  <text>{{ formatTime(item.createTime) }}</text>
-                </view>
-                <text class="search-page__title">{{
-                  displayTitle(item.title)
-                }}</text>
-                <text class="search-page__desc">{{
-                  displayDesc(item.description)
-                }}</text>
-              </view>
-            </view>
-          </template>
-        </VirtualList>
+        />
       </view>
       <view v-else class="search-page__empty search-page__empty--feed"
         >暂无全站动态</view
@@ -235,6 +207,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { h } from "vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useSearchStore } from "@/store/search";
@@ -325,6 +298,40 @@ const filteredFeed = computed(() => {
   if (activeTab.value === "all") return feedSource.value;
   return feedSource.value.filter((item) => item.type === activeTab.value);
 });
+
+function renderCard(item) {
+  return h(
+    "view",
+    { class: "search-page__result", onClick: () => openResult(item) },
+    [
+      item.image
+        ? h("image", {
+            class: "search-page__thumb",
+            src: item.image,
+            mode: "aspectFill",
+          })
+        : h(
+            "view",
+            {
+              class: "search-page__thumb search-page__thumb--empty flex-center",
+            },
+            [h("image", { src: resultIcon(item), mode: "aspectFit" })],
+          ),
+      h("view", { class: "search-page__content" }, [
+        h("view", { class: "search-page__meta flex-start" }, [
+          h("text", { class: "search-page__tag" }, item.typeText),
+          h("text", {}, formatTime(item.createTime)),
+        ]),
+        h("text", { class: "search-page__title" }, displayTitle(item.title)),
+        h(
+          "text",
+          { class: "search-page__desc" },
+          displayDesc(item.description),
+        ),
+      ]),
+    ],
+  );
+}
 
 onMounted(() => {
   loadHistory();

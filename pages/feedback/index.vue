@@ -42,39 +42,8 @@
         :height="'calc(100vh - 380rpx)'"
         :loading="feedbackStore.isLoading"
         :total="feedbackStore.total"
-        :page-size="feedbackStore.size || 20"
-        @loadmore="loadMore"
-      >
-        <template #item="{ item }">
-          <view class="feedback-page__card" @tap="openDetail(item)">
-            <view class="feedback-page__card-head flex-between">
-              <text
-                class="feedback-page__status"
-                :class="{ 'feedback-page__status--pending': !isReplied(item) }"
-                >{{ statusText(item) }}</text
-              >
-              <text class="feedback-page__time">{{
-                formatDate(item.createTime)
-              }}</text>
-            </view>
-            <text class="feedback-page__title">{{ item.title }}</text>
-            <text class="feedback-page__content ellipsis-3">{{
-              item.content
-            }}</text>
-
-            <view
-              v-if="item.handleContent"
-              class="feedback-page__reply flex-start"
-            >
-              <image src="/static/icons/feedback_sure.png" mode="aspectFit" />
-              <text>后勤部：{{ summary(item.handleContent) }}</text>
-            </view>
-            <view v-else class="feedback-page__progress">
-              <view></view>
-            </view>
-          </view>
-        </template>
-      </VirtualList>
+        :page-size="feedbackStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMore" />
 
       <button class="feedback-page__button" @tap="goPublish">
         <image src="/static/icons/feedback_add.png" mode="aspectFit" />
@@ -86,7 +55,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { h, computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -158,6 +127,25 @@ function statusText(item) {
   return "待回复";
 }
 
+function renderCard(item) {
+  const children = [
+    h('view', { class: 'feedback-page__card-head flex-between' }, [
+      h('text', { class: 'feedback-page__status' + (isReplied(item) ? '' : ' feedback-page__status--pending') }, statusText(item)),
+      h('text', { class: 'feedback-page__time' }, formatDate(item.createTime))
+    ]),
+    h('text', { class: 'feedback-page__title' }, item.title),
+    h('text', { class: 'feedback-page__content ellipsis-3' }, item.content)
+  ]
+  if (item.handleContent) {
+    children.push(h('view', { class: 'feedback-page__reply flex-start' }, [
+      h('image', { src: '/static/icons/feedback_sure.png', mode: 'aspectFit' }),
+      h('text', {}, '\u540e\u52e4\u90e8\uff1a' + summary(item.handleContent))
+    ]))
+  } else {
+    children.push(h('view', { class: 'feedback-page__progress' }, [h('view')]))
+  }
+  return h('view', { class: 'feedback-page__card', onClick: () => openDetail(item) }, children)
+}
 onMounted(loadList);
 </script>
 

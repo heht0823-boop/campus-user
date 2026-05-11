@@ -46,18 +46,10 @@
         :total="total"
         :page-size="pageSize"
         :refresher-enabled="true"
-        :refresher-triggered="isRefreshing"
+        :refresher-triggered="isRefreshing" :render-item="renderCard"
         @loadmore="loadMore"
         @refresh="refreshList"
-      >
-        <template #item="{ item }">
-          <NoticeCard
-            class="updates-page__card"
-            :notice="item"
-            @select="openAnnouncement"
-          />
-        </template>
-      </VirtualList>
+      />
 
       <view v-else class="updates-page__empty">
         <view class="updates-page__empty-icon flex-center">
@@ -73,7 +65,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { h, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import NoticeCard from "@/components/NoticeCard.vue";
 import VirtualList from "@/components/VirtualList.vue";
@@ -157,6 +149,11 @@ function openAnnouncement(item) {
   uni.navigateTo({
     url: `/pages/message/detail?id=${item.id}&source=announcement`,
   });
+}
+
+
+function renderCard(item, index) {
+  return h(NoticeCard, { class: 'updates-page__card', notice: item, onSelect: openAnnouncement })
 }
 
 onMounted(() => {

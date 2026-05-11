@@ -47,43 +47,16 @@
         :total="filteredList.length"
         :page-size="PAGE_SIZE"
         :refresher-enabled="true"
-        :refresher-triggered="isRefreshing"
+        :refresher-triggered="isRefreshing" :render-item="renderCard"
         @loadmore="loadMore"
         @refresh="refresh"
-      >
-        <template #item="{ item }">
-          <view class="course-list__item" @tap="openCourse(item)">
-            <view class="course-list__avatar flex-center">
-              <text>{{ courseInitial(item) }}</text>
-            </view>
-            <view class="course-list__main">
-              <view class="course-list__title-row flex-between">
-                <text class="course-list__title ellipsis">{{
-                  item.courseName
-                }}</text>
-                <text class="course-list__credit">{{
-                  item.semester || "未分学期"
-                }}</text>
-              </view>
-              <view class="course-list__meta flex-wrap">
-                <text v-if="item.location">{{ item.location }}</text>
-                <text>{{ item.timeText }}</text>
-              </view>
-            </view>
-            <image
-              class="course-list__arrow"
-              src="/static/icons/arrow_right.png"
-              mode="aspectFit"
-            />
-          </view>
-        </template>
-      </VirtualList>
+      />
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { h, computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -197,6 +170,22 @@ function courseInitial(item) {
     .slice(0, 1);
 }
 
+function renderCard(item) {
+  return h('view', { class: 'course-list__item', onClick: () => openCourse(item) }, [
+    h('view', { class: 'course-list__avatar flex-center' }, [h('text', {}, courseInitial(item))]),
+    h('view', { class: 'course-list__main' }, [
+      h('view', { class: 'course-list__title-row flex-between' }, [
+        h('text', { class: 'course-list__title ellipsis' }, item.courseName),
+        h('text', { class: 'course-list__credit' }, item.semester || '未分学期')
+      ]),
+      h('view', { class: 'course-list__meta flex-wrap' }, [
+        item.location ? h('text', {}, item.location) : null,
+        h('text', {}, item.timeText)
+      ].filter(Boolean))
+    ]),
+    h('image', { class: 'course-list__arrow', src: '/static/icons/arrow_right.png', mode: 'aspectFit' })
+  ])
+}
 onMounted(refresh);
 </script>
 

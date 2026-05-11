@@ -48,28 +48,15 @@
         :height="'calc(100vh - 380rpx)'"
         :loading="businessStore.isLoading"
         :total="businessStore.total"
-        :page-size="businessStore.size || 20"
-        @loadmore="loadMoreFavorites"
-      >
-        <template #item="{ item, index }">
-          <view v-if="moduleOf(item) === 'lost'" class="favorites-page__card">
-            <LostFoundCard :item="item" @select="openFavorite" />
-          </view>
-          <view v-else-if="moduleOf(item) === 'run'" class="favorites-page__card">
-            <ErrandCard :item="item" @select="openFavorite" @action="openFavorite" />
-          </view>
-          <view v-else-if="moduleOf(item) === 'second'" class="favorites-page__card">
-            <SecondHandCard :item="item" :index="index" @select="openFavorite" />
-          </view>
-        </template>
-      </VirtualList>
+        :page-size="businessStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMoreFavorites" />
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { h, computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
@@ -135,6 +122,11 @@ function openFavorite(item) {
   uni.navigateTo({ url: `${target}?id=${item.id}` });
 }
 
+function renderCard(item, index) {
+  if (moduleOf(item) === 'lost') return h(LostFoundCard, { item, onSelect: openFavorite })
+  if (moduleOf(item) === 'run') return h(ErrandCard, { item, onSelect: openFavorite, onAction: openFavorite })
+  return h(SecondHandCard, { item, index, onSelect: openFavorite })
+}
 onMounted(loadFavorites);
 </script>
 

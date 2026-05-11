@@ -242,30 +242,9 @@
               :loading="teacherStore.isLoading"
               :total="teacherStore.total"
               :page-size="teacherStore.size || 20"
+              :render-item="renderStudentCard"
               @loadmore="loadMoreStudents"
-            >
-              <template #item="{ item }">
-                <view class="teacher-page__row">
-                  <view class="teacher-page__avatar flex-center"
-                    ><text>{{ item.name.slice(0, 1) || "学" }}</text></view
-                  >
-                  <view class="teacher-page__row-copy">
-                    <text class="teacher-page__row-title">{{
-                      item.name || "未命名学生"
-                    }}</text>
-                    <text class="teacher-page__row-desc"
-                      >{{ item.studentId || "暂无学号" }} ·
-                      {{ item.major || "专业待完善" }}</text
-                    >
-                  </view>
-                  <text
-                    class="teacher-page__tag"
-                    :class="{ 'teacher-page__tag--ok': item.authStatus === 1 }"
-                    >{{ item.authStatus === 1 ? "已实名" : "未实名" }}</text
-                  >
-                </view>
-              </template>
-            </VirtualList>
+            />
           </view>
 
           <view v-else-if="activeTab === 'notices'" class="teacher-page__list">
@@ -282,28 +261,9 @@
               :loading="teacherStore.isLoading"
               :total="teacherStore.total"
               :page-size="teacherStore.size || 20"
+              :render-item="renderNoticeCard"
               @loadmore="loadMoreNotices"
-            >
-              <template #item="{ item }">
-                <view class="teacher-page__notice">
-                  <view class="teacher-page__notice-head">
-                    <text class="teacher-page__notice-title ellipsis">{{
-                      item.title
-                    }}</text>
-                    <text class="teacher-page__notice-time">{{
-                      dateText(item.createTime)
-                    }}</text>
-                  </view>
-                  <text class="teacher-page__notice-content ellipsis-2">{{
-                    item.content
-                  }}</text>
-                  <view class="teacher-page__notice-actions">
-                    <button @tap="openNoticeForm(item)">编辑</button>
-                    <button @tap="confirmDeleteNotice(item)">删除</button>
-                  </view>
-                </view>
-              </template>
-            </VirtualList>
+            />
           </view>
 
           <view v-else-if="activeTab === 'scores'" class="teacher-page__list">
@@ -320,25 +280,9 @@
               :loading="teacherStore.isLoading"
               :total="teacherStore.total"
               :page-size="teacherStore.size || 20"
+              :render-item="renderScoreCard"
               @loadmore="loadMoreScores"
-            >
-              <template #item="{ item }">
-                <view class="teacher-page__score">
-                  <view>
-                    <text class="teacher-page__row-title">{{
-                      item.userName || "学生"
-                    }}</text>
-                    <text class="teacher-page__row-desc"
-                      >{{ item.courseName }} · {{ item.semester }}</text
-                    >
-                  </view>
-                  <view class="teacher-page__score-value">
-                    <text>{{ scoreText(item) }}</text>
-                    <text>排名 {{ item.classRank || "--" }}</text>
-                  </view>
-                </view>
-              </template>
-            </VirtualList>
+            />
           </view>
 
           <view v-else-if="activeTab === 'exams'" class="teacher-page__list">
@@ -355,22 +299,9 @@
               :loading="teacherStore.isLoading"
               :total="teacherStore.total"
               :page-size="teacherStore.size || 20"
+              :render-item="renderExamCard"
               @loadmore="loadMoreExams"
-            >
-              <template #item="{ item }">
-                <view class="teacher-page__exam">
-                  <text class="teacher-page__row-title ellipsis">{{
-                    item.courseName
-                  }}</text>
-                  <view class="teacher-page__exam-grid">
-                    <text>{{ item.examDate || "日期待定" }}</text>
-                    <text>{{ item.examTime || "时间待定" }}</text>
-                    <text>{{ item.location || "地点待定" }}</text>
-                    <text>{{ item.studentCount || 0 }} 人</text>
-                  </view>
-                </view>
-              </template>
-            </VirtualList>
+            />
           </view>
 
           <view
@@ -446,6 +377,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue";
+import { h } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
 import VirtualList from "@/components/VirtualList.vue";
@@ -707,6 +639,92 @@ watch(activeTab, (tab) => {
   if (tab === "timetable")
     teacherStore.fetchTimetables({ classId: teacherStore.activeClassId });
 });
+
+function renderStudentCard(item) {
+  return h("view", { class: "teacher-page__row" }, [
+    h("view", { class: "teacher-page__avatar flex-center" }, [
+      h("text", {}, (item.name || "\u5b66").slice(0, 1)),
+    ]),
+    h("view", { class: "teacher-page__row-copy" }, [
+      h(
+        "text",
+        { class: "teacher-page__row-title" },
+        item.name || "\u672a\u547d\u540d\u5b66\u751f",
+      ),
+      h(
+        "text",
+        { class: "teacher-page__row-desc" },
+        (item.studentId || "\u6682\u65e0\u5b66\u53f7") +
+          " \u00b7 " +
+          (item.major || "\u4e13\u4e1a\u5f85\u5b8c\u5584"),
+      ),
+    ]),
+    h(
+      "text",
+      {
+        class:
+          "teacher-page__tag" +
+          (item.authStatus === 1 ? " teacher-page__tag--ok" : ""),
+      },
+      item.authStatus === 1 ? "\u5df2\u5b9e\u540d" : "\u672a\u5b9e\u540d",
+    ),
+  ]);
+}
+
+function renderNoticeCard(item) {
+  return h("view", { class: "teacher-page__notice" }, [
+    h("view", { class: "teacher-page__notice-head" }, [
+      h("text", { class: "teacher-page__notice-title ellipsis" }, item.title),
+      h(
+        "text",
+        { class: "teacher-page__notice-time" },
+        dateText(item.createTime),
+      ),
+    ]),
+    h(
+      "text",
+      { class: "teacher-page__notice-content ellipsis-2" },
+      item.content,
+    ),
+    h("view", { class: "teacher-page__notice-actions" }, [
+      h("button", { onClick: () => openNoticeForm(item) }, "\u7f16\u8f91"),
+      h("button", { onClick: () => confirmDeleteNotice(item) }, "\u5220\u9664"),
+    ]),
+  ]);
+}
+
+function renderScoreCard(item) {
+  return h("view", { class: "teacher-page__score" }, [
+    h("view", {}, [
+      h(
+        "text",
+        { class: "teacher-page__row-title" },
+        item.userName || "\u5b66\u751f",
+      ),
+      h(
+        "text",
+        { class: "teacher-page__row-desc" },
+        item.courseName + " \u00b7 " + item.semester,
+      ),
+    ]),
+    h("view", { class: "teacher-page__score-value" }, [
+      h("text", {}, scoreText(item)),
+      h("text", {}, "\u6392\u540d " + (item.classRank || "--")),
+    ]),
+  ]);
+}
+
+function renderExamCard(item) {
+  return h("view", { class: "teacher-page__exam" }, [
+    h("text", { class: "teacher-page__row-title ellipsis" }, item.courseName),
+    h("view", { class: "teacher-page__exam-grid" }, [
+      h("text", {}, item.examDate || "\u65e5\u671f\u5f85\u5b9a"),
+      h("text", {}, item.examTime || "\u65f6\u95f4\u5f85\u5b9a"),
+      h("text", {}, item.location || "\u5730\u70b9\u5f85\u5b9a"),
+      h("text", {}, (item.studentCount || 0) + " \u4eba"),
+    ]),
+  ]);
+}
 
 onMounted(loadPage);
 </script>

@@ -50,20 +50,15 @@
         :height="'calc(100vh - 340rpx)'"
         :loading="businessStore.isLoading"
         :total="businessStore.total"
-        :page-size="businessStore.size || 20"
-        @loadmore="loadMoreOrders"
-      >
-        <template #item="{ item }">
-          <OrderCard :item="item" @select="openOrder" />
-        </template>
-      </VirtualList>
+        :page-size="businessStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMoreOrders" />
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { h, computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import OrderCard from "@/components/life/OrderCard.vue";
 import VirtualList from "@/components/VirtualList.vue";
@@ -106,6 +101,11 @@ function switchType(value) {
 
 function openOrder(item) {
   uni.showToast({ title: item.orderNo || "订单详情", icon: "none" });
+}
+
+
+function renderCard(item, index) {
+  return h(OrderCard, { item, onSelect: openOrder })
 }
 
 onMounted(loadOrders);

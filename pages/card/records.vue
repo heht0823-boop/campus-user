@@ -44,34 +44,8 @@
           :height="'calc(100vh - 440rpx)'"
           :loading="cardStore.isLoading"
           :total="cardStore.total"
-          :page-size="cardStore.size || 20"
-          @loadmore="loadMoreRecords"
-        >
-          <template #item="{ item }">
-            <view class="records-page__item">
-              <view
-                class="records-page__icon flex-center"
-                :class="{ 'records-page__icon--income': item.type === 1 }"
-              >
-                <image :src="recordIcon(item)" mode="aspectFit" />
-              </view>
-              <view class="records-page__copy">
-                <text class="records-page__name ellipsis">{{
-                  recordTitle(item)
-                }}</text>
-                <text class="records-page__time">{{
-                  formatTime(item.createTime)
-                }}</text>
-              </view>
-              <view class="records-page__money">
-                <text :class="{ 'records-page__income': item.type === 1 }">
-                  {{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}
-                </text>
-                <text>{{ item.orderNo || "校园卡" }}</text>
-              </view>
-            </view>
-          </template>
-        </VirtualList>
+          :page-size="cardStore.size || 20" :render-item="renderCard"
+          @loadmore="loadMoreRecords" />
       </template>
     </view>
     <TabShell active="/pages/education/index" />
@@ -79,7 +53,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { h, computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -134,6 +108,21 @@ function recordTitle(item) {
   return item.location || (item.type === 1 ? "校园卡充值" : "校园卡消费");
 }
 
+function renderCard(item) {
+  return h('view', { class: 'records-page__item' }, [
+    h('view', { class: 'records-page__icon flex-center' + (item.type === 1 ? ' records-page__icon--income' : '') }, [
+      h('image', { src: recordIcon(item), mode: 'aspectFit' })
+    ]),
+    h('view', { class: 'records-page__copy' }, [
+      h('text', { class: 'records-page__name ellipsis' }, recordTitle(item)),
+      h('text', { class: 'records-page__time' }, formatTime(item.createTime))
+    ]),
+    h('view', { class: 'records-page__money' }, [
+      h('text', { class: item.type === 1 ? 'records-page__income' : '' }, (item.type === 1 ? '+' : '-') + money(item.amount)),
+      h('text', {}, item.orderNo || '校园卡')
+    ])
+  ])
+}
 onMounted(loadRecords);
 </script>
 

@@ -71,35 +71,8 @@
         :height="'calc(100vh - 580rpx)'"
         :loading="educationStore.isLoading"
         :total="educationStore.total"
-        :page-size="educationStore.size || 20"
-        @loadmore="loadMoreCourses"
-      >
-        <template #item="{ item }">
-          <view class="assistant-page__course">
-            <view
-              class="assistant-page__avatar flex-center"
-              @tap="openCourse(item)"
-            >
-              <text>{{ courseInitial(item) }}</text>
-            </view>
-            <view class="assistant-page__course-main" @tap="openCourse(item)">
-              <text class="assistant-page__course-title ellipsis">{{
-                item.courseName || item.name
-              }}</text>
-              <view class="assistant-page__course-desc flex-start">
-                <text :class="seatsClass(item)"></text>
-                <text>{{ seatsText(item) }}</text>
-              </view>
-            </view>
-            <button
-              class="assistant-page__plus flex-center"
-              @tap="checkConflict(item)"
-            >
-              <image src="/static/icons/plus-blue.png" mode="aspectFit" />
-            </button>
-          </view>
-        </template>
-      </VirtualList>
+        :page-size="educationStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMoreCourses" />
 
       <view
         v-if="educationStore.creditStats"
@@ -124,7 +97,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import {  h, computed, onMounted  } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -208,6 +181,22 @@ function openCourse(item) {
   uni.navigateTo({ url: `/pages/course/detail?id=${item.courseId}` });
 }
 
+function renderCard(item) {
+  return h('view', { class: 'assistant-page__course' }, [
+    h('view', { class: 'assistant-page__avatar flex-center', onClick: () => openCourse(item) }, [
+      h('text', {}, courseInitial(item))
+    ]),
+    h('view', { class: 'assistant-page__course-main', onClick: () => openCourse(item) }, [
+      h('text', { class: 'assistant-page__course-title ellipsis' }, item.courseName || item.name),
+      h('view', { class: 'assistant-page__course-desc flex-start' }, [
+        h('text', { class: seatsClass(item) }, seatsText(item))
+      ])
+    ]),
+    h('button', { class: 'assistant-page__plus flex-center', onClick: () => checkConflict(item) }, [
+      h('image', { src: '/static/icons/plus-blue.png', mode: 'aspectFit' })
+    ])
+  ])
+}
 onMounted(loadCourses);
 </script>
 

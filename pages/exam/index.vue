@@ -41,94 +41,15 @@
         :height="'calc(100vh - 380rpx)'"
         :loading="educationStore.isLoading"
         :total="educationStore.total"
-        :page-size="educationStore.size || 20"
-        @loadmore="loadMoreExams"
-      >
-        <template #item="{ item }">
-          <view class="exam-page__card" @tap="openDetail(item)">
-            <text
-              class="exam-page__badge"
-              :class="{ 'exam-page__badge--ended': item.status === 'ended' }"
-              >{{ examStatusText(item) }}</text
-            >
-            <text class="exam-page__title ellipsis">{{ item.courseName }}</text>
-            <view class="exam-page__meta">
-              <view class="exam-page__meta-item flex-start">
-                <view class="exam-page__meta-icon flex-center">
-                  <image
-                    class="icon-card"
-                    src="/static/icons/exam-tiner.png"
-                    mode="aspectFit"
-                  />
-                </view>
-                <view>
-                  <text class="exam-page__meta-label">时间</text>
-                  <text class="exam-page__meta-value">{{ item.examTime }}</text>
-                </view>
-              </view>
-              <view class="exam-page__meta-item flex-start">
-                <view class="exam-page__meta-icon flex-center">
-                  <image
-                    class="icon-card"
-                    src="/static/icons/exam-classroom.png"
-                    mode="aspectFit"
-                  />
-                </view>
-                <view>
-                  <text class="exam-page__meta-label">教室</text>
-                  <text class="exam-page__meta-value">{{ item.location }}</text>
-                </view>
-              </view>
-              <view class="exam-page__meta-item flex-start">
-                <view class="exam-page__meta-icon flex-center">
-                  <image
-                    class="icon-card"
-                    src="/static/icons/exam-seat.png"
-                    mode="aspectFit"
-                  />
-                </view>
-                <view>
-                  <text class="exam-page__meta-label">座位</text>
-                  <text class="exam-page__meta-value">{{
-                    item.seat || "-"
-                  }}</text>
-                </view>
-              </view>
-              <view class="exam-page__meta-item flex-start">
-                <view class="exam-page__meta-icon flex-center">
-                  <image
-                    class="icon-card"
-                    src="/static/icons/exam-date.png"
-                    mode="aspectFit"
-                  />
-                </view>
-                <view>
-                  <text class="exam-page__meta-label">日期</text>
-                  <text class="exam-page__meta-value">{{
-                    formatDate(item.examDate)
-                  }}</text>
-                </view>
-              </view>
-            </view>
-            <view v-if="item.status !== 'ended'" class="exam-page__progress">
-              <view class="exam-page__progress-head flex-between">
-                <text>备考进度</text>
-                <text>{{ item.reviewProgress || 0 }}%</text>
-              </view>
-              <view class="exam-page__progress-track">
-                <view :style="{ width: `${item.reviewProgress || 0}%` }"></view>
-              </view>
-            </view>
-          </view>
-        </template>
-      </VirtualList>
+        :page-size="educationStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMoreExams" />
     </view>
     <TabShell active="/pages/education/index" />
   </view>
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { h, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -186,6 +107,25 @@ function formatDate(value) {
     : value || "";
 }
 
+function renderCard(item) {
+  const children = [
+    h('text', { class: 'exam-page__badge' + (item.status === 'ended' ? ' exam-page__badge--ended' : '') }, examStatusText(item)),
+    h('text', { class: 'exam-page__title ellipsis' }, item.courseName),
+    h('view', { class: 'exam-page__meta' }, [
+      h('view', { class: 'exam-page__meta-item flex-start' }, [h('view', { class: 'exam-page__meta-icon flex-center' }, [h('image', { class: 'icon-card', src: '/static/icons/exam-tiner.png', mode: 'aspectFit' })]), h('view', {}, [h('text', { class: 'exam-page__meta-label' }, '时间'), h('text', { class: 'exam-page__meta-value' }, item.examTime)])]),
+      h('view', { class: 'exam-page__meta-item flex-start' }, [h('view', { class: 'exam-page__meta-icon flex-center' }, [h('image', { class: 'icon-card', src: '/static/icons/exam-classroom.png', mode: 'aspectFit' })]), h('view', {}, [h('text', { class: 'exam-page__meta-label' }, '教室'), h('text', { class: 'exam-page__meta-value' }, item.location)])]),
+      h('view', { class: 'exam-page__meta-item flex-start' }, [h('view', { class: 'exam-page__meta-icon flex-center' }, [h('image', { class: 'icon-card', src: '/static/icons/exam-seat.png', mode: 'aspectFit' })]), h('view', {}, [h('text', { class: 'exam-page__meta-label' }, '座位'), h('text', { class: 'exam-page__meta-value' }, item.seat || '-')])]),
+      h('view', { class: 'exam-page__meta-item flex-start' }, [h('view', { class: 'exam-page__meta-icon flex-center' }, [h('image', { class: 'icon-card', src: '/static/icons/exam-date.png', mode: 'aspectFit' })]), h('view', {}, [h('text', { class: 'exam-page__meta-label' }, '日期'), h('text', { class: 'exam-page__meta-value' }, formatDate(item.examDate))])])
+    ])
+  ]
+  if (item.status !== 'ended') {
+    children.push(h('view', { class: 'exam-page__progress' }, [
+      h('view', { class: 'exam-page__progress-head flex-between' }, [h('text', {}, '备考进度'), h('text', {}, (item.reviewProgress || 0) + '%')]),
+      h('view', { class: 'exam-page__progress-track' }, [h('view', { style: { width: (item.reviewProgress || 0) + '%' } })])
+    ]))
+  }
+  return h('view', { class: 'exam-page__card', onClick: () => openDetail(item) }, children)
+}
 onMounted(loadExams);
 </script>
 

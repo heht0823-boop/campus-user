@@ -47,28 +47,15 @@
         :height="'calc(100vh - 340rpx)'"
         :loading="businessStore.isLoading"
         :total="businessStore.total"
-        :page-size="businessStore.size || 20"
-        @loadmore="loadMorePublishes"
-      >
-        <template #item="{ item }">
-          <view class="publishes-page__card">
-            <PublishManageCard
-              :item="item"
-              @detail="openPublish"
-              @edit="editPublish"
-              @remove="removePublish"
-              @republish="republishItem"
-            />
-          </view>
-        </template>
-      </VirtualList>
+        :page-size="businessStore.size || 20" :render-item="renderCard"
+        @loadmore="loadMorePublishes" />
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import {  h, computed, onMounted, ref  } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import PublishManageCard from "@/components/life/PublishManageCard.vue";
 import VirtualList from "@/components/VirtualList.vue";
@@ -180,6 +167,9 @@ function republishItem(item) {
   if (target) uni.navigateTo({ url: target });
 }
 
+function renderCard(item) {
+  return h(PublishManageCard, { item, onDetail: openPublish, onEdit: editPublish, onRemove: removePublish, onRepublish: republishItem })
+}
 onMounted(loadPublishes);
 </script>
 
