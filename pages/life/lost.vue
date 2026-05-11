@@ -60,7 +60,7 @@
         :page-size="pagination.pageSize"
         @loadmore="loadMoreList"
       >
-        <template #item="{ item }">
+        <template #default="{ item }">
           <LostFoundCard
             :item="item"
             @select="openDetail"

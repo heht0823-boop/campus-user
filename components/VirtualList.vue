@@ -89,8 +89,8 @@ export default defineComponent({
       const items = visibleList.value.map((item, vi) => {
         const idx = startIdx.value + vi;
         const key = itemKey(item, idx);
-        const slotContent = slots.item ? slots.item({ item, index: idx }) : [];
-        return h("view", { id: key, key }, slotContent);
+        const child = slots.default?.({ item, index: idx });
+        return h("view", { key, style: "min-height:1rpx" }, child);
       });
 
       const content = h(
@@ -139,7 +139,7 @@ export default defineComponent({
           lowerThreshold: props.lowerThreshold,
           refresherEnabled: props.refresherEnabled,
           refresherTriggered: props.refresherTriggered,
-          onScroll: onScroll,
+          onScroll,
           onScrolltolower: onScrollToLower,
           onRefresherrefresh: () => emit("refresh"),
         },

@@ -49,7 +49,7 @@
         :page-size="scoreStore.size || 20"
         @loadmore="loadMore"
       >
-        <template #item="{ item }">
+        <template #default="{ item }">
           <view class="score-page__card" @tap="openDetail(item)">
             <view class="score-page__card-head flex-between">
               <view class="score-page__course">

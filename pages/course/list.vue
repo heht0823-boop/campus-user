@@ -51,7 +51,7 @@
         @loadmore="loadMore"
         @refresh="refresh"
       >
-        <template #item="{ item }">
+        <template #default="{ item }">
           <view class="course-list__item" @tap="openCourse(item)">
             <view class="course-list__avatar flex-center">
               <text>{{ courseInitial(item) }}</text>

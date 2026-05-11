@@ -50,7 +50,7 @@
         :page-size="businessStore.size || 20"
         @loadmore="loadMorePublishes"
       >
-        <template #item="{ item }">
+        <template #default="{ item }">
           <view class="publishes-page__card">
             <PublishManageCard
               :item="item"

@@ -51,7 +51,7 @@
         :page-size="businessStore.size || 20"
         @loadmore="loadMoreFavorites"
       >
-        <template #item="{ item, index }">
+        <template #default="{ item, index }">
           <view v-if="moduleOf(item) === 'lost'" class="favorites-page__card">
             <LostFoundCard :item="item" @select="openFavorite" />
           </view>

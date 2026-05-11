@@ -47,7 +47,7 @@
         :page-size="businessStore.size || 20"
         @loadmore="loadMoreList"
       >
-        <template #item="{ item }">
+        <template #default="{ item }">
           <ErrandCard
             :item="item"
             @select="openDetail"

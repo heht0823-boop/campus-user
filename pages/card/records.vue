@@ -47,7 +47,7 @@
           :page-size="cardStore.size || 20"
           @loadmore="loadMoreRecords"
         >
-          <template #item="{ item }">
+          <template #default="{ item }">
             <view class="records-page__item">
               <view
                 class="records-page__icon flex-center"
