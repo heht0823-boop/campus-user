@@ -58,46 +58,46 @@
       />
 
       <view v-else class="message-page__list">
-        <view
-          v-for="item in messageStore.list"
-          :key="item.id"
-          class="message-page__item"
-          @tap="openDetail(item)"
-        >
-          <view class="message-page__avatar flex-center">
-            <image
-              class="message-page__avatar-icon"
-              :src="messageIcon(item)"
-              mode="aspectFit"
-            />
-          </view>
-          <view class="message-page__content">
-            <view class="message-page__line flex-between">
-              <text class="message-page__title">{{
-                displayTitle(item.title)
-              }}</text>
-              <text class="message-page__time">{{
-                formatTime(item.createTime)
-              }}</text>
-            </view>
-            <text class="message-page__desc">{{
-              displayContent(item.content)
-            }}</text>
-          </view>
-          <image
-            v-if="item.isRead === 0"
-            class="message-page__unread"
-            src="/static/icons/notice_mark.png"
-            mode="aspectFit"
-          />
-        </view>
-        <LoadMore
+        <VirtualList
+          :list="messageStore.list"
+          :item-h="80"
+          :height="'calc(100vh - 520rpx)'"
           :loading="messageStore.isLoading"
-          :has-more="messageStore.list.length < messageStore.total"
           :total="messageStore.total"
-          :current-length="messageStore.list.length"
+          :page-size="messageStore.size || 20"
           @loadmore="loadMoreMessages"
-        />
+        >
+          <template #item="{ item }">
+            <view class="message-page__item" @tap="openDetail(item)">
+              <view class="message-page__avatar flex-center">
+                <image
+                  class="message-page__avatar-icon"
+                  :src="messageIcon(item)"
+                  mode="aspectFit"
+                />
+              </view>
+              <view class="message-page__content">
+                <view class="message-page__line flex-between">
+                  <text class="message-page__title">{{
+                    displayTitle(item.title)
+                  }}</text>
+                  <text class="message-page__time">{{
+                    formatTime(item.createTime)
+                  }}</text>
+                </view>
+                <text class="message-page__desc">{{
+                  displayContent(item.content)
+                }}</text>
+              </view>
+              <image
+                v-if="item.isRead === 0"
+                class="message-page__unread"
+                src="/static/icons/notice_mark.png"
+                mode="aspectFit"
+              />
+            </view>
+          </template>
+        </VirtualList>
       </view>
     </view>
 
@@ -108,7 +108,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useMessageStore } from "@/store/message";

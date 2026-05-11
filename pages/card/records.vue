@@ -38,44 +38,40 @@
           >
         </view>
 
-        <view class="records-page__list">
-          <view
-            v-for="item in cardStore.records"
-            :key="item.id"
-            class="records-page__item"
-          >
-            <view
-              class="records-page__icon flex-center"
-              :class="{ 'records-page__icon--income': item.type === 1 }"
-            >
-              <image :src="recordIcon(item)" mode="aspectFit" />
+        <VirtualList
+          :list="cardStore.records"
+          :item-h="80"
+          :height="'calc(100vh - 440rpx)'"
+          :loading="cardStore.isLoading"
+          :total="cardStore.total"
+          :page-size="cardStore.size || 20"
+          @loadmore="loadMoreRecords"
+        >
+          <template #item="{ item }">
+            <view class="records-page__item">
+              <view
+                class="records-page__icon flex-center"
+                :class="{ 'records-page__icon--income': item.type === 1 }"
+              >
+                <image :src="recordIcon(item)" mode="aspectFit" />
+              </view>
+              <view class="records-page__copy">
+                <text class="records-page__name ellipsis">{{
+                  recordTitle(item)
+                }}</text>
+                <text class="records-page__time">{{
+                  formatTime(item.createTime)
+                }}</text>
+              </view>
+              <view class="records-page__money">
+                <text :class="{ 'records-page__income': item.type === 1 }">
+                  {{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}
+                </text>
+                <text>{{ item.orderNo || "校园卡" }}</text>
+              </view>
             </view>
-            <view class="records-page__copy">
-              <text class="records-page__name ellipsis">{{
-                recordTitle(item)
-              }}</text>
-              <text class="records-page__time">{{
-                formatTime(item.createTime)
-              }}</text>
-            </view>
-            <view class="records-page__money">
-              <text :class="{ 'records-page__income': item.type === 1 }">
-                {{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}
-              </text>
-              <text>{{ item.orderNo || "校园卡" }}</text>
-            </view>
-          </view>
-        </view>
-
-        <view class="records-page__end">
-          <LoadMore
-            :loading="cardStore.isLoading"
-            :has-more="cardStore.records.length < cardStore.total"
-            :total="cardStore.total"
-            :current-length="cardStore.records.length"
-            @loadmore="loadMoreRecords"
-          />
-        </view>
+          </template>
+        </VirtualList>
       </template>
     </view>
     <TabShell active="/pages/education/index" />
@@ -85,7 +81,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
@@ -150,39 +146,37 @@ onMounted(loadRecords);
   background: $surface;
 
   &__body {
-    padding: $spacing-32 $spacing-32 $spacing-48;
+    padding: $spacing-24 $spacing-32 $spacing-64;
   }
 
   &__title {
     display: block;
-    margin-bottom: $spacing-24;
     color: $text-primary;
-    font-size: $font-size-3xl-rpx;
-    line-height: 1.1;
+    font-size: $font-size-4xl-rpx;
+    font-weight: 600;
   }
 
   &__filters {
-    margin-bottom: $spacing-48;
+    gap: 24rpx;
+    margin: 24rpx 0 32rpx;
   }
 
   &__filter {
-    height: 64rpx;
-    margin-right: $spacing-20;
-    padding: 0 $spacing-24;
-    border-radius: $radius-xl;
+    gap: 8rpx;
+    padding: 12rpx 24rpx;
+    border-radius: 28rpx;
     background: $surface_container_low;
     color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    font-size: $font-size-xs-rpx;
   }
 
   &__filter image {
-    width: 22rpx;
-    height: 22rpx;
-    margin-left: $spacing-10;
+    width: 20rpx;
+    height: 20rpx;
   }
 
   &__summary {
-    margin-bottom: $spacing-24;
+    margin-bottom: 20rpx;
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
   }
@@ -190,92 +184,59 @@ onMounted(loadRecords);
   &__item {
     display: flex;
     align-items: center;
-    min-height: 132rpx;
-    margin-bottom: $spacing-24;
-    padding: $spacing-24 $spacing-32;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    padding: 20rpx 0;
+    border-bottom: 2rpx solid #f0f2f8;
   }
 
   &__icon {
-    flex-shrink: 0;
     width: 72rpx;
     height: 72rpx;
-    margin-right: $spacing-24;
-    border-radius: $radius-lg;
-    background: #e6f1f5;
-  }
-
-  &__icon--income {
-    background: #d4f8c9;
+    border-radius: $radius-xl;
+    background: #eef6ff;
+    margin-right: 20rpx;
   }
 
   &__icon image {
-    width: 42rpx;
-    height: 42rpx;
+    width: 36rpx;
+    height: 36rpx;
+  }
+
+  &__icon--income {
+    background: #f0fdf4;
   }
 
   &__copy {
     flex: 1;
     min-width: 0;
-    margin-right: $spacing-20;
-  }
-
-  &__name,
-  &__time {
-    display: block;
   }
 
   &__name {
+    display: block;
     color: $text-primary;
-    font-size: $font-size-base-rpx;
+    font-size: $font-size-sm-rpx;
   }
 
   &__time {
-    margin-top: $spacing-6;
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    font-size: 22rpx;
   }
 
   &__money {
-    flex-shrink: 0;
     text-align: right;
-  }
-
-  &__money text:first-child {
-    display: block;
     color: $text-primary;
-    font-size: $font-size-base-rpx;
+    font-size: $font-size-sm-rpx;
+    font-weight: 600;
   }
 
   &__money text:last-child {
     display: block;
-    margin-top: $spacing-8;
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    font-size: 20rpx;
+    font-weight: normal;
   }
 
   &__income {
-    color: $tertiary !important;
-  }
-
-  &__end {
-    padding: $spacing-56 0 $spacing-24;
-    text-align: center;
-  }
-
-  &__end view {
-    width: 64rpx;
-    height: 6rpx;
-    margin: 0 auto $spacing-20;
-    border-radius: $radius-sm;
-    background: $surface_container_high;
-  }
-
-  &__end text {
-    color: $text-placeholder;
-    font-size: $font-size-xs-rpx;
+    color: #16a34a !important;
   }
 }
 </style>

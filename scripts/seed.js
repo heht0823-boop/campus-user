@@ -1,10 +1,19 @@
 const axios = require("axios");
 const FormData = require("form-data");
 const chalk = require("chalk");
+const https = require("https");
 
 const BASE = "https://localhost:3000/api";
 const RETRY_DELAY_BASE = 2000;
 const MAX_RETRIES = 3;
+
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
+const axiosInstance = axios.create({
+  httpsAgent: new https.Agent({
+    rejectUnauthorized: false,
+  }),
+});
 
 let callCount = 0;
 let passCount = 0;
@@ -39,7 +48,7 @@ async function api(method, url, data, opts = {}) {
         else config.data = data;
       }
 
-      const res = await axios(config);
+      const res = await axiosInstance(config);
       passCount++;
       const icon = res.data && typeof res.data === "object" ? "✓" : "?";
       if (attempt > 0) {
@@ -1638,11 +1647,11 @@ async function main() {
 
   try {
     await loginUsers();
-    await seedAddresses();
-    await seedCardRecharges();
-    await seedLostFound();
-    await seedErrands();
-    await seedSecondHand();
+    // await seedAddresses();
+    // await seedCardRecharges();
+    // await seedLostFound();
+    // await seedErrands();
+    // await seedSecondHand();
     await seedFeedback();
     await seedInteractions();
     await seedOrders();

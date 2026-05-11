@@ -229,144 +229,148 @@
               placeholder="搜索学生姓名或学号"
               @confirm="reloadCurrentTab"
             />
-            <view
-              v-for="item in filteredStudents"
-              :key="item.userId"
-              class="teacher-page__row"
-            >
-              <view class="teacher-page__avatar flex-center"
-                ><text>{{ item.name.slice(0, 1) || "学" }}</text></view
-              >
-              <view class="teacher-page__row-copy">
-                <text class="teacher-page__row-title">{{
-                  item.name || "未命名学生"
-                }}</text>
-                <text class="teacher-page__row-desc"
-                  >{{ item.studentId || "暂无学号" }} ·
-                  {{ item.major || "专业待完善" }}</text
-                >
-              </view>
-              <text
-                class="teacher-page__tag"
-                :class="{ 'teacher-page__tag--ok': item.authStatus === 1 }"
-                >{{ item.authStatus === 1 ? "已实名" : "未实名" }}</text
-              >
-            </view>
             <StateBlock
               v-if="!filteredStudents.length"
               empty
               empty-text="暂无学生数据"
             />
-            <LoadMore
+            <VirtualList
               v-else
+              :list="filteredStudents"
+              :item-h="80"
+              :height="'600rpx'"
               :loading="teacherStore.isLoading"
-              :has-more="teacherStore.students.length < teacherStore.total"
               :total="teacherStore.total"
-              :current-length="teacherStore.students.length"
+              :page-size="teacherStore.size || 20"
               @loadmore="loadMoreStudents"
-            />
+            >
+              <template #item="{ item }">
+                <view class="teacher-page__row">
+                  <view class="teacher-page__avatar flex-center"
+                    ><text>{{ item.name.slice(0, 1) || "学" }}</text></view
+                  >
+                  <view class="teacher-page__row-copy">
+                    <text class="teacher-page__row-title">{{
+                      item.name || "未命名学生"
+                    }}</text>
+                    <text class="teacher-page__row-desc"
+                      >{{ item.studentId || "暂无学号" }} ·
+                      {{ item.major || "专业待完善" }}</text
+                    >
+                  </view>
+                  <text
+                    class="teacher-page__tag"
+                    :class="{ 'teacher-page__tag--ok': item.authStatus === 1 }"
+                    >{{ item.authStatus === 1 ? "已实名" : "未实名" }}</text
+                  >
+                </view>
+              </template>
+            </VirtualList>
           </view>
 
           <view v-else-if="activeTab === 'notices'" class="teacher-page__list">
-            <view
-              v-for="item in teacherStore.notices"
-              :key="item.id"
-              class="teacher-page__notice"
-            >
-              <view class="teacher-page__notice-head">
-                <text class="teacher-page__notice-title ellipsis">{{
-                  item.title
-                }}</text>
-                <text class="teacher-page__notice-time">{{
-                  dateText(item.createTime)
-                }}</text>
-              </view>
-              <text class="teacher-page__notice-content ellipsis-2">{{
-                item.content
-              }}</text>
-              <view class="teacher-page__notice-actions">
-                <button @tap="openNoticeForm(item)">编辑</button>
-                <button @tap="confirmDeleteNotice(item)">删除</button>
-              </view>
-            </view>
             <StateBlock
               v-if="!teacherStore.notices.length"
               empty
               empty-text="暂无班级通知"
             />
-            <LoadMore
+            <VirtualList
               v-else
+              :list="teacherStore.notices"
+              :item-h="140"
+              :height="'600rpx'"
               :loading="teacherStore.isLoading"
-              :has-more="teacherStore.students.length < teacherStore.total"
               :total="teacherStore.total"
-              :current-length="teacherStore.students.length"
-              @loadmore="loadMoreStudents"
-            />
+              :page-size="teacherStore.size || 20"
+              @loadmore="loadMoreNotices"
+            >
+              <template #item="{ item }">
+                <view class="teacher-page__notice">
+                  <view class="teacher-page__notice-head">
+                    <text class="teacher-page__notice-title ellipsis">{{
+                      item.title
+                    }}</text>
+                    <text class="teacher-page__notice-time">{{
+                      dateText(item.createTime)
+                    }}</text>
+                  </view>
+                  <text class="teacher-page__notice-content ellipsis-2">{{
+                    item.content
+                  }}</text>
+                  <view class="teacher-page__notice-actions">
+                    <button @tap="openNoticeForm(item)">编辑</button>
+                    <button @tap="confirmDeleteNotice(item)">删除</button>
+                  </view>
+                </view>
+              </template>
+            </VirtualList>
           </view>
 
           <view v-else-if="activeTab === 'scores'" class="teacher-page__list">
-            <view
-              v-for="item in teacherStore.scores"
-              :key="item.id"
-              class="teacher-page__score"
-            >
-              <view>
-                <text class="teacher-page__row-title">{{
-                  item.userName || "学生"
-                }}</text>
-                <text class="teacher-page__row-desc"
-                  >{{ item.courseName }} · {{ item.semester }}</text
-                >
-              </view>
-              <view class="teacher-page__score-value">
-                <text>{{ scoreText(item) }}</text>
-                <text>排名 {{ item.classRank || "--" }}</text>
-              </view>
-            </view>
             <StateBlock
               v-if="!teacherStore.scores.length"
               empty
               empty-text="暂无成绩数据"
             />
-            <LoadMore
+            <VirtualList
               v-else
+              :list="teacherStore.scores"
+              :item-h="80"
+              :height="'600rpx'"
               :loading="teacherStore.isLoading"
-              :has-more="teacherStore.notices.length < teacherStore.total"
               :total="teacherStore.total"
-              :current-length="teacherStore.notices.length"
-              @loadmore="loadMoreNotices"
-            />
+              :page-size="teacherStore.size || 20"
+              @loadmore="loadMoreScores"
+            >
+              <template #item="{ item }">
+                <view class="teacher-page__score">
+                  <view>
+                    <text class="teacher-page__row-title">{{
+                      item.userName || "学生"
+                    }}</text>
+                    <text class="teacher-page__row-desc"
+                      >{{ item.courseName }} · {{ item.semester }}</text
+                    >
+                  </view>
+                  <view class="teacher-page__score-value">
+                    <text>{{ scoreText(item) }}</text>
+                    <text>排名 {{ item.classRank || "--" }}</text>
+                  </view>
+                </view>
+              </template>
+            </VirtualList>
           </view>
 
           <view v-else-if="activeTab === 'exams'" class="teacher-page__list">
-            <view
-              v-for="item in teacherStore.exams"
-              :key="item.id"
-              class="teacher-page__exam"
-            >
-              <text class="teacher-page__row-title ellipsis">{{
-                item.courseName
-              }}</text>
-              <view class="teacher-page__exam-grid">
-                <text>{{ item.examDate || "日期待定" }}</text>
-                <text>{{ item.examTime || "时间待定" }}</text>
-                <text>{{ item.location || "地点待定" }}</text>
-                <text>{{ item.studentCount || 0 }} 人</text>
-              </view>
-            </view>
             <StateBlock
               v-if="!teacherStore.exams.length"
               empty
               empty-text="暂无考试安排"
             />
-            <LoadMore
+            <VirtualList
               v-else
+              :list="teacherStore.exams"
+              :item-h="120"
+              :height="'600rpx'"
               :loading="teacherStore.isLoading"
-              :has-more="teacherStore.exams.length < teacherStore.total"
               :total="teacherStore.total"
-              :current-length="teacherStore.exams.length"
+              :page-size="teacherStore.size || 20"
               @loadmore="loadMoreExams"
-            />
+            >
+              <template #item="{ item }">
+                <view class="teacher-page__exam">
+                  <text class="teacher-page__row-title ellipsis">{{
+                    item.courseName
+                  }}</text>
+                  <view class="teacher-page__exam-grid">
+                    <text>{{ item.examDate || "日期待定" }}</text>
+                    <text>{{ item.examTime || "时间待定" }}</text>
+                    <text>{{ item.location || "地点待定" }}</text>
+                    <text>{{ item.studentCount || 0 }} 人</text>
+                  </view>
+                </view>
+              </template>
+            </VirtualList>
           </view>
 
           <view
@@ -444,7 +448,7 @@
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useTeacherStore } from "@/store/teacher";
 import { useUserStore } from "@/store/user";

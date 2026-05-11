@@ -64,42 +64,42 @@
         @retry="loadCourses"
       />
 
-      <view v-else>
-        <view
-          v-for="item in educationStore.electives"
-          :key="item.courseId"
-          class="assistant-page__course"
-        >
-          <view
-            class="assistant-page__avatar flex-center"
-            @tap="openCourse(item)"
-          >
-            <text>{{ courseInitial(item) }}</text>
-          </view>
-          <view class="assistant-page__course-main" @tap="openCourse(item)">
-            <text class="assistant-page__course-title ellipsis">{{
-              item.courseName || item.name
-            }}</text>
-            <view class="assistant-page__course-desc flex-start">
-              <text :class="seatsClass(item)"></text>
-              <text>{{ seatsText(item) }}</text>
+      <VirtualList
+        v-else
+        :list="educationStore.electives"
+        :item-h="100"
+        :height="'calc(100vh - 580rpx)'"
+        :loading="educationStore.isLoading"
+        :total="educationStore.total"
+        :page-size="educationStore.size || 20"
+        @loadmore="loadMoreCourses"
+      >
+        <template #item="{ item }">
+          <view class="assistant-page__course">
+            <view
+              class="assistant-page__avatar flex-center"
+              @tap="openCourse(item)"
+            >
+              <text>{{ courseInitial(item) }}</text>
             </view>
+            <view class="assistant-page__course-main" @tap="openCourse(item)">
+              <text class="assistant-page__course-title ellipsis">{{
+                item.courseName || item.name
+              }}</text>
+              <view class="assistant-page__course-desc flex-start">
+                <text :class="seatsClass(item)"></text>
+                <text>{{ seatsText(item) }}</text>
+              </view>
+            </view>
+            <button
+              class="assistant-page__plus flex-center"
+              @tap="checkConflict(item)"
+            >
+              <image src="/static/icons/plus-blue.png" mode="aspectFit" />
+            </button>
           </view>
-          <button
-            class="assistant-page__plus flex-center"
-            @tap="checkConflict(item)"
-          >
-            <image src="/static/icons/plus-blue.png" mode="aspectFit" />
-          </button>
-        </view>
-        <LoadMore
-          :loading="educationStore.isLoading"
-          :has-more="educationStore.electives.length < educationStore.total"
-          :total="educationStore.total"
-          :current-length="educationStore.electives.length"
-          @loadmore="loadMoreCourses"
-        />
-      </view>
+        </template>
+      </VirtualList>
 
       <view
         v-if="educationStore.creditStats"
@@ -126,7 +126,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -148,12 +148,36 @@ const conflictSummary = computed(() => {
   return `${existing}（${info.location || "地点待定"}）与 ${next} 在同一时间重叠。`;
 });
 
+function conflictTimeText(item) {
+  return item?.conflictInfo?.time || "时间冲突";
+}
+
+function conflictPlaceText(item) {
+  return item?.conflictInfo?.location || "地点待定";
+}
+
+function courseInitial(item) {
+  return String(item.courseName || item.name || "课").slice(0, 1);
+}
+
+function seatsClass(item) {
+  const left = item.remainingSlots ?? item.left ?? 0;
+  if (left <= 3) return "assistant-page__seats--few";
+  if (left <= 10) return "assistant-page__seats--warn";
+  return "assistant-page__seats";
+}
+
+function seatsText(item) {
+  const left = item.remainingSlots ?? item.left;
+  const total = item.totalSlots ?? item.maxSlots;
+  if (left !== undefined && total) return `剩余 ${left}/${total} 名额`;
+  return item.seats || "名额待更新";
+}
+
 async function loadCourses(page = 1) {
   try {
-    const nextPage = Number(page) || 1;
-    educationStore.conflict = null;
     await educationStore.fetchElectives({
-      page: nextPage,
+      page,
       pageSize: educationStore.size || 20,
     });
   } catch (error) {}
@@ -167,64 +191,21 @@ function loadMoreCourses() {
   });
 }
 
-async function checkConflict(item) {
-  try {
-    const result = await educationStore.fetchConflict(item.courseId);
-    if (result?.hasConflict) {
-      uni.showToast({ title: "检测到冲突", icon: "none" });
-      return;
-    }
-    uni.navigateTo({ url: `/pages/course/detail?id=${item.courseId}` });
-  } catch (error) {}
+function checkConflict(item) {
+  educationStore.checkConflict(item);
 }
 
-function openCourse(item) {
-  if (!item?.courseId && !item?.id) return;
-  educationStore.courseDetail = item;
-  uni.navigateTo({
-    url: `/pages/course/detail?id=${item.courseId || item.id}`,
+function resolveConflict() {
+  uni.showModal({
+    title: "解决冲突",
+    content: "建议更换选课时段或取消已选课程后重试。",
+    showCancel: false,
   });
 }
 
-function seatsText(item) {
-  if (item.maxStudent == null || item.currentCount == null)
-    return item.teacherName || "名额待公布";
-  return `剩余 ${Math.max(item.maxStudent - item.currentCount, 0)} 个名额`;
-}
-
-function seatsClass(item) {
-  const left = Number(item.maxStudent) - Number(item.currentCount || 0);
-  return left > 0
-    ? "assistant-page__dot assistant-page__dot--ok"
-    : "assistant-page__dot assistant-page__dot--full";
-}
-
-function courseInitial(item) {
-  return String(item.courseName || item.name || "课")
-    .trim()
-    .slice(0, 1);
-}
-
-function conflictTimeText(item) {
-  const info = item?.conflictInfo || {};
-  const weekday = info.weekday ? `周${info.weekday}` : "时间待定";
-  return `${weekday} ${info.section || ""}`.trim();
-}
-
-function conflictPlaceText(item) {
-  return item?.conflictInfo?.location || "教室待定";
-}
-
-async function resolveConflict() {
-  const item = firstConflict.value;
-  if (!item?.conflictId) return;
-  try {
-    await educationStore.runWithLoading(async () => {
-      return updateCourseConflict(item.conflictId, { status: 1 });
-    });
-    educationStore.conflict = null;
-    uni.showToast({ title: "已标记解决", icon: "none" });
-  } catch (error) {}
+function openCourse(item) {
+  if (!item.courseId) return;
+  uni.navigateTo({ url: `/pages/course/detail?id=${item.courseId}` });
 }
 
 onMounted(loadCourses);
@@ -236,177 +217,141 @@ onMounted(loadCourses);
 .assistant-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: $surface;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
-  }
-
-  &__more {
-    width: 42rpx;
-    height: 42rpx;
+    padding: 24rpx 44rpx 56rpx;
   }
 
   &__conflict {
-    position: relative;
-    overflow: hidden;
-    margin-bottom: $spacing-48;
-    padding: $spacing-40;
+    display: flex;
+    margin-bottom: 32rpx;
+    padding: 24rpx;
     border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-ambient;
+    background: #fef3c7;
   }
 
   &__conflict-main {
-    position: relative;
-    z-index: 1;
-  }
-
-  &__warning {
-    position: absolute;
-    right: $spacing-32;
-    top: $spacing-32;
-    width: 136rpx;
-    height: 136rpx;
-    opacity: 0.12;
+    flex: 1;
   }
 
   &__badge {
-    display: inline-flex;
-    padding: $spacing-8 $spacing-20;
-    border-radius: $radius-xl;
-    background: rgba(255, 59, 48, 0.1);
-    color: $error-color;
-    font-size: $font-size-xs-rpx;
+    display: inline-block;
+    padding: 4rpx 16rpx;
+    border-radius: 12rpx;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 22rpx;
   }
 
   &__conflict-title {
     display: block;
-    margin-top: $spacing-28;
-    color: $text-primary;
-    font-size: $font-size-xl-rpx;
+    margin-top: 8rpx;
+    color: #92400e;
+    font-size: 28rpx;
+    font-weight: 600;
   }
 
   &__conflict-text {
     display: block;
-    margin-top: $spacing-16;
-    width: 82%;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 1.5;
+    margin-top: 4rpx;
+    color: #a16207;
+    font-size: 24rpx;
   }
 
   &__time-card {
     display: flex;
     align-items: center;
-    height: 112rpx;
-    margin-top: $spacing-32;
-    padding: 0 $spacing-24;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    margin-top: 16rpx;
+    padding: 16rpx;
+    border-radius: $radius-lg;
+    background: #fff;
   }
 
   &__time-icon {
-    flex-shrink: 0;
-    width: 64rpx;
-    height: 64rpx;
-    margin-right: $spacing-20;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
+    width: 48rpx;
+    height: 48rpx;
+    margin-right: 16rpx;
+    border-radius: 14rpx;
+    background: #fef3c7;
   }
 
   &__time-icon image {
-    width: 40rpx;
-    height: 40rpx;
+    width: 28rpx;
+    height: 28rpx;
   }
 
   &__time-main {
     flex: 1;
-    min-width: 0;
-  }
-
-  &__time-main text {
-    display: block;
-    color: $text-primary;
-    font-size: $font-size-sm-rpx;
-  }
-
-  &__time-main text:last-child {
-    margin-top: $spacing-4;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    color: #92400e;
+    font-size: 24rpx;
   }
 
   &__time-arrow {
-    color: $primary;
-    font-size: $font-size-lg-rpx;
+    color: #a16207;
+    font-size: 32rpx;
+  }
+
+  &__warning {
+    width: 80rpx;
+    height: 80rpx;
+    align-self: flex-start;
   }
 
   &__resolve {
-    height: 104rpx;
-    margin-top: $spacing-32;
-    border-radius: $radius-xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
-    color: $on_primary;
-    font-size: $font-size-base-rpx;
-    box-shadow: $shadow-md;
+    margin-top: 16rpx;
+    height: 64rpx;
+    border-radius: 32rpx;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 24rpx;
   }
 
   &__heading {
-    margin-bottom: $spacing-24;
+    margin-bottom: 24rpx;
   }
 
   &__kicker {
     display: block;
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    font-size: 22rpx;
   }
 
   &__title {
-    display: block;
-    margin-top: $spacing-8;
     color: $text-primary;
-    font-size: $font-size-lg-rpx;
+    font-size: 36rpx;
+    font-weight: 600;
   }
 
   &__refresh {
-    height: 56rpx;
+    padding: 12rpx 24rpx;
+    border-radius: 28rpx;
+    background: $surface_container_low;
     color: $primary;
-    font-size: $font-size-sm-rpx;
+    font-size: 24rpx;
   }
 
   &__refresh image {
     width: 28rpx;
     height: 28rpx;
-    margin-right: $spacing-8;
+    margin-right: 8rpx;
   }
 
   &__course {
     display: flex;
     align-items: center;
-    min-height: 112rpx;
-    margin-bottom: $spacing-24;
-    padding: $spacing-24;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    padding: 20rpx 0;
+    border-bottom: 2rpx solid #f0f2f8;
   }
 
   &__avatar {
     width: 80rpx;
     height: 80rpx;
-    margin-right: $spacing-24;
-    flex-shrink: 0;
-    overflow: hidden;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
     color: $primary;
-    font-size: $font-size-lg-rpx;
-    font-weight: $font-weight-medium;
-  }
-
-  &__avatar image {
-    width: 100%;
-    height: 100%;
+    font-size: 32rpx;
+    margin-right: 20rpx;
   }
 
   &__course-main {
@@ -417,66 +362,60 @@ onMounted(loadCourses);
   &__course-title {
     display: block;
     color: $text-primary;
-    font-size: $font-size-base-rpx;
+    font-size: 28rpx;
   }
 
   &__course-desc {
-    margin-top: $spacing-8;
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    font-size: 24rpx;
   }
 
-  &__dot {
-    flex-shrink: 0;
-    width: 12rpx;
-    height: 12rpx;
-    margin-right: $spacing-10;
-    border-radius: $radius-full;
+  &__seats {
+    color: #16a34a;
   }
 
-  &__dot--ok {
-    background: $tertiary;
+  &__seats--warn {
+    color: #f59e0b;
   }
 
-  &__dot--full {
-    background: $error-color;
+  &__seats--few {
+    color: #dc2626;
   }
 
   &__plus {
-    width: 72rpx;
-    height: 72rpx;
-    border-radius: $radius-lg;
-    background: $surface_container_lowest;
-    box-shadow: $shadow-sm;
+    width: 56rpx;
+    height: 56rpx;
+    border-radius: 50%;
+    background: $surface_container_low;
+    margin-left: 16rpx;
   }
 
   &__plus image {
-    width: 34rpx;
-    height: 34rpx;
+    width: 28rpx;
+    height: 28rpx;
   }
 
   &__stats {
-    margin-top: $spacing-40;
+    margin-top: 32rpx;
+    padding: 24rpx;
+    border-radius: $radius-2xl;
+    background: #fff;
   }
 
   &__stat {
-    width: 47%;
-    padding: $spacing-36;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    text-align: center;
   }
 
   &__stat text:first-child {
     display: block;
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    font-size: 22rpx;
   }
 
   &__stat text:last-child {
-    display: block;
-    margin-top: $spacing-16;
-    color: $tertiary;
-    font-size: $font-size-2xl-rpx;
+    color: $text-primary;
+    font-size: 28rpx;
+    font-weight: 600;
   }
 }
 </style>

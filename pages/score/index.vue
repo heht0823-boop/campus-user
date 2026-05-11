@@ -39,52 +39,51 @@
         @retry="loadScores"
       />
 
-      <view v-else-if="displayScores.length" class="score-page__list">
-        <view
-          v-for="item in displayScores"
-          :key="item.id"
-          class="score-page__card"
-          @tap="openDetail(item)"
-        >
-          <view class="score-page__card-head flex-between">
-            <view class="score-page__course">
-              <text class="score-page__badge">{{
-                item.semester || "成绩记录"
-              }}</text>
-              <text class="score-page__name ellipsis">{{
-                item.courseName
-              }}</text>
+      <VirtualList
+        v-else-if="displayScores.length"
+        :list="displayScores"
+        :item-h="130"
+        :height="'calc(100vh - 420rpx)'"
+        :loading="scoreStore.isLoading"
+        :total="scoreStore.total"
+        :page-size="scoreStore.size || 20"
+        @loadmore="loadMore"
+      >
+        <template #item="{ item }">
+          <view class="score-page__card" @tap="openDetail(item)">
+            <view class="score-page__card-head flex-between">
+              <view class="score-page__course">
+                <text class="score-page__badge">{{
+                  item.semester || "成绩记录"
+                }}</text>
+                <text class="score-page__name ellipsis">{{
+                  item.courseName
+                }}</text>
+              </view>
+              <view class="score-page__score flex-col-center">
+                <text class="score-page__score-num">{{ item.score }}</text>
+                <text class="score-page__score-label">得分</text>
+              </view>
             </view>
-            <view class="score-page__score flex-col-center">
-              <text class="score-page__score-num">{{ item.score }}</text>
-              <text class="score-page__score-label">得分</text>
+            <view class="score-page__stats">
+              <view class="score-page__stat">
+                <text class="score-page__stat-label">绩点</text>
+                <text class="score-page__stat-value">{{ item.gpa }}</text>
+              </view>
+              <view class="score-page__stat">
+                <text class="score-page__stat-label">学分</text>
+                <text class="score-page__stat-value">{{ item.credit }}</text>
+              </view>
+              <view class="score-page__stat">
+                <text class="score-page__stat-label">排名</text>
+                <text class="score-page__stat-value">{{
+                  item.classRank || "-"
+                }}</text>
+              </view>
             </view>
           </view>
-          <view class="score-page__stats">
-            <view class="score-page__stat">
-              <text class="score-page__stat-label">绩点</text>
-              <text class="score-page__stat-value">{{ item.gpa }}</text>
-            </view>
-            <view class="score-page__stat">
-              <text class="score-page__stat-label">学分</text>
-              <text class="score-page__stat-value">{{ item.credit }}</text>
-            </view>
-            <view class="score-page__stat">
-              <text class="score-page__stat-label">排名</text>
-              <text class="score-page__stat-value">{{
-                item.classRank || "-"
-              }}</text>
-            </view>
-          </view>
-        </view>
-        <LoadMore
-          :loading="scoreStore.isLoading"
-          :has-more="scoreStore.list.length < scoreStore.total"
-          :total="scoreStore.total"
-          :current-length="scoreStore.list.length"
-          @loadmore="loadMore"
-        />
-      </view>
+        </template>
+      </VirtualList>
 
       <view v-else class="score-page__empty">
         <view class="score-page__empty-icon flex-center">
@@ -103,7 +102,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useScoreStore } from "@/store/score";
 import { useUserStore } from "@/store/user";
@@ -200,151 +199,113 @@ onMounted(loadScores);
   }
 
   &__term--active {
-    background: linear-gradient(135deg, $primary, #0b83cf);
+    background: $primary;
     color: $on_primary;
-    box-shadow: $shadow-md;
   }
 
   &__card {
-    margin-bottom: 38rpx;
-    padding: 42rpx 46rpx 46rpx;
-    border-radius: 48rpx;
-    background: #ffffff;
-    box-shadow: 0 22rpx 60rpx rgba(52, 76, 136, 0.06);
+    margin: 0 0 $spacing-24;
+    padding: $spacing-24;
+    border-radius: $radius-2xl;
+    background: $surface;
+    box-shadow: $shadow-sm;
   }
 
   &__card-head {
-    align-items: flex-start;
+    margin-bottom: $spacing-20;
   }
 
   &__course {
     flex: 1;
     min-width: 0;
-    padding-right: 32rpx;
   }
 
   &__badge {
     display: inline-block;
-    min-width: 104rpx;
-    height: 42rpx;
-    padding: 0 18rpx;
-    margin-bottom: 16rpx;
-    border-radius: 14rpx;
-    background: #edf3ff;
-    color: #0069b7;
-    font-size: 28rpx;
-    line-height: 42rpx;
-    text-align: center;
+    padding: 4rpx 16rpx;
+    margin-bottom: 8rpx;
+    border-radius: 12rpx;
+    background: $surface_container_high;
+    color: $text-secondary;
+    font-size: 20rpx;
   }
 
   &__name {
     display: block;
-    color: #16274f;
-    font-size: 42rpx;
-    font-weight: $font-weight-medium;
-    line-height: 1.22;
+    color: $text-primary;
+    font-size: $font-size-md-rpx;
   }
 
   &__score {
-    flex-shrink: 0;
-    width: 96rpx;
     align-items: center;
+    padding: 8rpx 20rpx;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
   }
 
   &__score-num {
-    color: #0069b7;
-    font-size: 64rpx;
-    font-weight: 400;
-    line-height: 1;
+    color: $primary;
+    font-size: $font-size-2xl-rpx;
+    font-weight: 700;
   }
 
   &__score-label {
-    margin-top: 8rpx;
-    color: #7b88a8;
-    font-size: 24rpx;
+    color: $text-secondary;
+    font-size: 20rpx;
   }
 
   &__stats {
-    display: grid;
-    grid-template-columns: repeat(3, 112rpx);
-    column-gap: 32rpx;
-    margin-top: 40rpx;
-    padding-top: 32rpx;
-    border-top: 1rpx solid #e8edf7;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  &__stat {
+    text-align: center;
   }
 
   &__stat-label {
     display: block;
-    color: #667597;
-    font-size: 26rpx;
-    line-height: 1.2;
+    color: $text-secondary;
+    font-size: 22rpx;
+    margin-bottom: 4rpx;
   }
 
   &__stat-value {
-    display: block;
-    margin-top: 10rpx;
-    color: #172852;
-    font-size: 34rpx;
-    line-height: 1.1;
-  }
-
-  &__stat:last-child .score-page__stat-value {
-    color: #0069b7;
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+    font-weight: 600;
   }
 
   &__empty {
-    margin-top: $spacing-40;
-    padding: $spacing-56 $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
     text-align: center;
+    padding: 120rpx 0;
   }
 
   &__empty-icon {
-    width: 112rpx;
-    height: 112rpx;
-    margin: 0 auto $spacing-28;
-    border-radius: $radius-2xl;
+    width: 160rpx;
+    height: 160rpx;
+    margin: 0 auto 32rpx;
+    border-radius: $radius-full;
     background: $surface_container_low;
   }
 
   &__empty-icon image {
-    width: 60rpx;
-    height: 60rpx;
-  }
-
-  &__empty-title,
-  &__empty-desc {
-    display: block;
+    width: 72rpx;
+    height: 72rpx;
   }
 
   &__empty-title {
+    display: block;
     color: $text-primary;
     font-size: $font-size-lg-rpx;
-    font-weight: $font-weight-medium;
+    font-weight: 600;
   }
 
   &__empty-desc {
-    margin-top: $spacing-16;
+    display: block;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
-    line-height: 1.6;
-  }
-
-  &__empty button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 240rpx;
-    height: 76rpx;
-    margin: $spacing-32 auto 0;
-    padding: 0;
-    border-radius: 38rpx;
-    background: $surface_container_low;
-    color: $primary;
-    font-size: $font-size-sm-rpx;
-    line-height: 76rpx;
+    margin: 12rpx 0 32rpx;
   }
 }
 </style>

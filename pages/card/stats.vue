@@ -100,39 +100,43 @@
         </view>
 
         <view v-if="cardStore.records.length" class="stats-page__records">
-          <view
-            v-for="item in cardStore.records"
-            :key="item.id"
-            class="stats-page__record"
-          >
-            <view
-              class="stats-page__record-icon flex-center"
-              :class="{ 'stats-page__record-icon--income': item.type === 1 }"
-            >
-              <image :src="recordIcon(item)" mode="aspectFit" />
-            </view>
-            <view class="stats-page__record-copy">
-              <text class="stats-page__record-title ellipsis">{{
-                recordTitle(item)
-              }}</text>
-              <text class="stats-page__record-time"
-                >{{ formatTime(item.createTime) }} · 校园卡支付</text
-              >
-            </view>
-            <view class="stats-page__record-money">
-              <text :class="{ 'stats-page__income': item.type === 1 }"
-                >{{ item.type === 1 ? "+" : "-" }}{{ money(item.amount) }}</text
-              >
-              <text>{{ typeName(item) }}</text>
-            </view>
-          </view>
-          <LoadMore
+          <VirtualList
+            :list="cardStore.records"
+            :item-h="80"
+            :height="'calc(100vh - 780rpx)'"
             :loading="cardStore.isLoading"
-            :has-more="cardStore.records.length < cardStore.total"
             :total="cardStore.total"
-            :current-length="cardStore.records.length"
+            :page-size="cardStore.size || 10"
             @loadmore="loadMoreRecords"
-          />
+          >
+            <template #item="{ item }">
+              <view class="stats-page__record">
+                <view
+                  class="stats-page__record-icon flex-center"
+                  :class="{
+                    'stats-page__record-icon--income': item.type === 1,
+                  }"
+                >
+                  <image :src="recordIcon(item)" mode="aspectFit" />
+                </view>
+                <view class="stats-page__record-copy">
+                  <text class="stats-page__record-title ellipsis">{{
+                    recordTitle(item)
+                  }}</text>
+                  <text class="stats-page__record-time"
+                    >{{ formatTime(item.createTime) }} · 校园卡支付</text
+                  >
+                </view>
+                <view class="stats-page__record-money">
+                  <text :class="{ 'stats-page__income': item.type === 1 }"
+                    >{{ item.type === 1 ? "+" : "-"
+                    }}{{ money(item.amount) }}</text
+                  >
+                  <text>{{ typeName(item) }}</text>
+                </view>
+              </view>
+            </template>
+          </VirtualList>
         </view>
 
         <view v-else class="stats-page__empty-list">
@@ -149,7 +153,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";

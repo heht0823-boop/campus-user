@@ -50,21 +50,23 @@
         @retry="loadList"
       />
 
-      <view v-else>
-        <LostFoundCard
-          v-for="item in displayList"
-          :key="item.id"
-          :item="item"
-          @select="openDetail"
-        />
-        <LoadMore
-          :loading="businessStore.isLoading"
-          :has-more="displayList.length < pagination.total"
-          :total="pagination.total"
-          :current-length="displayList.length"
-          @loadmore="loadMoreList"
-        />
-      </view>
+      <VirtualList
+        v-else
+        :list="displayList"
+        :item-h="150"
+        :height="'calc(100vh - 420rpx)'"
+        :loading="businessStore.isLoading"
+        :total="pagination.total"
+        :page-size="pagination.pageSize"
+        @loadmore="loadMoreList"
+      >
+        <template #item="{ item }">
+          <LostFoundCard
+            :item="item"
+            @select="openDetail"
+          />
+        </template>
+      </VirtualList>
 
       <button class="lost-page__publish" @tap="goPublish">
         <image src="/static/icons/plus.png" mode="aspectFit" />
@@ -78,7 +80,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
@@ -150,7 +152,7 @@ onMounted(loadList);
   background: $surface;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 0 $spacing-32 $spacing-64;
   }
 
   &__search {
@@ -159,65 +161,67 @@ onMounted(loadList);
   }
 
   &__seg {
-    height: 88rpx;
-    margin-bottom: $spacing-56;
-    padding: $spacing-8;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+    height: 96rpx;
+    margin: $spacing-24 0;
+    padding: 10rpx;
+    border-radius: 24rpx;
+    background: #e9eefc;
   }
 
   &__seg view {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 50%;
+    flex: 1;
     height: 72rpx;
-    border-radius: $radius-lg;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    border-radius: 20rpx;
+    color: #667597;
+    font-size: 26rpx;
   }
 
   &__seg image {
-    display: block;
-    flex-shrink: 0;
-    margin-right: 10rpx;
+    width: 36rpx;
+    height: 36rpx;
+    margin-right: 8rpx;
   }
 
   &__active {
-    background: $primary_container !important;
-    color: $on_primary !important;
+    background: #fff;
   }
 
   &__kicker {
     display: block;
-    color: $text-secondary;
-    font-size: 20rpx;
-    letter-spacing: 6rpx;
+    color: #8e9bc0;
+    font-size: 22rpx;
   }
 
   &__title {
     display: block;
-    margin-bottom: $spacing-40;
-    color: $text-primary;
-    font-size: $font-size-3xl-rpx;
+    color: #172852;
+    font-size: 44rpx;
+    font-weight: 600;
+    margin-bottom: $spacing-24;
   }
 
   &__publish {
+    position: fixed;
+    right: 54rpx;
+    bottom: 180rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 96rpx;
-    margin-top: $spacing-48;
-    padding: 0;
-    border-radius: $radius-xl;
-    background: linear-gradient(135deg, $primary, $primary_container);
+    height: 88rpx;
+    padding: 0 $spacing-32;
+    border-radius: 44rpx;
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
     color: $on_primary;
-    font-size: $font-size-base-rpx;
+    font-size: $font-size-sm-rpx;
+    box-shadow: $shadow-lg;
   }
 
   &__publish image {
-    width: 34rpx;
-    height: 34rpx;
+    width: 32rpx;
+    height: 32rpx;
     margin-right: $spacing-12;
   }
 }

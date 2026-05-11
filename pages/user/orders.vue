@@ -43,21 +43,20 @@
         @retry="loadOrders"
       />
 
-      <view v-else>
-        <OrderCard
-          v-for="item in displayOrders"
-          :key="item.id"
-          :item="item"
-          @select="openOrder"
-        />
-        <LoadMore
-          :loading="businessStore.isLoading"
-          :has-more="displayOrders.length < businessStore.total"
-          :total="businessStore.total"
-          :current-length="displayOrders.length"
-          @loadmore="loadMoreOrders"
-        />
-      </view>
+      <VirtualList
+        v-else
+        :list="displayOrders"
+        :item-h="110"
+        :height="'calc(100vh - 340rpx)'"
+        :loading="businessStore.isLoading"
+        :total="businessStore.total"
+        :page-size="businessStore.size || 20"
+        @loadmore="loadMoreOrders"
+      >
+        <template #item="{ item }">
+          <OrderCard :item="item" @select="openOrder" />
+        </template>
+      </VirtualList>
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
@@ -67,7 +66,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import OrderCard from "@/components/life/OrderCard.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -149,7 +148,6 @@ onMounted(loadOrders);
   &__active {
     background: #ffffff;
     color: #0069b7 !important;
-    box-shadow: 0 10rpx 28rpx rgba(52, 76, 136, 0.06);
   }
 }
 </style>

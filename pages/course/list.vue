@@ -38,55 +38,54 @@
         @retry="refresh"
       />
 
-      <view v-else class="course-list__items">
-        <view
-          v-for="item in displayList"
-          :key="item.key"
-          class="course-list__item"
-          @tap="openCourse(item)"
-        >
-          <view class="course-list__avatar flex-center">
-            <text>{{ courseInitial(item) }}</text>
-          </view>
-          <view class="course-list__main">
-            <view class="course-list__title-row flex-between">
-              <text class="course-list__title ellipsis">{{
-                item.courseName
-              }}</text>
-              <text class="course-list__credit">{{
-                item.semester || "未分学期"
-              }}</text>
+      <VirtualList
+        v-else
+        :list="displayList"
+        :item-h="100"
+        :height="'calc(100vh - 440rpx)'"
+        :loading="isLoading"
+        :total="filteredList.length"
+        :page-size="PAGE_SIZE"
+        :refresher-enabled="true"
+        :refresher-triggered="isRefreshing"
+        @loadmore="loadMore"
+        @refresh="refresh"
+      >
+        <template #item="{ item }">
+          <view class="course-list__item" @tap="openCourse(item)">
+            <view class="course-list__avatar flex-center">
+              <text>{{ courseInitial(item) }}</text>
             </view>
-            <view class="course-list__meta flex-wrap">
-              <text v-if="item.location">{{ item.location }}</text>
-              <text>{{ item.timeText }}</text>
+            <view class="course-list__main">
+              <view class="course-list__title-row flex-between">
+                <text class="course-list__title ellipsis">{{
+                  item.courseName
+                }}</text>
+                <text class="course-list__credit">{{
+                  item.semester || "未分学期"
+                }}</text>
+              </view>
+              <view class="course-list__meta flex-wrap">
+                <text v-if="item.location">{{ item.location }}</text>
+                <text>{{ item.timeText }}</text>
+              </view>
             </view>
+            <image
+              class="course-list__arrow"
+              src="/static/icons/arrow_right.png"
+              mode="aspectFit"
+            />
           </view>
-          <image
-            class="course-list__arrow"
-            src="/static/icons/arrow_right.png"
-            mode="aspectFit"
-          />
-        </view>
-
-        <LoadMore
-          :loading="isLoading"
-          :has-more="displayList.length < filteredList.length"
-          :total="filteredList.length"
-          :page-size="PAGE_SIZE"
-          :current-length="displayList.length"
-          @loadmore="loadMore"
-        />
-      </view>
+        </template>
+      </VirtualList>
     </view>
   </view>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { onPullDownRefresh, onReachBottom } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { getMyTimetables } from "@/apis/course";
 
@@ -98,6 +97,7 @@ const page = ref(1);
 const keyword = ref("");
 const activeSemester = ref(ALL);
 const isLoading = ref(false);
+const isRefreshing = ref(false);
 const error = ref(null);
 
 const courseList = computed(() => aggregateCourses(rawList.value));
@@ -160,17 +160,18 @@ function aggregateCourses(list) {
 }
 
 async function refresh() {
-  isLoading.value = true;
-  error.value = null;
+  if (isRefreshing.value) return;
+  isRefreshing.value = true;
   try {
     const res = await getMyTimetables();
     rawList.value = res.list || [];
     page.value = 1;
+    error.value = null;
   } catch (err) {
     error.value = err;
   } finally {
     isLoading.value = false;
-    uni.stopPullDownRefresh();
+    isRefreshing.value = false;
   }
 }
 
@@ -197,8 +198,6 @@ function courseInitial(item) {
 }
 
 onMounted(refresh);
-onPullDownRefresh(refresh);
-onReachBottom(loadMore);
 </script>
 
 <style lang="scss" scoped>
@@ -251,11 +250,11 @@ onReachBottom(loadMore);
     display: inline-flex;
     align-items: center;
     height: 64rpx;
-    padding: 0 $spacing-28;
+    padding: 0 28rpx;
     border-radius: 32rpx;
     background: $surface_container_low;
     color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    font-size: 24rpx;
   }
 
   &__tab--active {
@@ -266,24 +265,18 @@ onReachBottom(loadMore);
   &__item {
     display: flex;
     align-items: center;
-    min-height: 144rpx;
-    margin-bottom: $spacing-24;
-    padding: $spacing-28;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    padding: 24rpx 0;
+    border-bottom: 2rpx solid #f0f2f8;
   }
 
   &__avatar {
-    flex-shrink: 0;
-    width: 84rpx;
-    height: 84rpx;
-    margin-right: $spacing-24;
-    border-radius: $radius-lg;
+    width: 88rpx;
+    height: 88rpx;
+    border-radius: $radius-xl;
     background: $surface_container_low;
     color: $primary;
-    font-size: $font-size-lg-rpx;
-    font-weight: $font-weight-medium;
+    font-size: 34rpx;
+    margin-right: 24rpx;
   }
 
   &__main {
@@ -292,50 +285,30 @@ onReachBottom(loadMore);
   }
 
   &__title-row {
-    min-width: 0;
+    margin-bottom: 8rpx;
   }
 
   &__title {
-    flex: 1;
     color: $text-primary;
-    font-size: $font-size-base-rpx;
-    font-weight: $font-weight-medium;
+    font-size: $font-size-sm-rpx;
   }
 
   &__credit {
-    flex-shrink: 0;
-    margin-left: $spacing-16;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
+    color: $text-secondary;
+    font-size: 22rpx;
+    margin-left: 16rpx;
   }
 
   &__meta {
-    margin-top: $spacing-12;
-  }
-
-  &__meta text {
-    margin-right: $spacing-14;
-    margin-bottom: $spacing-8;
-    padding: $spacing-6 $spacing-14;
-    border-radius: $radius-md;
-    background: $surface_container_low;
+    gap: 16rpx;
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    font-size: 22rpx;
   }
 
   &__arrow {
-    flex-shrink: 0;
     width: 28rpx;
     height: 28rpx;
-    margin-left: $spacing-16;
-  }
-
-  &__more {
-    display: block;
-    padding: $spacing-28 0;
-    color: $text-placeholder;
-    font-size: $font-size-sm-rpx;
-    text-align: center;
+    margin-left: 12rpx;
   }
 }
 </style>

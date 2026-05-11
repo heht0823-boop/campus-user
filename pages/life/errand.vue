@@ -37,22 +37,24 @@
         @retry="loadList"
       />
 
-      <view v-else>
-        <ErrandCard
-          v-for="item in displayList"
-          :key="item.id"
-          :item="item"
-          @select="openDetail"
-          @action="openDetail"
-        />
-        <LoadMore
-          :loading="businessStore.isLoading"
-          :has-more="displayList.length < businessStore.total"
-          :total="businessStore.total"
-          :current-length="displayList.length"
-          @loadmore="loadMoreList"
-        />
-      </view>
+      <VirtualList
+        v-else
+        :list="displayList"
+        :item-h="150"
+        :height="'calc(100vh - 340rpx)'"
+        :loading="businessStore.isLoading"
+        :total="businessStore.total"
+        :page-size="businessStore.size || 20"
+        @loadmore="loadMoreList"
+      >
+        <template #item="{ item }">
+          <ErrandCard
+            :item="item"
+            @select="openDetail"
+            @action="openDetail"
+          />
+        </template>
+      </VirtualList>
 
       <button
         class="errand-page__publish"
@@ -70,7 +72,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -149,37 +151,38 @@ onMounted(loadList);
   }
 
   &__seg text {
-    width: 50%;
+    flex: 1;
     height: 72rpx;
-    border-radius: 18rpx;
+    border-radius: 20rpx;
     color: #667597;
     font-size: 26rpx;
-    line-height: 76rpx;
+    line-height: 72rpx;
     text-align: center;
   }
 
   &__active {
-    background: #ffffff;
-    color: #0069b7 !important;
-    box-shadow: 0 10rpx 28rpx rgba(52, 76, 136, 0.06);
+    background: #fff;
   }
 
   &__publish {
+    position: fixed;
+    right: 54rpx;
+    bottom: 180rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 96rpx;
-    margin-top: 30rpx;
-    padding: 0;
-    border-radius: 24rpx;
+    height: 88rpx;
+    padding: 0 $spacing-32;
+    border-radius: 44rpx;
     background: linear-gradient(135deg, #0069b7, #55a9ff);
     color: $on_primary;
-    font-size: $font-size-base-rpx;
+    font-size: $font-size-sm-rpx;
+    box-shadow: $shadow-lg;
   }
 
   &__publish image {
-    width: 34rpx;
-    height: 34rpx;
+    width: 32rpx;
+    height: 32rpx;
     margin-right: $spacing-12;
   }
 }

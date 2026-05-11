@@ -40,28 +40,28 @@
         @retry="loadPublishes"
       />
 
-      <view v-else class="publishes-page__list">
-        <view
-          v-for="item in displayPublishes"
-          :key="`${moduleType(item)}-${item.id}`"
-          class="publishes-page__card"
-        >
-          <PublishManageCard
-            :item="item"
-            @detail="openPublish"
-            @edit="editPublish"
-            @remove="removePublish"
-            @republish="republishItem"
-          />
-        </view>
-        <LoadMore
-          :loading="businessStore.isLoading"
-          :has-more="displayPublishes.length < businessStore.total"
-          :total="businessStore.total"
-          :current-length="displayPublishes.length"
-          @loadmore="loadMorePublishes"
-        />
-      </view>
+      <VirtualList
+        v-else
+        :list="displayPublishes"
+        :item-h="110"
+        :height="'calc(100vh - 340rpx)'"
+        :loading="businessStore.isLoading"
+        :total="businessStore.total"
+        :page-size="businessStore.size || 20"
+        @loadmore="loadMorePublishes"
+      >
+        <template #item="{ item }">
+          <view class="publishes-page__card">
+            <PublishManageCard
+              :item="item"
+              @detail="openPublish"
+              @edit="editPublish"
+              @remove="removePublish"
+              @republish="republishItem"
+            />
+          </view>
+        </template>
+      </VirtualList>
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
@@ -71,7 +71,7 @@
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import PublishManageCard from "@/components/life/PublishManageCard.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -148,15 +148,36 @@ function editPublish(item) {
   const target = editMap[moduleType(item)];
   if (!target) return;
   businessStore.detail = item;
-  uni.navigateTo({ url: `${target}?id=${item.id}&mode=edit` });
+  uni.navigateTo({ url: target });
 }
 
-function removePublish() {
-  uni.showToast({ title: "已下架", icon: "none" });
+function removePublish(item) {
+  uni.showModal({
+    title: "删除确认",
+    content: "确定要删除该发布吗？",
+    success: async (res) => {
+      if (res.confirm) {
+        try {
+          await businessStore.removePublish(item.id);
+          uni.showToast({ title: "删除成功", icon: "none" });
+          loadPublishes();
+        } catch (error) {
+          uni.showToast({ title: "删除失败", icon: "none" });
+        }
+      }
+    },
+  });
 }
 
 function republishItem(item) {
-  editPublish(item);
+  businessStore.detail = item;
+  const map = {
+    lost: "/pages/life/publish-lost",
+    run: "/pages/life/publish-errand",
+    second: "/pages/life/publish-second",
+  };
+  const target = map[moduleType(item)];
+  if (target) uni.navigateTo({ url: target });
 }
 
 onMounted(loadPublishes);
@@ -170,28 +191,25 @@ onMounted(loadPublishes);
   padding-bottom: 160rpx;
   background: #f5f6ff;
 
+  &__body {
+    padding: 24rpx 52rpx 54rpx;
+  }
+
   &__publish {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44rpx;
-    height: 44rpx;
+    width: 50rpx;
+    height: 50rpx;
   }
 
   &__publish-icon {
-    width: 40rpx;
-    height: 40rpx;
-  }
-
-  &__body {
-    padding: 24rpx 44rpx 54rpx;
+    width: 100%;
+    height: 100%;
   }
 
   &__seg {
     display: flex;
-    height: 92rpx;
+    height: 96rpx;
     margin-bottom: 36rpx;
-    padding: $spacing-10;
+    padding: 10rpx;
     border-radius: 28rpx;
     background: #e9eefc;
   }
@@ -207,14 +225,12 @@ onMounted(loadPublishes);
   }
 
   &__seg-active {
-    background: #ffffff;
-    color: #0069b7 !important;
-    font-weight: $font-weight-medium;
-    box-shadow: 0 10rpx 28rpx rgba(52, 76, 136, 0.06);
+    background: #fff;
+    color: #0069b7;
   }
 
   &__card {
-    margin-bottom: 46rpx;
+    margin-bottom: 24rpx;
   }
 }
 </style>

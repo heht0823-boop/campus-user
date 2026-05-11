@@ -35,24 +35,25 @@
         @retry="loadList"
       />
 
-      <view v-else class="second-page__list">
-        <SecondHandCard
-          v-for="(item, index) in displayList"
-          :key="item.id"
-          class="second-page__item"
-          :item="item"
-          :index="index"
-          @select="openDetail"
-        />
-        <LoadMore
-          :loading="businessStore.isLoading"
-          :has-more="displayList.length < pagination.total"
-          :total="pagination.total"
-          :page-size="pagination.pageSize"
-          :current-length="displayList.length"
-          @loadmore="loadMore"
-        />
-      </view>
+      <VirtualList
+        v-else
+        :list="displayList"
+        :item-h="150"
+        :height="'calc(100vh - 340rpx)'"
+        :loading="businessStore.isLoading"
+        :total="pagination.total"
+        :page-size="pagination.pageSize"
+        @loadmore="loadMore"
+      >
+        <template #item="{ item, index }">
+          <SecondHandCard
+            class="second-page__item"
+            :item="item"
+            :index="index"
+            @select="openDetail"
+          />
+        </template>
+      </VirtualList>
 
       <button
         class="second-page__publish"
@@ -68,10 +69,9 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue";
-import { onReachBottom } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -116,10 +116,6 @@ async function loadMore() {
   if (pagination.page >= totalPages) return;
   await loadList(pagination.page + 1, true);
 }
-
-onReachBottom(() => {
-  loadMore();
-});
 
 function go(path) {
   uni.navigateTo({ url: path });

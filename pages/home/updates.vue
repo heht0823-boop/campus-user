@@ -12,70 +12,63 @@
       </AppHeader>
     </view>
 
-    <scroll-view
-      class="updates-page__scroll"
-      scroll-y
-      refresher-enabled
-      :refresher-triggered="isRefreshing"
-      @refresherrefresh="refreshList"
-      @scrolltolower="loadMore"
-    >
-      <view class="updates-page__body">
-        <view class="updates-page__intro">
-          <text class="updates-page__eyebrow">ACADEMIC NOTICE</text>
-          <text class="updates-page__title">教务公告</text>
-          <text class="updates-page__desc"
-            >课程、考试、成绩和教务服务相关通知会在这里持续更新。</text
-          >
-        </view>
-
-        <StateBlock
-          v-if="isLoading && !list.length"
-          :loading="isLoading"
-          :error="null"
-          :empty="false"
-          @retry="refreshList"
-        />
-
-        <StateBlock
-          v-else-if="error && !list.length"
-          :loading="false"
-          :error="error"
-          :empty="false"
-          @retry="refreshList"
-        />
-
-        <view v-else-if="list.length">
-          <view class="updates-page__list">
-            <NoticeCard
-              v-for="item in list"
-              :key="item.id"
-              class="updates-page__card"
-              :notice="item"
-              @select="openAnnouncement"
-            />
-          </view>
-
-          <LoadMore
-            :loading="isLoading || isLoadingMore"
-            :has-more="list.length < total"
-            :total="total"
-            :page-size="pageSize"
-            :current-length="list.length"
-          />
-        </view>
-
-        <view v-else class="updates-page__empty">
-          <view class="updates-page__empty-icon flex-center">
-            <image src="/static/icons/announcement.png" mode="aspectFit" />
-          </view>
-          <text class="updates-page__empty-title">暂无公告</text>
-          <text class="updates-page__empty-desc"
-            >接口返回教务公告后会展示在这里。</text
-          >
-        </view>
+    <view class="updates-page__body">
+      <view class="updates-page__intro">
+        <text class="updates-page__eyebrow">ACADEMIC NOTICE</text>
+        <text class="updates-page__title">教务公告</text>
+        <text class="updates-page__desc"
+          >课程、考试、成绩和教务服务相关通知会在这里持续更新。</text
+        >
       </view>
-    </scroll-view>
+
+      <StateBlock
+        v-if="isLoading && !list.length"
+        :loading="isLoading"
+        :error="null"
+        :empty="false"
+        @retry="refreshList"
+      />
+
+      <StateBlock
+        v-else-if="error && !list.length"
+        :loading="false"
+        :error="error"
+        :empty="false"
+        @retry="refreshList"
+      />
+
+      <VirtualList
+        v-else-if="list.length"
+        :list="list"
+        :item-h="120"
+        :height="'calc(100vh - 380rpx)'"
+        :loading="isLoadingMore"
+        :total="total"
+        :page-size="pageSize"
+        :refresher-enabled="true"
+        :refresher-triggered="isRefreshing"
+        @loadmore="loadMore"
+        @refresh="refreshList"
+      >
+        <template #item="{ item }">
+          <NoticeCard
+            class="updates-page__card"
+            :notice="item"
+            @select="openAnnouncement"
+          />
+        </template>
+      </VirtualList>
+
+      <view v-else class="updates-page__empty">
+        <view class="updates-page__empty-icon flex-center">
+          <image src="/static/icons/announcement.png" mode="aspectFit" />
+        </view>
+        <text class="updates-page__empty-title">暂无公告</text>
+        <text class="updates-page__empty-desc"
+          >接口返回教务公告后会展示在这里。</text
+        >
+      </view>
+    </view>
   </view>
 </template>
 
@@ -83,7 +76,7 @@
 import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import NoticeCard from "@/components/NoticeCard.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { getAnnouncements } from "@/apis/announcement";
 import { useAnnouncementStore } from "@/store/announcement";
@@ -178,10 +171,6 @@ onMounted(() => {
   min-height: 100vh;
   background: $surface;
 
-  &__scroll {
-    height: calc(100vh - 176rpx);
-  }
-
   &__body {
     padding: $spacing-24 $spacing-32 $spacing-64;
   }
@@ -202,79 +191,54 @@ onMounted(() => {
   }
 
   &__eyebrow {
-    color: $primary;
+    color: $text-secondary;
     font-size: $font-size-xs-rpx;
-    letter-spacing: 4rpx;
   }
 
   &__title {
-    margin-top: $spacing-8;
     color: $text-primary;
-    font-family: $font-family-display;
     font-size: $font-size-4xl-rpx;
+    font-weight: 600;
+    margin: 4rpx 0 12rpx;
   }
 
   &__desc {
-    margin-top: $spacing-12;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
-    line-height: 1.6;
-  }
-
-  &__list {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-28;
   }
 
   &__card {
-    margin-bottom: 0;
-  }
-
-  &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 96rpx;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    margin-bottom: 24rpx;
   }
 
   &__empty {
-    margin-top: $spacing-40;
-    padding: $spacing-56 $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
     text-align: center;
+    padding: 120rpx 0;
   }
 
   &__empty-icon {
-    width: 112rpx;
-    height: 112rpx;
-    margin: 0 auto $spacing-28;
-    border-radius: $radius-2xl;
+    width: 160rpx;
+    height: 160rpx;
+    margin: 0 auto 32rpx;
+    border-radius: $radius-full;
     background: $surface_container_low;
   }
 
   &__empty-icon image {
-    width: 60rpx;
-    height: 60rpx;
-  }
-
-  &__empty-title,
-  &__empty-desc {
-    display: block;
+    width: 72rpx;
+    height: 72rpx;
   }
 
   &__empty-title {
+    display: block;
     color: $text-primary;
     font-size: $font-size-lg-rpx;
-    font-weight: $font-weight-medium;
+    font-weight: 600;
+    margin-bottom: 12rpx;
   }
 
   &__empty-desc {
-    margin-top: $spacing-16;
+    display: block;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
   }

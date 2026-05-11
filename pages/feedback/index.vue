@@ -26,57 +26,55 @@
         @retry="loadList"
       />
 
-      <view v-else-if="displayList.length" class="feedback-page__list">
-        <view
-          v-for="item in displayList"
-          :key="item.id"
-          class="feedback-page__card"
-          @tap="openDetail(item)"
-        >
-          <view class="feedback-page__card-head flex-between">
-            <text
-              class="feedback-page__status"
-              :class="{ 'feedback-page__status--pending': !isReplied(item) }"
-              >{{ statusText(item) }}</text
-            >
-            <text class="feedback-page__time">{{
-              formatDate(item.createTime)
-            }}</text>
-          </view>
-          <text class="feedback-page__title">{{ item.title }}</text>
-          <text class="feedback-page__content ellipsis-3">{{
-            item.content
-          }}</text>
-
-          <view
-            v-if="item.handleContent"
-            class="feedback-page__reply flex-start"
-          >
-            <image src="/static/icons/feedback_sure.png" mode="aspectFit" />
-            <text>后勤部：{{ summary(item.handleContent) }}</text>
-          </view>
-          <view v-else class="feedback-page__progress">
-            <view></view>
-          </view>
-        </view>
-      </view>
-
       <StateBlock
-        v-else
+        v-else-if="!displayList.length"
         :loading="false"
         :error="null"
         empty
         :empty-text="activeTab === 'mine' ? '暂无我的反馈' : '暂无反馈'"
         @retry="loadList"
       />
-      <LoadMore
-        v-if="!feedbackStore.isLoading && displayList.length"
+
+      <VirtualList
+        v-else
+        :list="displayList"
+        :item-h="140"
+        :height="'calc(100vh - 380rpx)'"
         :loading="feedbackStore.isLoading"
-        :has-more="feedbackStore.list.length < feedbackStore.total"
         :total="feedbackStore.total"
-        :current-length="feedbackStore.list.length"
+        :page-size="feedbackStore.size || 20"
         @loadmore="loadMore"
-      />
+      >
+        <template #item="{ item }">
+          <view class="feedback-page__card" @tap="openDetail(item)">
+            <view class="feedback-page__card-head flex-between">
+              <text
+                class="feedback-page__status"
+                :class="{ 'feedback-page__status--pending': !isReplied(item) }"
+                >{{ statusText(item) }}</text
+              >
+              <text class="feedback-page__time">{{
+                formatDate(item.createTime)
+              }}</text>
+            </view>
+            <text class="feedback-page__title">{{ item.title }}</text>
+            <text class="feedback-page__content ellipsis-3">{{
+              item.content
+            }}</text>
+
+            <view
+              v-if="item.handleContent"
+              class="feedback-page__reply flex-start"
+            >
+              <image src="/static/icons/feedback_sure.png" mode="aspectFit" />
+              <text>后勤部：{{ summary(item.handleContent) }}</text>
+            </view>
+            <view v-else class="feedback-page__progress">
+              <view></view>
+            </view>
+          </view>
+        </template>
+      </VirtualList>
 
       <button class="feedback-page__button" @tap="goPublish">
         <image src="/static/icons/feedback_add.png" mode="aspectFit" />
@@ -90,7 +88,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useFeedbackStore } from "@/store/feedback";
@@ -151,11 +149,13 @@ function summary(value) {
 }
 
 function isReplied(item) {
-  return item.status === 1 || Boolean(item.handleContent);
+  return item.status >= 2 && item.handleContent;
 }
 
 function statusText(item) {
-  return isReplied(item) ? "已回复" : "处理中";
+  if (item.status === 4) return "已关闭";
+  if (item.status >= 2 && item.handleContent) return "已回复";
+  return "待回复";
 }
 
 onMounted(loadList);
@@ -166,140 +166,124 @@ onMounted(loadList);
 
 .feedback-page {
   min-height: 100vh;
-  padding-bottom: 260rpx;
-  background: $surface;
+  padding-bottom: 160rpx;
+  background: #f5f6ff;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-48;
+    padding: 24rpx 44rpx 56rpx;
   }
 
   &__seg {
     display: flex;
-    height: 104rpx;
-    margin-bottom: $spacing-32;
-    padding: $spacing-10;
-    border-radius: $radius-2xl;
-    background: #e9eefc;
+    margin-bottom: 36rpx;
   }
 
   &__seg text {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    border-radius: $radius-xl;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
+    height: 72rpx;
+    margin-right: 28rpx;
+    padding: 0 36rpx;
+    border-radius: 36rpx;
+    background: #e9eefc;
+    color: #667597;
+    font-size: 26rpx;
+    line-height: 72rpx;
   }
 
   &__seg-active {
-    background: $surface_container_lowest;
-    color: $primary !important;
-    box-shadow: $shadow-sm;
-  }
-
-  &__list {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-32;
+    background: #0069b7 !important;
+    color: #fff !important;
   }
 
   &__card {
-    padding: $spacing-40;
+    margin-bottom: 24rpx;
+    padding: 28rpx;
     border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: 0 18rpx 48rpx rgba(42, 78, 148, 0.08);
-    overflow: hidden;
+    background: #fff;
+    box-shadow: $shadow-sm;
+  }
+
+  &__card-head {
+    margin-bottom: 12rpx;
   }
 
   &__status {
-    padding: $spacing-8 $spacing-20;
-    border-radius: $radius-xl;
-    background: #7bf151;
-    color: $tertiary;
-    font-size: $font-size-xs-rpx;
+    padding: 4rpx 16rpx;
+    border-radius: 12rpx;
+    background: #f0fdf4;
+    color: #16a34a;
+    font-size: 22rpx;
   }
 
   &__status--pending {
-    background: #d9e2ff;
-    color: $text-secondary;
+    background: #fef3c7;
+    color: #d97706;
   }
 
   &__time {
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    font-size: 22rpx;
   }
 
   &__title {
     display: block;
-    margin-top: $spacing-28;
     color: $text-primary;
-    font-size: $font-size-lg-rpx;
+    font-size: 28rpx;
+    font-weight: 600;
   }
 
   &__content {
     display: block;
-    margin-top: $spacing-16;
     color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 1.65;
-  }
-
-  &__cover {
-    width: 100%;
-    height: 224rpx;
-    margin-top: $spacing-28;
-    border-radius: $radius-lg;
-    background: $surface_container;
+    font-size: 24rpx;
+    margin-top: 8rpx;
   }
 
   &__reply {
-    margin-top: $spacing-28;
-    padding-top: $spacing-20;
-    box-shadow: inset 0 1rpx 0 $border-light;
-    color: $primary;
-    font-size: $font-size-xs-rpx;
+    margin-top: 16rpx;
+    padding: 16rpx;
+    border-radius: $radius-lg;
+    background: $surface_container_low;
+    color: $text-secondary;
+    font-size: 24rpx;
   }
 
   &__reply image {
     width: 32rpx;
     height: 32rpx;
-    margin-right: $spacing-12;
+    margin-right: 8rpx;
   }
 
   &__progress {
-    height: 8rpx;
-    margin-top: $spacing-28;
-    border-radius: $radius-full;
-    background: #e7ecfb;
-    overflow: hidden;
+    margin-top: 16rpx;
   }
 
   &__progress view {
-    width: 62%;
-    height: 100%;
-    border-radius: $radius-full;
-    background: #67a8ff;
+    width: 40%;
+    height: 4rpx;
+    border-radius: 2rpx;
+    background: $surface_container_high;
   }
 
   &__button {
     position: fixed;
-    left: 64rpx;
-    right: 64rpx;
-    bottom: 150rpx;
-    height: 96rpx;
-    border-radius: $radius-xl;
-    background: linear-gradient(135deg, #0870b7, #63aefe);
+    right: 54rpx;
+    bottom: 180rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 88rpx;
+    padding: 0 $spacing-32;
+    border-radius: 44rpx;
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
     color: $on_primary;
-    font-size: $font-size-base-rpx;
-    box-shadow: 0 18rpx 40rpx rgba(0, 103, 182, 0.22);
+    font-size: $font-size-sm-rpx;
+    box-shadow: $shadow-lg;
   }
 
   &__button image {
-    width: 34rpx;
-    height: 34rpx;
+    width: 32rpx;
+    height: 32rpx;
     margin-right: $spacing-12;
-    filter: brightness(0) invert(1);
   }
 }
 </style>

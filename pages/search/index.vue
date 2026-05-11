@@ -187,45 +187,44 @@
       />
 
       <view v-else-if="filteredFeed.length" class="search-page__results">
-        <view
-          v-for="item in filteredFeed"
-          :key="`${item.type}-${item.id}`"
-          class="search-page__result"
-          @tap="openResult(item)"
-        >
-          <image
-            v-if="item.image"
-            class="search-page__thumb"
-            :src="item.image"
-            mode="aspectFill"
-          />
-          <view
-            v-else
-            class="search-page__thumb search-page__thumb--empty flex-center"
-          >
-            <image :src="resultIcon(item)" mode="aspectFit" />
-          </view>
-          <view class="search-page__content">
-            <view class="search-page__meta flex-start">
-              <text class="search-page__tag">{{ item.typeText }}</text>
-              <text>{{ formatTime(item.createTime) }}</text>
-            </view>
-            <text class="search-page__title">{{
-              displayTitle(item.title)
-            }}</text>
-            <text class="search-page__desc">{{
-              displayDesc(item.description)
-            }}</text>
-          </view>
-        </view>
-        <LoadMore
+        <VirtualList
+          :list="filteredFeed"
+          :item-h="120"
+          :height="'calc(100vh - 460rpx)'"
           :loading="searchStore.isLoading"
-          :has-more="filteredFeed.length < searchStore.total"
           :total="searchStore.total"
           :page-size="searchStore.size"
-          :current-length="filteredFeed.length"
           @loadmore="loadMore"
-        />
+        >
+          <template #item="{ item }">
+            <view class="search-page__result" @tap="openResult(item)">
+              <image
+                v-if="item.image"
+                class="search-page__thumb"
+                :src="item.image"
+                mode="aspectFill"
+              />
+              <view
+                v-else
+                class="search-page__thumb search-page__thumb--empty flex-center"
+              >
+                <image :src="resultIcon(item)" mode="aspectFit" />
+              </view>
+              <view class="search-page__content">
+                <view class="search-page__meta flex-start">
+                  <text class="search-page__tag">{{ item.typeText }}</text>
+                  <text>{{ formatTime(item.createTime) }}</text>
+                </view>
+                <text class="search-page__title">{{
+                  displayTitle(item.title)
+                }}</text>
+                <text class="search-page__desc">{{
+                  displayDesc(item.description)
+                }}</text>
+              </view>
+            </view>
+          </template>
+        </VirtualList>
       </view>
       <view v-else class="search-page__empty search-page__empty--feed"
         >暂无全站动态</view
@@ -236,8 +235,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { onReachBottom } from "@dcloudio/uni-app";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useSearchStore } from "@/store/search";
 import { ROUTE_ICON_MAP } from "@/data/knowledge/campusKnowledge";
@@ -363,10 +361,6 @@ async function loadMore() {
   if (searchStore.page >= totalPages) return;
   await submit(searchStore.page + 1, true);
 }
-
-onReachBottom(() => {
-  loadMore();
-});
 
 function toggleAiMode() {
   aiMode.value = !aiMode.value;

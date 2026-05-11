@@ -36,11 +36,17 @@
         @retry="loadList"
       />
 
-      <view v-else class="life-page__list">
-        <template
-          v-for="(item, index) in displayList"
-          :key="`${item.moduleType}-${item.id}`"
-        >
+      <VirtualList
+        v-else
+        :list="displayList"
+        :item-h="150"
+        :height="'calc(100vh - 340rpx)'"
+        :loading="businessStore.isLoading"
+        :total="businessStore.total"
+        :page-size="businessStore.size || 20"
+        @loadmore="loadMore"
+      >
+        <template #item="{ item, index }">
           <view v-if="moduleOf(item) === 'lost'" class="life-page__module-card">
             <LostFoundCard :item="item" @select="openItem" />
           </view>
@@ -57,15 +63,7 @@
             <SecondHandCard :item="item" :index="index" @select="openItem" />
           </view>
         </template>
-        <LoadMore
-          :loading="businessStore.isLoading"
-          :has-more="displayList.length < businessStore.total"
-          :total="businessStore.total"
-          :page-size="businessStore.size"
-          :current-length="displayList.length"
-          @loadmore="loadMore"
-        />
-      </view>
+      </VirtualList>
 
       <button class="life-page__fab" @tap="go(publishPath)">
         <image
@@ -81,11 +79,10 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { onReachBottom } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
 import Skeleton from "@/components/Skeleton.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -143,10 +140,6 @@ async function loadMore() {
   await loadList(businessStore.page + 1, true);
 }
 
-onReachBottom(() => {
-  loadMore();
-});
-
 function switchTab(value) {
   if (moduleType.value === value) return;
   moduleType.value = value;
@@ -198,46 +191,36 @@ onMounted(loadList);
   &__tabs {
     height: 72rpx;
     color: #667597;
-    font-size: 26rpx;
+  }
+
+  &__tabs text {
+    height: 72rpx;
+    padding: 0 20rpx;
+    border-bottom: 6rpx solid transparent;
+    font-size: 30rpx;
   }
 
   &__tab--active {
-    position: relative;
-    color: #217a0a;
-    font-weight: $font-weight-bold;
-  }
-
-  &__tab--active::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -8rpx;
-    width: 8rpx;
-    height: 8rpx;
-    border-radius: $radius-full;
-    background: #217a0a;
-    transform: translateX(-50%);
-  }
-
-  &__list {
-    margin-top: 46rpx;
+    color: $primary;
+    border-bottom-color: $primary !important;
   }
 
   &__module-card {
-    margin-bottom: 44rpx;
+    margin-bottom: 24rpx;
   }
 
   &__fab {
     position: fixed;
-    right: $spacing-40;
-    bottom: 190rpx;
-    width: 96rpx;
-    height: 96rpx;
-    border-radius: $radius-full;
-    background: linear-gradient(135deg, $primary, $primary_container);
-    color: $on_primary;
-    font-size: $font-size-3xl-rpx;
-    box-shadow: $shadow-lg;
+    right: 54rpx;
+    bottom: 220rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100rpx;
+    height: 100rpx;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    box-shadow: 0 12rpx 40rpx rgba(0, 105, 183, 0.32);
   }
 }
 </style>

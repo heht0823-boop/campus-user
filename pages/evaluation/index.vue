@@ -33,56 +33,56 @@
         @retry="loadEvaluations"
       />
 
-      <view v-else>
-        <view
-          v-for="item in list"
-          :key="item.courseId"
-          class="evaluation-page__card"
-        >
-          <view class="evaluation-page__card-head flex-between">
-            <view class="evaluation-page__card-copy">
-              <text class="evaluation-page__type">{{
-                item.semester || "课程评教"
-              }}</text>
-              <text class="evaluation-page__title ellipsis-2">{{
-                item.courseName
-              }}</text>
-              <view class="evaluation-page__teacher flex-start">
-                <image
-                  class="evaluation-page__teacher-icon"
-                  src="/static/icons/evalution-teacher.png"
-                  mode="aspectFit"
-                />
-                <text class="evaluation-page__teacher-name ellipsis">{{
-                  item.teacherName || "任课教师"
+      <VirtualList
+        v-else
+        :list="list"
+        :item-h="170"
+        :height="'calc(100vh - 480rpx)'"
+        :loading="educationStore.isLoading"
+        :total="educationStore.total"
+        :page-size="educationStore.size || 20"
+        @loadmore="loadMoreEvaluations"
+      >
+        <template #item="{ item }">
+          <view class="evaluation-page__card">
+            <view class="evaluation-page__card-head flex-between">
+              <view class="evaluation-page__card-copy">
+                <text class="evaluation-page__type">{{
+                  item.semester || "课程评教"
                 }}</text>
+                <text class="evaluation-page__title ellipsis-2">{{
+                  item.courseName
+                }}</text>
+                <view class="evaluation-page__teacher flex-start">
+                  <image
+                    class="evaluation-page__teacher-icon"
+                    src="/static/icons/evalution-teacher.png"
+                    mode="aspectFit"
+                  />
+                  <text class="evaluation-page__teacher-name ellipsis">{{
+                    item.teacherName || "任课教师"
+                  }}</text>
+                </view>
+              </view>
+              <image
+                v-if="item.teacherAvatar"
+                class="evaluation-page__avatar"
+                :src="item.teacherAvatar"
+                mode="aspectFill"
+              />
+              <view v-else class="evaluation-page__avatar flex-center">
+                <text>{{ avatarText(item.teacherName) }}</text>
               </view>
             </view>
-            <image
-              v-if="item.teacherAvatar"
-              class="evaluation-page__avatar"
-              :src="item.teacherAvatar"
-              mode="aspectFill"
-            />
-            <view v-else class="evaluation-page__avatar flex-center">
-              <text>{{ avatarText(item.teacherName) }}</text>
-            </view>
+            <button class="evaluation-page__button" @tap="openDetail(item)">
+              <text>{{
+                item.evaluationStatus === 1 ? "查看评价" : "立即评教"
+              }}</text>
+              <text class="evaluation-page__button-arrow">›</text>
+            </button>
           </view>
-          <button class="evaluation-page__button" @tap="openDetail(item)">
-            <text>{{
-              item.evaluationStatus === 1 ? "查看评价" : "立即评教"
-            }}</text>
-            <text class="evaluation-page__button-arrow">›</text>
-          </button>
-        </view>
-        <LoadMore
-          :loading="educationStore.isLoading"
-          :has-more="list.length < educationStore.total"
-          :total="educationStore.total"
-          :current-length="list.length"
-          @loadmore="loadMoreEvaluations"
-        />
-      </view>
+        </template>
+      </VirtualList>
 
       <view
         v-if="
@@ -112,7 +112,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
@@ -174,11 +174,6 @@ onMounted(loadEvaluations);
     padding: 28rpx 44rpx 56rpx;
   }
 
-  &__bell {
-    width: 42rpx;
-    height: 42rpx;
-  }
-
   &__headline {
     display: block;
     color: #172852;
@@ -202,129 +197,121 @@ onMounted(loadEvaluations);
   }
 
   &__seg-item {
-    width: 50%;
-    height: 76rpx;
-    border-radius: 38rpx;
-    color: #53658f;
+    flex: 1;
+    height: 72rpx;
+    border-radius: 20rpx;
+    color: #667597;
     font-size: 26rpx;
-    line-height: 76rpx;
+    line-height: 72rpx;
     text-align: center;
   }
 
   &__seg-active {
-    background: #ffffff;
-    color: #0069b7 !important;
-    box-shadow: 0 12rpx 34rpx rgba(52, 76, 136, 0.08);
+    background: #fff;
+    color: #0069b7;
   }
 
   &__card {
-    margin-bottom: 46rpx;
-    padding: 46rpx;
-    border-radius: 32rpx;
-    background: #ffffff;
-    box-shadow: 0 16rpx 44rpx rgba(52, 76, 136, 0.06);
+    margin-bottom: 24rpx;
+    padding: 28rpx;
+    border-radius: $radius-2xl;
+    background: #fff;
+    box-shadow: $shadow-sm;
   }
 
   &__card-head {
-    align-items: flex-start;
+    margin-bottom: 20rpx;
   }
 
   &__card-copy {
     flex: 1;
     min-width: 0;
-    margin-right: 24rpx;
   }
 
   &__type {
-    display: block;
-    color: #217a0a;
+    display: inline-block;
+    margin-bottom: 8rpx;
+    padding: 4rpx 16rpx;
+    border-radius: 12rpx;
+    background: #eef2ff;
+    color: #53658f;
     font-size: 22rpx;
   }
 
   &__title {
     display: block;
-    margin-top: 12rpx;
     color: #172852;
-    font-size: 34rpx;
-    line-height: 1.35;
+    font-size: 30rpx;
   }
 
   &__teacher {
-    min-width: 0;
-    margin-top: 24rpx;
-    color: #53658f;
-    font-size: 26rpx;
-  }
-
-  &__teacher-icon {
-    flex-shrink: 0;
-    width: 26rpx;
-    height: 26rpx;
-    margin-right: 10rpx;
-  }
-
-  &__teacher-name {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__avatar {
-    flex-shrink: 0;
-    width: 72rpx;
-    height: 72rpx;
-    border-radius: $radius-full;
-    background: #dce7ff;
-    color: #0069b7;
+    margin-top: 12rpx;
+    color: #8e9bc0;
     font-size: 24rpx;
   }
 
+  &__teacher-icon {
+    width: 32rpx;
+    height: 32rpx;
+    margin-right: 8rpx;
+  }
+
+  &__teacher-name {
+    max-width: 200rpx;
+  }
+
+  &__avatar {
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: $radius-full;
+    background: $surface_container_low;
+    color: $text-secondary;
+    font-size: 28rpx;
+    margin-left: 16rpx;
+  }
+
   &__button {
-    width: 100%;
-    height: 96rpx;
-    margin: 36rpx 0 0;
-    padding: 0;
-    border-radius: 48rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 72rpx;
+    border-radius: 36rpx;
     background: linear-gradient(135deg, #0069b7, #55a9ff);
-    color: #ffffff;
-    font-size: 30rpx;
-    line-height: 96rpx;
+    color: #fff;
+    font-size: 26rpx;
   }
 
   &__button-arrow {
-    margin-left: 14rpx;
+    font-size: 32rpx;
+    margin-left: 8rpx;
   }
 
   &__done {
-    margin-top: 16rpx;
-    padding: 50rpx 30rpx;
-    border: 2rpx dashed #cdd8fb;
-    border-radius: 28rpx;
     text-align: center;
+    padding: 60rpx 0;
   }
 
   &__done-icon {
-    width: 96rpx;
-    height: 96rpx;
+    width: 120rpx;
+    height: 120rpx;
     margin: 0 auto 24rpx;
-    border-radius: $radius-full;
-    background: #dce7ff;
   }
 
   &__done-img {
-    width: 56rpx;
-    height: 56rpx;
+    width: 64rpx;
+    height: 64rpx;
   }
 
   &__done-title {
     display: block;
-    color: #667597;
-    font-size: 30rpx;
+    color: #172852;
+    font-size: 28rpx;
+    margin-bottom: 8rpx;
   }
 
   &__done-desc {
     display: block;
-    margin-top: 12rpx;
-    color: #9aa6c2;
+    color: #8e9bc0;
     font-size: 24rpx;
   }
 }

@@ -41,43 +41,28 @@
         @retry="loadFavorites"
       />
 
-      <view v-else class="favorites-page__list">
-        <template
-          v-for="(item, index) in displayFavorites"
-          :key="`${moduleOf(item)}-${item.id}`"
-        >
+      <VirtualList
+        v-else
+        :list="displayFavorites"
+        :item-h="150"
+        :height="'calc(100vh - 380rpx)'"
+        :loading="businessStore.isLoading"
+        :total="businessStore.total"
+        :page-size="businessStore.size || 20"
+        @loadmore="loadMoreFavorites"
+      >
+        <template #item="{ item, index }">
           <view v-if="moduleOf(item) === 'lost'" class="favorites-page__card">
             <LostFoundCard :item="item" @select="openFavorite" />
           </view>
-          <view
-            v-else-if="moduleOf(item) === 'run'"
-            class="favorites-page__card"
-          >
-            <ErrandCard
-              :item="item"
-              @select="openFavorite"
-              @action="openFavorite"
-            />
+          <view v-else-if="moduleOf(item) === 'run'" class="favorites-page__card">
+            <ErrandCard :item="item" @select="openFavorite" @action="openFavorite" />
           </view>
-          <view
-            v-else-if="moduleOf(item) === 'second'"
-            class="favorites-page__card"
-          >
-            <SecondHandCard
-              :item="item"
-              :index="index"
-              @select="openFavorite"
-            />
+          <view v-else-if="moduleOf(item) === 'second'" class="favorites-page__card">
+            <SecondHandCard :item="item" :index="index" @select="openFavorite" />
           </view>
         </template>
-        <LoadMore
-          :loading="businessStore.isLoading"
-          :has-more="displayFavorites.length < businessStore.total"
-          :total="businessStore.total"
-          :current-length="displayFavorites.length"
-          @loadmore="loadMoreFavorites"
-        />
-      </view>
+      </VirtualList>
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
@@ -88,7 +73,7 @@ import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
-import LoadMore from "@/components/LoadMore.vue";
+import VirtualList from "@/components/VirtualList.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -162,52 +147,47 @@ onMounted(loadFavorites);
   background: #f5f6ff;
 
   &__body {
-    padding: 24rpx 44rpx 54rpx;
+    padding: 30rpx 52rpx 48rpx;
   }
 
   &__mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44rpx;
-    height: 44rpx;
+    width: 50rpx;
+    height: 50rpx;
   }
 
   &__mark-icon {
-    width: 40rpx;
-    height: 40rpx;
+    width: 100%;
+    height: 100%;
   }
 
   &__tabs {
-    white-space: nowrap;
-    margin-bottom: 42rpx;
+    width: 100%;
+    margin-bottom: 36rpx;
   }
 
   &__tab-inner {
     display: inline-flex;
+    gap: 20rpx;
   }
 
   &__tab {
-    min-width: 136rpx;
+    display: inline-flex;
+    align-items: center;
     height: 72rpx;
-    margin-right: 20rpx;
-    padding: 0 24rpx;
+    padding: 0 36rpx;
     border-radius: 36rpx;
-    background: #dce7ff;
     color: #667597;
     font-size: 26rpx;
-    line-height: 72rpx;
-    text-align: center;
+    background: #e9eefc;
   }
 
   &__active {
-    background: #0069b7 !important;
-    color: #ffffff !important;
-    box-shadow: 0 12rpx 32rpx rgba(0, 105, 183, 0.24);
+    background: #0069b7;
+    color: #fff;
   }
 
   &__card {
-    margin-bottom: 46rpx;
+    margin-bottom: 24rpx;
   }
 }
 </style>
