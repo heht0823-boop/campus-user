@@ -44,7 +44,7 @@
         :page-size="educationStore.size || 20"
         @loadmore="loadMoreExams"
       >
-        <template #default="{ item }">
+        <template #item="{ item }">
           <view class="exam-page__card" @tap="openDetail(item)">
             <text
               class="exam-page__badge"

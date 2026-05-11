@@ -45,7 +45,7 @@
         :page-size="pagination.pageSize"
         @loadmore="loadMore"
       >
-        <template #default="{ item, index }">
+        <template #item="{ item, index }">
           <SecondHandCard
             class="second-page__item"
             :item="item"

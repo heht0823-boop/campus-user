@@ -74,7 +74,7 @@
         :page-size="educationStore.size || 20"
         @loadmore="loadMoreCourses"
       >
-        <template #default="{ item }">
+        <template #item="{ item }">
           <view class="assistant-page__course">
             <view
               class="assistant-page__avatar flex-center"

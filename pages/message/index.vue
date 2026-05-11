@@ -67,7 +67,7 @@
           :page-size="messageStore.size || 20"
           @loadmore="loadMoreMessages"
         >
-          <template #default="{ item }">
+          <template #item="{ item }">
             <view class="message-page__item" @tap="openDetail(item)">
               <view class="message-page__avatar flex-center">
                 <image

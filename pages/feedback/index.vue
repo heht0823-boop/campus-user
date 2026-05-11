@@ -45,7 +45,7 @@
         :page-size="feedbackStore.size || 20"
         @loadmore="loadMore"
       >
-        <template #default="{ item }">
+        <template #item="{ item }">
           <view class="feedback-page__card" @tap="openDetail(item)">
             <view class="feedback-page__card-head flex-between">
               <text

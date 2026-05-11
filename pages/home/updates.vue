@@ -50,7 +50,7 @@
         @loadmore="loadMore"
         @refresh="refreshList"
       >
-        <template #default="{ item }">
+        <template #item="{ item }">
           <NoticeCard
             class="updates-page__card"
             :notice="item"

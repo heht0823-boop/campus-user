@@ -196,7 +196,7 @@
           :page-size="searchStore.size"
           @loadmore="loadMore"
         >
-          <template #default="{ item }">
+          <template #item="{ item }">
             <view class="search-page__result" @tap="openResult(item)">
               <image
                 v-if="item.image"

@@ -46,7 +46,7 @@
         :page-size="businessStore.size || 20"
         @loadmore="loadMore"
       >
-        <template #default="{ item, index }">
+        <template #item="{ item, index }">
           <view v-if="moduleOf(item) === 'lost'" class="life-page__module-card">
             <LostFoundCard :item="item" @select="openItem" />
           </view>

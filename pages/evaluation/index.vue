@@ -43,7 +43,7 @@
         :page-size="educationStore.size || 20"
         @loadmore="loadMoreEvaluations"
       >
-        <template #default="{ item }">
+        <template #item="{ item }">
           <view class="evaluation-page__card">
             <view class="evaluation-page__card-head flex-between">
               <view class="evaluation-page__card-copy">

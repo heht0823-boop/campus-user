@@ -244,7 +244,7 @@
               :page-size="teacherStore.size || 20"
               @loadmore="loadMoreStudents"
             >
-              <template #default="{ item }">
+              <template #item="{ item }">
                 <view class="teacher-page__row">
                   <view class="teacher-page__avatar flex-center"
                     ><text>{{ item.name.slice(0, 1) || "学" }}</text></view
@@ -284,7 +284,7 @@
               :page-size="teacherStore.size || 20"
               @loadmore="loadMoreNotices"
             >
-              <template #default="{ item }">
+              <template #item="{ item }">
                 <view class="teacher-page__notice">
                   <view class="teacher-page__notice-head">
                     <text class="teacher-page__notice-title ellipsis">{{
@@ -322,7 +322,7 @@
               :page-size="teacherStore.size || 20"
               @loadmore="loadMoreScores"
             >
-              <template #default="{ item }">
+              <template #item="{ item }">
                 <view class="teacher-page__score">
                   <view>
                     <text class="teacher-page__row-title">{{
@@ -357,7 +357,7 @@
               :page-size="teacherStore.size || 20"
               @loadmore="loadMoreExams"
             >
-              <template #default="{ item }">
+              <template #item="{ item }">
                 <view class="teacher-page__exam">
                   <text class="teacher-page__row-title ellipsis">{{
                     item.courseName

@@ -53,7 +53,7 @@
         :page-size="businessStore.size || 20"
         @loadmore="loadMoreOrders"
       >
-        <template #default="{ item }">
+        <template #item="{ item }">
           <OrderCard :item="item" @select="openOrder" />
         </template>
       </VirtualList>
