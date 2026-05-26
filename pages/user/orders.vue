@@ -31,84 +31,85 @@
       </view>
 
       <StateBlock
-        v-if="
-          businessStore.isLoading ||
-          businessStore.error ||
-          !displayOrders.length
-        "
-        :loading="businessStore.isLoading"
-        :error="businessStore.error"
-        :empty="!businessStore.isLoading && !displayOrders.length"
-        empty-text="暂无订单"
-        @retry="loadOrders"
+        v-if="loading && !list.length"
+        :loading="true"
       />
 
-      <VirtualList
+      <StateBlock
+        v-else-if="error && !list.length"
+        :error="error"
+        @retry="loadFirstPage"
+      />
+
+      <template v-else-if="list.length">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="orders-page__card"
+        >
+          <OrderCard :item="item" @select="openOrder(item)" />
+        </view>
+
+        <LoadMore
+          :loading="loading && list.length > 0"
+          :finished="finished"
+          :current-length="list.length"
+          always-show
+        />
+      </template>
+
+      <StateBlock
         v-else
-        :list="displayOrders"
-        :item-h="110"
-        :height="'calc(100vh - 340rpx)'"
-        :loading="businessStore.isLoading"
-        :total="businessStore.total"
-        :page-size="businessStore.size || 20" :render-item="renderCard"
-        @loadmore="loadMoreOrders" />
+        :empty="true"
+        empty-text="暂无订单"
+      />
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
-import { h, computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import OrderCard from "@/components/life/OrderCard.vue";
-import VirtualList from "@/components/VirtualList.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
+import { usePagingList } from "@/composables/usePagingList";
 
 const businessStore = useBusinessStore();
 const orderType = ref("all");
-const displayOrders = computed(() => {
-  if (orderType.value === "all") return businessStore.orders;
-  return businessStore.orders.filter(
-    (item) => item.businessType === orderType.value,
-  );
-});
 
-async function loadOrders(page = 1) {
-  try {
-    await businessStore.fetchOrders({
+const {
+  list,
+  loading,
+  finished,
+  error,
+  loadFirstPage,
+} = usePagingList({
+  requestFn: (page, pageSize) =>
+    businessStore.fetchOrders({
       orderType: orderType.value,
       page,
-      pageSize: businessStore.size || 20,
-    });
-  } catch (error) {}
-}
+      pageSize,
+      append: page > 1,
+    }),
+  pageSize: 20,
+  getList: (res) => res.list || [],
+  getTotal: (res) => res.total || 0,
+});
 
-function loadMoreOrders() {
-  const nextPage = businessStore.page + 1;
-  businessStore.fetchOrders({
-    orderType: orderType.value,
-    page: nextPage,
-    pageSize: businessStore.size || 20,
-  });
-}
-
-function switchType(value) {
+async function switchType(value) {
   orderType.value = value;
-  loadOrders();
+  await loadFirstPage();
 }
 
 function openOrder(item) {
   uni.showToast({ title: item.orderNo || "订单详情", icon: "none" });
 }
 
-
-function renderCard(item, index) {
-  return h(OrderCard, { item, onSelect: openOrder })
-}
-
-onMounted(loadOrders);
+onMounted(loadFirstPage);
 </script>
 
 <style lang="scss" scoped>
@@ -148,6 +149,10 @@ onMounted(loadOrders);
   &__active {
     background: #ffffff;
     color: #0069b7 !important;
+  }
+
+  &__card {
+    margin-bottom: 24rpx;
   }
 }
 </style>

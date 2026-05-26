@@ -1,7 +1,17 @@
 <template>
-  <view class="second-card" @tap="$emit('select', item)">
-    <image v-if="item.image" class="second-card__image" :src="item.image" mode="aspectFill" />
-    <view v-else class="second-card__image second-card__image-empty flex-center">
+  <view v-if="item" class="second-card" @tap="$emit('select', item)">
+    <image
+      v-if="item.image && !coverError"
+      class="second-card__image"
+      :src="item.image"
+      mode="aspectFill"
+      lazy-load
+      @error="coverError = true"
+    />
+    <view
+      v-else
+      class="second-card__image second-card__image-empty flex-center"
+    >
       <text>二手</text>
     </view>
 
@@ -10,13 +20,27 @@
         <text class="second-card__tag">二手闲置</text>
         <text class="second-card__price">¥{{ price }}</text>
       </view>
-      <text class="second-card__title ellipsis-2">{{ item.title || item.name }}</text>
+      <text class="second-card__title ellipsis-2">{{
+        item.title || item.name
+      }}</text>
       <view class="second-card__publisher flex-start">
-        <image v-if="item.publisherAvatar" class="second-card__avatar" :src="item.publisherAvatar" mode="aspectFill" />
-        <view v-else class="second-card__avatar second-card__avatar-empty flex-center">
+        <image
+          v-if="item.publisherAvatar && !avatarError"
+          class="second-card__avatar"
+          :src="item.publisherAvatar"
+          mode="aspectFill"
+          lazy-load
+          @error="avatarError = true"
+        />
+        <view
+          v-else
+          class="second-card__avatar second-card__avatar-empty flex-center"
+        >
           <text>{{ publisherInitial }}</text>
         </view>
-        <text class="second-card__publisher-name ellipsis">{{ item.publisherName || "Alex" }}</text>
+        <text class="second-card__publisher-name ellipsis">{{
+          item.publisherName || "Alex"
+        }}</text>
         <text class="second-card__dot">·</text>
         <text class="second-card__time">{{ timeText }}</text>
       </view>
@@ -25,7 +49,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 const props = defineProps({
   item: {
@@ -40,97 +64,106 @@ const props = defineProps({
 
 defineEmits(["select"]);
 
-const timeText = computed(() => ["1小时前发布", "2小时前发布", "昨天发布", "3天前发布"][props.index % 4]);
+const coverError = ref(false);
+const avatarError = ref(false);
+
+const timeText = computed(
+  () => ["1小时前发布", "2小时前发布", "昨天发布", "3天前发布"][props.index % 4],
+);
 const price = computed(() => Number(props.item.price || 0).toFixed(0));
-const publisherInitial = computed(() => String(props.item.publisherName || "A").slice(0, 1));
+const publisherInitial = computed(() =>
+  String(props.item.publisherName || "A").slice(0, 1),
+);
 </script>
 
 <style lang="scss" scoped>
 @import "@/styles/variables.scss";
 
 .second-card {
-  display: flex;
-  align-items: center;
-  min-height: 190rpx;
-  padding: 24rpx;
-  border-radius: 28rpx;
-  background: #ffffff;
-  box-shadow: 0 16rpx 44rpx rgba(52, 76, 136, 0.06);
+  width: 100%;
+  overflow: hidden;
+  border-radius: $radius-xl;
+  background: $surface_container_lowest;
+  box-shadow: $shadow-sm;
 
   &__image {
-    flex-shrink: 0;
-    width: 184rpx;
-    height: 184rpx;
-    margin-right: 24rpx;
-    border-radius: 22rpx;
-    background: #eef3ff;
+    display: block;
+    width: 100%;
+    height: 220rpx;
+    background: $surface_container;
   }
 
   &__image-empty {
-    color: #0069b7;
-    font-size: 24rpx;
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+    font-weight: $font-weight-bold;
   }
 
   &__body {
-    flex: 1;
-    min-width: 0;
+    padding: 24rpx;
   }
 
   &__head {
-    min-width: 0;
+    margin-bottom: 14rpx;
   }
 
   &__tag {
-    height: 40rpx;
-    padding: 0 18rpx;
-    border-radius: 20rpx;
-    background: #e5ffd7;
-    color: #2e8d12;
-    font-size: 20rpx;
-    line-height: 40rpx;
+    flex-shrink: 0;
+    padding: 6rpx 14rpx;
+    border-radius: 999rpx;
+    background: rgba(0, 93, 167, 0.1);
+    color: $primary;
+    font-size: $font-size-xs-rpx;
+    line-height: 1.2;
   }
 
   &__price {
     flex-shrink: 0;
     margin-left: 16rpx;
-    color: #172852;
-    font-size: 30rpx;
-    line-height: 1;
+    color: $text-error;
+    font-size: 36rpx;
+    font-weight: $font-weight-bold;
+    line-height: 1.2;
   }
 
   &__title {
-    display: block;
-    margin-top: 18rpx;
-    color: #172852;
-    font-size: 28rpx;
-    line-height: 1.35;
+    min-height: 76rpx;
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+    font-weight: $font-weight-bold;
+    line-height: 1.25;
   }
 
   &__publisher {
     min-width: 0;
-    margin-top: 20rpx;
-    color: #667597;
-    font-size: 22rpx;
+    margin-top: 18rpx;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__avatar {
     flex-shrink: 0;
-    width: 30rpx;
-    height: 30rpx;
-    margin-right: 10rpx;
-    border-radius: $radius-full;
-    background: #dce7ff;
-    color: #0069b7;
-    font-size: 18rpx;
+    width: 40rpx;
+    height: 40rpx;
+    border-radius: 50%;
+    background: $surface_container;
+  }
+
+  &__avatar-empty {
+    color: $primary;
+    font-size: 22rpx;
+    font-weight: $font-weight-bold;
   }
 
   &__publisher-name {
-    max-width: 130rpx;
+    min-width: 0;
+    max-width: 220rpx;
+    margin-left: 12rpx;
   }
 
   &__dot {
     flex-shrink: 0;
-    margin: 0 10rpx;
+    margin: 0 8rpx;
   }
 
   &__time {

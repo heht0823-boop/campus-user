@@ -143,7 +143,7 @@ export const useBusinessStore = defineStore("business", () => {
           ? orders.value.concat(nextList)
           : nextList;
       syncPagination(res, nextPage, params.pageSize);
-      return res;
+      return { ...res, list: nextList };
     });
   }
 
@@ -159,7 +159,7 @@ export const useBusinessStore = defineStore("business", () => {
       list.value =
         params.append && nextPage > 1 ? list.value.concat(nextList) : nextList;
       syncPagination(res, nextPage, params.pageSize);
-      return res;
+      return { ...res, list: nextList };
     });
   }
 
@@ -190,7 +190,7 @@ export const useBusinessStore = defineStore("business", () => {
           ? secondHandList.value.concat(nextList)
           : nextList;
       syncPagination(res, nextPage, params.pageSize);
-      return res;
+      return { ...res, list: nextList };
     });
   }
 
@@ -208,7 +208,7 @@ export const useBusinessStore = defineStore("business", () => {
           ? favorites.value.concat(nextList)
           : nextList;
       syncPagination(res, nextPage, params.pageSize);
-      return res;
+      return { ...res, list: nextList };
     });
   }
 
@@ -226,7 +226,7 @@ export const useBusinessStore = defineStore("business", () => {
           ? publishes.value.concat(nextList)
           : nextList;
       syncPagination(res, nextPage, params.pageSize);
-      return res;
+      return { ...res, list: nextList };
     });
   }
 

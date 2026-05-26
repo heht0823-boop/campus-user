@@ -1,33 +1,56 @@
 <template>
-  <view class="lost-card" @tap="$emit('select', item)">
+  <view v-if="item" class="lost-card" @tap="$emit('select', item)">
     <view class="lost-card__media">
-      <image v-if="item.image" class="lost-card__image" :src="item.image" mode="aspectFill" />
+      <image
+        v-if="item.image && !imgError"
+        class="lost-card__image"
+        :src="item.image"
+        mode="aspectFill"
+        lazy-load
+        @error="imgError = true"
+      />
       <view v-else class="lost-card__image lost-card__image-empty flex-center">
         <text>{{ badgeText }}</text>
       </view>
       <view class="lost-card__badge flex-start">
-        <image class="icon-card lost-card__badge-icon" :src="badgeIcon" mode="aspectFit" />
+        <image
+          class="icon-card lost-card__badge-icon"
+          :src="badgeIcon"
+          mode="aspectFit"
+        />
         <text>{{ badgeText }}</text>
       </view>
     </view>
 
     <view class="lost-card__body">
       <view class="lost-card__main">
-        <text class="lost-card__title ellipsis-2">{{ item.title || item.name }}</text>
+        <text class="lost-card__title ellipsis-2">{{
+          item.title || item.name
+        }}</text>
         <view class="lost-card__meta flex-start">
-          <image class="icon-card lost-card__meta-icon" src="/static/icons/lost-found-time.png" mode="aspectFit" />
-          <text class="lost-card__time">{{ timeText(item.createTime || item.eventTime) }}</text>
+          <image
+            class="icon-card lost-card__meta-icon"
+            src="/static/icons/lost-found-time.png"
+            mode="aspectFit"
+          />
+          <text class="lost-card__time">{{
+            timeText(item.createTime || item.eventTime)
+          }}</text>
           <text class="lost-card__dot">·</text>
-          <text class="lost-card__location ellipsis">{{ item.location || "校园服务中心" }}</text>
+          <text class="lost-card__location ellipsis">{{
+            item.location || "校园服务中心"
+          }}</text>
         </view>
       </view>
-      <button class="lost-card__action" @tap.stop="$emit('select', item)">查看详情</button>
+      <button class="lost-card__action" @tap.stop="$emit('select', item)">
+        查看详情
+      </button>
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 const props = defineProps({
   item: {
@@ -37,6 +60,8 @@ const props = defineProps({
 });
 
 defineEmits(["select"]);
+
+const imgError = ref(false);
 
 const badgeText = computed(() => "失物招领");
 const badgeIcon = computed(() => "/static/icons/my-found.png");
@@ -53,74 +78,79 @@ function timeText(value) {
 @import "@/styles/variables.scss";
 
 .lost-card {
+  width: 100%;
   overflow: hidden;
-  border-radius: 28rpx;
-  background: #ffffff;
-  box-shadow: 0 16rpx 44rpx rgba(52, 76, 136, 0.06);
+  border-radius: $radius-xl;
+  background: $surface_container_lowest;
+  box-shadow: $shadow-sm;
 
   &__media {
     position: relative;
-    height: 318rpx;
+    width: 100%;
+    height: 220rpx;
+    overflow: hidden;
+    background: $surface_container;
   }
 
   &__image {
+    display: block;
     width: 100%;
-    height: 100%;
-    background: #eef3ff;
+    height: 220rpx;
   }
 
   &__image-empty {
-    color: #0069b7;
-    font-size: 24rpx;
+    color: $primary;
+    font-size: $font-size-sm-rpx;
+    font-weight: $font-weight-bold;
   }
 
   &__badge {
     position: absolute;
-    top: 28rpx;
-    left: 28rpx;
-    height: 42rpx;
+    left: 18rpx;
+    bottom: 18rpx;
+    height: 48rpx;
     padding: 0 18rpx;
-    border-radius: 21rpx;
-    background: #ffffff;
-    color: #217a0a;
-    font-size: 20rpx;
-    box-shadow: 0 8rpx 22rpx rgba(52, 76, 136, 0.08);
+    border-radius: 999rpx;
+    background: rgba(255, 255, 255, 0.92);
+    color: $text-primary;
+    font-size: $font-size-xs-rpx;
+    box-shadow: $shadow-sm;
   }
 
   &__badge-icon {
-    flex-shrink: 0;
     margin-right: 8rpx;
   }
 
   &__body {
     display: flex;
-    align-items: flex-end;
-    padding: 34rpx 36rpx 36rpx;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24rpx;
   }
 
   &__main {
-    flex: 1;
     min-width: 0;
-    margin-right: 24rpx;
+    flex: 1;
+    margin-right: 20rpx;
   }
 
   &__title {
-    display: block;
-    color: #172852;
-    font-size: 30rpx;
-    line-height: 1.35;
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+    font-weight: $font-weight-bold;
+    line-height: 1.3;
   }
 
   &__meta {
     min-width: 0;
-    margin-top: 22rpx;
-    color: #53658f;
-    font-size: 22rpx;
+    margin-top: 16rpx;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
   }
 
   &__meta-icon {
     flex-shrink: 0;
-    margin-right: 10rpx;
+    margin-right: 8rpx;
   }
 
   &__time,
@@ -129,24 +159,21 @@ function timeText(value) {
   }
 
   &__dot {
-    margin: 0 10rpx;
+    margin: 0 8rpx;
   }
 
   &__location {
-    flex: 1;
     min-width: 0;
   }
 
   &__action {
     flex-shrink: 0;
-    height: 64rpx;
-    margin: 0;
-    padding: 0 30rpx;
-    border-radius: 24rpx;
-    background: #0069b7;
-    color: #ffffff;
-    font-size: 24rpx;
-    line-height: 64rpx;
+    height: 60rpx;
+    padding: 0 22rpx;
+    border-radius: 999rpx;
+    background: $primary;
+    color: $on_primary;
+    font-size: $font-size-xs-rpx;
   }
 }
 </style>

@@ -27,38 +27,41 @@
         </text>
       </view>
 
+      <template v-if="displayPublishes.length">
+        <view
+          v-for="item in displayPublishes"
+          :key="item.id"
+          class="publishes-page__card"
+        >
+          <PublishManageCard
+            :item="item"
+            @detail="openPublish(item)"
+            @edit="editPublish(item)"
+            @remove="removePublish(item)"
+            @republish="republishItem(item)"
+          />
+        </view>
+      </template>
+
       <StateBlock
-        v-if="
-          businessStore.isLoading ||
-          businessStore.error ||
-          !displayPublishes.length
-        "
-        :loading="businessStore.isLoading"
-        :error="businessStore.error"
-        :empty="!businessStore.isLoading && !displayPublishes.length"
-        empty-text="暂无发布记录"
-        @retry="loadPublishes"
+        v-else-if="businessStore.isLoading"
+        :loading="true"
       />
 
-      <VirtualList
+      <StateBlock
         v-else
-        :list="displayPublishes"
-        :item-h="110"
-        :height="'calc(100vh - 340rpx)'"
-        :loading="businessStore.isLoading"
-        :total="businessStore.total"
-        :page-size="businessStore.size || 20" :render-item="renderCard"
-        @loadmore="loadMorePublishes" />
+        :empty="true"
+        empty-text="暂无发布记录"
+      />
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
-import {  h, computed, onMounted, ref  } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import PublishManageCard from "@/components/life/PublishManageCard.vue";
-import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
@@ -82,25 +85,6 @@ const publishPath = computed(() => {
   };
   return map[tabType.value] || "/pages/life/publish";
 });
-
-async function loadPublishes(page = 1) {
-  try {
-    await businessStore.fetchPublishes({
-      tabType: "publish",
-      page,
-      pageSize: businessStore.size || 20,
-    });
-  } catch (error) {}
-}
-
-function loadMorePublishes() {
-  const nextPage = businessStore.page + 1;
-  businessStore.fetchPublishes({
-    tabType: "publish",
-    page: nextPage,
-    pageSize: businessStore.size || 20,
-  });
-}
 
 function switchType(value) {
   tabType.value = value;
@@ -147,7 +131,7 @@ function removePublish(item) {
         try {
           await businessStore.removePublish(item.id);
           uni.showToast({ title: "删除成功", icon: "none" });
-          loadPublishes();
+          await businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 });
         } catch (error) {
           uni.showToast({ title: "删除失败", icon: "none" });
         }
@@ -167,10 +151,9 @@ function republishItem(item) {
   if (target) uni.navigateTo({ url: target });
 }
 
-function renderCard(item) {
-  return h(PublishManageCard, { item, onDetail: openPublish, onEdit: editPublish, onRemove: removePublish, onRepublish: republishItem })
-}
-onMounted(loadPublishes);
+onMounted(() => {
+  businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 });
+});
 </script>
 
 <style lang="scss" scoped>

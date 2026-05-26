@@ -15,7 +15,7 @@
       <view class="lost-page__seg flex-between">
         <view
           :class="{ 'lost-page__active': activeTab === 'all' }"
-          @tap="activeTab = 'all'"
+          @tap="switchTab('all')"
         >
           <image
             class="icon-card"
@@ -26,7 +26,7 @@
         </view>
         <view
           :class="{ 'lost-page__active': activeTab === 'mine' }"
-          @tap="activeTab = 'mine'"
+          @tap="switchTab('mine')"
         >
           <image
             class="icon-card"
@@ -40,25 +40,64 @@
       <text class="lost-page__kicker">CAMPUS PULSE</text>
       <text class="lost-page__title">最近发布</text>
 
-      <Skeleton v-if="businessStore.isLoading" type="list" :count="4" />
+      <template v-if="activeTab === 'all'">
+        <StateBlock
+          v-if="loading && !list.length"
+          :loading="true"
+        />
 
-      <StateBlock
-        v-else-if="businessStore.error || !displayList.length"
-        :error="businessStore.error"
-        :empty="!displayList.length"
-        empty-text="暂无失物招领"
-        @retry="loadList"
-      />
+        <StateBlock
+          v-else-if="error && !list.length"
+          :error="error"
+          @retry="loadFirstPage"
+        />
 
-      <VirtualList
-        v-else
-        :list="displayList"
-        :item-h="150"
-        :height="'calc(100vh - 420rpx)'"
-        :loading="businessStore.isLoading"
-        :total="pagination.total"
-        :page-size="pagination.pageSize" :render-item="renderCard"
-        @loadmore="loadMoreList" />
+        <template v-else-if="list.length">
+          <view
+            v-for="item in list"
+            :key="item.id"
+            class="lost-page__card"
+          >
+            <LostFoundCard :item="item" @select="openDetail(item)" />
+          </view>
+
+          <LoadMore
+            :loading="loading && list.length > 0"
+            :finished="finished"
+            :current-length="list.length"
+            always-show
+          />
+        </template>
+
+        <StateBlock
+          v-else
+          :empty="true"
+          empty-text="暂无失物招领"
+        />
+      </template>
+
+      <template v-else>
+        <StateBlock
+          v-if="businessStore.isLoading"
+          :loading="true"
+        />
+
+        <template v-else-if="myLostList.length">
+          <view
+            v-for="item in myLostList"
+            :key="item.id"
+            class="lost-page__card"
+          >
+            <LostFoundCard :item="item" @select="openDetail(item)" />
+          </view>
+        </template>
+
+        <StateBlock
+          v-else
+          :empty="true"
+          empty-text="暂无我的发布"
+        />
+      </template>
 
       <button class="lost-page__publish" @tap="goPublish">
         <image src="/static/icons/plus.png" mode="aspectFit" />
@@ -69,59 +108,48 @@
 </template>
 
 <script setup>
-import { h, computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
-import VirtualList from "@/components/VirtualList.vue";
-import Skeleton from "@/components/Skeleton.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
+import { usePagingList } from "@/composables/usePagingList";
 
 const businessStore = useBusinessStore();
 const activeTab = ref("all");
-const pagination = reactive({ page: 1, pageSize: 20, total: 0 });
-const lostList = computed(() =>
-  businessStore.list.filter(
-    (item) => item.moduleType === "lost" || item.type === "lost",
-  ),
-);
+
 const myLostList = computed(() =>
   businessStore.publishes.filter(
     (item) => item.moduleType === "lost" || item.type === "lost",
   ),
 );
-const displayList = computed(() => {
-  if (activeTab.value === "mine") return myLostList.value;
-  return lostList.value;
+
+const {
+  list,
+  loading,
+  finished,
+  error,
+  loadFirstPage,
+} = usePagingList({
+  requestFn: (page, pageSize) =>
+    businessStore.fetchList({
+      moduleType: "lost",
+      page,
+      pageSize,
+      append: page > 1,
+    }),
+  pageSize: 20,
+  getList: (res) => res.list || [],
+  getTotal: (res) => res.total || 0,
 });
 
-async function loadList(page = 1) {
-  try {
-    const [listRes] = await Promise.all([
-      businessStore.fetchList({
-        moduleType: "lost",
-        page,
-        pageSize: pagination.pageSize,
-      }),
-      businessStore.fetchPublishes({
-        tabType: "publish",
-        page: 1,
-        pageSize: 60,
-      }),
-    ]);
-    pagination.page = listRes.page || page;
-    pagination.pageSize = listRes.pageSize || pagination.pageSize;
-    pagination.total = listRes.total || 0;
-  } catch (error) {}
-}
-
-function loadMoreList() {
-  const nextPage = pagination.page + 1;
-  businessStore.fetchList({
-    moduleType: "lost",
-    page: nextPage,
-    pageSize: pagination.pageSize,
-  });
+async function switchTab(value) {
+  if (activeTab.value === value) return;
+  activeTab.value = value;
+  if (value === "all") {
+    await loadFirstPage();
+  }
 }
 
 function goPublish() {
@@ -133,12 +161,10 @@ function openDetail(item) {
   uni.navigateTo({ url: `/pages/life/lost-detail?id=${item.id}` });
 }
 
-
-function renderCard(item, index) {
-  return h(LostFoundCard, { item, onSelect: openDetail })
-}
-
-onMounted(loadList);
+onMounted(() => {
+  loadFirstPage();
+  businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 });
+});
 </script>
 
 <style lang="scss" scoped>
@@ -198,6 +224,10 @@ onMounted(loadList);
     font-size: 44rpx;
     font-weight: 600;
     margin-bottom: $spacing-24;
+  }
+
+  &__card {
+    margin-bottom: 24rpx;
   }
 
   &__publish {

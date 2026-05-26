@@ -26,26 +26,54 @@
         </text>
       </view>
 
-      <Skeleton v-if="businessStore.isLoading" type="card" :count="4" />
-
       <StateBlock
-        v-else-if="businessStore.error || !displayList.length"
-        :error="businessStore.error"
-        :empty="!displayList.length"
-        :empty-text="emptyText"
-        @retry="loadList"
+        v-if="loading && !list.length"
+        :loading="true"
       />
 
-      <VirtualList
+      <StateBlock
+        v-else-if="error && !list.length"
+        :error="error"
+        @retry="loadFirstPage"
+      />
+
+      <template v-else-if="list.length">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="life-page__module-card"
+        >
+          <LostFoundCard
+            v-if="moduleOf(item) === 'lost'"
+            :item="item"
+            @select="openItem(item)"
+          />
+          <ErrandCard
+            v-else-if="moduleOf(item) === 'run'"
+            :item="item"
+            @select="openItem(item)"
+            @action="openItem(item)"
+          />
+          <SecondHandCard
+            v-else
+            :item="item"
+            :index="list.indexOf(item)"
+            @select="openItem(item)"
+          />
+        </view>
+
+        <LoadMore
+          :loading="loading && list.length > 0"
+          :finished="finished"
+          :current-length="list.length"
+          always-show
+        />
+      </template>
+
+      <StateBlock
         v-else
-        :list="displayList"
-        :item-h="150"
-        :height="'calc(100vh - 340rpx)'"
-        :loading="businessStore.isLoading"
-        :total="businessStore.total"
-        :page-size="businessStore.size || 20"
-        :render-item="renderCard"
-        @loadmore="loadMore"
+        :empty="true"
+        :empty-text="emptyText"
       />
 
       <button class="life-page__fab" @tap="go(publishPath)">
@@ -62,16 +90,15 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { h } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
-import VirtualList from "@/components/VirtualList.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
-import Skeleton from "@/components/Skeleton.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
+import { usePagingList } from "@/composables/usePagingList";
 
 const businessStore = useBusinessStore();
 const moduleType = ref("all");
@@ -81,12 +108,7 @@ const tabs = [
   { text: "校园跑腿", value: "run" },
   { text: "二手交易", value: "second" },
 ];
-const displayList = computed(() => {
-  if (moduleType.value === "all") return businessStore.list;
-  return businessStore.list.filter(
-    (item) => moduleOf(item) === moduleType.value,
-  );
-});
+
 const publishPath = computed(() => {
   const map = {
     lost: "/pages/life/publish-lost",
@@ -95,6 +117,7 @@ const publishPath = computed(() => {
   };
   return map[moduleType.value] || "/pages/life/publish";
 });
+
 const emptyText = computed(() => {
   const map = {
     lost: "暂无失物招领",
@@ -104,30 +127,33 @@ const emptyText = computed(() => {
   return map[moduleType.value] || "暂无生活服务数据";
 });
 
-async function loadList(page = 1, append = false) {
-  try {
-    await businessStore.fetchList({
+function moduleOf(item = {}) {
+  return item.moduleType || item.type || item.businessType || "";
+}
+
+const {
+  list,
+  loading,
+  finished,
+  error,
+  loadFirstPage,
+} = usePagingList({
+  requestFn: (page, pageSize) =>
+    businessStore.fetchList({
       moduleType: moduleType.value,
       page,
-      pageSize: businessStore.size || 20,
-      append,
-    });
-  } catch (error) {}
-}
+      pageSize,
+      append: page > 1,
+    }),
+  pageSize: 20,
+  getList: (res) => res.list || [],
+  getTotal: (res) => res.total || 0,
+});
 
-async function loadMore() {
-  if (businessStore.isLoading) return;
-  const totalPages = Math.ceil(
-    businessStore.total / (businessStore.size || 20),
-  );
-  if (businessStore.page >= totalPages) return;
-  await loadList(businessStore.page + 1, true);
-}
-
-function switchTab(value) {
+async function switchTab(value) {
   if (moduleType.value === value) return;
   moduleType.value = value;
-  loadList();
+  await loadFirstPage();
 }
 
 function go(path) {
@@ -143,19 +169,7 @@ function openItem(item) {
   if (type === "second") go(`/pages/life/second-detail?id=${item.id}`);
 }
 
-function moduleOf(item = {}) {
-  return item.moduleType || item.type || item.businessType || "";
-}
-
-function renderCard(item, index) {
-  if (moduleOf(item) === "lost")
-    return h(LostFoundCard, { item, onSelect: openItem });
-  if (moduleOf(item) === "run")
-    return h(ErrandCard, { item, onSelect: openItem, onAction: openItem });
-  return h(SecondHandCard, { item, index, onSelect: openItem });
-}
-
-onMounted(loadList);
+onMounted(loadFirstPage);
 </script>
 
 <style lang="scss" scoped>

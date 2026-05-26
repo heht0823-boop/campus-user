@@ -29,42 +29,70 @@
       </scroll-view>
 
       <StateBlock
-        v-if="
-          businessStore.isLoading ||
-          businessStore.error ||
-          !displayFavorites.length
-        "
-        :loading="businessStore.isLoading"
-        :error="businessStore.error"
-        :empty="!businessStore.isLoading && !displayFavorites.length"
-        empty-text="暂无收藏"
-        @retry="loadFavorites"
+        v-if="loading && !list.length"
+        :loading="true"
       />
 
-      <VirtualList
+      <StateBlock
+        v-else-if="error && !list.length"
+        :error="error"
+        @retry="loadFirstPage"
+      />
+
+      <template v-else-if="list.length">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="favorites-page__card"
+        >
+          <LostFoundCard
+            v-if="moduleOf(item) === 'lost'"
+            :item="item"
+            @select="openFavorite(item)"
+          />
+          <ErrandCard
+            v-else-if="moduleOf(item) === 'run'"
+            :item="item"
+            @select="openFavorite(item)"
+            @action="openFavorite(item)"
+          />
+          <SecondHandCard
+            v-else
+            :item="item"
+            :index="list.indexOf(item)"
+            @select="openFavorite(item)"
+          />
+        </view>
+
+        <LoadMore
+          :loading="loading && list.length > 0"
+          :finished="finished"
+          :current-length="list.length"
+          always-show
+        />
+      </template>
+
+      <StateBlock
         v-else
-        :list="displayFavorites"
-        :item-h="150"
-        :height="'calc(100vh - 380rpx)'"
-        :loading="businessStore.isLoading"
-        :total="businessStore.total"
-        :page-size="businessStore.size || 20" :render-item="renderCard"
-        @loadmore="loadMoreFavorites" />
+        :empty="true"
+        empty-text="暂无收藏"
+      />
     </view>
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
-import { h, computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import ErrandCard from "@/components/life/ErrandCard.vue";
 import LostFoundCard from "@/components/life/LostFoundCard.vue";
-import VirtualList from "@/components/VirtualList.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
+import { usePagingList } from "@/composables/usePagingList";
 
 const businessStore = useBusinessStore();
 const moduleType = ref("all");
@@ -74,40 +102,34 @@ const tabs = [
   { text: "失物招领", value: "lost" },
   { text: "校园跑腿", value: "run" },
 ];
-const displayFavorites = computed(() => {
-  if (moduleType.value === "all") return businessStore.favorites;
-  return businessStore.favorites.filter(
-    (item) => moduleOf(item) === moduleType.value,
-  );
-});
-
-async function loadFavorites(page = 1) {
-  try {
-    await businessStore.fetchFavorites({
-      moduleType: moduleType.value,
-      page,
-      pageSize: businessStore.size || 20,
-    });
-  } catch (error) {}
-}
-
-function loadMoreFavorites() {
-  const nextPage = businessStore.page + 1;
-  businessStore.fetchFavorites({
-    moduleType: moduleType.value,
-    page: nextPage,
-    pageSize: businessStore.size || 20,
-  });
-}
-
-function switchType(value) {
-  if (moduleType.value === value) return;
-  moduleType.value = value;
-  loadFavorites();
-}
 
 function moduleOf(item = {}) {
   return item.moduleType || item.type || item.businessType || "";
+}
+
+const {
+  list,
+  loading,
+  finished,
+  error,
+  loadFirstPage,
+} = usePagingList({
+  requestFn: (page, pageSize) =>
+    businessStore.fetchFavorites({
+      moduleType: moduleType.value,
+      page,
+      pageSize,
+      append: page > 1,
+    }),
+  pageSize: 20,
+  getList: (res) => res.list || [],
+  getTotal: (res) => res.total || 0,
+});
+
+async function switchType(value) {
+  if (moduleType.value === value) return;
+  moduleType.value = value;
+  await loadFirstPage();
 }
 
 function openFavorite(item) {
@@ -122,12 +144,7 @@ function openFavorite(item) {
   uni.navigateTo({ url: `${target}?id=${item.id}` });
 }
 
-function renderCard(item, index) {
-  if (moduleOf(item) === 'lost') return h(LostFoundCard, { item, onSelect: openFavorite })
-  if (moduleOf(item) === 'run') return h(ErrandCard, { item, onSelect: openFavorite, onAction: openFavorite })
-  return h(SecondHandCard, { item, index, onSelect: openFavorite })
-}
-onMounted(loadFavorites);
+onMounted(loadFirstPage);
 </script>
 
 <style lang="scss" scoped>

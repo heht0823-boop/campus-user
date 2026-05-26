@@ -13,7 +13,8 @@
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "教务公告",
-        "backgroundColor": "#f6f6ff"
+        "backgroundColor": "#f6f6ff",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -37,7 +38,8 @@
       "style": {
         "navigationStyle": "custom",
         "navigationBarTitleText": "生活",
-        "backgroundColor": "#f6f6ff"
+        "backgroundColor": "#f6f6ff",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -390,7 +392,8 @@
           "style": {
             "navigationStyle": "custom",
             "navigationBarTitleText": "我的订单",
-            "backgroundColor": "#f6f6ff"
+            "backgroundColor": "#f6f6ff",
+            "enablePullDownRefresh": true
           }
         },
         {
@@ -398,7 +401,8 @@
           "style": {
             "navigationStyle": "custom",
             "navigationBarTitleText": "我的发布",
-            "backgroundColor": "#f6f6ff"
+            "backgroundColor": "#f6f6ff",
+            "enablePullDownRefresh": true
           }
         },
         {
@@ -406,7 +410,8 @@
           "style": {
             "navigationStyle": "custom",
             "navigationBarTitleText": "我的收藏",
-            "backgroundColor": "#f6f6ff"
+            "backgroundColor": "#f6f6ff",
+            "enablePullDownRefresh": true
           }
         },
         {

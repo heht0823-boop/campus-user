@@ -12,13 +12,17 @@
   >
     <view class="vl__phantom" :style="{ height: totalH + 'px' }">
       <view class="vl__content" :style="{ paddingTop: padTop + 'px' }">
-        <VlItem
+        <view
           v-for="(item, vi) in visibleList"
           :key="itemKey(item, startIdx + vi)"
-          :item="item"
-          :index="startIdx + vi"
-          :render-item="renderItem"
-        />
+          class="vl__item"
+        >
+          <VlItem
+            :item="item"
+            :index="startIdx + vi"
+            :render-item="renderItem"
+          />
+        </view>
       </view>
     </view>
 
@@ -38,26 +42,34 @@
   </scroll-view>
 </template>
 
-<script>
-import { defineComponent, h } from "vue";
+<script setup>
+import { computed, ref, defineComponent, h } from "vue";
 
 const VlItem = defineComponent({
   name: "VlItem",
-  props: ["item", "index", "renderItem"],
+  props: {
+    item: { default: null },
+    index: { type: Number, default: 0 },
+    renderItem: { type: Function, default: null },
+  },
   setup(props) {
     return () => {
-      const vn = props.renderItem(props.item, props.index);
-      if (Array.isArray(vn)) {
-        return h("view", vn);
+      if (typeof props.renderItem !== "function") {
+        return h("view");
       }
-      return vn || h("view");
+      try {
+        const vn = props.renderItem(props.item, props.index);
+        if (Array.isArray(vn)) {
+          return h("view", vn);
+        }
+        return vn || h("view");
+      } catch (e) {
+        console.error("VirtualList renderCard error:", e);
+        return h("view", { class: "vl__error" }, [h("text", "卡片加载错误")]);
+      }
     };
   },
 });
-</script>
-
-<script setup>
-import { computed, ref } from "vue";
 
 const props = defineProps({
   list: { type: Array, default: () => [] },
@@ -70,7 +82,7 @@ const props = defineProps({
   refresherEnabled: { type: Boolean, default: false },
   refresherTriggered: { type: Boolean, default: false },
   lowerThreshold: { type: Number, default: 200 },
-  renderItem: { type: Function, required: true },
+  renderItem: { type: Function, default: null },
 });
 
 const emit = defineEmits(["loadmore", "refresh"]);
@@ -84,9 +96,29 @@ const scrollStyle = computed(() => {
   return { height: hVal };
 });
 
+let winInfo = null;
+try {
+  winInfo = uni.getWindowInfo();
+} catch (e) {}
+
 const containerH = computed(() => {
   if (typeof props.height === "number") return props.height;
-  const num = parseInt(props.height);
+  const str = String(props.height);
+  try {
+    const info = winInfo || uni.getWindowInfo();
+    const windowHeight = info.windowHeight || 600;
+    const windowWidth = info.windowWidth || 375;
+    const calcMatch = str.match(/calc\(\s*100vh\s*-\s*(\d+)rpx\s*\)/);
+    if (calcMatch) {
+      const pxDeduct = (parseInt(calcMatch[1]) / 750) * windowWidth;
+      return Math.max(200, Math.floor(windowHeight - pxDeduct));
+    }
+    const pctMatch = str.match(/^(\d+(?:\.\d+)?)%$/);
+    if (pctMatch) {
+      return Math.floor((parseFloat(pctMatch[1]) / 100) * windowHeight);
+    }
+  } catch (e) {}
+  const num = parseInt(str);
   return isNaN(num) ? 600 : num;
 });
 
@@ -125,12 +157,13 @@ function onScroll(e) {
   if (scrollTimer) clearTimeout(scrollTimer);
   scrollTimer = setTimeout(() => {
     scrollY.value = top;
-  }, 50);
+  }, 30);
 }
 
 function onScrollToLower() {
   if (props.loading) return;
   if (props.total > 0 && props.list.length >= props.total) return;
+  if (!props.list.length) return;
   emit("loadmore");
 }
 </script>
@@ -149,6 +182,10 @@ function onScrollToLower() {
   &__content {
     width: 100%;
     box-sizing: border-box;
+  }
+
+  &__item {
+    width: 100%;
   }
 
   &__loading,
@@ -180,6 +217,16 @@ function onScrollToLower() {
     flex: 1;
     height: 2rpx;
     background: #e5e9f2;
+  }
+
+  &__error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 32rpx 0;
+    color: $text-secondary;
+    font-size: 24rpx;
   }
 }
 

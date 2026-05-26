@@ -1,4 +1,4 @@
-const SERVER_BASE = "https://localhost:3000";
+import { SERVER_BASE } from "./config";
 
 function isRemoteUrl(value) {
   if (typeof value !== "string") return false;

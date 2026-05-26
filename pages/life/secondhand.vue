@@ -15,35 +15,82 @@
       <view class="second-page__seg flex-start">
         <text
           :class="{ 'second-page__seg-active': activeTab === 'all' }"
-          @tap="activeTab = 'all'"
+          @tap="switchTab('all')"
           >全部商品</text
         >
         <text
           :class="{ 'second-page__seg-active': activeTab === 'mine' }"
-          @tap="activeTab = 'mine'"
+          @tap="switchTab('mine')"
           >我的发布</text
         >
       </view>
 
-      <Skeleton v-if="businessStore.isLoading" type="grid" :count="4" />
+      <template v-if="activeTab === 'all'">
+        <StateBlock
+          v-if="loading && !list.length"
+          :loading="true"
+        />
 
-      <StateBlock
-        v-else-if="businessStore.error || !displayList.length"
-        :error="businessStore.error"
-        :empty="!displayList.length"
-        empty-text="暂无二手商品"
-        @retry="loadList"
-      />
+        <StateBlock
+          v-else-if="error && !list.length"
+          :error="error"
+          @retry="loadFirstPage"
+        />
 
-      <VirtualList
-        v-else
-        :list="displayList"
-        :item-h="150"
-        :height="'calc(100vh - 340rpx)'"
-        :loading="businessStore.isLoading"
-        :total="pagination.total"
-        :page-size="pagination.pageSize" :render-item="renderCard"
-        @loadmore="loadMore" />
+        <template v-else-if="list.length">
+          <view
+            v-for="item in list"
+            :key="item.id"
+            class="second-page__item"
+          >
+            <SecondHandCard
+              :item="item"
+              :index="list.indexOf(item)"
+              @select="openDetail(item)"
+            />
+          </view>
+
+          <LoadMore
+            :loading="loading && list.length > 0"
+            :finished="finished"
+            :current-length="list.length"
+            always-show
+          />
+        </template>
+
+        <StateBlock
+          v-else
+          :empty="true"
+          empty-text="暂无二手商品"
+        />
+      </template>
+
+      <template v-else>
+        <StateBlock
+          v-if="businessStore.isLoading"
+          :loading="true"
+        />
+
+        <template v-else-if="mySecondList.length">
+          <view
+            v-for="item in mySecondList"
+            :key="item.id"
+            class="second-page__item"
+          >
+            <SecondHandCard
+              :item="item"
+              :index="mySecondList.indexOf(item)"
+              @select="openDetail(item)"
+            />
+          </view>
+        </template>
+
+        <StateBlock
+          v-else
+          :empty="true"
+          empty-text="暂无我的发布"
+        />
+      </template>
 
       <button
         class="second-page__publish"
@@ -58,53 +105,44 @@
 </template>
 
 <script setup>
-import { h, computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import SecondHandCard from "@/components/life/SecondHandCard.vue";
-import VirtualList from "@/components/VirtualList.vue";
-import Skeleton from "@/components/Skeleton.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
+import { usePagingList } from "@/composables/usePagingList";
 
 const businessStore = useBusinessStore();
 const activeTab = ref("all");
-const pagination = reactive({ page: 1, pageSize: 20, total: 0 });
+
 const mySecondList = computed(() =>
   businessStore.publishes.filter(
     (item) => item.moduleType === "second" || item.type === "second",
   ),
 );
-const displayList = computed(() => {
-  if (activeTab.value === "mine") return mySecondList.value;
-  return businessStore.secondHandList;
+
+const {
+  list,
+  loading,
+  finished,
+  error,
+  loadFirstPage,
+} = usePagingList({
+  requestFn: (page, pageSize) =>
+    businessStore.fetchSecondHandList({ page, pageSize, append: page > 1 }),
+  pageSize: 20,
+  getList: (res) => res.list || [],
+  getTotal: (res) => res.total || 0,
 });
 
-async function loadList(page = 1, append = false) {
-  try {
-    const [listRes] = await Promise.all([
-      businessStore.fetchSecondHandList({
-        page,
-        pageSize: pagination.pageSize,
-        append,
-      }),
-      businessStore.fetchPublishes({
-        tabType: "publish",
-        page: 1,
-        pageSize: 60,
-      }),
-    ]);
-    pagination.page = listRes.page || page;
-    pagination.pageSize = listRes.pageSize || pagination.pageSize;
-    pagination.total = listRes.total || 0;
-  } catch (error) {}
-}
-
-async function loadMore() {
-  if (businessStore.isLoading) return;
-  const totalPages = Math.ceil(pagination.total / pagination.pageSize);
-  if (pagination.page >= totalPages) return;
-  await loadList(pagination.page + 1, true);
+async function switchTab(value) {
+  if (activeTab.value === value) return;
+  activeTab.value = value;
+  if (value === "all") {
+    await loadFirstPage();
+  }
 }
 
 function go(path) {
@@ -116,12 +154,10 @@ function openDetail(item) {
   uni.navigateTo({ url: `/pages/life/second-detail?id=${item.id}` });
 }
 
-
-function renderCard(item, index) {
-  return h(SecondHandCard, { class: 'second-page__item', item, index, onSelect: openDetail })
-}
-
-onMounted(loadList);
+onMounted(() => {
+  loadFirstPage();
+  businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 });
+});
 </script>
 
 <style lang="scss" scoped>

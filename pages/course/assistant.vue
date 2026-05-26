@@ -97,13 +97,12 @@
 </template>
 
 <script setup>
-import {  h, computed, onMounted  } from "vue";
+import { h, computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useEducationStore } from "@/store/education";
-import { updateCourseConflict } from "@/apis/course";
 
 const educationStore = useEducationStore();
 const hasConflict = computed(() =>

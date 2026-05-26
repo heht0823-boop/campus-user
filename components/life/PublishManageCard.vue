@@ -1,5 +1,5 @@
 <template>
-  <view class="publish-card">
+  <view v-if="item" class="publish-card">
     <view class="publish-card__head flex-between">
       <view class="publish-card__type flex-start">
         <view class="publish-card__type-icon flex-center" :class="`publish-card__type-icon--${type}`">
@@ -22,7 +22,7 @@
     </view>
 
     <view v-else class="publish-card__summary flex-start">
-      <image v-if="item.image" class="publish-card__image" :src="item.image" mode="aspectFill" />
+      <image v-if="item.image && !imgError" class="publish-card__image" :src="item.image" mode="aspectFill" lazy-load @error="imgError = true" />
       <view v-else class="publish-card__image publish-card__image-empty flex-center">
         <text>{{ typeText.slice(0, 2) }}</text>
       </view>
@@ -52,7 +52,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 const props = defineProps({
   item: {
@@ -62,6 +62,8 @@ const props = defineProps({
 });
 
 defineEmits(["detail", "edit", "remove", "republish"]);
+
+const imgError = ref(false);
 
 const type = computed(() => props.item.moduleType || props.item.type || props.item.businessType || "lost");
 const typeText = computed(() => {
@@ -101,40 +103,29 @@ const isInactive = computed(() => statusKind.value === "inactive");
 @import "@/styles/variables.scss";
 
 .publish-card {
-  position: relative;
-  padding: 34rpx;
-  border-radius: 30rpx;
-  background: #ffffff;
-  box-shadow: 0 16rpx 44rpx rgba(52, 76, 136, 0.06);
+  width: 100%;
+  padding: 24rpx;
+  border-radius: $radius-xl;
+  background: $surface_container_lowest;
+  box-shadow: $shadow-sm;
 
   &__head {
     align-items: flex-start;
   }
 
   &__type {
-    flex: 1;
     min-width: 0;
-    margin-right: 20rpx;
+    flex: 1;
+    margin-right: 18rpx;
   }
 
   &__type-icon {
     flex-shrink: 0;
-    width: 76rpx;
-    height: 76rpx;
-    margin-right: 22rpx;
-    border-radius: $radius-full;
-  }
-
-  &__type-icon--lost {
-    background: #ffe8ec;
-  }
-
-  &__type-icon--run {
-    background: #e8fbdf;
-  }
-
-  &__type-icon--second {
-    background: #e5f3ff;
+    width: 72rpx;
+    height: 72rpx;
+    margin-right: 18rpx;
+    border-radius: 20rpx;
+    background: $surface_container_low;
   }
 
   &__type-img {
@@ -143,169 +134,140 @@ const isInactive = computed(() => statusKind.value === "inactive");
   }
 
   &__title-wrap {
-    flex: 1;
     min-width: 0;
+    flex: 1;
   }
 
   &__type-text {
-    display: block;
-    color: #0069b7;
-    font-size: 22rpx;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
+    font-weight: $font-weight-bold;
   }
 
   &__title {
-    display: block;
-    margin-top: 6rpx;
-    color: #172852;
-    font-size: 32rpx;
-    line-height: 1.35;
+    margin-top: 8rpx;
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+    font-weight: $font-weight-bold;
+    line-height: 1.3;
   }
 
   &__status {
     flex-shrink: 0;
-    min-width: 104rpx;
-    height: 56rpx;
-    padding: 0 18rpx;
-    border-radius: 28rpx;
+    padding: 8rpx 14rpx;
+    border-radius: 999rpx;
+    background: rgba(0, 93, 167, 0.1);
+    color: $primary;
     font-size: 22rpx;
-    line-height: 56rpx;
-    text-align: center;
-  }
-
-  &__status--pending {
-    background: #e8edff;
-    color: #667597;
-  }
-
-  &__status--active {
-    background: #e8f6dc;
-    color: #217a0a;
   }
 
   &__status--inactive {
-    background: #e9eefc;
-    color: #667597;
+    background: $surface_container;
+    color: $text-secondary;
   }
 
-  &__summary,
-  &__run-panel {
-    margin-top: 30rpx;
+  &__run-panel,
+  &__summary {
+    margin-top: 22rpx;
+    padding: 18rpx;
+    border-radius: $radius-lg;
+    background: $surface_container_low;
+  }
+
+  &__run-time {
+    min-width: 0;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+  }
+
+  &__small-icon {
+    flex-shrink: 0;
+    width: 32rpx;
+    height: 32rpx;
+    margin-right: 10rpx;
+  }
+
+  &__reward,
+  &__second-price {
+    flex-shrink: 0;
+    color: $text-error;
+    font-weight: $font-weight-bold;
   }
 
   &__image {
     flex-shrink: 0;
-    width: 184rpx;
-    height: 184rpx;
-    margin-right: 26rpx;
-    border-radius: 16rpx;
-    background: #eef3ff;
+    display: block;
+    width: 150rpx;
+    height: 112rpx;
+    margin-right: 18rpx;
+    border-radius: $radius-md;
+    background: $surface_container;
   }
 
   &__image-empty {
-    color: #0069b7;
-    font-size: 24rpx;
-  }
-
-  &__copy {
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__desc {
-    display: block;
-    color: #40527d;
-    font-size: 26rpx;
-    line-height: 1.55;
-  }
-
-  &__second-price {
-    display: block;
-    margin-top: 18rpx;
-    color: #667597;
-    font-size: 28rpx;
-    text-decoration: line-through;
-  }
-
-  &__lost-state {
-    display: block;
-    margin-top: 18rpx;
-    color: #0069b7;
-    font-size: 30rpx;
+    color: $primary;
+    font-size: $font-size-xs-rpx;
     font-weight: $font-weight-bold;
   }
 
-  &__run-panel {
-    height: 96rpx;
-    padding: 0 26rpx;
-    border-radius: 14rpx;
-    background: #f0f3ff;
+  &__copy {
+    min-width: 0;
+    flex: 1;
   }
 
-  &__run-time {
-    color: #53658f;
-    font-size: 24rpx;
+  &__desc {
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+    line-height: 1.35;
   }
 
-  &__small-icon {
-    width: 30rpx;
-    height: 30rpx;
-    margin-right: 12rpx;
+  &__second-price,
+  &__lost-state {
+    margin-top: 12rpx;
+    font-size: $font-size-sm-rpx;
   }
 
-  &__reward {
-    color: #0069b7;
-    font-size: 34rpx;
+  &__lost-state {
+    color: $text-secondary;
   }
 
   &__actions {
-    margin-top: 30rpx;
+    gap: 16rpx;
+    margin-top: 22rpx;
   }
 
   &__action,
   &__detail {
-    height: 72rpx;
-    margin: 0;
-    padding: 0;
-    border-radius: 12rpx;
-    font-size: 26rpx;
-    line-height: 72rpx;
+    height: 64rpx;
+    border-radius: 999rpx;
+    font-size: $font-size-xs-rpx;
   }
 
   &__action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48%;
+    flex: 1;
+    background: $surface_container_low;
+    color: $text-primary;
   }
 
-  &__action--edit {
-    background: #dce7ff;
-    color: #172852;
+  &__action--primary,
+  &__detail {
+    background: $primary;
+    color: $on_primary;
   }
 
   &__action--danger {
-    background: #fff1f3;
-    color: #c0182f;
-  }
-
-  &__action--primary {
-    width: 100%;
-    background: #ffffff;
-    color: #0069b7;
-    box-shadow: inset 0 0 0 2rpx rgba(0, 105, 183, 0.24);
+    color: $text-error;
   }
 
   &__action-icon {
-    width: 28rpx;
-    height: 28rpx;
-    margin-right: 10rpx;
+    width: 30rpx;
+    height: 30rpx;
+    margin-right: 8rpx;
   }
 
   &__detail {
     width: 100%;
-    margin-top: 18rpx;
-    background: #e9eefc;
-    color: #172852;
+    margin-top: 16rpx;
   }
 }
 </style>

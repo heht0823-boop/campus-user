@@ -1,6 +1,5 @@
 // 基础配置
-const baseURL = "https://localhost:3000/api";
-const timeout = 5000;
+import { baseURL, timeout } from "./config";
 
 // 防重复请求集合
 const pendingRequests = new Set();

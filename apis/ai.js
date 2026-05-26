@@ -1,6 +1,6 @@
 import { normalizeAiResult } from "@/utils/aiRoute";
+import { baseURL } from "@/utils/config";
 
-const baseURL = "https://localhost:3000/api";
 const AI_TIMEOUT = 60000;
 
 function stripCodeFences(text) {

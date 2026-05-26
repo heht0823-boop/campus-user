@@ -5,7 +5,7 @@
 </template>
 
 <script setup>
-import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
+import { onLaunch, onShow } from "@dcloudio/uni-app";
 
 function setNavigationBarColor() {
   uni.setNavigationBarColor({
@@ -18,7 +18,6 @@ function setNavigationBarColor() {
 }
 
 onLaunch(() => {
-  console.log("App 启动");
   uni.setStorageSync("appStartTime", Date.now());
   setNavigationBarColor();
   const token = uni.getStorageSync("token");
@@ -30,12 +29,7 @@ onLaunch(() => {
 });
 
 onShow(() => {
-  console.log("App Show");
   setNavigationBarColor();
-});
-
-onHide(() => {
-  console.log("App Hide");
 });
 </script>
 

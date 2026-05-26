@@ -149,10 +149,9 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
-import Skeleton from "@/components/Skeleton.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useTimetableStore } from "@/store/timetable";
 import { useUserStore } from "@/store/user";

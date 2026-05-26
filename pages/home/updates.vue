@@ -22,66 +22,53 @@
       </view>
 
       <StateBlock
-        v-if="isLoading && !list.length"
-        :loading="isLoading"
-        :error="null"
-        :empty="false"
-        @retry="refreshList"
+        v-if="loading && !list.length"
+        :loading="true"
       />
 
       <StateBlock
         v-else-if="error && !list.length"
-        :loading="false"
         :error="error"
-        :empty="false"
-        @retry="refreshList"
+        @retry="loadFirstPage"
       />
 
-      <VirtualList
-        v-else-if="list.length"
-        :list="list"
-        :item-h="120"
-        :height="'calc(100vh - 380rpx)'"
-        :loading="isLoadingMore"
-        :total="total"
-        :page-size="pageSize"
-        :refresher-enabled="true"
-        :refresher-triggered="isRefreshing" :render-item="renderCard"
-        @loadmore="loadMore"
-        @refresh="refreshList"
-      />
-
-      <view v-else class="updates-page__empty">
-        <view class="updates-page__empty-icon flex-center">
-          <image src="/static/icons/announcement.png" mode="aspectFit" />
-        </view>
-        <text class="updates-page__empty-title">暂无公告</text>
-        <text class="updates-page__empty-desc"
-          >接口返回教务公告后会展示在这里。</text
+      <template v-else-if="list.length">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="updates-page__card"
         >
-      </view>
+          <NoticeCard :notice="item" @select="openAnnouncement(item)" />
+        </view>
+
+        <LoadMore
+          :loading="loading && list.length > 0"
+          :finished="finished"
+          :current-length="list.length"
+          always-show
+        />
+      </template>
+
+      <StateBlock
+        v-else
+        :empty="true"
+        empty-text="暂无公告"
+      />
     </view>
   </view>
 </template>
 
 <script setup>
-import { h, onMounted, ref } from "vue";
+import { onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import NoticeCard from "@/components/NoticeCard.vue";
-import VirtualList from "@/components/VirtualList.vue";
+import LoadMore from "@/components/LoadMore.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { getAnnouncements } from "@/apis/announcement";
 import { useAnnouncementStore } from "@/store/announcement";
+import { usePagingList } from "@/composables/usePagingList";
 
 const announcementStore = useAnnouncementStore();
-const pageSize = 10;
-const list = ref([]);
-const total = ref(0);
-const page = ref(1);
-const isLoading = ref(false);
-const isRefreshing = ref(false);
-const isLoadingMore = ref(false);
-const error = ref(null);
 
 function mapAnnouncement(item = {}) {
   return {
@@ -95,54 +82,18 @@ function mapAnnouncement(item = {}) {
   };
 }
 
-async function loadPage(nextPage, append = false) {
-  if (!append) {
-    isLoading.value = true;
-  }
-  error.value = null;
-  try {
-    const res = await getAnnouncements({ page: nextPage, pageSize });
-    const nextList = (res.list || []).map(mapAnnouncement);
-    if (append) {
-      list.value = list.value.concat(nextList);
-    } else {
-      list.value = nextList;
-    }
-    total.value = res.total || 0;
-    page.value = res.page || nextPage;
-  } catch (err) {
-    error.value = err;
-    throw err;
-  } finally {
-    if (!append) {
-      isLoading.value = false;
-    }
-  }
-}
-
-async function refreshList() {
-  if (isRefreshing.value) return;
-  isRefreshing.value = true;
-  try {
-    await loadPage(1);
-  } catch (error) {
-  } finally {
-    isRefreshing.value = false;
-  }
-}
-
-async function loadMore() {
-  if (isLoading.value || isLoadingMore.value) return;
-  const totalPages = Math.max(1, Math.ceil(total.value / pageSize));
-  if (page.value >= totalPages) return;
-  isLoadingMore.value = true;
-  try {
-    await loadPage(page.value + 1, true);
-  } catch (error) {
-  } finally {
-    isLoadingMore.value = false;
-  }
-}
+const {
+  list,
+  loading,
+  finished,
+  error,
+  loadFirstPage,
+} = usePagingList({
+  requestFn: (page, pageSize) => getAnnouncements({ page, pageSize }),
+  pageSize: 10,
+  getList: (res) => (res.list || []).map(mapAnnouncement),
+  getTotal: (res) => res.total || 0,
+});
 
 function openAnnouncement(item) {
   announcementStore.detail = item;
@@ -151,13 +102,8 @@ function openAnnouncement(item) {
   });
 }
 
-
-function renderCard(item, index) {
-  return h(NoticeCard, { class: 'updates-page__card', notice: item, onSelect: openAnnouncement })
-}
-
 onMounted(() => {
-  loadPage(1).catch(() => {});
+  loadFirstPage();
 });
 </script>
 

@@ -1,5 +1,5 @@
 <template>
-  <view class="notice-card" @tap="$emit('select', notice)">
+  <view v-if="notice" class="notice-card" @tap="$emit('select', notice)">
     <view class="notice-card__image notice-card__image--empty flex-center">
       <text>公告</text>
     </view>
