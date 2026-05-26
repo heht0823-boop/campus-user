@@ -1,9 +1,20 @@
 const AMAP_KEY = "2cd1e0575f858327a30a75ebffcc5ae0";
 
+/**
+ * 高德逆地理接口部分字段可能返回数组，这里统一取首个文本值。
+ * @param {string|Array<string>} part 地址字段。
+ * @returns {string} 可拼接的文本。
+ */
 function valueOf(part) {
   return Array.isArray(part) ? part[0] || "" : part || "";
 }
 
+/**
+ * 从完整地址中剥离省市区前缀，得到更适合表单保存的详细地址。
+ * @param {string} value 完整地址。
+ * @param {Array<string|Array<string>>} parts 需要剥离的行政区字段。
+ * @returns {string} 详细地址。
+ */
 function removePrefix(value = "", parts = []) {
   return parts.reduce((result, part) => {
     const text = valueOf(part);
@@ -11,6 +22,11 @@ function removePrefix(value = "", parts = []) {
   }, value);
 }
 
+/**
+ * 将高德错误码转换为用户可理解的错误文案。
+ * @param {Object} data 高德接口响应。
+ * @returns {string} 错误文案。
+ */
 function getAmapErrorMessage(data = {}) {
   if (data.info === "INVALID_USER_KEY" || data.infocode === "10001") {
     return "高德地图 Key 无效，请检查 Key 或服务配置";
@@ -24,10 +40,21 @@ function getAmapErrorMessage(data = {}) {
   return data.info || data.message || "地址解析失败";
 }
 
+/**
+ * 将用户地址对象拼接为展示用完整地址。
+ * @param {Object} item 用户地址记录。
+ * @returns {string} 完整地址。
+ */
 export function formatUserAddress(item = {}) {
   return `${item.province || ""}${item.city || ""}${item.district || ""}${item.detailAddress || ""}`;
 }
 
+/**
+ * 规范化高德逆地理编码结果，供地址表单直接回填。
+ * @param {Object} regeocode 高德 regeocode 字段。
+ * @param {Object} fallback 定位点兜底信息。
+ * @returns {Object} 标准地址对象。
+ */
 export function normalizeAmapLocation(regeocode = {}, fallback = {}) {
   const component = regeocode.addressComponent || {};
   const province = valueOf(component.province);
@@ -63,6 +90,11 @@ export function normalizeAmapLocation(regeocode = {}, fallback = {}) {
   };
 }
 
+/**
+ * 根据经纬度反查校内地址信息。
+ * @param {{longitude:number,latitude:number}} location 经纬度。
+ * @returns {Promise<Object>} 标准地址对象。
+ */
 export function reverseGeocode({ longitude, latitude }) {
   return new Promise((resolve, reject) => {
     if (!longitude || !latitude) {

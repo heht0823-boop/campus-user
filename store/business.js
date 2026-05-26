@@ -16,6 +16,11 @@ import {
 import { normalizePagination } from "@/utils/pagination";
 import { toFullImageUrl } from "@/utils/upload";
 
+/**
+ * 将订单接口字段映射为页面组件统一消费的订单模型。
+ * @param {Object} item 后端订单记录。
+ * @returns {Object} 标准订单模型。
+ */
 function mapOrder(item = {}) {
   return {
     id: item.id || item.orderId,
@@ -34,6 +39,15 @@ function mapOrder(item = {}) {
   };
 }
 
+/**
+ * 标准化图片列表字段。
+ *
+ * 后端历史数据可能返回数组、JSON 字符串或逗号分隔字符串，
+ * 这里统一转成完整图片 URL 数组，减少页面层兼容逻辑。
+ *
+ * @param {Array<string>|string} value 原始图片列表。
+ * @returns {Array<string>} 完整图片地址列表。
+ */
 function normalizeImageList(value) {
   if (Array.isArray(value)) return value.filter(Boolean).map(toFullImageUrl);
   if (typeof value !== "string" || !value) return [];
@@ -49,6 +63,11 @@ function normalizeImageList(value) {
     .map(toFullImageUrl);
 }
 
+/**
+ * 将失物、跑腿、二手等业务记录映射为卡片通用模型。
+ * @param {Object} item 后端业务记录。
+ * @returns {Object} 页面卡片和详情页共用的业务模型。
+ */
 function mapFavorite(item = {}) {
   const imageList = normalizeImageList(item.imageList);
   const moduleType = item.moduleType || item.type || "";
@@ -106,6 +125,11 @@ export const useBusinessStore = defineStore("business", () => {
   const page = ref(1);
   const size = ref(20);
 
+  /**
+   * 包装异步请求的 loading/error 状态。
+   * @param {Function} task 需要执行的异步任务。
+   * @returns {Promise<*>} 任务返回值。
+   */
   async function runWithLoading(task) {
     isLoading.value = true;
     error.value = null;
@@ -119,6 +143,12 @@ export const useBusinessStore = defineStore("business", () => {
     }
   }
 
+  /**
+   * 同步分页信息，兼容后端缺失 page/pageSize 的情况。
+   * @param {Object} res 后端响应。
+   * @param {number} nextPage 调用方请求的页码。
+   * @param {number} pageSize 调用方请求的每页数量。
+   */
   function syncPagination(res, nextPage, pageSize) {
     const pagination = normalizePagination(res, {
       page: nextPage,
@@ -129,6 +159,11 @@ export const useBusinessStore = defineStore("business", () => {
     size.value = pagination.pageSize;
   }
 
+  /**
+   * 获取我的业务订单，支持 append 拼接下一页。
+   * @param {Object} params 查询参数。
+   * @returns {Promise<Object>} 标准分页响应。
+   */
   async function fetchOrders(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
@@ -147,6 +182,11 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 获取生活业务广场列表，失物、跑腿、二手可通过 moduleType 筛选。
+   * @param {Object} params 查询参数。
+   * @returns {Promise<Object>} 标准分页响应。
+   */
   async function fetchList(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
@@ -163,6 +203,12 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 获取业务详情并写入 detail。
+   * @param {string} moduleType 业务类型。
+   * @param {number|string} id 业务 ID。
+   * @returns {Promise<Object>} 标准业务模型。
+   */
   async function fetchDetail(moduleType, id) {
     return runWithLoading(async () => {
       const res = await getBusinessDetail(moduleType, id);
@@ -171,6 +217,11 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 获取二手商品列表，统一补充 second 类型标记。
+   * @param {Object} params 查询参数。
+   * @returns {Promise<Object>} 标准分页响应。
+   */
   async function fetchSecondHandList(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
@@ -194,6 +245,11 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 获取我的收藏列表。
+   * @param {Object} params 查询参数。
+   * @returns {Promise<Object>} 标准分页响应。
+   */
   async function fetchFavorites(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
@@ -212,6 +268,11 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 获取我的发布/接单记录。
+   * @param {Object} params 查询参数。
+   * @returns {Promise<Object>} 标准分页响应。
+   */
   async function fetchPublishes(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
@@ -230,6 +291,12 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 接受跑腿任务，并刷新跑腿订单列表。
+   * @param {number|string} id 跑腿任务 ID。
+   * @param {Object} data 接单数据。
+   * @returns {Promise<Object>} 接单结果。
+   */
   async function acceptRunTask(id, data = {}) {
     return runWithLoading(async () => {
       const res = await acceptErrand(id, data);
@@ -238,6 +305,12 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 创建二手商品订单，并刷新二手订单列表。
+   * @param {number|string} id 二手商品 ID。
+   * @param {Object} data 下单数据。
+   * @returns {Promise<Object>} 下单结果。
+   */
   async function createSecondOrder(id, data) {
     return runWithLoading(async () => {
       const res = await createSecondHandOrder(id, data);
@@ -246,6 +319,12 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 从已加载的列表缓存中恢复详情，减少返回详情页时的重复请求。
+   * @param {number|string} id 业务 ID。
+   * @param {string} moduleType 业务类型。
+   * @returns {Object|null} 命中的详情模型。
+   */
   function setDetail(id, moduleType = "") {
     const pools = [
       list.value,
@@ -267,6 +346,11 @@ export const useBusinessStore = defineStore("business", () => {
     return detail.value;
   }
 
+  /**
+   * 发布失物招领并刷新失物列表。
+   * @param {Object} data 发布表单。
+   * @returns {Promise<Object>} 发布结果。
+   */
   async function createLostFound(data) {
     return runWithLoading(async () => {
       const res = await publishLostFound(data);
@@ -275,6 +359,11 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 发布跑腿任务并刷新跑腿列表。
+   * @param {Object} data 发布表单。
+   * @returns {Promise<Object>} 发布结果。
+   */
   async function createErrand(data) {
     return runWithLoading(async () => {
       const res = await publishErrand(data);
@@ -283,6 +372,11 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  /**
+   * 发布二手商品并刷新二手列表。
+   * @param {Object} data 发布表单。
+   * @returns {Promise<Object>} 发布结果。
+   */
   async function createSecondHand(data) {
     return runWithLoading(async () => {
       const res = await publishSecondHand(data);

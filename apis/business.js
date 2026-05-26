@@ -1,6 +1,16 @@
 import request from "@/utils/request";
 import { splitUploadFiles } from "@/utils/upload";
 
+/**
+ * 发布类接口的图片处理入口。
+ *
+ * 当表单中包含本地图片时走 upload；只有远程图片时走普通 JSON post。
+ * 这样页面层只需要传 imageList/images/files 中任意一种即可。
+ *
+ * @param {string} url 发布接口路径。
+ * @param {Object} data 发布表单。
+ * @returns {Promise<Object>} 发布结果。
+ */
 function publishWithImages(url, data = {}) {
   const { imageList, images, files, imagePaths, ...restData } = data;
   const candidates = Array.isArray(files)

@@ -3,6 +3,11 @@ import { baseURL } from "@/utils/config";
 
 const AI_TIMEOUT = 60000;
 
+/**
+ * 移除模型可能包裹在响应外层的 Markdown 代码块。
+ * @param {string} text 原始文本。
+ * @returns {string} 可尝试 JSON.parse 的文本。
+ */
 function stripCodeFences(text) {
   if (typeof text !== "string") return text;
   return text
@@ -11,6 +16,11 @@ function stripCodeFences(text) {
     .trim();
 }
 
+/**
+ * 解析 AI 响应，兼容纯对象、JSON 字符串和代码块字符串。
+ * @param {string|Object} raw 原始响应。
+ * @returns {Object|null} 解析后的对象。
+ */
 function parseAiJson(raw) {
   try {
     if (typeof raw === "string") return JSON.parse(stripCodeFences(raw));
@@ -19,6 +29,13 @@ function parseAiJson(raw) {
   return null;
 }
 
+/**
+ * 普通 AI POST 请求封装。
+ * @param {string} url 接口路径。
+ * @param {Object} data 请求体。
+ * @param {Object} options 请求配置。
+ * @returns {Promise<Object>} 标准 AI 响应。
+ */
 function requestRaw(url, data = {}, options = {}) {
   return new Promise((resolve, reject) => {
     const shouldShowLoading = !options.hideLoading;
@@ -100,6 +117,7 @@ export function streamChatWithAi(data, options = {}) {
     let resolved = false;
     const shouldShowLoading = !options.hideLoading;
 
+    // safeResolve/safeReject 保证流式请求只结算一次，避免超时和成功回调竞态。
     const safeResolve = (result) => {
       if (resolved) return;
       resolved = true;
@@ -184,6 +202,7 @@ export function streamChatWithAi(data, options = {}) {
       requestTask.onChunkReceived((response) => {
         chunksReceived = true;
 
+        // SSE 分片按行处理：[META] 后紧跟一行 JSON 元信息。
         const lines = String(decodeChunk(response.data))
           .split(/\r?\n/)
           .filter(Boolean);
@@ -223,6 +242,11 @@ export function streamChatWithAi(data, options = {}) {
   });
 }
 
+/**
+ * 将小程序分片响应转换为字符串。
+ * @param {string|ArrayBuffer} chunk 原始分片。
+ * @returns {string} UTF-8 文本。
+ */
 function decodeChunk(chunk) {
   if (typeof chunk === "string") return chunk;
   if (typeof TextDecoder !== "undefined")

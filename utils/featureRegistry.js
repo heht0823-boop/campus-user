@@ -1,3 +1,9 @@
+/**
+ * 功能入口分组配置。
+ *
+ * 页面、搜索和首页菜单共用这份配置，新增功能时优先在这里登记，
+ * 再按需要加入 homeMenuFeatures 或对应页面的筛选逻辑。
+ */
 export const featureGroups = [
   {
     title: "校园教务",
@@ -136,6 +142,10 @@ export const featureGroups = [
   },
 ];
 
+/**
+ * 首页宫格展示的快捷入口。
+ * 使用 featureGroups 的引用可以避免图标、路径、文案在多个页面重复维护。
+ */
 export const homeMenuFeatures = [
   featureGroups[0].items[0],
   featureGroups[0].items[1],

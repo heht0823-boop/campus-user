@@ -134,6 +134,11 @@ function request(options) {
   });
 }
 
+/**
+ * 去掉上传表单中的空值，避免后端收到字符串化的 undefined/null。
+ * @param {Object} formData 原始表单。
+ * @returns {Object} 清洗后的表单。
+ */
 function compactFormData(formData = {}) {
   return Object.keys(formData).reduce((result, key) => {
     const value = formData[key];
@@ -144,6 +149,11 @@ function compactFormData(formData = {}) {
   }, {});
 }
 
+/**
+ * 将小程序分片响应转换为字符串。
+ * @param {string|ArrayBuffer} chunk 原始分片。
+ * @returns {string} UTF-8 文本。
+ */
 function decodeChunk(chunk) {
   if (typeof chunk === "string") return chunk;
   if (typeof TextDecoder !== "undefined") {
@@ -152,6 +162,11 @@ function decodeChunk(chunk) {
   return String.fromCharCode.apply(null, new Uint8Array(chunk));
 }
 
+/**
+ * 从 SSE data 字段中提取可展示文本。
+ * @param {string} raw 原始 data 文本。
+ * @returns {string} 当前分片内容。
+ */
 function pickStreamText(raw) {
   const value = String(raw || "").trim();
   if (!value || value === "[DONE]") return "";
@@ -165,6 +180,13 @@ function pickStreamText(raw) {
   }
 }
 
+/**
+ * 消费 SSE 分片，保留未结束的数据块给下一次拼接。
+ * @param {string} text 当前分片文本。
+ * @param {Function} onMessage 消息回调。
+ * @param {string} buffer 上一次未消费完的尾部文本。
+ * @returns {string} 新的尾部缓存。
+ */
 function consumeSseChunk(text, onMessage, buffer = "") {
   const nextBuffer = buffer + text;
   const blocks = nextBuffer.split(/\r?\n\r?\n/);
@@ -225,6 +247,13 @@ export default {
     });
   },
 
+  /**
+   * 发起流式 POST 请求，主要用于 AI 对话等逐段返回场景。
+   * @param {string} url 接口路径。
+   * @param {Object} data 请求体。
+   * @param {Object} options 请求配置。
+   * @returns {Promise<{reply:string}>} 完整回复文本。
+   */
   stream(url, data = {}, options = {}) {
     return new Promise((resolve, reject) => {
       const token = uni.getStorageSync("token");
@@ -299,7 +328,13 @@ export default {
     });
   },
 
-  // 文件上传（单张/多张通用）
+  /**
+   * 文件上传，兼容单张 file 与多张 files。
+   * @param {string} url 接口路径。
+   * @param {Object} formData 表单数据。
+   * @param {Object} options 上传配置。
+   * @returns {Promise<Object>} 上传结果。
+   */
   upload(url, formData, options = {}) {
     return new Promise((resolve, reject) => {
       // 显示加载动画
