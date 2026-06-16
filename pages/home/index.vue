@@ -159,9 +159,7 @@ function openAnnouncement(item) {
     url: `/pages/message/detail?id=${item.id}&source=announcement`,
   });
 }
-
 onMounted(loadPage);
-
 </script>
 
 <style lang="scss" scoped>

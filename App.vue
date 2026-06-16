@@ -26,6 +26,21 @@ onLaunch(() => {
       url: "/pages/login/index",
     });
   }
+   // 延迟等待性能指标生成
+      setTimeout(() => {
+        const perf = uni.getPerformance()
+        const entries = perf.getEntries()
+        entries.forEach(item => {
+          // 小程序整体冷启动耗时
+          if (item.name === 'appLaunch') {
+            console.log('【标准冷启动耗时】', item.duration + ' ms')
+          }
+          // 代码包加载耗时（分包优化核心指标）
+          if (item.name === 'loadPackage') {
+            console.log('【代码包加载耗时】', item.duration + ' ms')
+          }
+        })
+      }, 100)
 });
 
 onShow(() => {
