@@ -1,4 +1,5 @@
 import { SERVER_BASE } from "./config";
+import request from "./request";
 
 /**
  * 判断图片地址是否已经是可直接展示的远程资源。
@@ -67,4 +68,33 @@ export function splitUploadFiles(files) {
  */
 export function hasLocalUploadFiles(files) {
   return splitUploadFiles(files).localFiles.length > 0;
+}
+
+/**
+ * 将本地文件逐个上传到通用上传接口，并返回后端可保存的图片 URL。
+ *
+ * 发布类接口本身会创建业务记录，因此不能把多张图片直接循环提交到发布接口；
+ * 应先上传图片，再把 URL 数组随业务表单一次性提交。
+ *
+ * @param {Array<string>} files 本地文件路径列表。
+ * @param {Object} [options] 上传配置。
+ * @param {number} [options.limit=3] 最多上传数量。
+ * @returns {Promise<Array<string>>} 上传成功后的 URL 列表。
+ */
+export async function uploadLocalFiles(files, options = {}) {
+  const limit = options.limit || 3;
+  const localFiles = Array.isArray(files) ? files.slice(0, limit) : [];
+  const urls = [];
+
+  for (const file of localFiles) {
+    const result = await request.upload(
+      "/upload/upload",
+      { file },
+      { hideLoading: true },
+    );
+    const url = result?.url || result;
+    if (url) urls.push(url);
+  }
+
+  return urls;
 }

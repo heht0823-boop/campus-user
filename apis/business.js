@@ -1,5 +1,5 @@
 import request from "@/utils/request";
-import { splitUploadFiles } from "@/utils/upload";
+import { splitUploadFiles, uploadLocalFiles } from "@/utils/upload";
 
 /**
  * 发布类接口的图片处理入口。
@@ -11,7 +11,7 @@ import { splitUploadFiles } from "@/utils/upload";
  * @param {Object} data 发布表单。
  * @returns {Promise<Object>} 发布结果。
  */
-function publishWithImages(url, data = {}) {
+async function publishWithImages(url, data = {}) {
   const { imageList, images, files, imagePaths, ...restData } = data;
   const candidates = Array.isArray(files)
     ? files
@@ -23,16 +23,14 @@ function publishWithImages(url, data = {}) {
           ? imageList
           : [];
   const { localFiles, remoteUrls } = splitUploadFiles(candidates);
-  if (localFiles.length) {
-    return request.upload(url, {
-      ...restData,
-      imageList: remoteUrls.length ? JSON.stringify(remoteUrls) : undefined,
-      files: localFiles.slice(0, 3),
-    });
-  }
+  const uploadedUrls = localFiles.length
+    ? await uploadLocalFiles(localFiles, { limit: 3 })
+    : [];
+  const imageUrls = [...remoteUrls, ...uploadedUrls].slice(0, 3);
+
   return request.post(url, {
     ...restData,
-    imageList: Array.isArray(imageList) ? imageList : remoteUrls,
+    imageList: imageUrls,
   });
 }
 

@@ -1,5 +1,5 @@
 import request from "@/utils/request";
-import { splitUploadFiles } from "@/utils/upload";
+import { splitUploadFiles, uploadLocalFiles } from "@/utils/upload";
 
 /**
  * 获取反馈列表。
@@ -30,7 +30,7 @@ export function getFeedbackDetail(id) {
  * @param {Array<string>} [data.imageList] 图片 URL 数组。
  * @returns {Promise<Object>} 提交结果。
  */
-export function createFeedback(data) {
+export async function createFeedback(data) {
   const { imageList, images, files, ...restData } = data || {};
   const candidates = Array.isArray(files)
     ? files
@@ -40,14 +40,14 @@ export function createFeedback(data) {
         ? imageList
         : [];
   const { localFiles, remoteUrls } = splitUploadFiles(candidates);
-  if (localFiles.length) {
-    return request.upload("/feedbacks", {
-      ...restData,
-      imageList: remoteUrls.length ? JSON.stringify(remoteUrls) : undefined,
-      files: localFiles,
-    });
-  }
-  return request.post("/feedbacks", data);
+  const uploadedUrls = localFiles.length
+    ? await uploadLocalFiles(localFiles, { limit: 10 })
+    : [];
+
+  return request.post("/feedbacks", {
+    ...restData,
+    imageList: [...remoteUrls, ...uploadedUrls],
+  });
 }
 
 /**
