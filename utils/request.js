@@ -169,9 +169,10 @@ function decodeChunk(chunk) {
  */
 function pickStreamText(raw) {
   const value = String(raw || "").trim();
-  if (!value || value === "[DONE]") return "";
+  if (!value || value === "[DONE]" || value === "[META]") return "";
   try {
     const json = JSON.parse(value);
+    if (json.type && json.type !== "text") return "";
     return (
       json.content || json.delta || json.reply || json.text || json.data || ""
     );

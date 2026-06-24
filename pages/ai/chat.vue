@@ -233,7 +233,7 @@
 import { computed, ref, nextTick } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
-import { streamChatWithAi } from "@/apis/ai";
+import { chatWithAi, streamChatWithAi } from "@/apis/ai";
 import { ROUTE_ICON_MAP } from "@/data/knowledge/campusKnowledge";
 import {
   getAiUserContext,
@@ -390,18 +390,40 @@ async function doStreamAsk(query) {
       setMessage(aiMsgId, { status: "done", content: reply, ai: result });
     }
   } catch (error) {
-    const errMsg = error?.errMsg || error?.message || "";
-    const isTimeout = /timeout|超时/i.test(errMsg);
-    const is500 = /500|empty content|返回空内容/i.test(errMsg);
-    let errorText = "回复中断，点击重试";
-    if (isTimeout) errorText = "AI 响应超时，点击重试";
-    else if (is500) errorText = "AI 服务暂时不可用，点击重试";
+    try {
+      const fallback = await chatWithAi(
+        {
+          query,
+          currentPath: "/pages/ai/chat",
+          userContext: getAiUserContext(),
+        },
+        { hideLoading: true },
+      );
+      const reply = fallback?.reply || "";
+      setMessage(aiMsgId, {
+        status: reply ? "done" : "empty",
+        content: reply,
+        ai: fallback,
+      });
+    } catch (fallbackError) {
+      const errMsg =
+        fallbackError?.errMsg ||
+        fallbackError?.message ||
+        error?.errMsg ||
+        error?.message ||
+        "";
+      const isTimeout = /timeout|超时/i.test(errMsg);
+      const is500 = /500|empty content|返回空内容/i.test(errMsg);
+      let errorText = "回复中断，点击重试";
+      if (isTimeout) errorText = "AI 响应超时，点击重试";
+      else if (is500) errorText = "AI 服务暂时不可用，点击重试";
 
-    setMessage(aiMsgId, {
-      status: "error",
-      content: "",
-      errorText,
-    });
+      setMessage(aiMsgId, {
+        status: "error",
+        content: "",
+        errorText,
+      });
+    }
   } finally {
     isLoading.value = false;
   }

@@ -115,6 +115,7 @@ export function streamChatWithAi(data, options = {}) {
     let metaRaw = "";
     let phase = "text";
     let resolved = false;
+    let streamBuffer = "";
     const shouldShowLoading = !options.hideLoading;
 
     // safeResolve/safeReject 保证流式请求只结算一次，避免超时和成功回调竞态。
@@ -197,49 +198,90 @@ export function streamChatWithAi(data, options = {}) {
       },
       fail: safeReject,
     });
-
     if (requestTask?.onChunkReceived) {
       requestTask.onChunkReceived((response) => {
         chunksReceived = true;
 
-        // SSE 分片按行处理：[META] 后紧跟一行 JSON 元信息。
-        const lines = String(decodeChunk(response.data))
-          .split(/\r?\n/)
-          .filter(Boolean);
-
-        lines.forEach((line) => {
-          if (!line.startsWith("data: ")) return;
-
-          const payload = line.slice(6);
-
-          if (payload === "[DONE]") {
-            const meta = parseAiJson(metaRaw);
-            safeResolve({
-              reply: fullText,
-              ...(meta || {}),
-            });
-            return;
-          }
-
-          if (payload === "[META]") {
-            phase = "meta";
-            return;
-          }
-
-          if (phase === "meta") {
-            metaRaw = payload;
-            phase = "text";
-            return;
-          }
-
-          if (payload) {
-            fullText += payload;
-            options.onMessage?.(payload, fullText);
-          }
-        });
+        streamBuffer += String(decodeChunk(response.data));
+        streamBuffer = drainSseBuffer(streamBuffer, handleSseEvent);
       });
     }
+
+    function handleSseEvent(eventText) {
+      const payload = readSsePayload(eventText);
+      if (!payload) return;
+
+      if (payload === "[DONE]") {
+        const meta = parseAiJson(metaRaw);
+        safeResolve({
+          reply: fullText,
+          ...(meta || {}),
+        });
+        return;
+      }
+
+      if (payload === "[META]") {
+        phase = "meta";
+        return;
+      }
+
+      if (phase === "meta") {
+        metaRaw = payload;
+        phase = "text";
+        return;
+      }
+
+      const parsedPayload = parseAiJson(payload);
+      const text =
+        parsedPayload?.type === "text" ? parsedPayload.content || "" : payload;
+
+      if (text) {
+        fullText += text;
+        options.onMessage?.(text, fullText);
+      }
+    }
   });
+}
+
+/**
+ * 按 SSE 空行边界处理完整事件，保留未完成的半截分片。
+ * @param {string} buffer 当前缓冲文本。
+ * @param {(eventText:string) => void} onEvent 事件处理器。
+ * @returns {string} 剩余未完成文本。
+ */
+function drainSseBuffer(buffer, onEvent) {
+  let rest = buffer;
+  while (rest) {
+    const lfIndex = rest.indexOf("\n\n");
+    const crlfIndex = rest.indexOf("\r\n\r\n");
+    const candidates = [lfIndex, crlfIndex].filter((i) => i >= 0);
+    if (!candidates.length) break;
+
+    const boundary = Math.min(...candidates);
+    const separatorLength = rest.startsWith("\r\n\r\n", boundary) ? 4 : 2;
+    const eventText = rest.slice(0, boundary);
+    rest = rest.slice(boundary + separatorLength);
+    onEvent(eventText);
+  }
+  return rest;
+}
+
+/**
+ * 读取 SSE event 中的 data payload，兼容旧后端的裸 JSON meta 行。
+ * @param {string} eventText 单个 SSE event 文本。
+ * @returns {string} payload。
+ */
+function readSsePayload(eventText) {
+  const dataLines = [];
+  const rawLines = String(eventText).split(/\r?\n/);
+  rawLines.forEach((line) => {
+    if (line.startsWith("data:")) {
+      dataLines.push(line.slice(5).replace(/^ /, ""));
+    }
+  });
+
+  if (dataLines.length) return dataLines.join("\n");
+  return rawLines.join("\n").trim();
 }
 
 /**

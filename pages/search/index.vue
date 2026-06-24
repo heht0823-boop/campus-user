@@ -20,6 +20,7 @@
             class="search-page__input"
             placeholder="寻找课程、失物或跑腿"
             confirm-type="search"
+            @focus="handleInputFocus"
             @confirm="submit"
           />
         </view>
@@ -36,6 +37,37 @@
             />
           </view>
           <text>AI 模式</text>
+        </view>
+      </view>
+
+      <view v-if="showSuggestPanel" class="search-page__suggest-panel">
+        <view
+          v-for="item in suggestItems"
+          :key="`${item.type}-${item.id}-${item.path}`"
+          class="search-page__suggest-item"
+          @tap="openSuggestion(item)"
+        >
+          <view class="search-page__suggest-icon flex-center">
+            <image :src="suggestIcon(item)" mode="aspectFit" />
+          </view>
+          <view class="search-page__suggest-copy">
+            <view class="search-page__suggest-title">
+              <text
+                v-for="(part, pi) in highlightParts(item.title)"
+                :key="pi"
+                :class="{ 'search-page__highlight': part.hit }"
+                >{{ part.text }}</text
+              >
+            </view>
+            <text class="search-page__suggest-desc">{{
+              item.typeText || item.location || item.description || "相关结果"
+            }}</text>
+          </view>
+          <image
+            class="search-page__suggest-arrow"
+            src="/static/icons/arrow_right.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
     </view>
@@ -206,7 +238,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { h } from "vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -227,9 +259,11 @@ const keyword = ref("");
 const historyList = ref([]);
 const activeTab = ref("all");
 const aiMode = ref(false);
+const suggestionsVisible = ref(false);
 const statusBarHeight = ref(24);
 const hasDeleteIcon = false;
 const deleteIcon = "/static/icons/" + "delete.png";
+let suggestTimer = null;
 
 const tabs = [
   { text: "全部", value: "all" },
@@ -250,7 +284,7 @@ const hotItems = [
   },
   {
     text: "官方公告",
-    path: "/pages/education/index",
+    path: "/pages/home/updates",
     icon: "/static/icons/announcement.png",
   },
   {
@@ -261,7 +295,7 @@ const hotItems = [
 ];
 
 const headStyle = computed(() => {
-  return `padding-top:${statusBarHeight.value}px;`;
+  return `padding-top:${statusBarHeight.value}px;--status-bar-height:${statusBarHeight.value}px;`;
 });
 
 const aiModeIcon = computed(() =>
@@ -344,6 +378,7 @@ async function submit(page = 1, append = false) {
   const nextPage = Number(page) || 1;
   const value = keyword.value.trim();
   if (!value) return;
+  suggestionsVisible.value = false;
   if (!append) addHistory(value);
   try {
     const result = await searchStore.fetchList({
@@ -390,6 +425,30 @@ const aiResources = computed(() => {
 const aiSuggestions = computed(() => {
   return searchStore.aiReply?.suggestions || [];
 });
+const suggestItems = computed(() => searchStore.suggestions || []);
+const showSuggestPanel = computed(
+  () =>
+    suggestionsVisible.value &&
+    keyword.value.trim() &&
+    suggestItems.value.length > 0,
+);
+
+watch(
+  keyword,
+  (value) => {
+    const text = String(value || "").trim();
+    if (suggestTimer) clearTimeout(suggestTimer);
+    if (!text) {
+      suggestionsVisible.value = false;
+      searchStore.clearSuggestions();
+      return;
+    }
+    suggestionsVisible.value = true;
+    suggestTimer = setTimeout(() => {
+      searchStore.fetchSuggestions(text);
+    }, 220);
+  },
+);
 
 function goResource(res) {
   if (!res?.url) return;
@@ -428,7 +487,14 @@ function clearHistory() {
 
 function searchHistory(value) {
   keyword.value = value;
+  suggestionsVisible.value = false;
   submit();
+}
+
+function handleInputFocus() {
+  if (keyword.value.trim() && suggestItems.value.length) {
+    suggestionsVisible.value = true;
+  }
 }
 
 function go(path) {
@@ -445,14 +511,67 @@ function go(path) {
   uni.navigateTo({ url: path });
 }
 
+function buildItemFullPath(path, query = {}) {
+  if (!path) return "";
+  const params = Object.keys(query || {})
+    .filter((key) => query[key] !== undefined && query[key] !== null && query[key] !== "")
+    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(query[key])}`)
+    .join("&");
+  return params ? `${path}?${params}` : path;
+}
+
+function navigateByResult(item = {}) {
+  const fullPath = item.fullPath || buildItemFullPath(item.path, item.query);
+  if (!fullPath) {
+    uni.showToast({ title: "暂无可跳转入口", icon: "none" });
+    return;
+  }
+  const tabPages = [
+    "/pages/home/index",
+    "/pages/education/index",
+    "/pages/life/index",
+    "/pages/mine/index",
+  ];
+  const pathOnly = fullPath.split("?")[0];
+  if (item.action === "switchTab" || tabPages.includes(pathOnly)) {
+    uni.switchTab({ url: pathOnly });
+    return;
+  }
+  uni.navigateTo({ url: fullPath });
+}
+
 function openResult(item) {
+  if (item.path || item.fullPath) {
+    navigateByResult(item);
+    return;
+  }
   if (item.type === "lost") {
     uni.navigateTo({ url: `/pages/life/lost-detail?id=${item.id}` });
   } else if (item.type === "run") {
     uni.navigateTo({ url: `/pages/life/run-detail?id=${item.id}` });
   } else if (item.type === "second") {
     uni.navigateTo({ url: `/pages/life/second-detail?id=${item.id}` });
+  } else if (item.type === "course") {
+    uni.navigateTo({ url: `/pages/course/detail?id=${item.id}` });
+  } else if (item.type === "feedback") {
+    uni.navigateTo({ url: `/pages/feedback/detail?id=${item.id}` });
+  } else if (item.type === "announcement") {
+    uni.navigateTo({ url: `/pages/message/detail?id=${item.id}&source=announcement` });
+  } else if (item.type === "notice") {
+    uni.navigateTo({ url: `/pages/notice/detail?id=${item.id}` });
+  } else {
+    uni.showToast({ title: "暂无可跳转入口", icon: "none" });
   }
+}
+
+function openSuggestion(item) {
+  suggestionsVisible.value = false;
+  if (item.path || item.fullPath) {
+    navigateByResult(item);
+    return;
+  }
+  keyword.value = item.title || keyword.value;
+  submit();
 }
 
 function goBack() {
@@ -461,6 +580,9 @@ function goBack() {
 
 function resultIcon(item) {
   const map = {
+    feature: item.icon || "/static/icons/feature_more.png",
+    announcement: "/static/icons/announcement.png",
+    notice: "/static/icons/class-notice.png",
     lost: "/static/icons/lost_found.png",
     run: "/static/icons/errand.png",
     second: "/static/icons/order.png",
@@ -468,6 +590,23 @@ function resultIcon(item) {
     course: "/static/icons/home_timetable.png",
   };
   return map[item.type] || "/static/icons/search.png";
+}
+
+function suggestIcon(item) {
+  return item.icon || resultIcon(item);
+}
+
+function highlightParts(value) {
+  const text = String(value || "");
+  const key = keyword.value.trim();
+  if (!key) return [{ text, hit: false }];
+  const index = text.toLowerCase().indexOf(key.toLowerCase());
+  if (index < 0) return [{ text, hit: false }];
+  return [
+    { text: text.slice(0, index), hit: false },
+    { text: text.slice(index, index + key.length), hit: true },
+    { text: text.slice(index + key.length), hit: false },
+  ].filter((item) => item.text);
 }
 
 function formatTime(value) {
@@ -498,6 +637,8 @@ function displayDesc(value) {
   background: $surface;
 
   &__head {
+    position: relative;
+    z-index: 5;
     padding-left: $spacing-32;
     padding-right: $spacing-32;
     padding-bottom: $spacing-16;
@@ -589,6 +730,82 @@ function displayDesc(value) {
     flex: 1;
     color: $text-primary;
     font-size: $font-size-sm-rpx;
+  }
+
+  &__suggest-panel {
+    position: absolute;
+    left: $spacing-32;
+    right: $spacing-32;
+    top: calc(208rpx + var(--status-bar-height, 0px));
+    z-index: 20;
+    max-height: 560rpx;
+    padding: $spacing-12;
+    border-radius: $radius-2xl;
+    background: $surface_container_lowest;
+    box-shadow: 0 18rpx 48rpx rgba(42, 78, 148, 0.14);
+    overflow: hidden;
+  }
+
+  &__suggest-item {
+    display: flex;
+    align-items: center;
+    min-height: 92rpx;
+    padding: $spacing-14 $spacing-16;
+    border-radius: $radius-xl;
+  }
+
+  &__suggest-item + &__suggest-item {
+    margin-top: $spacing-6;
+  }
+
+  &__suggest-icon {
+    flex-shrink: 0;
+    width: 60rpx;
+    height: 60rpx;
+    margin-right: $spacing-16;
+    border-radius: $radius-lg;
+    background: $surface_container_high;
+  }
+
+  &__suggest-icon image {
+    width: 36rpx;
+    height: 36rpx;
+  }
+
+  &__suggest-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__suggest-title {
+    color: $text-primary;
+    font-size: $font-size-sm-rpx;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__highlight {
+    color: $primary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__suggest-desc {
+    display: block;
+    margin-top: $spacing-6;
+    color: $text-secondary;
+    font-size: $font-size-xs-rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__suggest-arrow {
+    flex-shrink: 0;
+    width: 24rpx;
+    height: 24rpx;
+    margin-left: $spacing-12;
   }
 
   &__body {

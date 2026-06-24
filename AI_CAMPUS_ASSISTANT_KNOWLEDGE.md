@@ -28,7 +28,7 @@ AI 助手应优先帮助用户：
 | 功能 | 前端方法 | 后端路径 | 说明 |
 | --- | --- | --- | --- |
 | 普通 AI 对话 | `chatWithAi(data)` | `POST /ai/chat` | 入参 `{ query, route? }`，期望返回 `{ reply, route }` |
-| 流式 AI 对话 | `streamChatWithAi(data, options)` | `POST /ai/stream-chat` | SSE/chunk 流式输出，前端逐字更新 `reply` |
+| 流式 AI 对话 | `streamChatWithAi(data, options)` | `POST /ai/stream-chat` | SSE/chunk 流式输出，前端按 DeepSeek 文本片段更新 `reply` |
 | 全局搜索 | `searchAll(params)` | `GET /search` | 入参 `{ keyword, page, pageSize }`，返回混合搜索分页 |
 
 ### 搜索页 AI 模式
