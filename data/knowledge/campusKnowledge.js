@@ -73,8 +73,7 @@ uni-app/Vue3 校园服务，四大底部 Tab：首页、教务、生活、我的
 /pages/feedback/index → 反馈列表
 /pages/feedback/publish → 发布反馈
 /pages/feedback/detail → 反馈详情(?id=)
-/pages/login/index → 登录(必须reLaunch)
-/pages/login/campus → 校园认证
+/pages/login/index → 账号密码登录(必须reLaunch)
 /pages/ai/chat → AI 助手
 /pages/search/index → 全局搜索
 /pages/message/index → 消息中心
@@ -209,7 +208,6 @@ export const VALID_ROUTES = new Set([
   "/pages/feedback/publish",
   "/pages/feedback/detail",
   "/pages/login/index",
-  "/pages/login/campus",
   "/pages/message/index",
   "/pages/message/detail",
 ]);
@@ -248,11 +246,11 @@ export const ROUTE_ICON_MAP = {
   "/pages/user/auth": "/static/icons/feature_auth.png",
   "/pages/user/orders": "/static/icons/feature_orders.png",
   "/pages/user/publishes": "/static/icons/feature_publish_mine.png",
-  "/pages/user/favorites": "/static/icons/star.png",
+  "/pages/user/favorites": "/static/icons/lost-collect.png",
   "/pages/user/settings": "/static/icons/feature_settings.png",
   "/pages/user/about": "/static/icons/feature_about.png",
   "/pages/feedback/index": "/static/icons/feature_feedback.png",
-  "/pages/login/index": "/static/icons/login_wechat.png",
+  "/pages/login/index": "/static/icons/login_studen_id.png",
 };
 
 // 已知存在的图标文件（通过项目实际检查）

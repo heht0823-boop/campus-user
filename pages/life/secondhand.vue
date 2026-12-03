@@ -166,7 +166,7 @@ onMounted(() => {
 .second-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 40rpx 52rpx 56rpx;
@@ -187,13 +187,13 @@ onMounted(() => {
     padding: 0 42rpx;
     border-radius: 36rpx;
     background: #dce7ff;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 72rpx;
   }
 
   &__seg-active {
-    background: #0069b7 !important;
+    background: $primary !important;
     color: $on_primary !important;
     box-shadow: 0 12rpx 32rpx rgba(0, 105, 183, 0.24);
   }
@@ -213,7 +213,7 @@ onMounted(() => {
     height: 88rpx;
     padding: 0 $spacing-32;
     border-radius: 44rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-sm-rpx;
     box-shadow: $shadow-lg;

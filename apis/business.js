@@ -11,7 +11,7 @@ import { splitUploadFiles, uploadLocalFiles } from "@/utils/upload";
  * @param {Object} data 发布表单。
  * @returns {Promise<Object>} 发布结果。
  */
-async function publishWithImages(url, data = {}) {
+async function publishWithImages(url, data = {}, method = "post") {
   const { imageList, images, files, imagePaths, ...restData } = data;
   const candidates = Array.isArray(files)
     ? files
@@ -28,7 +28,7 @@ async function publishWithImages(url, data = {}) {
     : [];
   const imageUrls = [...remoteUrls, ...uploadedUrls].slice(0, 3);
 
-  return request.post(url, {
+  return request[method](url, {
     ...restData,
     imageList: imageUrls,
   });
@@ -242,4 +242,29 @@ export function favoriteBusiness(data) {
  */
 export function commentBusiness(data) {
   return request.post("/businesses/comment", data);
+}
+
+/** 编辑本人发布的内容。 */
+export function updateBusiness(moduleType, id, data) {
+  return publishWithImages(`/businesses/${moduleType}/${id}`, data, "put");
+}
+
+/** 变更本人发布内容的业务状态。 */
+export function updateBusinessStatus(moduleType, id, action) {
+  return request.put(`/businesses/${moduleType}/${id}/status`, { action });
+}
+
+/** 支付订单：使用校园卡余额并校验登录密码。 */
+export function payBusinessOrder(orderId, password) {
+  return request.post(`/businesses/orders/${orderId}/pay`, { password });
+}
+
+/** 确认订单完成。 */
+export function completeBusinessOrder(orderId) {
+  return request.post(`/businesses/orders/${orderId}/complete`);
+}
+
+/** 取消订单。 */
+export function cancelBusinessOrder(orderId) {
+  return request.post(`/businesses/orders/${orderId}/cancel`);
 }

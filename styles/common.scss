@@ -20,13 +20,13 @@ scroll-view {
 
 /* 单独处理 button，保留必要的默认行为 */
 button {
-  display: flex !important;
+  display: flex;
   align-items: center;
   justify-content: center;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  line-height: 1 !important;
+  line-height: 1.3;
   text-align: center;
   vertical-align: middle;
 }
@@ -45,9 +45,43 @@ input {
 page {
   font-family: $font-family;
   font-size: $font-size-base-rpx;
+  line-height: $line-height;
   color: $text-primary;
-  background-color: $bg-page;
+  background-color: $bg-page !important;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page-container {
+  min-height: 100vh;
+  color: $text-primary;
+  background-color: $bg-page !important;
+  background-image: radial-gradient(120% 60% at 50% 0%, #ffffff 0%, $bg-page 46%, $bg-page 100%);
+}
+
+.page-body {
+  animation: campus-rise $duration-base $ease-out both;
+}
+
+@keyframes campus-rise {
+  from { opacity: 0; transform: translateY(12rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-body { animation: none; }
+}
+
+button,
+input,
+textarea {
+  font-family: $font-family;
+}
+
+button:active,
+navigator:active,
+[role="button"]:active {
+  opacity: 0.92;
 }
 
 /* ==============================
@@ -523,8 +557,10 @@ page {
 
 /* 玻璃态效果 */
 .bg-glass {
-  background-color: rgba(246, 246, 255, 0.8);
-  backdrop-filter: blur(20rpx);
+  background-color: $glass-bg;
+  border: 1rpx solid $glass-border;
+  backdrop-filter: blur(24rpx);
+  -webkit-backdrop-filter: blur(24rpx);
 }
 
 /* ==============================
@@ -736,6 +772,7 @@ page {
 
 .ellipsis-2 {
   display: -webkit-box;
+  -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -743,6 +780,7 @@ page {
 
 .ellipsis-3 {
   display: -webkit-box;
+  -webkit-line-clamp: 3;
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -750,16 +788,16 @@ page {
 
 /* 图标尺寸统一约束 */
 .icon-size {
-  width: 40rpx;
-  height: 40rpx;
+  width: 48rpx;
+  height: 48rpx;
 }
 .icon-card {
   width: 32rpx;
   height: 32rpx;
 }
 .icon-arrow {
-  width: 24rpx;
-  height: 24rpx;
+  width: 32rpx;
+  height: 32rpx;
 }
 .icon-function {
   width: 100rpx;

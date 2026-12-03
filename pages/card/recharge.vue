@@ -5,7 +5,6 @@
     </view>
 
     <view class="page-body recharge-page__body">
-      <text class="recharge-page__kicker">PAYMENT & FINANCE</text>
       <text class="recharge-page__title">卡片充值</text>
 
       <StateBlock
@@ -23,7 +22,7 @@
           <text>¥ {{ money(cardStore.card.balance) }}</text>
           <view class="recharge-page__status">
             <image src="/static/icons/pay_status.png" mode="aspectFit" />
-            <text>STATUS: {{ cardStore.card.status === 1 ? "正常使用" : "已挂失" }}</text>
+            <text>{{ cardStore.card.status === 1 ? "正常使用" : "已挂失" }}</text>
           </view>
         </view>
 
@@ -45,27 +44,23 @@
           <input v-model="customAmount" type="digit" placeholder="¥0.00" @input="handleCustomInput" />
         </view>
 
-        <text class="recharge-page__section">支付方式</text>
-        <view class="recharge-page__pay flex-between" @tap="wechatSelected = !wechatSelected">
-          <view class="recharge-page__pay-main flex-start">
-            <view class="recharge-page__wechat flex-center">
-              <image src="/static/icons/pay_wechat.png" mode="aspectFit" />
-            </view>
-            <view>
-              <text>微信支付</text>
-              <text>WeChat Pay</text>
-            </view>
+        <view class="recharge-page__notice">
+          <view class="recharge-page__notice-icon flex-center">
+            <image src="/static/icons/campus_card.png" mode="aspectFit" />
           </view>
-          <image class="recharge-page__check" :src="wechatSelected ? '/static/icons/pay_yes.png' : '/static/icons/pay_no.png'" mode="aspectFit" />
+          <view class="recharge-page__notice-copy">
+            <text>实时到账</text>
+            <text>充值金额将直接计入当前校园卡余额，可在余额与流水中查看。</text>
+          </view>
         </view>
 
         <button class="recharge-page__button" :class="{ 'recharge-page__button--disabled': isSubmitting }" :disabled="isSubmitting" @tap="submit">
           {{ isSubmitting ? "充值中..." : `确认充值 ¥${finalAmountText}` }}
         </button>
-        <text class="recharge-page__tip">充值即代表您同意《校园支付服务协议》，充值金额仅限校园内部消费。</text>
+        <text class="recharge-page__tip">充值成功后可在余额与流水中查看</text>
       </template>
     </view>
-    <TabShell active="/pages/education/index" />
+    <TabShell active="/pages/life/index" />
   </view>
 </template>
 
@@ -80,7 +75,6 @@ const cardStore = useCardStore();
 const amounts = [10, 20, 50, 100, 200, 500];
 const selectedAmount = ref(50);
 const customAmount = ref("");
-const wechatSelected = ref(true);
 const isSubmitting = ref(false);
 
 const finalAmount = computed(() => {
@@ -108,17 +102,18 @@ function handleCustomInput() {
 
 async function submit() {
   if (isSubmitting.value) return;
-  if (!wechatSelected.value) {
-    uni.showToast({ title: "请选择支付方式", icon: "none" });
-    return;
-  }
   if (finalAmount.value <= 0) {
     uni.showToast({ title: "请输入有效充值金额", icon: "none" });
     return;
   }
+  if (finalAmount.value > 5000 || Math.round(finalAmount.value * 100) !== finalAmount.value * 100) {
+    uni.showToast({ title: "金额须为0.01-5000元且最多两位小数", icon: "none" });
+    return;
+  }
   isSubmitting.value = true;
   try {
-    await cardStore.recharge({ cardId: cardStore.card.id, amount: finalAmount.value });
+    const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    await cardStore.recharge({ cardId: cardStore.card.id, amount: finalAmount.value, idempotencyKey });
     uni.showToast({ title: "充值成功", icon: "none" });
     customAmount.value = "";
     selectedAmount.value = 50;
@@ -166,9 +161,9 @@ onMounted(loadInfo);
   &__balance {
     padding: $spacing-56 $spacing-64;
     border-radius: $radius-2xl;
-    background: linear-gradient(135deg, #096db2, #00518c);
+    background: $gradient-primary;
     color: $on_primary;
-    box-shadow: 0 18rpx 44rpx rgba(0, 93, 167, 0.22);
+    box-shadow: 0 18rpx 44rpx rgba(47, 107, 255, 0.22);
   }
 
   &__balance > text {
@@ -229,7 +224,7 @@ onMounted(loadInfo);
   }
 
   &__amount--active {
-    background: #4a9bea !important;
+    background: #2f6bff !important;
     color: $on_primary !important;
     box-shadow: 0 18rpx 32rpx rgba(74, 155, 234, 0.26);
   }
@@ -253,52 +248,53 @@ onMounted(loadInfo);
     text-align: center;
   }
 
-  &__pay {
-    min-height: 128rpx;
-    padding: 0 $spacing-32;
+  &__notice {
+    display: flex;
+    align-items: center;
+    gap: $spacing-24;
+    margin-top: $spacing-8;
+    padding: $spacing-28 $spacing-32;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    box-shadow: $shadow-sm;
   }
 
-  &__wechat {
+  &__notice-icon {
     width: 76rpx;
     height: 76rpx;
-    margin-right: $spacing-24;
+    flex-shrink: 0;
     border-radius: $radius-full;
+    background: $primary-tint;
   }
 
-  &__wechat image {
-    width: 48rpx;
-    height: 48rpx;
+  &__notice-icon image {
+    width: 44rpx;
+    height: 44rpx;
   }
 
-  &__pay-main text:first-child {
+  &__notice-copy text:first-child {
     display: block;
     color: $text-primary;
     font-size: $font-size-base-rpx;
+    font-weight: $font-weight-medium;
   }
 
-  &__pay-main text:last-child {
+  &__notice-copy text:last-child {
     display: block;
     margin-top: $spacing-6;
     color: $text-secondary;
     font-size: $font-size-xs-rpx;
-  }
-
-  &__check {
-    width: 42rpx;
-    height: 42rpx;
+    line-height: 1.6;
   }
 
   &__button {
     height: 104rpx;
     margin-top: $spacing-56;
     border-radius: 52rpx;
-    background: linear-gradient(135deg, #096db2, #63aefe);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-lg-rpx;
-    box-shadow: 0 18rpx 40rpx rgba(0, 103, 182, 0.22);
+    box-shadow: 0 18rpx 40rpx rgba(47, 107, 255, 0.22);
   }
 
   &__button--disabled {

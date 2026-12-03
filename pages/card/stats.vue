@@ -1,19 +1,11 @@
 <template>
   <view class="page-container stats-page">
     <view class="page-header">
-      <AppHeader title="消费统计" show-back>
-        <template #right>
-          <image
-            class="stats-page__export"
-            src="/static/icons/compose_export.png"
-            mode="aspectFit"
-          />
-        </template>
-      </AppHeader>
+      <AppHeader title="消费统计" show-back />
     </view>
 
     <view class="page-body stats-page__body">
-      <view class="stats-page__month">
+      <view class="stats-page__month" @tap="chooseMonth">
         <text>{{ activeMonth }}</text>
         <image src="/static/icons/pay_record_bottom.png" mode="aspectFit" />
       </view>
@@ -31,16 +23,16 @@
           <text>本月总支出（元）</text>
           <text>{{ money(totalExpense) }}</text>
           <view class="stats-page__growth">
-            <text>⌁ 比上月增加 {{ percentChange }}%</text>
+            <text>⌁ {{ growthText }}</text>
           </view>
         </view>
 
         <view class="stats-page__card">
           <view class="stats-page__card-head flex-between">
             <text>支出趋势</text>
-            <text>最近30天</text>
+            <text>本月每日</text>
           </view>
-          <view v-if="trend.length" class="stats-page__trend">
+          <view v-if="hasTrendData" class="stats-page__trend">
             <view
               v-for="(item, index) in trend"
               :key="`${item.date}-${index}`"
@@ -54,8 +46,8 @@
             </view>
           </view>
           <view v-else class="stats-page__empty-card">
-            <text>暂无趋势数据</text>
-            <text>本月产生消费后会显示近 30 天支出变化。</text>
+            <text>暂无支出趋势</text>
+            <text>所选月份没有消费记录。</text>
           </view>
         </view>
 
@@ -67,7 +59,7 @@
               :style="{ background: donutBackground }"
             >
               <view class="stats-page__donut-core flex-col-center">
-                <text>MAIN</text>
+                <text>主要类别</text>
                 <text>{{ mainCategory.name }}</text>
               </view>
             </view>
@@ -117,12 +109,12 @@
         </view>
       </template>
     </view>
-    <TabShell active="/pages/education/index" />
+    <TabShell active="/pages/life/index" />
   </view>
 </template>
 
 <script setup>
-import { h, computed, onMounted } from "vue";
+import { h, computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -130,6 +122,8 @@ import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
 
 const cardStore = useCardStore();
+const now = new Date();
+const selectedMonth = ref(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
 const trend = computed(() =>
   Array.isArray(cardStore.statsDetail?.trend)
     ? cardStore.statsDetail.trend
@@ -139,11 +133,18 @@ const breakdown = computed(() => cardStore.statsDetail?.breakdown || {});
 const totalExpense = computed(() =>
   Number(cardStore.statsDetail?.thisMonthTotal || 0),
 );
+const hasTrendData = computed(() => trend.value.some((item) => Number(item.amount || 0) > 0));
 const percentChange = computed(() =>
   Number(cardStore.statsDetail?.percentChange || 0).toFixed(1),
 );
+const growthText = computed(() => {
+  const value = Number(percentChange.value);
+  if (value > 0) return `比上月增加 ${value.toFixed(1)}%`;
+  if (value < 0) return `比上月减少 ${Math.abs(value).toFixed(1)}%`;
+  return "与上月持平";
+});
 const activeTrendIndex = computed(() => {
-  if (!trend.value.length) return -1;
+  if (!hasTrendData.value) return -1;
   let index = 0;
   trend.value.forEach((item, current) => {
     if (Number(item.amount || 0) > Number(trend.value[index]?.amount || 0))
@@ -152,9 +153,7 @@ const activeTrendIndex = computed(() => {
   return index;
 });
 const activeMonth = computed(() => {
-  const source = trend.value[0]?.date || cardStore.records[0]?.createTime;
-  if (!source) return "本月";
-  const [year, month] = String(source).slice(0, 7).split("-");
+  const [year, month] = selectedMonth.value.split("-");
   return `${year}年${Number(month)}月`;
 });
 
@@ -163,25 +162,25 @@ const categories = computed(() => [
     key: "eating",
     name: "餐饮",
     percent: percent("eatingPercent"),
-    color: "#006bb8",
+    color: "$primary",
   },
   {
     key: "shopping",
     name: "购物",
     percent: percent("shoppingPercent"),
-    color: "#246900",
+    color: "$success-color",
   },
   {
     key: "entertainment",
     name: "娱乐",
     percent: percent("entertainmentPercent"),
-    color: "#2d66c3",
+    color: "$accent-pink",
   },
   {
     key: "other",
     name: "其他",
     percent: percent("otherPercent"),
-    color: "#6f7b99",
+    color: "$text-secondary",
   },
 ]);
 const hasBreakdown = computed(() =>
@@ -203,22 +202,41 @@ const donutBackground = computed(() => {
       return value;
     })
     .join(", ");
-  return `conic-gradient(${segments || "#e6e9ff 0% 100%"})`;
+  return `conic-gradient(${segments || "$primary-tint 0% 100%"})`;
 });
 
-async function loadStats(page = 1) {
+async function loadStats(page = 1, append = false) {
   try {
     const nextPage = Number(page) || 1;
     await cardStore.fetchStats({
       page: nextPage,
       pageSize: cardStore.size || 10,
+      month: selectedMonth.value,
+      append,
     });
   } catch (error) {}
 }
 
 function loadMoreRecords() {
   const nextPage = cardStore.page + 1;
-  cardStore.fetchStats({ page: nextPage, pageSize: cardStore.size || 10 });
+  loadStats(nextPage, true);
+}
+
+function chooseMonth() {
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - index, 1);
+    return {
+      value: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
+      label: `${date.getFullYear()}年${date.getMonth() + 1}月`,
+    };
+  });
+  uni.showActionSheet({
+    itemList: months.map((item) => item.label),
+    success: ({ tapIndex }) => {
+      selectedMonth.value = months[tapIndex].value;
+      loadStats(1);
+    },
+  });
 }
 
 function percent(key) {
@@ -323,9 +341,9 @@ onMounted(loadStats);
     margin-top: $spacing-32;
     padding: $spacing-56 $spacing-64;
     border-radius: $radius-2xl;
-    background: linear-gradient(135deg, #096db2, #67adff);
+    background: $gradient-primary;
     color: $on_primary;
-    box-shadow: 0 18rpx 44rpx rgba(0, 93, 167, 0.22);
+    box-shadow: 0 18rpx 44rpx rgba(47, 107, 255, 0.22);
   }
 
   &__hero > text {
@@ -357,7 +375,7 @@ onMounted(loadStats);
     padding: $spacing-40;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 18rpx 44rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 18rpx 44rpx rgba(16, 42, 86, 0.08);
   }
 
   &__card-head text:first-child,
@@ -384,11 +402,11 @@ onMounted(loadStats);
     position: relative;
     width: 56rpx;
     border-radius: $radius-sm $radius-sm 0 0;
-    background: #dce5ff;
+    background: $primary-tint;
   }
 
   &__bar:nth-child(2n) {
-    background: #c7defa;
+    background: $primary-tint;
   }
 
   &__bar--active {
@@ -511,7 +529,7 @@ onMounted(loadStats);
     padding: $spacing-24 $spacing-32;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 12rpx 36rpx rgba(16, 42, 86, 0.08);
   }
 
   &__record-icon {
@@ -524,7 +542,7 @@ onMounted(loadStats);
   }
 
   &__record-icon--income {
-    background: #d4f8c9;
+    background: $tertiary_container;
   }
 
   &__record-icon image {

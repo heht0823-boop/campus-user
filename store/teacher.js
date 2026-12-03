@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { computed, ref } from "vue";
 import {
   createTeacherClass,
@@ -147,7 +148,7 @@ export const useTeacherStore = defineStore("teacher", () => {
   });
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -155,7 +156,7 @@ export const useTeacherStore = defineStore("teacher", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -288,6 +289,22 @@ export const useTeacherStore = defineStore("teacher", () => {
     return activeClass.value;
   }
 
+  function $resetSession() {
+    classes.value = [];
+    activeClassId.value = "";
+    students.value = [];
+    notices.value = [];
+    scores.value = [];
+    exams.value = [];
+    timetables.value = [];
+    evaluationStats.value = null;
+    studentScoreDetail.value = null;
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
+  }
+
   return {
     classes,
     activeClassId,
@@ -318,5 +335,6 @@ export const useTeacherStore = defineStore("teacher", () => {
     fetchEvaluationStats,
     fetchTimetables,
     refreshClassWorkspace,
+    $resetSession,
   };
 });

@@ -1,13 +1,12 @@
 <template>
   <view class="page-container protocol-page">
     <view class="page-header">
-      <AppHeader title="用户协议与隐私" class='protocol-page' show-back>
-      </AppHeader>
+      <AppHeader title="用户协议与隐私" show-back />
     </view>
 
     <view class="page-body protocol-page__body">
       <view class="protocol-page__hero">
-        <text>USER AGREEMENT</text>
+        <text>协议说明</text>
         <text>校园一站式服务用户协议与隐私说明</text>
         <text>更新日期：2026-04-29</text>
       </view>
@@ -66,8 +65,11 @@ import AppHeader from "@/components/AppHeader.vue";
 
 .protocol-page {
   min-height: 100vh;
+  color: $text-primary;
 
   &__body {
+    display: block;
+    min-height: calc(100vh - 44px);
     padding: $spacing-16 $spacing-32 $spacing-64;
   }
 
@@ -128,7 +130,7 @@ import AppHeader from "@/components/AppHeader.vue";
     margin-top: $spacing-20;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
-    line-height: 1.8;
+    line-height: 1.6;
   }
 }
 </style>

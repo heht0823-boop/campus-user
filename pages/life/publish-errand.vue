@@ -1,7 +1,7 @@
 <template>
   <view class="page-container publish-errand">
     <view class="page-header">
-      <AppHeader title="发布跑腿" show-back />
+      <AppHeader :title="isEdit ? '编辑跑腿' : '发布跑腿'" show-back />
     </view>
 
     <view class="page-body publish-errand__body">
@@ -95,7 +95,7 @@
       </view>
       <button class="publish-errand__button" @tap="submit">
         <image class="publish-errand__button-icon" src="/static/icons/publish_rocket_white.png" mode="aspectFit" />
-        <text class="publish-errand__button-text">立即发布</text>
+        <text class="publish-errand__button-text">{{ isEdit ? "保存修改" : "立即发布" }}</text>
       </button>
     </view>
 
@@ -124,6 +124,7 @@
 
 <script setup>
 import { computed, reactive, ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import LocationMapPicker from "@/components/LocationMapPicker.vue";
 import PhotoSlots from "@/components/PhotoSlots.vue";
@@ -138,6 +139,8 @@ const addressPopupVisible = ref(false);
 const addressTarget = ref("from");
 const selectedMapLocation = ref({});
 const selectedMapAddress = ref("");
+const editId = ref("");
+const isEdit = computed(() => Boolean(editId.value));
 const types = [
   { value: "代买物品", desc: "帮买零食、奶茶、文具等", icon: "/static/icons/run_buy_line.png", tone: "blue" },
   { value: "取送快递", desc: "快递代领、代发快递", icon: "/static/icons/run_express_line.png", tone: "green" },
@@ -204,14 +207,30 @@ async function submit() {
     return;
   }
   try {
-    await businessStore.createErrand({ ...form, reward: Number(form.reward), imageList: imagePaths.value.slice(0, 3) });
-    uni.showToast({ title: "发布成功", icon: "none" });
+    const payload = { ...form, reward: Number(form.reward), imageList: imagePaths.value.slice(0, 3) };
+    if (isEdit.value) await businessStore.editPublish("run", editId.value, payload);
+    else await businessStore.createErrand(payload);
+    uni.showToast({ title: isEdit.value ? "修改成功" : "发布成功", icon: "none" });
     uni.navigateBack({ delta: 1 });
   } catch (error) {
       console.error('发布失败:', error);
       uni.showToast({ title: error?.msg || error?.message || '发布失败，请稍后重试', icon: 'none' });
     }
 }
+
+onLoad(async (options) => {
+  if (options?.mode !== "edit" || !options?.id) return;
+  editId.value = options.id;
+  const item = await businessStore.fetchDetail("run", editId.value);
+  form.runType = String(item.title || "").replace(/^跑腿任务-/, "") || "其他服务";
+  form.description = item.description || "";
+  form.fromLocation = item.startLocation || "";
+  form.toLocation = item.endLocation || "";
+  form.reward = item.price || "";
+  form.deadline = String(item.deadline || "").slice(0, 10);
+  form.remark = item.remark || "";
+  imagePaths.value = [...(item.imageList || [])];
+});
 </script>
 
 <style lang="scss" scoped>

@@ -1,11 +1,7 @@
 <template>
   <view class="page-container import-page">
     <view class="page-header">
-      <AppHeader title="导出课表" show-back>
-        <template #right>
-          <image class="import-page__share" src="/static/icons/three_bot.png" mode="aspectFit" />
-        </template>
-      </AppHeader>
+      <AppHeader title="导入课表" show-back />
     </view>
 
     <view class="page-body import-page__body">
@@ -20,73 +16,18 @@
           <input v-model="form.name" placeholder="输入课程名 (如: 宏观经济学)" placeholder-class="import-page__placeholder" />
         </view>
 
-        <view class="import-page__field">
-          <text class="import-page__label">任课老师</text>
-          <input v-model="form.teacher" placeholder="输入老师姓名" placeholder-class="import-page__placeholder" />
-        </view>
-      </view>
-
-      <view class="import-page__card">
-        <view class="import-page__section-title import-page__section-title--green">
-          <view></view>
-          <text>时间与地点</text>
-        </view>
-
-        <view class="import-page__select-grid">
-          <view class="import-page__field">
-            <text class="import-page__label">星期</text>
-            <view class="import-page__select" @tap="nextWeekday">
-              <text>{{ activeWeekday.label }}</text>
-              <image src="/static/icons/arrow_bottom.png" mode="aspectFit" />
-            </view>
-          </view>
-
-          <view class="import-page__field">
-            <text class="import-page__label">节次</text>
-            <view class="import-page__select" @tap="nextSection">
-              <text>{{ activeSection }}</text>
-              <image src="/static/icons/arrow_bottom.png" mode="aspectFit" />
-            </view>
-          </view>
-        </view>
-
-        <view class="import-page__field">
-          <text class="import-page__label">教室地点</text>
-          <view class="import-page__input-with-icon">
-            <image src="/static/icons/address.png" mode="aspectFit" />
-            <input v-model="form.location" placeholder="如: 理工楼 A302" placeholder-class="import-page__placeholder" />
-          </view>
-        </view>
-
         <view class="import-page__field import-page__field--last">
           <text class="import-page__label">选择学期</text>
           <view class="import-page__input-with-icon import-page__input-with-icon--right">
-            <input v-model="form.semester" placeholder="2023-2024 秋季学期" placeholder-class="import-page__placeholder" />
+            <input v-model="form.semester" placeholder="如 2026-2027-1" placeholder-class="import-page__placeholder" />
             <image src="/static/icons/semester_icon.png" mode="aspectFit" />
           </view>
         </view>
       </view>
 
       <view class="import-page__card">
-        <view class="import-page__week-head">
-          <view class="import-page__section-title import-page__section-title--light">
-            <view></view>
-            <text>上课周次</text>
-          </view>
-          <button class="import-page__select-all" @tap="toggleAllWeeks">全选</button>
-        </view>
-
-        <view class="import-page__weeks">
-          <button
-            v-for="week in weeks"
-            :key="week"
-            class="import-page__week"
-            :class="{ 'import-page__week--active': selectedWeeks.includes(week) }"
-            @tap="toggleWeek(week)"
-          >
-            {{ week }}
-          </button>
-        </view>
+        <text class="import-page__label">导入说明</text>
+        <text>此处用于把教务系统中已存在的课程加入个人课表。上课时间、教师和地点以系统课程安排为准；冲突或满员时不会导入。</text>
       </view>
 
       <button class="import-page__submit" :disabled="timetableStore.isLoading" @tap="submit">
@@ -98,52 +39,18 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from "vue";
+import { reactive } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import { useTimetableStore } from "@/store/timetable";
 
 const timetableStore = useTimetableStore();
-const weekdays = [
-  { value: 1, label: "周一" },
-  { value: 2, label: "周二" },
-  { value: 3, label: "周三" },
-  { value: 4, label: "周四" },
-  { value: 5, label: "周五" },
-  { value: 6, label: "周六" },
-  { value: 7, label: "周日" },
-];
-const sections = ["第1-2节", "第3-4节", "第5-6节", "第7-8节", "第9-10节"];
-const weeks = Array.from({ length: 18 }, (_, index) => index + 1);
-const weekdayIndex = ref(0);
-const sectionIndex = ref(0);
-const selectedWeeks = ref([...weeks]);
+const now = new Date();
+const academicStartYear = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+const defaultSemester = `${academicStartYear}-${academicStartYear + 1}-${now.getMonth() >= 7 ? 1 : 2}`;
 const form = reactive({
   name: "",
-  teacher: "",
-  location: "",
-  semester: "2023-2024 秋季学期",
+  semester: defaultSemester,
 });
-
-const activeWeekday = computed(() => weekdays[weekdayIndex.value]);
-const activeSection = computed(() => sections[sectionIndex.value]);
-
-function nextWeekday() {
-  weekdayIndex.value = (weekdayIndex.value + 1) % weekdays.length;
-}
-
-function nextSection() {
-  sectionIndex.value = (sectionIndex.value + 1) % sections.length;
-}
-
-function toggleWeek(week) {
-  selectedWeeks.value = selectedWeeks.value.includes(week)
-    ? selectedWeeks.value.filter((item) => item !== week)
-    : selectedWeeks.value.concat(week).sort((a, b) => a - b);
-}
-
-function toggleAllWeeks() {
-  selectedWeeks.value = selectedWeeks.value.length === weeks.length ? [] : [...weeks];
-}
 
 async function submit() {
   const name = form.name.trim();
@@ -155,16 +62,11 @@ async function submit() {
     const res = await timetableStore.importList([
       {
         name,
-        teacher: form.teacher.trim(),
-        weekday: activeWeekday.value.value,
-        section: activeSection.value,
-        location: form.location.trim(),
         semester: form.semester.trim(),
-        weeks: selectedWeeks.value,
       },
     ]);
     uni.showToast({ title: `成功${res.success || 0}门，失败${res.failed || 0}门`, icon: "none" });
-    uni.navigateBack({ delta: 1 });
+    if (Number(res.failed || 0) === 0) uni.navigateBack({ delta: 1 });
   } catch (error) {}
 }
 </script>
@@ -190,7 +92,7 @@ async function submit() {
     padding: $spacing-40;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 12rpx 36rpx rgba(16, 42, 86, 0.08);
   }
 
   &__section-title {

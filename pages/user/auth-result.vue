@@ -17,11 +17,11 @@
           <text>学号</text>
           <text>{{ userStore.detail.studentId }}</text>
         </view>
-        <view class="auth-result__row">
+        <view v-if="userStore.detail.college" class="auth-result__row">
           <text>所在院系</text>
           <view>{{ userStore.detail.college }}</view>
         </view>
-        <view class="auth-result__row">
+        <view v-if="userStore.detail.major" class="auth-result__row">
           <text>修读专业</text>
           <view>{{ userStore.detail.major }}</view>
         </view>
@@ -71,7 +71,7 @@ onMounted(() => userStore.fetchProfile(true));
   &__title {
     display: block;
     color: $text-primary;
-    font-size: $font-size-3xl-rpx;
+    font-size: $font-size-xl-rpx;
   }
 
   &__desc {
@@ -109,8 +109,8 @@ onMounted(() => userStore.fetchProfile(true));
 
   &__button {
     height: 104rpx;
-    margin-top: $spacing-96;
-    border-radius: 52rpx;
+    margin-top: $spacing-48;
+    border-radius: $radius-2xl;
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     font-size: $font-size-base-rpx;

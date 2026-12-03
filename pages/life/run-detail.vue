@@ -1,8 +1,6 @@
 <template>
   <view class="page-container run-detail">
-    <AppHeader title="跑腿详情" show-back>
-      <template #right><image class="run-detail__search" src="/static/icons/search.png" mode="aspectFit" /></template>
-    </AppHeader>
+    <AppHeader title="跑腿详情" show-back />
 
     <view class="page-body run-detail__body">
       <StateBlock
@@ -71,7 +69,7 @@
           <IconBox v-else class="run-detail__publisher-avatar" src="/static/icons/fallback_user.png" />
           <view>
             <text>{{ detail.publisherName || "发布者" }}</text>
-            <text>信用分 98 · 实名认证</text>
+            <text>{{ detail.publisherCollege || "校园用户" }}</text>
           </view>
           <button @tap="goChat">
             <image src="/static/icons/lost-link.png" mode="aspectFit" />
@@ -81,7 +79,7 @@
         <view class="run-detail__comments">
           <view class="run-detail__section flex-between">
             <text>评论交流 ({{ comments.length }})</text>
-            <text>写评论</text>
+            <text @tap="focusComment">写评论</text>
           </view>
           <view v-for="item in comments" :key="item.id" class="run-detail__comment">
             <view class="run-detail__comment-avatar flex-center" :style="{ background: item.avatarColor || avatarColor(item) }">
@@ -90,16 +88,20 @@
             <view class="run-detail__comment-copy">
               <view class="run-detail__comment-head flex-between">
                 <text>{{ item.userName || "同学" }}</text>
-                <text>{{ item.timeText || "10分钟前" }}</text>
+                <text>{{ formatRelativeTime(item.createTime) }}</text>
               </view>
               <text>{{ item.content }}</text>
             </view>
           </view>
         </view>
+        <view class="run-detail__comment-input flex-between">
+          <input v-model="commentText" :focus="commentFocused" placeholder="说点什么..." confirm-type="send" @confirm="submitComment" />
+          <text @tap="submitComment">发送</text>
+        </view>
       </template>
     </view>
 
-    <view v-if="detail" class="run-detail__footer">
+    <view v-if="canAccept" class="run-detail__footer">
       <view>
         <text>酬金</text>
         <text>¥{{ money(detail.price || detail.reward) }}</text>
@@ -116,11 +118,16 @@ import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
+import { commentBusiness } from "@/apis/business";
+import { formatRelativeTime } from "@/utils/relativeTime";
 
 const businessStore = useBusinessStore();
 const id = ref("");
+const commentText = ref("");
+const commentFocused = ref(false);
 const detail = computed(() => businessStore.detail);
-const statusText = computed(() => detail.value?.statusText || (detail.value?.status === 1 ? "待接单" : "已完成"));
+const statusText = computed(() => detail.value?.statusText || ({ 0: "待接单", 1: "进行中", 2: "已完成", 3: "已取消" })[Number(detail.value?.status)] || "未知");
+const canAccept = computed(() => Boolean(detail.value) && Number(detail.value.status) === 0 && !detail.value.isMine && (!detail.value.deadline || new Date(detail.value.deadline).getTime() > Date.now()));
 const locationText = computed(() =>
   [detail.value?.startLocation, detail.value?.endLocation].filter(Boolean).join(" → ") || detail.value?.location || ""
 );
@@ -136,14 +143,17 @@ function money(value) {
 }
 
 function formatDeadline(value) {
-  const text = String(value || "").replace("T", " ");
-  if (!text) return "";
-  const today = text.slice(0, 10) === "2026-05-06";
-  return `${today ? "今天 " : ""}${text.slice(11, 16) || text.slice(5, 16)} 前`;
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value).replace("T", " ").slice(0, 16);
+  const now = new Date();
+  const isToday = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  const time = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  return isToday ? `今天 ${time} 前` : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")} ${time} 前`;
 }
 
 function avatarColor(item = {}) {
-  const colors = ["#dbe7ff", "#dff2e1", "#ffe8d4", "#eadfff", "#ffe0eb"];
+  const colors = ["$primary-tint", "$tertiary_container", "#ffe8d4", "#eadfff", "#ffe0eb"];
   return colors[Number(item.id || 0) % colors.length];
 }
 
@@ -151,6 +161,21 @@ async function acceptTask() {
   try {
     await businessStore.acceptRunTask(id.value);
     uni.showToast({ title: "接单成功", icon: "none" });
+    await loadDetail();
+  } catch (error) {}
+}
+
+function focusComment() { commentFocused.value = true; }
+
+async function submitComment() {
+  const content = commentText.value.trim();
+  if (!content || !detail.value?.id) return;
+  try {
+    await commentBusiness({ targetId: detail.value.id, targetType: 1, content });
+    commentText.value = "";
+    commentFocused.value = false;
+    await loadDetail();
+    uni.showToast({ title: "评论成功", icon: "none" });
   } catch (error) {}
 }
 
@@ -175,7 +200,7 @@ onMounted(loadDetail);
 .run-detail {
   min-height: 100vh;
   padding-bottom: 170rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__search {
     width: 40rpx;
@@ -189,7 +214,7 @@ onMounted(loadDetail);
   &__hero {
     padding: 48rpx;
     border-radius: 36rpx;
-    background: linear-gradient(135deg, #0069b7, #045aa2);
+    background: $gradient-primary;
     color: $on_primary;
     box-shadow: 0 18rpx 48rpx rgba(0, 105, 183, 0.16);
   }
@@ -269,11 +294,11 @@ onMounted(loadDetail);
   }
 
   &__dots text:nth-child(2) {
-    background: #c9e6ff;
+    background: $primary-tint;
   }
 
   &__dots text:nth-child(3) {
-    background: #7ba7cc;
+    background: $primary_container;
   }
 
   &__card,
@@ -301,7 +326,7 @@ onMounted(loadDetail);
     height: 80rpx;
     margin-right: 24rpx;
     border-radius: 22rpx;
-    background: #ecf1ff;
+    background: $primary-tint;
   }
 
   &__icon image {
@@ -319,7 +344,7 @@ onMounted(loadDetail);
   &__remark text:first-child,
   &__publisher view text:last-child {
     display: block;
-    color: #667597;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
@@ -328,7 +353,7 @@ onMounted(loadDetail);
   &__publisher view text:first-child {
     display: block;
     margin-top: 8rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
     line-height: 1.5;
   }
@@ -336,7 +361,7 @@ onMounted(loadDetail);
   &__remark {
     padding: 28rpx;
     border-radius: 20rpx;
-    background: #f3f6ff;
+    background: $primary-tint;
   }
 
   &__remark-title {
@@ -377,12 +402,12 @@ onMounted(loadDetail);
 
   &__section {
     margin: 64rpx 0 28rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 32rpx;
   }
 
   &__section text:last-child {
-    color: #0069b7;
+    color: $primary;
     font-size: 24rpx;
   }
 
@@ -403,11 +428,11 @@ onMounted(loadDetail);
     height: 54rpx;
     margin-right: 24rpx;
     border-radius: $radius-full;
-    background: #dce7ff;
+    background: $primary-tint;
   }
 
   &__comment-avatar text {
-    color: #0069b7;
+    color: $primary;
     font-size: 22rpx;
     font-weight: $font-weight-medium;
   }
@@ -418,19 +443,19 @@ onMounted(loadDetail);
   }
 
   &__comment-head text:first-child {
-    color: #172852;
+    color: $text-primary;
     font-size: 24rpx;
   }
 
   &__comment-head text:last-child {
-    color: #667597;
+    color: $text-secondary;
     font-size: 20rpx;
   }
 
   &__comment-copy > text {
     display: block;
     margin-top: 18rpx;
-    color: #40527d;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 1.5;
   }
@@ -452,13 +477,13 @@ onMounted(loadDetail);
   }
 
   &__footer view text:first-child {
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
   &__footer view text:last-child {
     margin-top: $spacing-8;
-    color: #172852;
+    color: $text-primary;
     font-size: 34rpx;
   }
 
@@ -466,7 +491,7 @@ onMounted(loadDetail);
     width: 456rpx;
     height: 96rpx;
     border-radius: 24rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-base-rpx;
   }

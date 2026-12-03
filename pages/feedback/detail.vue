@@ -53,16 +53,16 @@
           </view>
         </view>
 
-        <view v-if="isReplied" class="feedback-detail__satisfaction">
+        <view v-if="canEvaluate || currentSatisfaction" class="feedback-detail__satisfaction">
           <text>您对本次处理满意吗?</text>
           <view class="feedback-detail__smiles flex-center">
-            <button :class="{ 'feedback-detail__smile-active': currentSatisfaction === 5 }" @tap="submit(5)">
+            <button :disabled="Boolean(currentSatisfaction)" :class="{ 'feedback-detail__smile-active': currentSatisfaction === 5 }" @tap="submit(5)">
               <image src="/static/icons/smile_green.png" mode="aspectFit" />
             </button>
-            <button :class="{ 'feedback-detail__smile-active': currentSatisfaction === 3 }" @tap="submit(3)">
+            <button :disabled="Boolean(currentSatisfaction)" :class="{ 'feedback-detail__smile-active': currentSatisfaction === 3 }" @tap="submit(3)">
               <image src="/static/icons/smile_blue.png" mode="aspectFit" />
             </button>
-            <button :class="{ 'feedback-detail__smile-active': currentSatisfaction === 1 }" @tap="submit(1)">
+            <button :disabled="Boolean(currentSatisfaction)" :class="{ 'feedback-detail__smile-active': currentSatisfaction === 1 }" @tap="submit(1)">
               <image src="/static/icons/smile_red.png" mode="aspectFit" />
             </button>
           </view>
@@ -83,8 +83,9 @@ const feedbackStore = useFeedbackStore();
 let id = "";
 const detail = computed(() => feedbackStore.detail);
 const firstImage = computed(() => (Array.isArray(detail.value?.imageList) ? detail.value.imageList[0] || "" : ""));
-const isReplied = computed(() => detail.value?.status === 1 || Boolean(detail.value?.handleContent));
-const statusText = computed(() => (isReplied.value ? "已回复" : "处理中"));
+const isReplied = computed(() => [2, 3].includes(Number(detail.value?.status)) && Boolean(detail.value?.handleContent));
+const canEvaluate = computed(() => isReplied.value && !detail.value?.satisfaction);
+const statusText = computed(() => ({ 0: "待处理", 1: "处理中", 2: "已解决", 3: "已关闭" })[Number(detail.value?.status)] || "未知状态");
 const currentSatisfaction = computed(() => Number(detail.value?.satisfaction || 0));
 const isSubmitting = ref(false);
 
@@ -136,7 +137,7 @@ onMounted(loadDetail);
     padding: $spacing-40;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 18rpx 48rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 18rpx 48rpx rgba(16, 42, 86, 0.08);
   }
 
   &__title {
@@ -288,7 +289,7 @@ onMounted(loadDetail);
   }
 
   &__smile-active {
-    box-shadow: 0 0 0 4rpx rgba(0, 93, 167, 0.16), $shadow-sm !important;
+    box-shadow: 0 0 0 4rpx rgba(47, 107, 255, 0.16), $shadow-sm !important;
   }
 }
 </style>

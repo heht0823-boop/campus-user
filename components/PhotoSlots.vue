@@ -101,7 +101,7 @@ function chooseImages() {
   }
 
   &__slot--entry {
-    border: 2rpx dashed rgba(0, 93, 167, 0.28);
+    border: 2rpx dashed rgba(47, 107, 255, 0.28);
     background: rgba(221, 229, 255, 0.72);
   }
 

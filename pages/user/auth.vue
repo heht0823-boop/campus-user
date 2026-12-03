@@ -78,7 +78,7 @@ async function submit() {
   background: $surface;
 
   &__body {
-    padding: $spacing-16 $spacing-32 $spacing-56;
+    padding: $spacing-16 $spacing-32 calc(144rpx + env(safe-area-inset-bottom, 0px));
   }
 
   &__hero {
@@ -154,16 +154,21 @@ async function submit() {
   }
 
   &__button {
+    position: fixed;
+    z-index: 5;
+    right: $spacing-32;
+    bottom: calc($spacing-16 + env(safe-area-inset-bottom, 0px));
+    left: $spacing-32;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 104rpx;
+    height: 88rpx;
     padding: 0;
-    border-radius: 52rpx;
+    border-radius: $radius-2xl;
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
     font-size: $font-size-base-rpx;
-    line-height: 104rpx;
+    line-height: 1.35;
   }
 }
 </style>

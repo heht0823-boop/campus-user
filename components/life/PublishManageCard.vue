@@ -35,12 +35,15 @@
 
     <view class="publish-card__actions flex-between">
       <button v-if="isInactive" class="publish-card__action publish-card__action--primary" @tap.stop="$emit('republish', item)">重新发布</button>
-      <template v-else>
-        <button class="publish-card__action publish-card__action--edit" @tap.stop="$emit('edit', item)">
+      <template v-else-if="canManage">
+        <button v-if="type === 'lost'" class="publish-card__action publish-card__action--primary" @tap.stop="$emit('toggle-complete', item)">
+          <text>{{ Number(item.status) === 0 ? "标记已找到" : "重新寻找" }}</text>
+        </button>
+        <button v-if="canEdit" class="publish-card__action publish-card__action--edit" @tap.stop="$emit('edit', item)">
           <image class="publish-card__action-icon" src="/static/icons/active-edit.png" mode="aspectFit" />
           <text>编辑</text>
         </button>
-        <button class="publish-card__action publish-card__action--danger" @tap.stop="$emit('remove', item)">
+        <button v-if="canRemove" class="publish-card__action publish-card__action--danger" @tap.stop="$emit('remove', item)">
           <image class="publish-card__action-icon" src="/static/icons/active-delete.png" mode="aspectFit" />
           <text>下架</text>
         </button>
@@ -61,7 +64,7 @@ const props = defineProps({
   },
 });
 
-defineEmits(["detail", "edit", "remove", "republish"]);
+defineEmits(["detail", "edit", "remove", "republish", "toggle-complete"]);
 
 const imgError = ref(false);
 
@@ -86,17 +89,30 @@ const runTimeText = computed(() => {
 });
 const lostStateText = computed(() => props.item.statusText || "展示中");
 const statusKind = computed(() => {
-  const status = String(props.item.status ?? props.item.publishStatus ?? "");
-  if (status === "0" || status === "inactive" || status === "off") return "inactive";
+  const status = Number(props.item.status ?? props.item.publishStatus);
+  if ((type.value === "lost" && status === 2) || (type.value === "run" && status === 3) || (type.value === "second" && status === 2)) return "inactive";
   if (type.value === "run") return "active";
   return "pending";
 });
 const statusText = computed(() => {
-  if (statusKind.value === "inactive") return "已下架";
-  if (type.value === "run") return "进行中";
-  return type.value === "lost" ? "展示" : "已发布";
+  const status = Number(props.item.status ?? props.item.publishStatus);
+  const map = {
+    lost: { 0: "寻找中", 1: "已找到", 2: "已下架" },
+    run: { 0: "待接单", 1: "进行中", 2: "已完成", 3: "已取消" },
+    second: { 0: "在售", 1: "已售", 2: "已下架" },
+  };
+  return map[type.value]?.[status] || props.item.statusText || "未知状态";
 });
 const isInactive = computed(() => statusKind.value === "inactive");
+const canEdit = computed(() => {
+  const status = Number(props.item.status);
+  return type.value === "lost" ? [0, 1].includes(status) : status === 0;
+});
+const canRemove = computed(() => {
+  const status = Number(props.item.status);
+  return type.value === "lost" ? [0, 1].includes(status) : status === 0;
+});
+const canManage = computed(() => canEdit.value || canRemove.value || type.value === "lost");
 </script>
 
 <style lang="scss" scoped>
@@ -156,7 +172,7 @@ const isInactive = computed(() => statusKind.value === "inactive");
     flex-shrink: 0;
     padding: 8rpx 14rpx;
     border-radius: 999rpx;
-    background: rgba(0, 93, 167, 0.1);
+    background: rgba(47, 107, 255, 0.1);
     color: $primary;
     font-size: 22rpx;
   }

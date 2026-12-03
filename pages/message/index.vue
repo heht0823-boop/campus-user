@@ -22,7 +22,7 @@
           v-for="item in types"
           :key="item.value"
           class="message-page__type flex-col-center"
-          @tap="switchType(item.value)"
+          @tap="item.value === 'chat' ? goChatList() : switchType(item.value)"
         >
           <view class="message-page__type-icon flex-center">
             <image
@@ -75,13 +75,16 @@
 
 <script setup>
 import { h, computed, onMounted } from "vue";
+import { onShow } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useMessageStore } from "@/store/message";
+import { useChatStore } from "@/store/chat";
 
 const messageStore = useMessageStore();
+const chatStore = useChatStore();
 const types = [
   {
     text: "系统通知",
@@ -97,23 +100,22 @@ const types = [
   },
   {
     text: "互动提醒",
-    value: "互动",
+    value: "interaction",
     type: 3,
     icon: "/static/icons/interact_notice.png",
   },
+  {
+    text: "私信会话",
+    value: "chat",
+    type: "chat",
+    icon: "/static/icons/feature_message.png",
+  },
 ];
 
-const unreadByType = computed(() => {
-  return messageStore.list.reduce(
-    (counts, item) => {
-      if (item.isRead === 0) {
-        counts[item.type] = (counts[item.type] || 0) + 1;
-      }
-      return counts;
-    },
-    { 1: 0, 2: 0, 3: 0 },
-  );
-});
+const unreadByType = computed(() => ({
+  ...messageStore.unreadByType,
+  chat: chatStore.sessions.reduce((sum, item) => sum + Number(item.unreadCount || 0), 0),
+}));
 
 async function loadMessages(page = 1) {
   try {
@@ -123,7 +125,7 @@ async function loadMessages(page = 1) {
 
 function loadMoreMessages() {
   const nextPage = messageStore.page + 1;
-  messageStore.fetchList({ page: nextPage, pageSize: messageStore.size || 20 });
+  messageStore.fetchList({ page: nextPage, pageSize: messageStore.size || 20, append: true });
 }
 
 function switchType(value) {
@@ -173,6 +175,14 @@ function displayContent(value) {
   return truncate(value, 32);
 }
 
+function goChatList() {
+  uni.navigateTo({ url: "/pages/chat/list" });
+}
+
+function loadChatSessions() {
+  chatStore.fetchSessions({ page: 1, pageSize: 30 }).catch(() => {});
+}
+
 function renderCard(item) {
   return h('view', { class: 'message-page__item', onClick: () => openDetail(item) }, [
     h('view', { class: 'message-page__avatar flex-center' }, [
@@ -189,6 +199,7 @@ function renderCard(item) {
   ])
 }
 onMounted(loadMessages);
+onShow(loadChatSessions);
 </script>
 
 <style lang="scss" scoped>
@@ -227,8 +238,8 @@ onMounted(loadMessages);
   }
 
   &__type {
-    width: 31%;
-    height: 232rpx;
+    width: 23.5%;
+    height: 216rpx;
     border-radius: $radius-xl;
     background: $surface_container_lowest;
     box-shadow: $shadow-ambient;
@@ -309,7 +320,7 @@ onMounted(loadMessages);
     box-sizing: border-box;
     border-radius: $radius-xl;
     background: $surface_container_lowest;
-    box-shadow: 0 10rpx 32rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 10rpx 32rpx rgba(16, 42, 86, 0.08);
     overflow: hidden;
   }
 

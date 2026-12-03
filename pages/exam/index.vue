@@ -1,11 +1,7 @@
 <template>
   <view class="page-container exam-page">
     <view class="page-header">
-      <AppHeader title="考试安排" show-back>
-        <template #right>
-          <text class="exam-page__more">...</text>
-        </template>
-      </AppHeader>
+      <AppHeader title="考试安排" show-back />
     </view>
 
     <view class="page-body exam-page__body">
@@ -80,6 +76,7 @@ function loadMoreExams() {
     filterType: filterType.value,
     page: nextPage,
     pageSize: educationStore.size || 20,
+    append: true,
   });
 }
 
@@ -118,12 +115,6 @@ function renderCard(item) {
       h('view', { class: 'exam-page__meta-item flex-start' }, [h('view', { class: 'exam-page__meta-icon flex-center' }, [h('image', { class: 'icon-card', src: '/static/icons/exam-date.png', mode: 'aspectFit' })]), h('view', {}, [h('text', { class: 'exam-page__meta-label' }, '日期'), h('text', { class: 'exam-page__meta-value' }, formatDate(item.examDate))])])
     ])
   ]
-  if (item.status !== 'ended') {
-    children.push(h('view', { class: 'exam-page__progress' }, [
-      h('view', { class: 'exam-page__progress-head flex-between' }, [h('text', {}, '备考进度'), h('text', {}, (item.reviewProgress || 0) + '%')]),
-      h('view', { class: 'exam-page__progress-track' }, [h('view', { style: { width: (item.reviewProgress || 0) + '%' } })])
-    ]))
-  }
   return h('view', { class: 'exam-page__card', onClick: () => openDetail(item) }, children)
 }
 onMounted(loadExams);
@@ -135,7 +126,7 @@ onMounted(loadExams);
 .exam-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 0 44rpx 56rpx;
@@ -156,13 +147,13 @@ onMounted(loadExams);
     padding: 0 40rpx;
     border-radius: 36rpx;
     background: #e9eefc;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 72rpx;
   }
 
   &__seg-item--active {
-    background: #0069b7;
+    background: $primary;
     color: #fff;
   }
 
@@ -191,7 +182,7 @@ onMounted(loadExams);
 
   &__title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 30rpx;
   }
 
@@ -246,7 +237,7 @@ onMounted(loadExams);
   &__progress-track view {
     height: 100%;
     border-radius: 4rpx;
-    background: linear-gradient(90deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
   }
 }
 </style>

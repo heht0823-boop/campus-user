@@ -39,6 +39,7 @@
             @edit="editPublish(item)"
             @remove="removePublish(item)"
             @republish="republishItem(item)"
+            @toggle-complete="toggleComplete(item)"
           />
         </view>
       </template>
@@ -54,12 +55,22 @@
         empty-text="暂无发布记录"
       />
     </view>
+    <AppDialog
+      v-model="deleteVisible"
+      title="删除发布"
+      content="删除后该条发布将从校园圈下架，确认继续吗？"
+      confirm-text="确认删除"
+      cancel-text="取消"
+      danger
+      @confirm="confirmDelete"
+    />
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import AppDialog from "@/components/AppDialog.vue";
 import AppHeader from "@/components/AppHeader.vue";
 import PublishManageCard from "@/components/life/PublishManageCard.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -67,6 +78,8 @@ import TabShell from "@/components/TabShell.vue";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
+const deleteVisible = ref(false);
+const pendingDelete = ref(null);
 const tabType = ref("lost");
 const tabs = [
   { text: "失物招领", value: "lost" },
@@ -119,36 +132,39 @@ function editPublish(item) {
   const target = editMap[moduleType(item)];
   if (!target) return;
   businessStore.detail = item;
-  uni.navigateTo({ url: target });
+  uni.navigateTo({ url: `${target}?mode=edit&id=${item.id}` });
 }
 
 function removePublish(item) {
-  uni.showModal({
-    title: "删除确认",
-    content: "确定要删除该发布吗？",
-    success: async (res) => {
-      if (res.confirm) {
-        try {
-          await businessStore.removePublish(item.id);
-          uni.showToast({ title: "删除成功", icon: "none" });
-          await businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 });
-        } catch (error) {
-          uni.showToast({ title: "删除失败", icon: "none" });
-        }
-      }
-    },
-  });
+  pendingDelete.value = item;
+  deleteVisible.value = true;
 }
 
-function republishItem(item) {
-  businessStore.detail = item;
-  const map = {
-    lost: "/pages/life/publish-lost",
-    run: "/pages/life/publish-errand",
-    second: "/pages/life/publish-second",
-  };
-  const target = map[moduleType(item)];
-  if (target) uni.navigateTo({ url: target });
+async function confirmDelete() {
+  if (!pendingDelete.value) return;
+  try {
+    await businessStore.removePublish(pendingDelete.value);
+    uni.showToast({ title: "已下架", icon: "none" });
+  } catch (error) {
+    uni.showToast({ title: "删除失败", icon: "none" });
+  } finally {
+    pendingDelete.value = null;
+  }
+}
+
+async function republishItem(item) {
+  try {
+    await businessStore.republish(item);
+    uni.showToast({ title: "已重新发布", icon: "none" });
+  } catch (error) {}
+}
+
+async function toggleComplete(item) {
+  try {
+    const action = Number(item.status) === 0 ? "complete" : "reopen";
+    await businessStore.changePublishStatus(item, action);
+    uni.showToast({ title: action === "complete" ? "已标记找到" : "已重新寻找", icon: "none" });
+  } catch (error) {}
 }
 
 onMounted(() => {
@@ -162,7 +178,7 @@ onMounted(() => {
 .publishes-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 24rpx 52rpx 54rpx;
@@ -191,7 +207,7 @@ onMounted(() => {
     flex: 1;
     height: 72rpx;
     border-radius: 20rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 72rpx;
     text-align: center;
@@ -199,7 +215,7 @@ onMounted(() => {
 
   &__seg-active {
     background: #fff;
-    color: #0069b7;
+    color: $primary;
   }
 
   &__card {

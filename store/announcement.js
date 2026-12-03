@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { ref } from "vue";
 import { getAnnouncementDetail, getAnnouncements } from "@/apis/announcement";
 
@@ -24,7 +25,7 @@ export const useAnnouncementStore = defineStore("announcement", () => {
   const size = ref(20);
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -32,7 +33,7 @@ export const useAnnouncementStore = defineStore("announcement", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -57,5 +58,14 @@ export const useAnnouncementStore = defineStore("announcement", () => {
     });
   }
 
-  return { list, detail, isLoading, error, total, page, size, fetchList, fetchDetail };
+  function $resetSession() {
+    list.value = [];
+    detail.value = null;
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
+  }
+
+  return { list, detail, isLoading, error, total, page, size, fetchList, fetchDetail, $resetSession };
 });

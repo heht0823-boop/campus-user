@@ -8,7 +8,7 @@
 
 - 校园教务：课表、成绩查询、一键查分、选课辅助、课程查询、考场查询、评教、班级管理
 - 校园生活：校园卡、失物招领、跑腿代办、二手交易、统一发布、订单与收藏管理
-- 用户体系：微信登录、学号/工号密码登录、实名认证、地址管理、个人资料、系统设置
+- 用户体系：学号/工号密码登录、实名认证、地址管理、个人资料、系统设置
 - 消息互动：消息中心、通知详情、私信对话、公告查看
 - AI 能力：AI 助手、搜索页 AI 问答、流式打字机响应、智能路由建议
 - 工程封装：统一请求拦截、Token 自动携带、登录过期处理、防重复请求、图片上传、分页组合式函数
@@ -166,7 +166,6 @@ npm test
 
 ### 登录与用户中心
 
-- 微信一键登录
 - 学号/工号密码登录
 - Token 本地存储
 - 登录过期自动跳转
@@ -175,10 +174,9 @@ npm test
 相关文件：
 
 - `pages/login/index.vue`
-- `pages/login/campus.vue`
 - `apis/auth.js`
 - `store/user.js`
-- `utils/auth.js`
+- `store/auth.js`
 
 ### 教务服务
 
@@ -299,24 +297,13 @@ npm test
 
 ## 本地数据脚本
 
-项目提供 `scripts/seed.js`，用于向本地后端批量填充或调试校园业务数据：
+现行的演示数据统一使用后端 `campus-server` 的受保护脚本；请先阅读 `campus-server/scripts/demo/README.md`，在隔离 `_demo`/`_test` 库和模拟模式下执行 `npm run demo:seed`。
+
+本目录的 `scripts/seed.js` 是保留的旧版用户侧脚本，仍由 `npm run seed` 显式调用，但需要 `RUN_LEGACY_USER_SEED=true` 且目标为本机地址；它不应作为默认数据初始化入口。该文件存在既有未提交改动，本轮不覆盖或删除。
 
 ```bash
-npm run seed
+npm run demo:seed  # 在 campus-server 目录执行
 ```
-
-脚本默认请求地址为：
-
-```text
-https://localhost:3000/api
-```
-
-运行前请确认：
-
-- 后端服务已启动
-- HTTPS 本地证书可用
-- 数据库连接正常
-- 接口路径与当前前端约定一致
 
 ## 发布与打包
 

@@ -105,8 +105,8 @@
             </view>
           </view>
           <view class="lost-detail__comment-input flex-between">
-            <text>说点什么帮帮他...</text>
-            <text>发送</text>
+            <input v-model="commentText" placeholder="说点什么帮帮他..." confirm-type="send" @confirm="submitComment" />
+            <text @tap="submitComment">发送</text>
           </view>
         </view>
       </template>
@@ -126,10 +126,12 @@ import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
+import { commentBusiness, favoriteBusiness, likeBusiness } from "@/apis/business";
 
 const businessStore = useBusinessStore();
 const id = ref("");
 const commentAvatarErrors = ref({});
+const commentText = ref("");
 const detail = computed(() => businessStore.detail);
 const cover = computed(() => detail.value?.image || detail.value?.imageList?.[0] || "");
 const statusText = computed(() => detail.value?.statusText || (detail.value?.status === 1 ? "寻找中" : "已处理"));
@@ -175,7 +177,7 @@ function formatTime(value) {
 }
 
 function avatarColor(item) {
-  const colors = ["#dbe7ff", "#dff2e1", "#ffe8d4", "#eadfff", "#ffe0eb"];
+  const colors = ["#eaf0ff", "#e8f7ee", "#fff4e5", "#f1ecff", "#feecec"];
   const seed = Number(item?.id || 0);
   return colors[seed % colors.length];
 }
@@ -187,12 +189,37 @@ function handleCommentAvatarError(commentId) {
   };
 }
 
-function toggleLike() {
-  uni.showToast({ title: "已点赞", icon: "none" });
+async function toggleLike() {
+  if (!detail.value?.id) return;
+  try {
+    const res = await likeBusiness({ targetId: detail.value.id, targetType: 3 });
+    businessStore.detail = {
+      ...detail.value,
+      isLiked: Boolean(res.isLiked),
+      likeCount: Math.max(0, Number(detail.value.likeCount || 0) + (res.isLiked ? 1 : -1)),
+    };
+    uni.showToast({ title: res.isLiked ? "已点赞" : "已取消点赞", icon: "none" });
+  } catch (error) {}
 }
 
-function toggleCollect() {
-  uni.showToast({ title: "已收藏", icon: "none" });
+async function toggleCollect() {
+  if (!detail.value?.id) return;
+  try {
+    const res = await favoriteBusiness({ targetId: detail.value.id, targetType: 3 });
+    businessStore.detail = { ...detail.value, isFavorited: Boolean(res.isFavorited) };
+    uni.showToast({ title: res.isFavorited ? "已收藏" : "已取消收藏", icon: "none" });
+  } catch (error) {}
+}
+
+async function submitComment() {
+  const content = commentText.value.trim();
+  if (!content || !detail.value?.id) return;
+  try {
+    await commentBusiness({ targetId: detail.value.id, targetType: 3, content });
+    commentText.value = "";
+    await loadDetail();
+    uni.showToast({ title: "评论成功", icon: "none" });
+  } catch (error) {}
 }
 
 onLoad((options) => {
@@ -208,7 +235,7 @@ onMounted(loadDetail);
 .lost-detail {
   min-height: 100vh;
   padding-bottom: 190rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__search {
     width: 40rpx;
@@ -247,8 +274,8 @@ onMounted(loadDetail);
     left: 30rpx;
     padding: 10rpx 28rpx;
     border-radius: 28rpx;
-    background: #6eff3c;
-    color: #168600;
+    background: $tertiary_container;
+    color: $success-color;
     font-size: 24rpx;
   }
 
@@ -292,7 +319,7 @@ onMounted(loadDetail);
   &__title {
     display: block;
     margin-bottom: 38rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 38rpx;
     line-height: 1.28;
   }
@@ -307,7 +334,7 @@ onMounted(loadDetail);
     margin-top: 28rpx;
     padding: 30rpx;
     border-radius: 22rpx;
-    background: #ecf1ff;
+    background: $primary-tint;
   }
 
   &__meta-icon {
@@ -316,11 +343,11 @@ onMounted(loadDetail);
     height: 80rpx;
     margin-right: 24rpx;
     border-radius: 22rpx;
-    background: #dce8ff;
+    background: $primary-tint;
   }
 
   &__meta-icon--address {
-    background: #dff2e1;
+    background: $tertiary_container;
   }
 
   &__meta-icon image {
@@ -339,7 +366,7 @@ onMounted(loadDetail);
   &__meta text:first-child,
   &__publisher view text:last-child {
     display: block;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -347,13 +374,13 @@ onMounted(loadDetail);
   &__publisher view text:first-child {
     display: block;
     margin-top: 8rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 26rpx;
     line-height: 1.5;
   }
 
   &__desc {
-    background: #edf2ff;
+    background: $primary-tint;
   }
 
   &__desc-title {
@@ -367,18 +394,18 @@ onMounted(loadDetail);
     height: 38rpx;
     margin-right: 18rpx;
     border-radius: 4rpx;
-    background: #0071bd;
+    background: $primary;
   }
 
   &__desc-title text {
-    color: #172852;
+    color: $text-primary;
     font-size: 32rpx;
     font-weight: $font-weight-medium;
   }
 
   &__desc > text:nth-child(2) {
     display: block;
-    color: #4e5f88;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 1.8;
   }
@@ -407,7 +434,7 @@ onMounted(loadDetail);
     width: 42rpx;
     height: 256rpx;
     border-radius: 22rpx;
-    background: #dbe7ff;
+    background: $primary-tint;
   }
 
   &__publisher {
@@ -427,15 +454,15 @@ onMounted(loadDetail);
     flex-shrink: 0;
     padding: 6rpx 18rpx;
     border-radius: 18rpx;
-    background: #d9ffcf;
-    color: #45ad24;
+    background: $tertiary_container;
+    color: $success-color;
     font-size: 22rpx;
   }
 
   &__section {
     display: block;
     margin: 54rpx 0 28rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 32rpx;
   }
 
@@ -460,13 +487,13 @@ onMounted(loadDetail);
     height: 48rpx;
     margin-right: 24rpx;
     border-radius: $radius-full;
-    background: #d8e5ff;
+    background: $primary-tint;
     display: block;
     overflow: hidden;
   }
 
   &__comment-avatar--text {
-    color: #31548f;
+    color: $text-secondary;
     font-size: 22rpx;
     font-weight: 600;
   }
@@ -477,19 +504,19 @@ onMounted(loadDetail);
   }
 
   &__comment-head text:first-child {
-    color: #172852;
+    color: $text-primary;
     font-size: 24rpx;
   }
 
   &__comment-head text:last-child {
-    color: #667597;
+    color: $text-secondary;
     font-size: 20rpx;
   }
 
   &__comment-body > text {
     display: block;
     margin-top: 18rpx;
-    color: #40527d;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 1.5;
   }
@@ -499,13 +526,13 @@ onMounted(loadDetail);
     margin-top: 32rpx;
     padding: 0 34rpx;
     border-radius: 24rpx;
-    background: #dce7ff;
-    color: #6a7794;
+    background: $primary-tint;
+    color: $text-placeholder;
     font-size: 26rpx;
   }
 
   &__comment-input text:last-child {
-    color: #0069b7;
+    color: $primary;
   }
 
   &__contact {
@@ -518,7 +545,7 @@ onMounted(loadDetail);
     justify-content: center;
     height: 96rpx;
     border-radius: 24rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: 30rpx;
     box-shadow: 0 16rpx 40rpx rgba(0, 105, 183, 0.26);

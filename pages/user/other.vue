@@ -179,12 +179,12 @@ onMounted(loadProfile);
 
 .other-page {
   min-height: 100vh;
-  background: #f5f6ff;
+  background: $surface;
 
   &__more {
     width: 44rpx;
     height: 44rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
   }
 
@@ -201,7 +201,7 @@ onMounted(loadProfile);
 
   &__cover {
     height: 260rpx;
-    background: linear-gradient(135deg, #dcecff, #e8f8e6);
+    background: linear-gradient(135deg, $primary-tint, $tertiary_container);
   }
 
   &__cover-img {
@@ -227,8 +227,8 @@ onMounted(loadProfile);
     margin-right: 24rpx;
     border: 6rpx solid #ffffff;
     border-radius: $radius-full;
-    background: #dce7ff;
-    color: #0069b7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 44rpx;
     box-sizing: border-box;
   }
@@ -245,7 +245,7 @@ onMounted(loadProfile);
 
   &__name {
     max-width: 320rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 38rpx;
     font-weight: $font-weight-bold;
   }
@@ -256,8 +256,8 @@ onMounted(loadProfile);
     margin-left: 14rpx;
     padding: 0 16rpx;
     border-radius: 19rpx;
-    background: #e5ffd7;
-    color: #2e8d12;
+    background: $tertiary_container;
+    color: $success-color;
     font-size: 20rpx;
     line-height: 38rpx;
   }
@@ -265,7 +265,7 @@ onMounted(loadProfile);
   &__meta {
     display: block;
     margin-top: 10rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
@@ -285,18 +285,18 @@ onMounted(loadProfile);
   }
 
   &__chat {
-    background: #dce7ff;
-    color: #0069b7;
+    background: $primary-tint;
+    color: $primary;
   }
 
   &__follow {
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: #ffffff;
   }
 
   &__follow--done {
-    background: #e8f6dc;
-    color: #217a0a;
+    background: $tertiary_container;
+    color: $success-color;
   }
 
   &__bio-card {
@@ -309,7 +309,7 @@ onMounted(loadProfile);
 
   &__bio {
     display: block;
-    color: #40527d;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 1.6;
   }
@@ -325,7 +325,7 @@ onMounted(loadProfile);
     min-width: 0;
     padding: 22rpx 8rpx;
     border-radius: 18rpx;
-    background: #f0f3ff;
+    background: $primary-tint;
     text-align: center;
   }
 
@@ -335,14 +335,14 @@ onMounted(loadProfile);
   }
 
   &__stat-value {
-    color: #0069b7;
+    color: $primary;
     font-size: 34rpx;
     font-weight: $font-weight-bold;
   }
 
   &__stat-label {
     margin-top: 6rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -356,14 +356,14 @@ onMounted(loadProfile);
     margin-right: 18rpx;
     padding: 0 28rpx;
     border-radius: 32rpx;
-    background: #dce7ff;
-    color: #667597;
+    background: $primary-tint;
+    color: $text-secondary;
     font-size: 24rpx;
     line-height: 64rpx;
   }
 
   &__tab--active {
-    background: #0069b7;
+    background: $primary;
     color: #ffffff;
   }
 
@@ -385,11 +385,11 @@ onMounted(loadProfile);
   &__post-image {
     width: 100%;
     height: 236rpx;
-    background: #eef3ff;
+    background: $primary-tint;
   }
 
   &__post-empty {
-    color: #0069b7;
+    color: $primary;
     font-size: 24rpx;
   }
 
@@ -401,8 +401,8 @@ onMounted(loadProfile);
     height: 36rpx;
     padding: 0 16rpx;
     border-radius: 18rpx;
-    background: #e5ffd7;
-    color: #2e8d12;
+    background: $tertiary_container;
+    color: $success-color;
     font-size: 20rpx;
     line-height: 36rpx;
   }
@@ -410,7 +410,7 @@ onMounted(loadProfile);
   &__post-title {
     display: block;
     margin-top: 14rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 26rpx;
     line-height: 1.45;
   }
@@ -418,7 +418,7 @@ onMounted(loadProfile);
   &__post-meta {
     display: block;
     margin-top: 12rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 }

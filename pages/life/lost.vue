@@ -198,7 +198,7 @@ onMounted(() => {
     flex: 1;
     height: 72rpx;
     border-radius: 20rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
   }
 
@@ -220,7 +220,7 @@ onMounted(() => {
 
   &__title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 44rpx;
     font-weight: 600;
     margin-bottom: $spacing-24;
@@ -240,7 +240,7 @@ onMounted(() => {
     height: 88rpx;
     padding: 0 $spacing-32;
     border-radius: 44rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-sm-rpx;
     box-shadow: $shadow-lg;

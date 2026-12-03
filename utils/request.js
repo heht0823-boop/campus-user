@@ -1,8 +1,43 @@
 // 基础配置
 import { baseURL, timeout } from "./config";
+import { getActivePinia } from "pinia";
 
 // 防重复请求集合
 const pendingRequests = new Set();
+let loadingCount = 0;
+let authExpiredHandling = false;
+
+function startLoading(title = "加载中...") {
+  loadingCount += 1;
+  if (loadingCount === 1) {
+    uni.showLoading({ title, mask: true });
+  }
+}
+
+function stopLoading() {
+  loadingCount = Math.max(0, loadingCount - 1);
+  if (loadingCount === 0) uni.hideLoading();
+}
+
+function handleAuthExpired() {
+  if (authExpiredHandling) return;
+  authExpiredHandling = true;
+  uni.showToast({ title: "登录已过期，请重新登录", icon: "none", duration: 1800 });
+  setTimeout(() => {
+    const pinia = getActivePinia();
+    pinia?._s?.forEach((store) => {
+      if (store.$id === "auth") store.$patch({ token: "", user: null });
+      else store.$resetSession?.();
+    });
+    uni.clearStorageSync();
+    uni.reLaunch({
+      url: "/pages/login/index",
+      complete: () => {
+        authExpiredHandling = false;
+      },
+    });
+  }, 900);
+}
 
 /**
  * 通用请求方法
@@ -31,29 +66,29 @@ function request(options) {
       config.header.Authorization = `Bearer ${token}`;
     }
 
-    // 2. 显示加载动画（可根据接口控制是否显示）
-    if (!config.hideLoading) {
-      uni.showLoading({
-        title: "加载中...",
-        mask: true,
-      });
-    }
-
-    // 3. 防重复提交（可选）
-    const requestKey = `${config.method}:${config.url}:${JSON.stringify(config.data || {})}`;
+    // 2. 防重复提交（可选）
+    const requestKey = `${token || "guest"}:${config.method}:${config.url}:${JSON.stringify(config.data || {})}`;
     if (pendingRequests.has(requestKey)) {
-      uni.hideLoading();
-      return reject("重复请求已拦截");
+      return reject(new Error("重复请求已拦截"));
     }
     pendingRequests.add(requestKey);
+    const usesLoading = !config.hideLoading;
+    if (usesLoading) startLoading();
+
+    const finalize = () => {
+      pendingRequests.delete(requestKey);
+      if (usesLoading) stopLoading();
+    };
 
     // 发起请求
     uni.request({
       ...config,
       success: (response) => {
         // 移除重复请求标记
-        pendingRequests.delete(requestKey);
-        uni.hideLoading();
+        finalize();
+        if (config.authRequired !== false && uni.getStorageSync("token") !== token) {
+          return reject(new Error("会话已切换，请重新加载"));
+        }
 
         const res = response.data;
         if (
@@ -66,15 +101,7 @@ function request(options) {
               ? "账号或密码错误"
               : `请求错误 ${response.statusCode}`);
           if (response.statusCode === 401 && config.authRequired !== false) {
-            uni.showModal({
-              title: "登录已过期",
-              content: "请重新登录",
-              showCancel: false,
-              success: () => {
-                uni.clearStorageSync();
-                uni.reLaunch({ url: "/pages/login/index" });
-              },
-            });
+            handleAuthExpired();
             return reject(response);
           }
           uni.showToast({ title: msg, icon: "none", duration: 2500 });
@@ -96,8 +123,10 @@ function request(options) {
       },
       fail: (error) => {
         // 清除请求标记
-        pendingRequests.delete(requestKey);
-        uni.hideLoading();
+        finalize();
+        if (config.authRequired !== false && uni.getStorageSync("token") !== token) {
+          return reject(new Error("会话已切换，请重新加载"));
+        }
 
         let msg = "网络请求异常";
 
@@ -107,15 +136,7 @@ function request(options) {
 
           // 401：Token 过期/未登录 → 跳登录
           if (statusCode === 401 && config.authRequired !== false) {
-            uni.showModal({
-              title: "登录已过期",
-              content: "请重新登录",
-              showCancel: false,
-              success: () => {
-                uni.clearStorageSync();
-                uni.reLaunch({ url: "/pages/login/index" });
-              },
-            });
+            handleAuthExpired();
             return reject(error);
           }
 
@@ -133,6 +154,9 @@ function request(options) {
     });
   });
 }
+
+// 供独立封装的 AI/流式请求复用同一套登录失效处理。
+export { handleAuthExpired };
 
 /**
  * 去掉上传表单中的空值，避免后端收到字符串化的 undefined/null。
@@ -340,11 +364,12 @@ export default {
     return new Promise((resolve, reject) => {
       // 显示加载动画
       if (!options.hideLoading) {
-        uni.showLoading({
-          title: "上传中...",
-          mask: true,
-        });
+        startLoading("上传中...");
       }
+      const usesLoading = !options.hideLoading;
+      const finishUpload = () => {
+        if (usesLoading) stopLoading();
+      };
 
       // 处理单张图片上传
       if (formData.file) {
@@ -362,7 +387,7 @@ export default {
             ...options.header,
           },
           success: (res) => {
-            uni.hideLoading();
+            finishUpload();
             try {
               const response = JSON.parse(res.data);
               if (response.code === 200) {
@@ -385,7 +410,7 @@ export default {
             }
           },
           fail: (error) => {
-            uni.hideLoading();
+            finishUpload();
             uni.showToast({
               title: "网络请求异常",
               icon: "none",
@@ -436,12 +461,12 @@ export default {
 
         Promise.all(uploadTasks)
           .then((results) => {
-            uni.hideLoading();
+            finishUpload();
             const urls = results.map((r) => (r && r.url) || r).filter(Boolean);
             resolve({ urls });
           })
           .catch((error) => {
-            uni.hideLoading();
+            finishUpload();
             const errorMsg =
               error && typeof error === "object"
                 ? error.msg || error.message || "上传失败"
@@ -454,7 +479,7 @@ export default {
             reject(error);
           });
       } else {
-        uni.hideLoading();
+        finishUpload();
         uni.showToast({
           title: "请选择要上传的文件",
           icon: "none",

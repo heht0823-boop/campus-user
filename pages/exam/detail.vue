@@ -1,11 +1,7 @@
 <template>
   <view class="page-container exam-detail">
     <view class="page-header">
-      <AppHeader title="考试详情" show-back>
-        <template #right>
-          <text class="exam-detail__more">...</text>
-        </template>
-      </AppHeader>
+      <AppHeader title="考试详情" show-back />
     </view>
 
     <view class="page-body exam-detail__body">
@@ -125,7 +121,8 @@ function formatFullDate(value) {
 }
 
 function openMap() {
-  uni.showToast({ title: "已打开考场地图", icon: "none" });
+  if (!detail.value?.mapImage) return;
+  uni.previewImage({ urls: [detail.value.mapImage], current: detail.value.mapImage });
 }
 </script>
 
@@ -134,14 +131,14 @@ function openMap() {
 
 .exam-detail {
   min-height: 100vh;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 38rpx 44rpx 56rpx;
   }
 
   &__more {
-    color: #172852;
+    color: $text-primary;
     font-size: 32rpx;
     line-height: 1;
   }
@@ -152,15 +149,15 @@ function openMap() {
     height: 42rpx;
     padding: 0 22rpx;
     border-radius: 22rpx;
-    background: #dcecff;
-    color: #0069b7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 22rpx;
   }
 
   &__title {
     display: block;
     margin-top: 30rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 56rpx;
     font-weight: 300;
     line-height: 1.12;
@@ -168,7 +165,7 @@ function openMap() {
 
   &__subtitle {
     margin-top: 18rpx;
-    color: #53658f;
+    color: $text-secondary;
     font-size: 26rpx;
   }
 
@@ -192,7 +189,7 @@ function openMap() {
 
   &__label {
     display: block;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
     line-height: 1.2;
   }
@@ -202,7 +199,7 @@ function openMap() {
   &__place-main {
     display: block;
     margin-top: 18rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 30rpx;
     line-height: 1.36;
   }
@@ -212,7 +209,7 @@ function openMap() {
     width: 96rpx;
     height: 96rpx;
     border-radius: $radius-full;
-    background: #e6f1ff;
+    background: $primary-tint;
   }
 
   &__date-icon image,
@@ -226,7 +223,7 @@ function openMap() {
   &__grid-card {
     width: 47%;
     min-height: 224rpx;
-    background: #eef3ff;
+    background: $primary-tint;
   }
 
   &__grid-card image {
@@ -235,7 +232,7 @@ function openMap() {
 
   &__place {
     align-items: stretch;
-    background: #eef3ff;
+    background: $primary-tint;
   }
 
   &__place > view:first-child {
@@ -246,7 +243,7 @@ function openMap() {
   &__place-sub {
     display: block;
     margin-top: 6rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 1.4;
   }
@@ -263,7 +260,7 @@ function openMap() {
   &__seat text:last-child {
     display: block;
     margin-top: 12rpx;
-    color: #0069b7;
+    color: $primary;
     font-size: 30rpx;
     line-height: 1.32;
   }
@@ -274,7 +271,7 @@ function openMap() {
     margin-top: 32rpx;
     padding: 54rpx 58rpx;
     border-radius: 12rpx;
-    background: #d5f8cb;
+    background: $tertiary_container;
   }
 
   &__rules::after {
@@ -292,7 +289,7 @@ function openMap() {
 
   &__rules-title {
     margin-bottom: 38rpx;
-    color: #28740f;
+    color: $success-color;
     font-size: 32rpx;
   }
 
@@ -312,13 +309,13 @@ function openMap() {
     margin-top: 15rpx;
     margin-right: 22rpx;
     border-radius: $radius-full;
-    background: #28740f;
+    background: $success-color;
   }
 
   &__rule > text:last-child {
     flex: 1;
     min-width: 0;
-    color: #28740f;
+    color: $success-color;
     font-size: 26rpx;
     line-height: 1.65;
   }
@@ -331,7 +328,7 @@ function openMap() {
     margin-top: 78rpx;
     padding: 0;
     border-radius: 18rpx;
-    background: linear-gradient(135deg, #0069b7, #5aa7ff);
+    background: $gradient-primary;
     color: #ffffff;
     font-size: 28rpx;
     box-shadow: 0 16rpx 36rpx rgba(0, 105, 183, 0.22);
@@ -348,7 +345,7 @@ function openMap() {
     margin-top: 32rpx;
     overflow: hidden;
     border-radius: 12rpx;
-    background: #9ca4b2;
+    background: $text-placeholder;
   }
 
   &__map-preview image {
@@ -375,7 +372,7 @@ function openMap() {
     padding: 8rpx 26rpx;
     border-radius: 22rpx;
     background: #ffffff;
-    color: #53658f;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 }

@@ -1,11 +1,7 @@
 <template>
   <view class="page-container settings-page">
     <view class="page-header">
-      <AppHeader title="系统设置" show-back>
-        <template #right>
-          <image class="settings-page__search" src="/static/icons/search.png" mode="aspectFit" />
-        </template>
-      </AppHeader>
+      <AppHeader title="系统设置" show-back />
     </view>
     <view class="page-body settings-page__body">
       <view class="settings-page__hero flex-start">
@@ -20,43 +16,43 @@
 
       <text class="settings-page__label">账户与个人</text>
       <view class="settings-page__group">
-        <view class="settings-page__row" @tap="featureUnavailable">
+        <view class="settings-page__row" @tap="go('/pages/user/auth')">
           <view class="settings-page__row-main flex-start">
             <view class="settings-page__row-icon settings-page__row-icon--blue flex-center">
               <image src="/static/icons/system_safe.png" mode="aspectFit" />
             </view>
-            <view class="settings-page__row-copy"><text>账号与安全</text><text>保护您的校园数字身份</text></view>
+            <view class="settings-page__row-copy"><text>校园身份认证</text><text>查看或提交实名认证</text></view>
           </view>
           <image class="settings-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
-        <view class="settings-page__row" @tap="featureUnavailable">
+        <view class="settings-page__row" @tap="go('/pages/user/profile')">
           <view class="settings-page__row-main flex-start">
             <view class="settings-page__row-icon settings-page__row-icon--green flex-center">
               <image src="/static/icons/system_profile.png" mode="aspectFit" />
             </view>
-            <view class="settings-page__row-copy"><text>个人中心设置</text><text>管理名片、勋章与个人展示</text></view>
+            <view class="settings-page__row-copy"><text>个人资料</text><text>管理头像和个人信息</text></view>
           </view>
           <image class="settings-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
       </view>
 
-      <text class="settings-page__label">应用配置</text>
+      <text class="settings-page__label">应用设置</text>
       <view class="settings-page__group">
-        <view class="settings-page__row" @tap="featureUnavailable">
+        <view class="settings-page__row" @tap="go('/pages/user/notify')">
           <view class="settings-page__row-main flex-start">
             <view class="settings-page__row-icon settings-page__row-icon--blue-light flex-center">
               <image src="/static/icons/system_common.png" mode="aspectFit" />
             </view>
-            <view class="settings-page__row-copy"><text>通用设置</text><text>语言、主题、多端同步</text></view>
+            <view class="settings-page__row-copy"><text>通知设置</text><text>管理系统、订单与互动提醒</text></view>
           </view>
           <image class="settings-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
-        <view class="settings-page__row" @tap="featureUnavailable">
+        <view class="settings-page__row" @tap="go('/pages/user/protocol')">
           <view class="settings-page__row-main flex-start">
             <view class="settings-page__row-icon settings-page__row-icon--red flex-center">
               <image src="/static/icons/system_private.png" mode="aspectFit" />
             </view>
-            <view class="settings-page__row-copy"><text>隐私管理</text><text>权限可见性与数据脱敏</text></view>
+            <view class="settings-page__row-copy"><text>用户协议与隐私</text><text>查看服务与隐私说明</text></view>
           </view>
           <image class="settings-page__arrow" src="/static/icons/arrow_right.png" mode="aspectFit" />
         </view>
@@ -65,56 +61,51 @@
       <view class="settings-page__version">
         <view class="settings-page__version-head flex-between">
           <view>
-            <text class="settings-page__badge">NEW VERSION AVAILABLE</text>
-            <text class="settings-page__version-title">版本更新检测</text>
+            <text class="settings-page__version-title">当前版本</text>
             <text class="settings-page__version-desc">当前版本: v2.4.8 (Stable)</text>
           </view>
           <view class="settings-page__rocket flex-center">
             <image src="/static/icons/system_rocket.png" mode="aspectFit" />
           </view>
         </view>
-        <button @tap="checkVersion">
-          <text>立即检查更新</text>
-          <image src="/static/icons/export_icon.png" mode="aspectFit" />
-        </button>
+        <button @tap="go('/pages/user/about')">查看关于我们</button>
       </view>
 
-      <button class="settings-page__switch" @tap="featureUnavailable">切换账号</button>
       <button class="settings-page__logout" @tap="logout">退出当前登录</button>
     </view>
+    <AppDialog
+      v-model="logoutVisible"
+      title="退出登录"
+      content="确定要退出当前账号吗"
+      confirm-text="退出"
+      danger
+      @confirm="confirmLogout"
+    />
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
+import { ref } from "vue";
+import AppDialog from "@/components/AppDialog.vue";
 import AppHeader from "@/components/AppHeader.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useAuthStore } from "@/store/auth";
 
 const authStore = useAuthStore();
+const logoutVisible = ref(false);
 
-function featureUnavailable() {
-  uni.showToast({ title: "该功能暂未开通", icon: "none" });
-}
-
-function checkVersion() {
-  featureUnavailable();
+function go(url) {
+  uni.navigateTo({ url });
 }
 
 function logout() {
-  uni.showModal({
-    title: "提示",
-    content: "确定要退出登录吗？",
-    confirmText: "退出登录",
-    cancelText: "取消",
-    confirmColor: "#ef4444",
-    success: (res) => {
-      if (res.confirm) {
-        authStore.logout();
-        uni.reLaunch({ url: "/pages/login/index" });
-      }
-    },
-  });
+  logoutVisible.value = true;
+}
+
+async function confirmLogout() {
+  await authStore.logout();
+  uni.reLaunch({ url: "/pages/login/index" });
 }
 </script>
 
@@ -144,8 +135,8 @@ function logout() {
     height: 112rpx;
     margin-right: $spacing-32;
     border-radius: $radius-xl;
-    background: linear-gradient(135deg, #0b6ead, #63aefe);
-    box-shadow: 0 14rpx 28rpx rgba(0, 103, 182, 0.18);
+    background: $gradient-primary;
+    box-shadow: 0 14rpx 28rpx rgba(47, 107, 255, 0.18);
   }
 
   &__hero-icon image {

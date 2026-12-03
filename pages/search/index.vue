@@ -417,8 +417,9 @@ function runAiAction() {
 
 const aiResources = computed(() => {
   const list = searchStore.aiReply?.resources || [];
+  const routableIcons = new Set(Object.values(ROUTE_ICON_MAP));
   return list
-    .filter((r) => r && r.url)
+    .filter((r) => r && routableIcons.has(r.url))
     .map((r) => ({ ...r, url: validateIcon(r.url) }));
 });
 
@@ -460,7 +461,7 @@ function goResource(res) {
       return;
     }
   }
-  uni.showToast({ title: "功能暂未开放", icon: "none" });
+  uni.showToast({ title: "未找到对应服务", icon: "none" });
 }
 
 function loadHistory() {
@@ -702,7 +703,7 @@ function displayDesc(value) {
 
   &__mode-switch--active {
     justify-content: flex-end;
-    background: rgba(0, 93, 167, 0.14);
+    background: rgba(47, 107, 255, 0.14);
   }
 
   &__mode-icon {
@@ -742,7 +743,7 @@ function displayDesc(value) {
     padding: $spacing-12;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 18rpx 48rpx rgba(42, 78, 148, 0.14);
+    box-shadow: 0 18rpx 48rpx rgba(16, 42, 86, 0.14);
     overflow: hidden;
   }
 
@@ -869,7 +870,7 @@ function displayDesc(value) {
     padding: $spacing-24;
     border-radius: $radius-xl;
     background: $surface_container_lowest;
-    box-shadow: inset 0 0 0 2rpx rgba(0, 93, 167, 0.1);
+    box-shadow: inset 0 0 0 2rpx rgba(47, 107, 255, 0.1);
   }
 
   &__ai-action-icon {
@@ -921,7 +922,7 @@ function displayDesc(value) {
   }
 
   &__ai-bubble--loading {
-    border-color: rgba(0, 93, 167, 0.2);
+    border-color: rgba(47, 107, 255, 0.2);
     background: linear-gradient(
       135deg,
       rgba(221, 229, 255, 0.4),
@@ -1014,7 +1015,7 @@ function displayDesc(value) {
   &__ai-hint {
     padding: $spacing-10 $spacing-20;
     border-radius: 28rpx;
-    background: rgba(0, 93, 167, 0.08);
+    background: rgba(47, 107, 255, 0.08);
     color: $primary;
     font-size: $font-size-xs-rpx;
   }
@@ -1079,7 +1080,7 @@ function displayDesc(value) {
     height: 220rpx;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 10rpx 32rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 10rpx 32rpx rgba(16, 42, 86, 0.08);
     color: $text-primary;
     font-size: $font-size-sm-rpx;
   }
@@ -1122,7 +1123,7 @@ function displayDesc(value) {
     box-sizing: border-box;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 10rpx 32rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 10rpx 32rpx rgba(16, 42, 86, 0.08);
     overflow: hidden;
   }
 
@@ -1209,10 +1210,10 @@ function displayDesc(value) {
 @keyframes ai-icon-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(0, 93, 167, 0.4);
+    box-shadow: 0 0 0 0 rgba(47, 107, 255, 0.4);
   }
   50% {
-    box-shadow: 0 0 0 16rpx rgba(0, 93, 167, 0);
+    box-shadow: 0 0 0 16rpx rgba(47, 107, 255, 0);
   }
 }
 </style>

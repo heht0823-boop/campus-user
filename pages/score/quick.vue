@@ -107,7 +107,7 @@ onMounted(loadScores);
 .quick-score {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 64rpx 48rpx 54rpx;
@@ -122,11 +122,9 @@ onMounted(loadScores);
     min-height: 316rpx;
     padding: 58rpx 64rpx 44rpx;
     border-radius: 48rpx;
-    background:
-      linear-gradient(145deg, rgba(255, 255, 255, 0.08), transparent 42%),
-      linear-gradient(135deg, #0069b7 0%, #428ff0 100%);
+    background: $primary;
     color: $on_primary;
-    box-shadow: 0 28rpx 62rpx rgba(0, 105, 183, 0.18);
+    box-shadow: $shadow-sm;
   }
 
   &__hero-label {
@@ -182,14 +180,14 @@ onMounted(loadScores);
 
   &__stat-label {
     display: block;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
   &__stat-value {
     display: block;
     margin-top: 18rpx;
-    color: #0069b7;
+    color: $primary;
     font-size: 42rpx;
     line-height: 1;
   }
@@ -200,13 +198,13 @@ onMounted(loadScores);
 
   &__section {
     margin: 80rpx 0 34rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 32rpx;
     font-weight: $font-weight-medium;
   }
 
   &__link {
-    color: #0069b7;
+    color: $primary;
     font-size: 24rpx;
     font-weight: $font-weight-normal;
   }
@@ -228,7 +226,7 @@ onMounted(loadScores);
     margin-right: 30rpx;
     border-radius: 20rpx;
     background: #dce7ff;
-    color: #172852;
+    color: $text-primary;
     font-size: 32rpx;
     font-weight: 600;
   }
@@ -240,14 +238,14 @@ onMounted(loadScores);
 
   &__name {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
     line-height: 1.2;
   }
 
   &__desc,
   &__score text:last-child {
-    color: #53658f;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -264,7 +262,7 @@ onMounted(loadScores);
 
   &__score text:first-child {
     display: block;
-    color: #0069b7;
+    color: $primary;
     font-size: 38rpx;
     line-height: 1;
   }

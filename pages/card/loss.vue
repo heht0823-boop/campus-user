@@ -134,9 +134,9 @@ onMounted(loadInfo);
     margin-bottom: $spacing-32;
     padding: $spacing-48 $spacing-56;
     border-radius: $radius-2xl;
-    background: linear-gradient(135deg, #096db2, #67adff);
+    background: $gradient-primary;
     color: $on_primary;
-    box-shadow: 0 18rpx 44rpx rgba(0, 93, 167, 0.22);
+    box-shadow: 0 18rpx 44rpx rgba(47, 107, 255, 0.22);
     overflow: hidden;
   }
 
@@ -222,7 +222,7 @@ onMounted(loadInfo);
     padding: 0 $spacing-32;
     border-radius: $radius-xl;
     background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 12rpx 36rpx rgba(16, 42, 86, 0.08);
   }
 
   &__field image {
@@ -243,10 +243,10 @@ onMounted(loadInfo);
     height: 104rpx;
     margin-top: $spacing-48;
     border-radius: 52rpx;
-    background: linear-gradient(135deg, #096db2, #63aefe);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-base-rpx;
-    box-shadow: 0 18rpx 40rpx rgba(0, 103, 182, 0.22);
+    box-shadow: 0 18rpx 40rpx rgba(47, 107, 255, 0.22);
   }
 
   &__button image {

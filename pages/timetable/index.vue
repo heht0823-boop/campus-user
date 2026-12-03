@@ -90,10 +90,10 @@ import { useTimetableStore } from "@/store/timetable";
 
 const timetableStore = useTimetableStore();
 const weekLabels = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
-const termStart = new Date("2023-09-04T00:00:00+08:00");
+const termStart = computed(() => timetableStore.semesterStart(timetableStore.semester) || new Date());
 const activeWeek = computed(() => timetableStore.activeWeek);
 const weekDates = computed(() => {
-  const start = new Date(termStart);
+  const start = new Date(termStart.value);
   start.setDate(start.getDate() + (activeWeek.value - 1) * 7);
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(start);
@@ -129,9 +129,6 @@ const timelineItems = computed(() => {
 async function loadTimetable() {
   try {
     await timetableStore.fetchList();
-    if (!timetableStore.semester && timetableStore.semesters.length) {
-      timetableStore.semester = timetableStore.semesters[0];
-    }
   } catch (error) {}
 }
 
@@ -144,7 +141,7 @@ function nextWeek() {
 }
 
 function formatMonthDay(date) {
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return `${date.getMonth() + 1}月${date.getDate()}日`;
 }
 
 function sectionTime(sectionStart) {
@@ -203,7 +200,7 @@ onMounted(loadTimetable);
   }
 
   &__week-title {
-    color: #172852;
+    color: $text-primary;
     font-size: 38rpx;
     font-weight: $font-weight-medium;
     line-height: 1.2;
@@ -211,7 +208,7 @@ onMounted(loadTimetable);
 
   &__semester {
     margin-top: 10rpx;
-    color: #8290b4;
+    color: $text-placeholder;
     font-size: 22rpx;
   }
 
@@ -230,7 +227,7 @@ onMounted(loadTimetable);
   }
 
   &__day--active {
-    background: #0071bd;
+    background: $primary;
     box-shadow: 0 14rpx 30rpx rgba(0, 105, 183, 0.28);
   }
 
@@ -239,13 +236,13 @@ onMounted(loadTimetable);
   }
 
   &__day-en {
-    color: #7180a0;
+    color: $text-placeholder;
     font-size: 18rpx;
   }
 
   &__day-cn {
     margin-top: 8rpx;
-    color: #27385f;
+    color: $on_surface;
     font-size: 26rpx;
   }
 
@@ -264,7 +261,7 @@ onMounted(loadTimetable);
 
   &__section {
     display: block;
-    color: #0069b7;
+    color: $primary;
     font-size: 24rpx;
     font-weight: $font-weight-medium;
   }
@@ -295,24 +292,24 @@ onMounted(loadTimetable);
     left: 0;
     width: 8rpx;
     border-radius: 32rpx 0 0 32rpx;
-    background: #0071bd;
+    background: $primary;
     content: "";
   }
 
   &__course--afternoon::before {
-    background: #1d8e16;
+    background: $success-color;
   }
 
   &__course-title {
     display: block;
-    color: #24365f;
+    color: $on_surface;
     font-size: 30rpx;
     font-weight: $font-weight-medium;
   }
 
   &__course-meta {
     margin-top: 20rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -335,7 +332,7 @@ onMounted(loadTimetable);
     margin: -4rpx 0 32rpx 112rpx;
     border-radius: 24rpx;
     background: #d5facb;
-    color: #218300;
+    color: $success-color;
     font-size: 22rpx;
   }
 
@@ -364,12 +361,12 @@ onMounted(loadTimetable);
 
   &__light-btn {
     background: #ffffff;
-    color: #0069b7;
+    color: $primary;
     box-shadow: 0 12rpx 34rpx rgba(52, 76, 136, 0.06);
   }
 
   &__main-btn {
-    background: linear-gradient(135deg, #0071bd, #4ca1f4);
+    background: $gradient-primary;
     color: $on_primary;
     box-shadow: 0 14rpx 28rpx rgba(0, 105, 183, 0.24);
   }

@@ -53,7 +53,7 @@
             <text>{{ detail.usualWeight != null ? `权重 ${detail.usualWeight}%` : "平时表现" }}</text>
           </view>
           <view class="score-detail__part-right">
-            <text>{{ detail.usualScore || "-" }}</text>
+            <text>{{ detail.usualScore ?? "-" }}</text>
             <text>{{ scoreLevel(detail.usualScore) }}</text>
           </view>
         </view>
@@ -66,7 +66,7 @@
             <text>{{ detail.midWeight != null ? `权重 ${detail.midWeight}%` : "阶段考核" }}</text>
           </view>
           <view class="score-detail__part-right">
-            <text>{{ detail.midScore || "-" }}</text>
+            <text>{{ detail.midScore ?? "-" }}</text>
             <text>{{ scoreLevel(detail.midScore) }}</text>
           </view>
         </view>
@@ -79,7 +79,7 @@
             <text>{{ detail.finalWeight != null ? `权重 ${detail.finalWeight}%` : "最终考核" }}</text>
           </view>
           <view class="score-detail__part-right">
-            <text>{{ detail.finalScore || "-" }}</text>
+            <text>{{ detail.finalScore ?? "-" }}</text>
             <text>{{ scoreLevel(detail.finalScore) }}</text>
           </view>
         </view>
@@ -96,7 +96,7 @@
           </view>
           <text class="score-detail__comment-title">任课教师评语</text>
           <text class="score-detail__comment-text">{{ detail.teacherComment }}</text>
-          <text class="score-detail__watermark">{{ detail.score || 99 }}</text>
+          <text class="score-detail__watermark">{{ detail.score ?? "-" }}</text>
         </view>
       </template>
     </view>
@@ -131,12 +131,13 @@ onLoad((options) => {
 onMounted(loadDetail);
 
 function scoreLevel(score) {
-  const value = Number(score || 0);
+  const value = Number(score ?? 0);
   if (value >= 95) return "优秀";
   if (value >= 90) return "优秀";
   if (value >= 80) return "良好";
   if (value >= 70) return "中等";
-  return "通过";
+  if (value >= 60) return "及格";
+  return "不及格";
 }
 </script>
 
@@ -146,7 +147,7 @@ function scoreLevel(score) {
 .score-detail {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 48rpx 40rpx 56rpx;
@@ -158,7 +159,7 @@ function scoreLevel(score) {
 
   &__title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 56rpx;
     font-weight: 300;
     line-height: 1.16;
@@ -172,15 +173,15 @@ function scoreLevel(score) {
     margin-right: 18rpx;
     padding: 10rpx 24rpx;
     border-radius: 24rpx;
-    background: #dcecff;
-    color: #0069b7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 24rpx;
     line-height: 1;
   }
 
   &__chips text:last-child {
-    background: #d5f7c7;
-    color: #3b961c;
+    background: $tertiary_container;
+    color: $success-color;
   }
 
   &__summary {
@@ -198,7 +199,7 @@ function scoreLevel(score) {
 
   &__summary-label,
   &__part-content text:last-child {
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -206,7 +207,7 @@ function scoreLevel(score) {
     display: flex;
     align-items: baseline;
     margin-top: 34rpx;
-    color: #172852;
+    color: $text-primary;
   }
 
   &__gpa text:first-child {
@@ -216,7 +217,7 @@ function scoreLevel(score) {
 
   &__gpa text:last-child {
     margin-left: 18rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
@@ -225,19 +226,19 @@ function scoreLevel(score) {
     margin-top: 32rpx;
     overflow: hidden;
     border-radius: 8rpx;
-    background: #d8e5ff;
+    background: $primary-tint;
   }
 
   &__gpa-track view {
     height: 100%;
     border-radius: inherit;
-    background: #0069b7;
+    background: $primary;
   }
 
   &__rank {
     display: block;
     margin-top: 32rpx;
-    color: #217a0a;
+    color: $success-color;
     font-size: 50rpx;
     line-height: 1;
   }
@@ -245,18 +246,18 @@ function scoreLevel(score) {
   &__rank-sub {
     display: block;
     margin-top: 20rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
   &__section {
     margin: 34rpx 0 28rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 32rpx;
   }
 
   &__section text:last-child {
-    color: #0069b7;
+    color: $primary;
     font-size: 24rpx;
   }
 
@@ -267,7 +268,7 @@ function scoreLevel(score) {
     margin-bottom: 24rpx;
     padding: 28rpx 44rpx;
     border-radius: 28rpx;
-    background: #e9efff;
+    background: $primary-tint;
   }
 
   &__part-icon {
@@ -294,7 +295,7 @@ function scoreLevel(score) {
 
   &__part-content text:first-child {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 30rpx;
     line-height: 1.25;
   }
@@ -311,7 +312,7 @@ function scoreLevel(score) {
 
   &__part-right text:first-child {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 34rpx;
     line-height: 1;
   }
@@ -319,7 +320,7 @@ function scoreLevel(score) {
   &__part-right text:last-child {
     display: block;
     margin-top: 12rpx;
-    color: #217a0a;
+    color: $success-color;
     font-size: 22rpx;
   }
 
@@ -345,14 +346,14 @@ function scoreLevel(score) {
     height: 72rpx;
     margin-right: 24rpx;
     border-radius: 18rpx;
-    background: #dce7ff;
-    color: #172852;
+    background: $primary-tint;
+    color: $text-primary;
     font-size: 26rpx;
   }
 
   &__teacher view text:first-child {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 26rpx;
     line-height: 1.25;
   }
@@ -360,7 +361,7 @@ function scoreLevel(score) {
   &__teacher view text:last-child {
     display: block;
     margin-top: 8rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 18rpx;
     letter-spacing: 2rpx;
   }
@@ -370,7 +371,7 @@ function scoreLevel(score) {
     z-index: 1;
     display: block;
     margin-bottom: 26rpx;
-    color: #0069b7;
+    color: $primary;
     font-size: 28rpx;
     line-height: 1.45;
   }
@@ -378,7 +379,7 @@ function scoreLevel(score) {
   &__comment-text {
     position: relative;
     z-index: 1;
-    color: #53658f;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 1.78;
   }
@@ -397,7 +398,7 @@ function scoreLevel(score) {
     margin-top: 62rpx;
     padding: 42rpx 48rpx;
     border-radius: 32rpx;
-    background: #0069b7;
+    background: $primary;
     color: #ffffff;
     box-shadow: 0 18rpx 42rpx rgba(0, 105, 183, 0.24);
   }
@@ -410,7 +411,7 @@ function scoreLevel(score) {
   &__next > view:first-child text:nth-child(2) {
     display: block;
     margin-top: 12rpx;
-    color: #dcecff;
+    color: $primary-tint;
     font-size: 24rpx;
   }
 
@@ -420,7 +421,7 @@ function scoreLevel(score) {
     padding: 10rpx 18rpx;
     border-radius: 8rpx;
     background: rgba(255, 255, 255, 0.16);
-    color: #dcecff;
+    color: $primary-tint;
     font-size: 22rpx;
   }
 
@@ -433,7 +434,7 @@ function scoreLevel(score) {
   }
 
   &__next-arrow text {
-    color: #0069b7;
+    color: $primary;
     font-size: 42rpx;
     line-height: 1;
   }

@@ -33,21 +33,26 @@
         </view>
       </template>
 
+      <StateBlock
+        v-else-if="timetableStore.error"
+        :error="timetableStore.error"
+        @retry="loadTimetable"
+      />
       <view
         v-else
         class="edu-page__next-card"
         @tap="go('/pages/timetable/index')"
       >
         <view class="edu-page__book-mark"></view>
-        <view class="edu-page__next-kicker">WEEK 08 · TODAY</view>
+        <view class="edu-page__next-kicker">第 {{ timetableStore.activeWeek }} 周 · {{ todayLabel }}</view>
         <view class="edu-page__next-head flex-between">
           <text class="edu-page__next-label">下一节课</text>
-          <text class="edu-page__countdown">IN 15 MINS</text>
+          <text v-if="nextCourse" class="edu-page__countdown">{{ nextCourseCountdown }}</text>
         </view>
         <text class="edu-page__next-title ellipsis">{{
           nextCourseName
         }}</text>
-        <view class="edu-page__next-place flex-start">
+        <view v-if="nextCourse" class="edu-page__next-place flex-start">
           <image
             class="icon-card"
             src="/static/icons/education_address.png"
@@ -139,7 +144,6 @@
           />
         </view>
       </view>
-      <text class="edu-page__disclaimer">DISCLAIMER</text>
       <text class="edu-page__tip"
         >数据来源于教务管理系统，如有出入请以官方发布的信息为准。</text
       >
@@ -151,6 +155,7 @@
 <script setup>
 import { computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
+import StateBlock from "@/components/StateBlock.vue";
 import IconBox from "@/components/IconBox.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useTimetableStore } from "@/store/timetable";
@@ -158,16 +163,42 @@ import { useUserStore } from "@/store/user";
 
 const timetableStore = useTimetableStore();
 const userStore = useUserStore();
-const nextCourse = computed(() => timetableStore.dayCourses[0]);
-const nextCourseName = computed(() => nextCourse.value?.courseName || "高等数学 (II)");
-const nextCourseLocation = computed(() => nextCourse.value?.location || "主教学楼 302");
+const sectionTimes = {
+  1: ["08:00", "09:40"],
+  3: ["10:10", "11:50"],
+  5: ["14:00", "15:40"],
+  7: ["16:10", "17:50"],
+  9: ["19:00", "20:40"],
+};
+const nextCourse = computed(() => {
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  return timetableStore.dayCourses.find((course) => {
+    const end = sectionTimes[course.sectionStart]?.[1];
+    if (!end) return true;
+    const [hour, minute] = end.split(":").map(Number);
+    return hour * 60 + minute >= minutes;
+  }) || null;
+});
+const nextCourseName = computed(() => nextCourse.value?.courseName || "今日暂无后续课程");
+const nextCourseLocation = computed(() => nextCourse.value?.location || "地点待定");
+const todayLabel = computed(() => ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][new Date().getDay()]);
+const nextCourseCountdown = computed(() => {
+  if (!nextCourse.value) return "";
+  const start = sectionTimes[nextCourse.value.sectionStart]?.[0];
+  if (!start) return "时间待定";
+  const [hour, minute] = start.split(":").map(Number);
+  const now = new Date();
+  const difference = hour * 60 + minute - (now.getHours() * 60 + now.getMinutes());
+  if (difference <= 0) return "正在上课";
+  if (difference < 60) return `${difference} 分钟后`;
+  return `${Math.floor(difference / 60)} 小时 ${difference % 60} 分后`;
+});
 const courseTimeText = computed(() => {
   const section = String(nextCourse.value?.section || "");
-  if (section.includes("1-2")) return "08:00 - 09:40";
-  if (section.includes("3-4")) return "10:00 - 11:40";
-  if (section.includes("5-6")) return "14:00 - 15:40";
-  if (section.includes("7-8")) return "16:00 - 17:40";
-  return "10:00 - 11:40";
+  const first = Number(section.match(/\d+/)?.[0]);
+  const range = sectionTimes[first];
+  return range ? `${range[0]} - ${range[1]}` : "时间待定";
 });
 
 const tools = [
@@ -225,6 +256,10 @@ function go(path) {
   uni.navigateTo({ url: path });
 }
 
+async function loadTimetable() {
+  try { await timetableStore.fetchList(); } catch { /* Store 提供错误态 */ }
+}
+
 onMounted(async () => {
   try {
     await Promise.all([timetableStore.fetchList(), userStore.fetchProfile()]);
@@ -238,10 +273,10 @@ onMounted(async () => {
 .edu-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
-    padding: 34rpx 52rpx 52rpx;
+    padding: 20rpx 32rpx 48rpx;
   }
 
   &__search {
@@ -254,44 +289,47 @@ onMounted(async () => {
   }
 
   &__tabs {
-    height: 78rpx;
-    margin-bottom: 46rpx;
-    border-bottom: 1rpx solid #dce5f7;
-    color: #a1abc4;
-    font-size: 28rpx;
+    height: auto;
+    margin-bottom: $spacing-24;
+    padding: 6rpx;
+    border: 1rpx solid $border-light;
+    border-radius: $radius-pill;
+    background: $bg-card;
+    box-shadow: $shadow-sm;
+    color: $text-secondary;
+    font-size: 24rpx;
   }
 
   &__tab {
     position: relative;
-    height: 78rpx;
-    line-height: 58rpx;
+    flex: 1;
+    height: auto;
+    padding: 18rpx 0;
+    line-height: 1.4;
+    text-align: center;
+    border-radius: $radius-pill;
+    transition: color $duration-fast $ease-out, background $duration-fast $ease-out;
   }
 
   &__tab--active {
-    color: #0069b7;
+    background: $primary-tint;
+    color: $primary;
     font-weight: $font-weight-bold;
   }
 
   &__tab--active::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 6rpx;
-    border-radius: 4rpx;
-    background: #0069b7;
+    display: none;
   }
 
   &__next-card {
     position: relative;
     overflow: hidden;
-    min-height: 420rpx;
-    padding: 58rpx 52rpx 48rpx;
-    border-radius: 48rpx;
-    background: linear-gradient(135deg, #0069b7, #1663be);
+    min-height: 260rpx;
+    padding: $spacing-36;
+    border-radius: 36rpx;
+    background: $gradient-hero;
     color: $on_primary;
-    box-shadow: 0 28rpx 64rpx rgba(0, 105, 183, 0.22);
+    box-shadow: 0 20rpx 48rpx rgba(47, 107, 255, 0.22);
   }
 
   &__book-mark {
@@ -317,8 +355,8 @@ onMounted(async () => {
 
   &__next-label {
     display: block;
-    font-size: 40rpx;
-    line-height: 1.15;
+    font-size: 26rpx;
+    line-height: 1.4;
   }
 
   &__countdown {
@@ -334,8 +372,8 @@ onMounted(async () => {
   &__next-title {
     display: block;
     margin-top: 12rpx;
-    font-size: 54rpx;
-    font-weight: 300;
+    font-size: 40rpx;
+    font-weight: 600;
     line-height: 1.1;
   }
 
@@ -354,8 +392,8 @@ onMounted(async () => {
   }
 
   &__next-time {
-    margin-top: 38rpx;
-    padding-top: 38rpx;
+    margin-top: 20rpx;
+    padding-top: 20rpx;
     border-top: 1rpx solid rgba(255, 255, 255, 0.22);
     font-size: 34rpx;
   }
@@ -369,34 +407,45 @@ onMounted(async () => {
 
   &__section {
     display: block;
-    margin: 42rpx 0 28rpx;
-    color: #172852;
+    margin: $spacing-40 0 $spacing-20;
+    padding-left: $spacing-8;
+    color: $text-primary;
     font-size: 34rpx;
-    font-weight: $font-weight-medium;
+    font-weight: 600;
   }
 
   &__tools {
-    gap: 22rpx;
+    gap: 0;
+    padding: $spacing-20 $spacing-12;
+    border: 1rpx solid $border-light;
+    border-radius: 36rpx;
+    background: $bg-card;
+    box-shadow: $shadow-sm;
   }
 
   &__tool {
-    width: 23%;
-    height: 170rpx;
-    border-radius: 30rpx;
-    color: #53658f;
+    width: 25%;
+    min-height: 152rpx;
+    border-radius: $radius-xl;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
+  &__tool:active {
+    background: $surface_container_low;
+  }
+
   &__tool-icon {
-    width: 78rpx;
-    height: 78rpx;
-    margin-bottom: 16rpx;
-    background: transparent;
+    width: 80rpx;
+    height: 80rpx;
+    margin-bottom: $spacing-12;
+    border-radius: 24rpx;
+    background: $primary-tint;
   }
 
   &__tool-icon :deep(.icon-box__image) {
-    width: 58rpx;
-    height: 58rpx;
+    width: 48rpx;
+    height: 48rpx;
   }
 
   &__feature-icon {
@@ -404,8 +453,8 @@ onMounted(async () => {
     width: 92rpx;
     height: 92rpx;
     margin-right: 30rpx;
-    border-radius: 24rpx;
-    background: #d5f7c7;
+    border-radius: 26rpx;
+    background: $primary-tint;
   }
 
   &__feature-icon :deep(.icon-box__image) {
@@ -416,20 +465,25 @@ onMounted(async () => {
   &__feature {
     display: flex;
     align-items: center;
-    min-height: 146rpx;
-    margin-bottom: 34rpx;
-    padding: 28rpx 34rpx;
-    border-radius: 38rpx;
-    background: #ffffff;
-    box-shadow: 0 18rpx 54rpx rgba(52, 76, 136, 0.06);
+    min-height: 120rpx;
+    margin-bottom: $spacing-20;
+    padding: $spacing-28 $spacing-32;
+    border: 1rpx solid $border-light;
+    border-radius: 32rpx;
+    background: $bg-card;
+    box-shadow: $shadow-sm;
+  }
+
+  &__feature:active {
+    background: $surface_container_low;
   }
 
   &__feature-icon--choice {
-    background: #fff0a7;
+    background: $primary-tint;
   }
 
   &__feature-icon--teacher {
-    background: #e4edff;
+    background: #f3f0ff;
   }
 
   &__feature-content {
@@ -439,15 +493,15 @@ onMounted(async () => {
 
   &__feature-title {
     display: block;
-    color: #172852;
-    font-size: 30rpx;
-    font-weight: $font-weight-medium;
+    color: $text-primary;
+    font-size: $font-size-base-rpx;
+    font-weight: 600;
   }
 
   &__feature-desc {
     display: block;
     margin-top: 8rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -458,17 +512,10 @@ onMounted(async () => {
     height: 28rpx;
   }
 
-  &__disclaimer,
   &__tip {
     display: block;
     color: $text-placeholder;
     text-align: center;
-  }
-
-  &__disclaimer {
-    margin-top: 74rpx;
-    font-size: 20rpx;
-    letter-spacing: 6rpx;
   }
 
   &__tip {
@@ -480,9 +527,9 @@ onMounted(async () => {
   &__next-card-skeleton {
     position: relative;
     overflow: hidden;
-    min-height: 420rpx;
-    padding: 58rpx 52rpx 48rpx;
-    border-radius: 48rpx;
+    min-height: 248rpx;
+    padding: 32rpx;
+    border-radius: $radius-xl;
     background: $surface_container_high;
   }
 
@@ -492,14 +539,14 @@ onMounted(async () => {
 
   &__tool-skeleton {
     width: 23%;
-    height: 170rpx;
+    min-height: 136rpx;
   }
 
   &__feature-skeleton {
     display: flex;
     align-items: center;
-    min-height: 146rpx;
-    margin-bottom: 34rpx;
+    min-height: 116rpx;
+    margin-bottom: 16rpx;
     padding: 28rpx 34rpx;
     border-radius: 38rpx;
     background: #ffffff;

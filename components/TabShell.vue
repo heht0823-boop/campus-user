@@ -1,17 +1,24 @@
 <template>
   <view class="tab-shell">
-    <view class="tab-shell__inner flex-between">
+    <view class="tab-shell__inner" role="tablist">
       <view
         v-for="item in tabs"
         :key="item.path"
         class="tab-shell__item flex-col-center"
         :class="{ 'tab-shell__item--active': active === item.path }"
+        role="tab"
+        :aria-selected="active === item.path"
+        :aria-label="item.text"
         @tap="go(item.path)"
       >
-        <image
-          class="tab-shell__icon flex-center"
-          :src="active === item.path ? item.selectedIconPath : item.iconPath"
-        />
+        <view class="tab-shell__symbol">
+          <image
+            class="tab-shell__icon"
+            :class="{ 'tab-shell__icon--active': active === item.path }"
+            :src="active === item.path ? item.selectedIconPath : item.iconPath"
+            mode="aspectFit"
+          />
+        </view>
         <text class="tab-shell__text">{{ item.text }}</text>
       </view>
     </view>
@@ -71,45 +78,75 @@ onMounted(() => {
 
 .tab-shell {
   position: fixed;
-  left: $spacing-24;
   right: $spacing-24;
-  bottom: $spacing-24;
+  bottom: calc(#{$spacing-24} + env(safe-area-inset-bottom, 0px));
+  left: $spacing-24;
   z-index: 10;
+  padding: 8rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.7);
+  border-radius: 40rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 20rpx 48rpx rgba(16, 42, 86, 0.14);
+  backdrop-filter: blur(24rpx);
+  -webkit-backdrop-filter: blur(24rpx);
 
   &__inner {
-    height: 112rpx;
-    padding: 0 $spacing-32;
-    border-radius: $radius-2xl;
-    background: rgba(255, 255, 255, 0.9);
-    box-shadow: $shadow-lg;
+    display: flex;
+    max-width: 640px;
+    margin: 0 auto;
   }
 
   &__item {
-    width: 112rpx;
-    height: 88rpx;
-    border-radius: $radius-xl;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 92rpx;
+    gap: 2rpx;
+    border-radius: 32rpx;
+    transition: background $duration-fast $ease-out;
   }
 
   &__item--active {
-    background: $surface_container_low;
+    background: $primary-tint;
   }
 
-  &__item--active &__text {
-    color: $tertiary;
-    font-weight: $font-weight-bold;
+  &__symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76rpx;
+    height: 44rpx;
+    border-radius: $radius-pill;
   }
 
   &__icon {
     width: 40rpx;
     height: 40rpx;
-    margin-bottom: $spacing-4;
-    color: $text-secondary;
-    font-size: $font-size-lg-rpx;
+  }
+
+  &__icon--active {
+    width: 42rpx;
+    height: 42rpx;
+    filter: brightness(0) invert(1);
+  }
+
+  &__item--active &__symbol {
+    background: $gradient-primary;
+    box-shadow: 0 8rpx 18rpx rgba(47, 107, 255, 0.24);
+  }
+
+  &__item--active &__text {
+    color: $primary;
+    font-weight: $font-weight-bold;
   }
 
   &__text {
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+    font-size: 22rpx;
+    line-height: 1.2;
+    transition: color $duration-fast $ease-out;
   }
 }
 </style>

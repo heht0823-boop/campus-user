@@ -1,7 +1,7 @@
 <template>
   <view class="page-container publish-lost">
     <view class="page-header">
-      <AppHeader title="失物招领" show-back />
+      <AppHeader :title="isEdit ? '编辑失物招领' : '失物招领'" show-back />
     </view>
 
     <view class="page-body publish-lost__body">
@@ -104,7 +104,7 @@
           src="/static/icons/publish_rocket_white.png"
           mode="aspectFit"
         />
-        <text class="publish-lost__button-text">立即发布</text>
+        <text class="publish-lost__button-text">{{ isEdit ? "保存修改" : "立即发布" }}</text>
       </button>
     </view>
 
@@ -159,7 +159,8 @@
 </template>
 
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import LocationMapPicker from "@/components/LocationMapPicker.vue";
 import PhotoSlots from "@/components/PhotoSlots.vue";
@@ -173,6 +174,8 @@ const imagePaths = ref([]);
 const addressPopupVisible = ref(false);
 const selectedMapLocation = ref({});
 const selectedMapAddress = ref("");
+const editId = ref("");
+const isEdit = computed(() => Boolean(editId.value));
 const form = reactive({
   lostType: 2,
   name: "",
@@ -225,11 +228,13 @@ async function submit() {
     return;
   }
   try {
-    await businessStore.createLostFound({
+    const payload = {
       ...form,
       imageList: imagePaths.value.slice(0, 3),
-    });
-    uni.showToast({ title: "发布成功", icon: "none" });
+    };
+    if (isEdit.value) await businessStore.editPublish("lost", editId.value, payload);
+    else await businessStore.createLostFound(payload);
+    uni.showToast({ title: isEdit.value ? "修改成功" : "发布成功", icon: "none" });
     uni.navigateBack({ delta: 1 });
   } catch (error) {
     console.error("发布失败:", error);
@@ -239,6 +244,19 @@ async function submit() {
     });
   }
 }
+
+onLoad(async (options) => {
+  if (options?.mode !== "edit" || !options?.id) return;
+  editId.value = options.id;
+  const item = await businessStore.fetchDetail("lost", editId.value);
+  form.lostType = Number(item.lostType || 2);
+  form.name = item.name || item.title || "";
+  form.location = item.location || "";
+  form.lostTime = String(item.eventTime || "").slice(0, 10);
+  form.content = item.description || "";
+  form.remark = item.remark || "";
+  imagePaths.value = [...(item.imageList || [])];
+});
 </script>
 
 <style lang="scss" scoped>
@@ -273,7 +291,7 @@ async function submit() {
   &__seg-item--active {
     background: linear-gradient(135deg, $primary, $primary_container);
     color: $on_primary;
-    box-shadow: 0 12rpx 24rpx rgba(0, 93, 167, 0.16);
+    box-shadow: 0 12rpx 24rpx rgba(47, 107, 255, 0.16);
   }
 
   &__field {

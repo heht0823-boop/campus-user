@@ -104,6 +104,7 @@ import { useEducationStore } from "@/store/education";
 
 const educationStore = useEducationStore();
 let courseId = "";
+let semester = "";
 const detail = computed(() => educationStore.evaluationDetail);
 const formScore = ref(5);
 const enthusiasmScore = ref(5);
@@ -116,24 +117,30 @@ const scoreOptions = [
   { text: "良好", value: 4 },
   { text: "一般", value: 3 },
   { text: "不足", value: 2 },
+  { text: "很差", value: 1 },
 ];
 
 async function loadDetail() {
   try {
-    if (!educationStore.setEvaluationDetail(courseId)) {
-      await educationStore.fetchEvaluations({ filterType: "all", page: 1, pageSize: 50 });
-      educationStore.setEvaluationDetail(courseId);
+    if (!educationStore.setEvaluationDetail(courseId, semester)) {
+      await educationStore.fetchEvaluations({ filterType: "all", semester, page: 1, pageSize: 50 });
+      educationStore.setEvaluationDetail(courseId, semester);
     }
-    formScore.value = Number(detail.value?.evaluationScore || 5);
-    enthusiasmScore.value = Number(detail.value?.evaluationScore || 5);
+    formScore.value = Number(detail.value?.teachingScore ?? detail.value?.evaluationScore ?? 5);
+    enthusiasmScore.value = Number(detail.value?.attitudeScore ?? detail.value?.evaluationScore ?? 5);
     formContent.value = detail.value?.evaluationContent || "";
   } catch (error) {}
 }
 
 async function submitEvaluation() {
   try {
-    const score = Math.round((formScore.value + enthusiasmScore.value) / 2);
-    await educationStore.submitEvaluation(courseId, { score, content: formContent.value });
+    await educationStore.submitEvaluation(courseId, {
+      evaluationId: detail.value?.evaluationId,
+      semester: detail.value?.semester || semester,
+      teachingScore: formScore.value,
+      attitudeScore: enthusiasmScore.value,
+      content: formContent.value,
+    });
     uni.showToast({ title: "提交成功", icon: "none" });
     uni.navigateBack({ delta: 1 });
   } catch (error) {}
@@ -150,6 +157,7 @@ function selectScore(type, value) {
 
 onLoad((options) => {
   courseId = options?.id || "";
+  semester = decodeURIComponent(options?.semester || "");
 });
 
 onMounted(loadDetail);
@@ -160,14 +168,14 @@ onMounted(loadDetail);
 
 .eval-detail {
   min-height: 100vh;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 22rpx 40rpx 56rpx;
   }
 
   &__more {
-    color: #53658f;
+    color: $text-secondary;
     font-size: 32rpx;
   }
 
@@ -176,7 +184,7 @@ onMounted(loadDetail);
     min-height: 182rpx;
     padding: 28rpx 30rpx;
     border-radius: 28rpx;
-    background: linear-gradient(135deg, #0574bd 0%, #56a8ff 100%);
+    background: $gradient-primary;
     color: #ffffff;
     box-shadow: 0 18rpx 42rpx rgba(0, 105, 183, 0.16);
     box-sizing: border-box;
@@ -215,7 +223,7 @@ onMounted(loadDetail);
     margin-right: 12rpx;
     border-radius: 12rpx;
     background: #ffffff;
-    color: #0069b7;
+    color: $primary;
     font-size: 20rpx;
   }
 
@@ -281,7 +289,7 @@ onMounted(loadDetail);
   &__question-title {
     flex: 1;
     min-width: 0;
-    color: #26365f;
+    color: $on_surface;
     font-size: 30rpx;
     font-weight: 600;
     line-height: 1.38;
@@ -304,7 +312,7 @@ onMounted(loadDetail);
     min-width: 0;
     border-radius: 16rpx;
     background: #dfe8ff;
-    color: #53628a;
+    color: $text-secondary;
     font-size: 24rpx;
     font-weight: 500;
     line-height: 1;
@@ -313,7 +321,7 @@ onMounted(loadDetail);
   }
 
   &__answer--active {
-    background: #006eb9;
+    background: $primary;
     color: #ffffff;
   }
 
@@ -324,14 +332,14 @@ onMounted(loadDetail);
     padding: 28rpx;
     border-radius: 16rpx;
     background: #d7e2ff;
-    color: #40527d;
+    color: $text-secondary;
     font-size: 24rpx;
     line-height: 1.4;
     box-sizing: border-box;
   }
 
   &__placeholder {
-    color: #9aa6c2;
+    color: $text-placeholder;
   }
 
   &__submit {
@@ -340,7 +348,7 @@ onMounted(loadDetail);
     margin: 92rpx 0 0;
     padding: 0;
     border-radius: 40rpx;
-    background: linear-gradient(135deg, #0476bd 0%, #56a8ff 100%);
+    background: $gradient-primary;
     color: #ffffff;
     font-size: 28rpx;
     font-weight: 500;
@@ -354,7 +362,7 @@ onMounted(loadDetail);
 
   &__submit--disabled {
     color: rgba(255, 255, 255, 0.78);
-    background: linear-gradient(135deg, #9cb8d8 0%, #b7d6f4 100%);
+    background: linear-gradient(135deg, $primary-tint 0%, $primary_container 100%);
     box-shadow: none;
   }
 }

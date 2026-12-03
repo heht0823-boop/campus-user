@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { ref } from "vue";
 import {
   createAddress as createAddressApi,
@@ -74,7 +75,7 @@ export const useUserStore = defineStore("user", () => {
   const error = ref(null);
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -82,7 +83,7 @@ export const useUserStore = defineStore("user", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -205,6 +206,17 @@ export const useUserStore = defineStore("user", () => {
     });
   }
 
+  function $resetSession() {
+    detail.value = null;
+    recentPosts.value = [];
+    notifySettings.value = null;
+    addresses.value = [];
+    publicProfile.value = null;
+    publicPosts.value = [];
+    isLoading.value = false;
+    error.value = null;
+  }
+
   return {
     detail,
     recentPosts,
@@ -226,5 +238,6 @@ export const useUserStore = defineStore("user", () => {
     deleteAddress,
     saveNotifySetting,
     submitAuth,
+    $resetSession,
   };
 });

@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { ref } from "vue";
 import { getSearchSuggestions, searchAll } from "@/apis/search";
 import { chatWithAi, streamChatWithAi } from "@/apis/ai";
@@ -202,7 +203,7 @@ export const useSearchStore = defineStore("search", () => {
       return { list: [], total: 0 };
     }
     const nextPage = params.page || 1;
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     const localFeatures = params.append ? [] : getLocalFeatureMatches(nextKeyword);
     try {
@@ -238,7 +239,7 @@ export const useSearchStore = defineStore("search", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -315,6 +316,21 @@ export const useSearchStore = defineStore("search", () => {
     suggestions.value = [];
   }
 
+  function $resetSession() {
+    list.value = [];
+    detail.value = null;
+    aiReply.value = null;
+    aiStreaming.value = false;
+    aiError.value = null;
+    suggestions.value = [];
+    suggestLoading.value = false;
+    keyword.value = "";
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
+  }
+
   return {
     list,
     detail,
@@ -333,5 +349,6 @@ export const useSearchStore = defineStore("search", () => {
     fetchAiReply,
     fetchSuggestions,
     clearSuggestions,
+    $resetSession,
   };
 });

@@ -1,197 +1,65 @@
 @import "../variables.scss";
 
-/* 输入框组件样式 */
-.input {
-  background: $surface_container_high;
-  border: none;
-  border-radius: $radius-md;
-  font-size: $font-content;
-  line-height: 32rpx;
-  min-height: 92rpx;
-  padding: 20rpx;
+.input, .textarea {
+  box-sizing: border-box;
   width: 100%;
+  border: 1rpx solid transparent;
+  border-radius: $radius-xl;
+  background: $surface_container_low;
+  color: $text-primary;
   font-family: $font-family-body;
-  transition: all 0.3s ease;
+  font-size: $font-content;
+  line-height: 1.5;
+  transition: border-color $duration-fast $ease-out, background $duration-fast $ease-out, box-shadow $duration-fast $ease-out;
 
-  &:disabled {
+  &::placeholder { color: $text-placeholder; }
+
+  &:focus, &--focused {
+    border-color: rgba(47, 107, 255, 0.5);
+    background: #ffffff;
+    box-shadow: 0 0 0 4rpx rgba(47, 107, 255, 0.1);
+  }
+
+  &[disabled], &:disabled {
     background: $surface_container;
-    color: $text-tip;
-  }
-
-  &::placeholder {
-    color: $text-tip;
-    font-size: $font-desc;
-  }
-
-  &:focus {
-    background: $surface_container_lowest;
-    position: relative;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      border: 2rpx solid rgba(0, 93, 167, 0.4);
-      border-radius: $radius-md;
-      pointer-events: none;
-    }
-  }
-
-  /* 输入框尺寸 */
-  &--small {
-    min-height: 72rpx;
-    padding: 15rpx;
-    font-size: $font-desc;
-  }
-
-  &--large {
-    min-height: 112rpx;
-    padding: 25rpx;
-    font-size: $font-title;
-  }
-
-  /* 输入框类型 */
-  &--primary {
-    background: $surface_container_high;
-  }
-
-  &--success {
-    background: $bg-success;
-  }
-
-  &--warning {
-    background: $bg-warning;
-  }
-
-  &--error {
-    background: $bg-error;
-  }
-
-  /* 输入框形状 */
-  &--round {
-    border-radius: $border-radius-full;
-  }
-
-  &--square {
-    border-radius: $border-radius-sm;
-  }
-
-  /* 输入框状态 */
-  &--focused {
-    background: $surface_container_lowest;
-    position: relative;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      border: 2rpx solid rgba(0, 93, 167, 0.4);
-      border-radius: $radius-md;
-      pointer-events: none;
-    }
-  }
-
-  &--error {
-    background: $bg-error;
-  }
-
-  &--success {
-    background: $bg-success;
+    color: $text-placeholder;
   }
 }
 
-/* 输入框组 */
+.input {
+  min-height: 96rpx;
+  padding: 0 $spacing-28;
+
+  &--small { min-height: 76rpx; font-size: $font-desc; }
+  &--large { min-height: 108rpx; font-size: $font-size-lg-rpx; }
+  &--primary { background: $bg-card; }
+  &--success { border-color: $success-color; background: $bg-success; }
+  &--warning { border-color: $warning-color; background: $bg-warning; }
+  &--error { border-color: $error-color; background: $bg-error; }
+  &--round { border-radius: $radius-pill; }
+  &--square { border-radius: $radius-sm; }
+}
+
 .input-group {
   position: relative;
   display: flex;
   align-items: center;
 
-  .input {
-    flex: 1;
-  }
+  .input { flex: 1; min-width: 0; }
 
-  /* 输入框前缀 */
-  &__prefix {
+  &__prefix, &__suffix {
     position: absolute;
-    left: $spacing-16;
-    color: $text-tip;
+    color: $text-secondary;
     pointer-events: none;
   }
 
-  /* 输入框后缀 */
-  &__suffix {
-    position: absolute;
-    right: $spacing-16;
-    color: $text-tip;
-    pointer-events: none;
-  }
-
-  /* 带前缀的输入框 */
-  &--prefix {
-    .input {
-      padding-left: $spacing-64;
-    }
-  }
-
-  /* 带后缀的输入框 */
-  &--suffix {
-    .input {
-      padding-right: $spacing-64;
-    }
-  }
-
-  /* 带前后缀的输入框 */
-  &--both {
-    .input {
-      padding-left: $spacing-64;
-      padding-right: $spacing-64;
-    }
-  }
+  &__prefix { left: $spacing-16; }
+  &__suffix { right: $spacing-16; }
+  &--prefix .input, &--both .input { padding-left: $spacing-64; }
+  &--suffix .input, &--both .input { padding-right: $spacing-64; }
 }
 
-/* 文本域 */
 .textarea {
-  background: $surface_container_high;
-  border: none;
-  border-radius: $radius-md;
-  font-size: $font-content;
-  line-height: 1.5;
-  padding: $spacing-16;
-  width: 100%;
   min-height: 200rpx;
-  font-family: $font-family-body;
-  transition: all 0.3s ease;
-
-  &:disabled {
-    background: $surface_container;
-    color: $text-tip;
-  }
-
-  &::placeholder {
-    color: $text-tip;
-    font-size: $font-desc;
-  }
-
-  &:focus {
-    background: $surface_container_lowest;
-    position: relative;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      border: 2rpx solid rgba(0, 93, 167, 0.4);
-      border-radius: $radius-md;
-      pointer-events: none;
-    }
-  }
+  padding: $spacing-24 $spacing-28;
 }

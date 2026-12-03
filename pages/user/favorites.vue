@@ -153,7 +153,7 @@ onMounted(loadFirstPage);
 .favorites-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 30rpx 52rpx 48rpx;
@@ -185,13 +185,13 @@ onMounted(loadFirstPage);
     height: 72rpx;
     padding: 0 36rpx;
     border-radius: 36rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     background: #e9eefc;
   }
 
   &__active {
-    background: #0069b7;
+    background: $primary;
     color: #fff;
   }
 

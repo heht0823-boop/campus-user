@@ -734,7 +734,7 @@ onMounted(loadPage);
 
 .teacher-page {
   min-height: 100vh;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 32rpx 44rpx 72rpx;
@@ -745,7 +745,7 @@ onMounted(loadPage);
     height: 56rpx;
     padding: 0;
     border-radius: $radius-full;
-    background: #eef3ff;
+    background: $primary-tint;
   }
 
   &__refresh image {
@@ -756,7 +756,7 @@ onMounted(loadPage);
   &__locked {
     padding: 92rpx 42rpx;
     border-radius: 34rpx;
-    background: #ffffff;
+    background: $bg-white;
     text-align: center;
     box-shadow: 0 18rpx 54rpx rgba(52, 76, 136, 0.06);
   }
@@ -771,14 +771,14 @@ onMounted(loadPage);
   }
 
   &__locked-title {
-    color: #172852;
+    color: $text-primary;
     font-size: 38rpx;
     font-weight: $font-weight-medium;
   }
 
   &__locked-desc {
     margin-top: 18rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 1.6;
   }
@@ -789,9 +789,9 @@ onMounted(loadPage);
     min-height: 220rpx;
     padding: 42rpx;
     border-radius: 42rpx;
-    background: linear-gradient(135deg, #005da7, #5aa9ff);
-    color: #ffffff;
-    box-shadow: 0 24rpx 58rpx rgba(0, 93, 167, 0.2);
+    background: $gradient-primary;
+    color: $bg-white;
+    box-shadow: 0 24rpx 58rpx rgba(47, 107, 255, 0.2);
   }
 
   &__hero-copy {
@@ -839,7 +839,7 @@ onMounted(loadPage);
   &__metric {
     padding: 28rpx 8rpx;
     border-radius: 24rpx;
-    background: #ffffff;
+    background: $bg-white;
     text-align: center;
     box-shadow: 0 12rpx 32rpx rgba(52, 76, 136, 0.06);
   }
@@ -850,14 +850,14 @@ onMounted(loadPage);
   }
 
   &__metric-value {
-    color: #005da7;
+    color: $primary;
     font-size: 36rpx;
     font-weight: $font-weight-bold;
   }
 
   &__metric-label {
     margin-top: 8rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -866,7 +866,7 @@ onMounted(loadPage);
     align-items: center;
     justify-content: space-between;
     margin: 42rpx 0 22rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 34rpx;
     font-weight: $font-weight-medium;
   }
@@ -876,8 +876,8 @@ onMounted(loadPage);
     padding: 0 22rpx;
     height: 54rpx;
     border-radius: 18rpx;
-    background: #e4edff;
-    color: #005da7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 24rpx;
     line-height: 54rpx;
   }
@@ -894,14 +894,14 @@ onMounted(loadPage);
     max-width: 320rpx;
     padding: 18rpx 26rpx;
     border-radius: 22rpx;
-    background: #e8eefc;
-    color: #53658f;
+    background: $primary-tint;
+    color: $text-secondary;
     font-size: 26rpx;
   }
 
   &__class-chip--active {
-    background: #005da7;
-    color: #ffffff;
+    background: $primary;
+    color: $bg-white;
   }
 
   &__panel,
@@ -912,7 +912,7 @@ onMounted(loadPage);
   &__exam,
   &__time-row {
     border-radius: 30rpx;
-    background: #ffffff;
+    background: $bg-white;
     box-shadow: 0 16rpx 44rpx rgba(52, 76, 136, 0.06);
   }
 
@@ -924,7 +924,7 @@ onMounted(loadPage);
   &__panel-title {
     display: block;
     margin-bottom: 24rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 30rpx;
     font-weight: $font-weight-medium;
   }
@@ -940,8 +940,8 @@ onMounted(loadPage);
     width: 100%;
     box-sizing: border-box;
     border-radius: 22rpx;
-    background: #eef3ff;
-    color: #172852;
+    background: $primary-tint;
+    color: $text-primary;
     font-size: 26rpx;
   }
 
@@ -973,13 +973,13 @@ onMounted(loadPage);
   }
 
   &__ghost-btn {
-    background: #eef3ff;
-    color: #53658f;
+    background: $primary-tint;
+    color: $text-secondary;
   }
 
   &__primary-btn {
-    background: linear-gradient(135deg, #005da7, #58a6ff);
-    color: #ffffff;
+    background: $gradient-primary;
+    color: $bg-white;
   }
 
   &__class-card {
@@ -995,14 +995,14 @@ onMounted(loadPage);
   }
 
   &__class-term {
-    color: #246900;
+    color: $success-color;
     font-size: 22rpx;
   }
 
   &__class-name {
     display: block;
     margin-top: 8rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 34rpx;
     font-weight: $font-weight-medium;
   }
@@ -1010,7 +1010,7 @@ onMounted(loadPage);
   &__class-meta {
     display: block;
     margin-top: 10rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
@@ -1024,13 +1024,13 @@ onMounted(loadPage);
   }
 
   &__invite text:first-child {
-    color: #8290b4;
+    color: $text-placeholder;
     font-size: 22rpx;
   }
 
   &__invite text:last-child {
     margin-top: 8rpx;
-    color: #005da7;
+    color: $primary;
     font-size: 30rpx;
     font-weight: $font-weight-bold;
   }
@@ -1050,8 +1050,8 @@ onMounted(loadPage);
     height: 148rpx;
     padding: 0;
     border-radius: 26rpx;
-    background: #ffffff;
-    color: #53658f;
+    background: $bg-white;
+    color: $text-secondary;
     font-size: 22rpx;
     box-shadow: 0 12rpx 32rpx rgba(52, 76, 136, 0.06);
   }
@@ -1063,8 +1063,8 @@ onMounted(loadPage);
   }
 
   &__action--primary {
-    background: #e7f6ff;
-    color: #005da7;
+    background: $primary-tint;
+    color: $primary;
   }
 
   &__tabs {
@@ -1078,14 +1078,14 @@ onMounted(loadPage);
     flex: 0 0 auto;
     padding: 16rpx 26rpx;
     border-radius: 22rpx;
-    background: #e8eefc;
-    color: #667597;
+    background: $primary-tint;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
   &__tab--active {
-    background: #005da7;
-    color: #ffffff;
+    background: $primary;
+    color: $bg-white;
   }
 
   &__list {
@@ -1108,8 +1108,8 @@ onMounted(loadPage);
     height: 72rpx;
     margin-right: 22rpx;
     border-radius: 20rpx;
-    background: #dce7ff;
-    color: #005da7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 28rpx;
   }
 
@@ -1124,14 +1124,14 @@ onMounted(loadPage);
   }
 
   &__row-title {
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
     font-weight: $font-weight-medium;
   }
 
   &__row-desc {
     margin-top: 8rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -1139,14 +1139,14 @@ onMounted(loadPage);
     flex-shrink: 0;
     padding: 8rpx 14rpx;
     border-radius: 18rpx;
-    background: #fff7e8;
-    color: #ff9500;
+    background: $bg-warning;
+    color: $warning-color;
     font-size: 22rpx;
   }
 
   &__tag--ok {
-    background: #e8fbf2;
-    color: #246900;
+    background: $tertiary_container;
+    color: $success-color;
   }
 
   &__notice {
@@ -1162,21 +1162,21 @@ onMounted(loadPage);
   &__notice-title {
     flex: 1;
     min-width: 0;
-    color: #172852;
+    color: $text-primary;
     font-size: 30rpx;
     font-weight: $font-weight-medium;
   }
 
   &__notice-time {
     margin-left: 18rpx;
-    color: #8290b4;
+    color: $text-placeholder;
     font-size: 22rpx;
   }
 
   &__notice-content {
     display: block;
     margin-top: 14rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 24rpx;
     line-height: 1.55;
   }
@@ -1193,8 +1193,8 @@ onMounted(loadPage);
     padding: 0 20rpx;
     height: 54rpx;
     border-radius: 18rpx;
-    background: #eef3ff;
-    color: #005da7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 22rpx;
     line-height: 54rpx;
   }
@@ -1213,14 +1213,14 @@ onMounted(loadPage);
   }
 
   &__score-value text:first-child {
-    color: #005da7;
+    color: $primary;
     font-size: 38rpx;
     font-weight: $font-weight-bold;
   }
 
   &__score-value text:last-child {
     margin-top: 6rpx;
-    color: #8290b4;
+    color: $text-placeholder;
     font-size: 20rpx;
   }
 
@@ -1233,7 +1233,7 @@ onMounted(loadPage);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14rpx;
     margin-top: 20rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -1246,13 +1246,13 @@ onMounted(loadPage);
   }
 
   &__eval-main text:first-child {
-    color: #005da7;
+    color: $primary;
     font-size: 72rpx;
     font-weight: $font-weight-bold;
   }
 
   &__eval-main text:last-child {
-    color: #667597;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
@@ -1266,7 +1266,7 @@ onMounted(loadPage);
   &__eval-grid view {
     padding: 22rpx 8rpx;
     border-radius: 22rpx;
-    background: #eef3ff;
+    background: $primary-tint;
     text-align: center;
   }
 
@@ -1275,14 +1275,14 @@ onMounted(loadPage);
   }
 
   &__eval-grid text:first-child {
-    color: #172852;
+    color: $text-primary;
     font-size: 32rpx;
     font-weight: $font-weight-medium;
   }
 
   &__eval-grid text:last-child {
     margin-top: 8rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -1292,13 +1292,13 @@ onMounted(loadPage);
     margin-top: 18rpx;
     padding: 22rpx;
     border-radius: 22rpx;
-    background: #f5f7ff;
+    background: $primary-tint;
   }
 
   &__course-eval > text {
     flex-shrink: 0;
     margin-left: 18rpx;
-    color: #005da7;
+    color: $primary;
     font-size: 34rpx;
     font-weight: $font-weight-bold;
   }
@@ -1307,7 +1307,7 @@ onMounted(loadPage);
     flex-shrink: 0;
     width: 72rpx;
     margin-right: 22rpx;
-    color: #005da7;
+    color: $primary;
     font-size: 26rpx;
     font-weight: $font-weight-medium;
   }

@@ -1,18 +1,13 @@
 const axios = require("axios");
 const FormData = require("form-data");
 const chalk = require("chalk");
-const https = require("https");
-
-const BASE = "https://localhost:3000/api";
+const BASE = (process.env.API_BASE || "http://localhost:3000/api").replace(/\/$/, "");
 const RETRY_DELAY_BASE = 2000;
 const MAX_RETRIES = 3;
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-
 const axiosInstance = axios.create({
-  httpsAgent: new https.Agent({
-    rejectUnauthorized: false,
-  }),
+  baseURL: BASE,
+  timeout: 15000,
 });
 
 let callCount = 0;
@@ -1619,6 +1614,10 @@ async function seedChat() {
 // Main
 // ========================
 async function main() {
+  const target = new URL(BASE);
+  if (process.env.RUN_LEGACY_USER_SEED !== "true" || !["localhost", "127.0.0.1"].includes(target.hostname)) {
+    throw new Error("旧版用户填充脚本仅可显式设置 RUN_LEGACY_USER_SEED=true 后对本机服务执行；推荐使用后端隔离演示种子脚本");
+  }
   console.clear();
   console.log(
     chalk.magenta.bold("╔════════════════════════════════════════════╗"),

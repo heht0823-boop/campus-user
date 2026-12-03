@@ -160,11 +160,31 @@ function loadMoreCourses() {
   educationStore.fetchElectives({
     page: nextPage,
     pageSize: educationStore.size || 20,
+    append: true,
   });
 }
 
-function checkConflict(item) {
-  educationStore.checkConflict(item);
+async function checkConflict(item) {
+  if (item.isSelected) {
+    uni.showToast({ title: "该课程已在课表中", icon: "none" });
+    return;
+  }
+  try {
+    const result = await educationStore.fetchConflict(item.courseId, item.semester);
+    if (result.hasConflict) return;
+    uni.showModal({
+      title: "确认选课",
+      content: `${item.courseName || item.name}\n${item.timeText || "上课时间以课表为准"}`,
+      success: async ({ confirm }) => {
+        if (!confirm) return;
+        try {
+          await educationStore.selectElective(item.courseId, item.semester);
+          uni.showToast({ title: "选课成功", icon: "success" });
+          await loadCourses(1);
+        } catch (error) {}
+      },
+    });
+  } catch (error) {}
 }
 
 function resolveConflict() {
@@ -205,7 +225,7 @@ onMounted(loadCourses);
 .assistant-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 24rpx 44rpx 56rpx;
@@ -216,7 +236,7 @@ onMounted(loadCourses);
     margin-bottom: 32rpx;
     padding: 24rpx;
     border-radius: $radius-2xl;
-    background: #fef3c7;
+    background: $bg-warning;
   }
 
   &__conflict-main {
@@ -227,7 +247,7 @@ onMounted(loadCourses);
     display: inline-block;
     padding: 4rpx 16rpx;
     border-radius: 12rpx;
-    background: #f59e0b;
+    background: $warning-color;
     color: #fff;
     font-size: 22rpx;
   }
@@ -235,7 +255,7 @@ onMounted(loadCourses);
   &__conflict-title {
     display: block;
     margin-top: 8rpx;
-    color: #92400e;
+    color: $warning-color;
     font-size: 28rpx;
     font-weight: 600;
   }
@@ -243,7 +263,7 @@ onMounted(loadCourses);
   &__conflict-text {
     display: block;
     margin-top: 4rpx;
-    color: #a16207;
+    color: $warning-color;
     font-size: 24rpx;
   }
 
@@ -261,7 +281,7 @@ onMounted(loadCourses);
     height: 48rpx;
     margin-right: 16rpx;
     border-radius: 14rpx;
-    background: #fef3c7;
+    background: $bg-warning;
   }
 
   &__time-icon image {
@@ -271,12 +291,12 @@ onMounted(loadCourses);
 
   &__time-main {
     flex: 1;
-    color: #92400e;
+    color: $warning-color;
     font-size: 24rpx;
   }
 
   &__time-arrow {
-    color: #a16207;
+    color: $warning-color;
     font-size: 32rpx;
   }
 
@@ -290,7 +310,7 @@ onMounted(loadCourses);
     margin-top: 16rpx;
     height: 64rpx;
     border-radius: 32rpx;
-    background: #f59e0b;
+    background: $warning-color;
     color: #fff;
     font-size: 24rpx;
   }
@@ -329,7 +349,7 @@ onMounted(loadCourses);
     display: flex;
     align-items: center;
     padding: 20rpx 0;
-    border-bottom: 2rpx solid #f0f2f8;
+    border-bottom: 2rpx solid $surface_container;
   }
 
   &__avatar {
@@ -359,15 +379,15 @@ onMounted(loadCourses);
   }
 
   &__seats {
-    color: #16a34a;
+    color: $success-color;
   }
 
   &__seats--warn {
-    color: #f59e0b;
+    color: $warning-color;
   }
 
   &__seats--few {
-    color: #dc2626;
+    color: $error-color;
   }
 
   &__plus {

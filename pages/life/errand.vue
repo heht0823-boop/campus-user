@@ -1,22 +1,14 @@
 <template>
   <view class="page-container errand-page">
     <view class="page-header">
-      <AppHeader title="跑腿列表" show-back>
-        <template #right>
-          <image
-            class="errand-page__search"
-            src="/static/icons/search.png"
-            mode="aspectFit"
-          />
-        </template>
-      </AppHeader>
+      <AppHeader title="跑腿列表" show-back />
     </view>
     <view class="page-body errand-page__body">
       <view class="errand-page__seg flex-between">
         <text
           :class="{ 'errand-page__active': activeTab === 'all' }"
           @tap="switchTab('all')"
-          >全部订单</text
+          >全部任务</text
         >
         <text
           :class="{ 'errand-page__active': activeTab === 'mine' }"
@@ -117,15 +109,9 @@ import { usePagingList } from "@/composables/usePagingList";
 const businessStore = useBusinessStore();
 const activeTab = ref("all");
 
-const runList = computed(() =>
-  businessStore.list.filter(
-    (item) => item.moduleType === "run" || item.type === "run",
-  ),
-);
-
 const myRunList = computed(() =>
-  runList.value.filter(
-    (item, index) => item.isMine || item.userId === 1 || index % 3 === 0,
+  businessStore.publishes.filter(
+    (item) => item.moduleType === "run" || item.type === "run",
   ),
 );
 
@@ -165,7 +151,10 @@ function openDetail(item) {
   uni.navigateTo({ url: `/pages/life/run-detail?id=${item.id}` });
 }
 
-onMounted(loadFirstPage);
+onMounted(() => {
+  loadFirstPage();
+  businessStore.fetchPublishes({ tabType: "publish", page: 1, pageSize: 60 });
+});
 </script>
 
 <style lang="scss" scoped>
@@ -174,7 +163,7 @@ onMounted(loadFirstPage);
 .errand-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 18rpx 52rpx 48rpx;
@@ -197,7 +186,7 @@ onMounted(loadFirstPage);
     flex: 1;
     height: 72rpx;
     border-radius: 20rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 72rpx;
     text-align: center;
@@ -221,7 +210,7 @@ onMounted(loadFirstPage);
     height: 88rpx;
     padding: 0 $spacing-32;
     border-radius: 44rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-sm-rpx;
     box-shadow: $shadow-lg;

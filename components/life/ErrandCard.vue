@@ -49,7 +49,7 @@
         }}</text>
       </view>
       <button class="errand-card__action" @tap.stop="$emit('action', item)">
-        立即接单
+        {{ actionText }}
       </button>
     </view>
   </view>
@@ -57,6 +57,7 @@
 
 <script setup>
 import { computed, ref } from "vue";
+import { formatRelativeTime } from "@/utils/relativeTime";
 
 const props = defineProps({
   item: {
@@ -72,9 +73,13 @@ const avatarError = ref(false);
 const titleText = computed(
   () => props.item.title || props.item.description || "跑腿任务",
 );
+const actionText = computed(() => {
+  if (props.item.isMine) return "查看任务";
+  if (Number(props.item.status) === 0 && props.item.deadline && new Date(props.item.deadline).getTime() <= Date.now()) return "已过期";
+  return Number(props.item.status) === 0 ? "立即接单" : "查看进度";
+});
 const metaText = computed(() => {
-  if (props.item.deadline)
-    return `${String(props.item.deadline).slice(5, 16).replace("-", "/")} 前送达`;
+  if (props.item.deadline) return `${formatDeadline(props.item.deadline)} 前送达`;
   return props.item.location || props.item.endLocation || "送达时间待定";
 });
 const publisherInitial = computed(() =>
@@ -83,6 +88,13 @@ const publisherInitial = computed(() =>
 
 function money(value) {
   return Number(value || 0).toFixed(2);
+}
+
+function formatDeadline(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return formatRelativeTime(value);
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${date.getMonth() + 1}月${date.getDate()}日 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 </script>
 
@@ -112,7 +124,7 @@ function money(value) {
     height: 72rpx;
     margin-right: 18rpx;
     border-radius: 20rpx;
-    background: rgba(0, 93, 167, 0.1);
+    background: rgba(47, 107, 255, 0.1);
   }
 
   &__copy {

@@ -52,23 +52,38 @@
           <text v-for="tag in detail.tags" :key="tag">{{ tag }}</text>
         </view>
 
-        <button class="course-detail__button" :disabled="detail.isSelected" @tap="selectThisCourse">
-          {{ detail.isSelected ? "已选修" : "确认选修" }}
+        <button v-if="detail.isSelected" class="course-detail__button course-detail__button--secondary" @tap="dropVisible = true">
+          退选课程
+        </button>
+        <button v-else class="course-detail__button" @tap="selectThisCourse">
+          确认选修
         </button>
       </template>
     </view>
+
+    <AppDialog
+      v-model="dropVisible"
+      title="退选课程"
+      content="退选后将释放该课程名额，已选课程会从课表中移除，确认继续吗？"
+      confirm-text="确认退选"
+      cancel-text="再想想"
+      danger
+      @confirm="dropThisCourse"
+    />
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
+import AppDialog from "@/components/AppDialog.vue";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useEducationStore } from "@/store/education";
 
 const educationStore = useEducationStore();
+const dropVisible = ref(false);
 let courseId = "";
 const detail = computed(() => educationStore.courseDetail);
 
@@ -82,6 +97,13 @@ async function selectThisCourse() {
   try {
     await educationStore.selectElective(courseId);
     uni.showToast({ title: "选课成功", icon: "none" });
+  } catch (error) {}
+}
+
+async function dropThisCourse() {
+  try {
+    await educationStore.dropElective(courseId, detail.value?.semester || "");
+    uni.showToast({ title: "退选成功", icon: "none" });
   } catch (error) {}
 }
 
@@ -233,6 +255,13 @@ function courseTypeLabel(type) {
     color: $on_primary;
     font-size: $font-size-base-rpx;
     box-shadow: $shadow-md;
+  }
+
+  &__button--secondary {
+    background: $surface_container_lowest;
+    color: $error-color;
+    border: 1rpx solid rgba(239, 68, 68, 0.2);
+    box-shadow: $shadow-sm;
   }
 }
 </style>

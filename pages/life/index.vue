@@ -39,8 +39,8 @@
 
       <template v-else-if="list.length">
         <view
-          v-for="item in list"
-          :key="item.id"
+          v-for="(item, index) in list"
+          :key="moduleOf(item) + '-' + item.id"
           class="life-page__module-card"
         >
           <LostFoundCard
@@ -57,7 +57,7 @@
           <SecondHandCard
             v-else
             :item="item"
-            :index="list.indexOf(item)"
+            :index="index"
             @select="openItem(item)"
           />
         </view>
@@ -76,7 +76,7 @@
         :empty-text="emptyText"
       />
 
-      <button class="life-page__fab" @tap="go(publishPath)">
+      <button aria-label="发布信息" class="life-page__fab" @tap="go(publishPath)">
         <image
           src="/static/icons/plus.png"
           class="life-page__icon"
@@ -178,11 +178,11 @@ onMounted(loadFirstPage);
 .life-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     position: relative;
-    padding: 34rpx 52rpx 56rpx;
+    padding: 20rpx 32rpx 76rpx;
   }
 
   &__search {
@@ -195,20 +195,29 @@ onMounted(loadFirstPage);
   }
 
   &__tabs {
-    height: 72rpx;
-    color: #667597;
+    padding: 6rpx;
+    margin-bottom: $spacing-24;
+    border: 1rpx solid $border-light;
+    border-radius: $radius-pill;
+    background: $bg-card;
+    box-shadow: $shadow-sm;
+    color: $text-secondary;
   }
 
   &__tabs text {
-    height: 72rpx;
-    padding: 0 20rpx;
-    border-bottom: 6rpx solid transparent;
-    font-size: 30rpx;
+    flex: 1;
+    padding: 18rpx 0;
+    font-size: 24rpx;
+    line-height: 1.4;
+    text-align: center;
+    transition: color $duration-fast $ease-out, background $duration-fast $ease-out;
   }
 
   &__tab--active {
+    border-radius: $radius-pill;
+    background: $primary-tint;
     color: $primary;
-    border-bottom-color: $primary !important;
+    font-weight: 600;
   }
 
   &__module-card {
@@ -217,16 +226,26 @@ onMounted(loadFirstPage);
 
   &__fab {
     position: fixed;
-    right: 54rpx;
-    bottom: 220rpx;
+    right: 32rpx;
+    bottom: calc(160rpx + env(safe-area-inset-bottom));
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100rpx;
     height: 100rpx;
     border-radius: 50%;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
-    box-shadow: 0 12rpx 40rpx rgba(0, 105, 183, 0.32);
+    background: $gradient-primary;
+    box-shadow: $shadow-primary;
+  }
+
+  &__fab:active {
+    transform: scale(0.94);
+  }
+
+  &__fab .life-page__icon {
+    width: 40rpx;
+    height: 40rpx;
+    filter: brightness(0) invert(1);
   }
 }
 </style>

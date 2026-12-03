@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { computed, ref } from "vue";
 import { getScoreCheck, getScoreDetail, getScores } from "@/apis/score";
 
@@ -51,7 +52,7 @@ export const useScoreStore = defineStore("score", () => {
   }
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -59,7 +60,7 @@ export const useScoreStore = defineStore("score", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -95,6 +96,19 @@ export const useScoreStore = defineStore("score", () => {
     });
   }
 
+  function $resetSession() {
+    list.value = [];
+    detail.value = null;
+    personalData.value = null;
+    recentScores.value = [];
+    semesters.value = [];
+    activeSemester.value = "";
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
+  }
+
   return {
     list,
     detail,
@@ -112,5 +126,6 @@ export const useScoreStore = defineStore("score", () => {
     fetchCheck,
     fetchList,
     fetchDetail,
+    $resetSession,
   };
 });

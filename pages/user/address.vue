@@ -14,10 +14,7 @@
         <view class="address-page__summary-card">
           <text>地址总数</text>
           <text>{{ addressCount }}</text>
-          <view class="address-page__online flex-start">
-            <text>管理活跃中</text>
-            <image src="/static/icons/online.png" mode="aspectFit" />
-          </view>
+          <text class="address-page__count-unit">条地址</text>
         </view>
       </view>
 
@@ -62,21 +59,33 @@
       </view>
     </view>
     <button class="address-page__add" @tap="addAddress">+ 新增地址</button>
+    <AppDialog
+      v-model="deleteVisible"
+      title="删除地址"
+      content="删除后该地址将无法继续用于下单收货，确认删除吗？"
+      confirm-text="删除"
+      cancel-text="取消"
+      danger
+      @confirm="confirmDelete"
+    />
     <TabShell active="/pages/mine/index" />
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
+import AppDialog from "@/components/AppDialog.vue";
 import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useUserStore } from "@/store/user";
 
 const userStore = useUserStore();
+const deleteVisible = ref(false);
+const pendingDelete = ref(null);
 const defaultAddress = computed(() => userStore.addresses.find((item) => item.isDefault === 1));
 const defaultAddressText = computed(() => defaultAddress.value?.city || defaultAddress.value?.district || "-");
-const addressCount = computed(() => String(userStore.addresses.length).padStart(2, "0"));
+const addressCount = computed(() => String(userStore.addresses.length));
 
 async function loadAddresses() {
   try {
@@ -92,20 +101,20 @@ async function setDefault(item) {
   } catch (error) {}
 }
 
-async function remove(item) {
-  uni.showModal({
-    title: "删除地址",
-    content: "删除后该地址将无法继续用于下单收货，确认删除吗？",
-    confirmText: "删除",
-    confirmColor: "#d92d20",
-    success: async (res) => {
-      if (!res.confirm) return;
-      try {
-        await userStore.deleteAddress(item.id);
-        uni.showToast({ title: "已删除", icon: "none" });
-      } catch (error) {}
-    },
-  });
+function remove(item) {
+  pendingDelete.value = item;
+  deleteVisible.value = true;
+}
+
+async function confirmDelete() {
+  if (!pendingDelete.value) return;
+  try {
+    await userStore.deleteAddress(pendingDelete.value.id);
+    uni.showToast({ title: "已删除", icon: "none" });
+  } catch (error) {
+  } finally {
+    pendingDelete.value = null;
+  }
 }
 
 function addAddress() {
@@ -149,14 +158,15 @@ onMounted(loadAddresses);
     min-height: 232rpx;
     width: 47%;
     padding: $spacing-40;
-    border-radius: $radius-2xl;
-    background: #e8eefc;
-    box-shadow: inset 0 0 0 $border-width $border-light;
+    border: $border-width solid $border-light;
+    border-radius: $radius-md;
+    background: $surface_container_lowest;
+    box-shadow: $shadow-sm;
     overflow: hidden;
   }
 
   &__summary-card--common {
-    background: #e8edff;
+    background: $surface_container_lowest;
   }
 
   &__summary-card > image {
@@ -182,16 +192,11 @@ onMounted(loadAddresses);
     font-weight: $font-weight-bold;
   }
 
-  &__online {
-    margin-top: $spacing-36;
-    color: $primary;
+  &__count-unit {
+    display: block;
+    margin-top: $spacing-16;
+    color: $text-secondary;
     font-size: $font-size-xs-rpx;
-  }
-
-  &__online image {
-    width: 14rpx;
-    height: 14rpx;
-    margin-left: $spacing-8;
   }
 
   &__list {
@@ -205,9 +210,10 @@ onMounted(loadAddresses);
     min-height: 260rpx;
     padding: $spacing-40;
     padding-top: $spacing-48;
-    border-radius: $radius-2xl;
-    background: #eef2ff;
-    box-shadow: 0 16rpx 40rpx rgba(56, 80, 130, 0.06);
+    border: $border-width solid $border-light;
+    border-radius: $radius-md;
+    background: $surface_container_lowest;
+    box-shadow: $shadow-sm;
   }
 
   &__card--default {
@@ -293,10 +299,10 @@ onMounted(loadAddresses);
     bottom: 150rpx;
     height: 96rpx;
     border-radius: 48rpx;
-    background: linear-gradient(135deg, #0870b7, #63aefe);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-lg-rpx;
-    box-shadow: 0 18rpx 40rpx rgba(0, 103, 182, 0.24);
+    box-shadow: 0 18rpx 40rpx rgba(47, 107, 255, 0.24);
   }
 }
 </style>

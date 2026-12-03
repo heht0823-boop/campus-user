@@ -1,5 +1,6 @@
 import { normalizeAiResult } from "@/utils/aiRoute";
 import { baseURL } from "@/utils/config";
+import { handleAuthExpired } from "@/utils/request";
 
 const AI_TIMEOUT = 60000;
 
@@ -60,6 +61,10 @@ function requestRaw(url, data = {}, options = {}) {
         }
         if (response.statusCode < 200 || response.statusCode >= 300) {
           const error = response.data || response;
+          if (response.statusCode === 401) {
+            handleAuthExpired();
+            return reject(error);
+          }
           uni.showToast({
             title: error?.reply || error?.msg || "AI 助手暂时不可用",
             icon: "none",
@@ -178,6 +183,7 @@ export function streamChatWithAi(data, options = {}) {
       success(response) {
         if (resolved) return;
         if (response.statusCode < 200 || response.statusCode >= 300) {
+          if (response.statusCode === 401) handleAuthExpired();
           safeReject(response.data || response);
           return;
         }

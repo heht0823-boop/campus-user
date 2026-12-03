@@ -21,6 +21,7 @@ import { computed } from "vue";
 const props = defineProps({
   loading: { type: Boolean, default: false },
   hasMore: { type: Boolean, default: true },
+  finished: { type: Boolean, default: false },
   total: { type: Number, default: 0 },
   pageSize: { type: Number, default: 20 },
   currentLength: { type: Number, default: 0 },
@@ -30,6 +31,7 @@ const props = defineProps({
 defineEmits(["loadmore"]);
 
 const noMore = computed(() => {
+  if (props.finished) return true;
   if (props.total > 0) {
     return props.currentLength >= props.total;
   }
@@ -74,7 +76,7 @@ const visible = computed(() => {
   }
 
   &__line {
-    flex: 1;
+    width: 48rpx;
     height: 2rpx;
     background: $surface_container_high;
   }
@@ -93,5 +95,8 @@ const visible = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .load-more__spinner { animation: none; }
 }
 </style>

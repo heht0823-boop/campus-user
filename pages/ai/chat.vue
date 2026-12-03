@@ -309,7 +309,8 @@ function messageRouteDesc(message) {
 
 function messageResources(message) {
   const resources = message?.ai?.resources;
-  return Array.isArray(resources) ? resources : [];
+  const routableIcons = new Set(Object.values(ROUTE_ICON_MAP));
+  return Array.isArray(resources) ? resources.filter((item) => routableIcons.has(item?.url)) : [];
 }
 
 function messageSuggestions(message) {
@@ -326,7 +327,7 @@ function goResource(res) {
       return;
     }
   }
-  uni.showToast({ title: "功能暂未开放", icon: "none" });
+  uni.showToast({ title: "未找到对应服务", icon: "none" });
 }
 
 function retryMessage(message) {
@@ -673,7 +674,7 @@ onLoad((options = {}) => {
     margin-top: $spacing-16;
     padding: $spacing-10 $spacing-20;
     border-radius: $radius-lg;
-    background: rgba(0, 93, 167, 0.08);
+    background: rgba(47, 107, 255, 0.08);
   }
 
   &__retry-icon {
@@ -735,7 +736,7 @@ onLoad((options = {}) => {
   &__route-card {
     display: flex;
     align-items: center;
-    box-shadow: inset 0 0 0 2rpx rgba(0, 93, 167, 0.12);
+    box-shadow: inset 0 0 0 2rpx rgba(47, 107, 255, 0.12);
   }
 
   &__route-icon {
@@ -808,7 +809,7 @@ onLoad((options = {}) => {
   &__hint {
     padding: $spacing-10 $spacing-20;
     border-radius: 28rpx;
-    background: rgba(0, 93, 167, 0.08);
+    background: rgba(47, 107, 255, 0.08);
     color: $primary;
     font-size: $font-size-xs-rpx;
   }

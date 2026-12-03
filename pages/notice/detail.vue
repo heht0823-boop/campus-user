@@ -87,7 +87,7 @@ onLoad((options = {}) => {
 
 .notice-detail {
   min-height: 100vh;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 34rpx 40rpx 70rpx;
@@ -125,13 +125,13 @@ onLoad((options = {}) => {
 
   &__time {
     margin-left: 24rpx;
-    color: #53658f;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
   &__title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 38rpx;
     line-height: 1.35;
   }
@@ -165,13 +165,13 @@ onLoad((options = {}) => {
   }
 
   &__publisher-name {
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
   }
 
   &__publisher-location {
     margin-top: 6rpx;
-    color: #53658f;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
@@ -182,7 +182,7 @@ onLoad((options = {}) => {
   }
 
   &__section-title {
-    color: #172852;
+    color: $text-primary;
     font-size: 34rpx;
   }
 

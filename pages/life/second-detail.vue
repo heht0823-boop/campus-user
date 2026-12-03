@@ -23,7 +23,7 @@
         <view class="detail-page__main">
           <view class="detail-page__price-row">
             <text class="detail-page__price">¥{{ money(detail.price) }}</text>
-            <button @tap="toggleFavorite">♡</button>
+            <button @tap="toggleFavorite">{{ detail.isFavorited ? "♥" : "♡" }}</button>
           </view>
           <text class="detail-page__title">{{ detail.title || detail.name }}</text>
           <view class="detail-page__tags">
@@ -37,7 +37,7 @@
           <IconBox class="detail-page__info-icon" src="/static/icons/fallback_time.png" />
             <view>
               <text>发布于</text>
-              <text>{{ detail.createTime }}</text>
+              <text>{{ formatDateTime(detail.createTime) }}</text>
             </view>
           </view>
           <view v-if="detail.location" class="detail-page__info-item">
@@ -79,10 +79,14 @@
             </view>
           </view>
         </view>
+        <view class="detail-page__comment-input flex-between">
+          <input v-model="commentText" placeholder="询问商品详情..." confirm-type="send" @confirm="submitComment" />
+          <text @tap="submitComment">发送</text>
+        </view>
       </template>
     </view>
 
-    <view v-if="detail" class="detail-page__footer">
+    <view v-if="detail && !detail.isMine && Number(detail.status) === 0" class="detail-page__footer">
       <button class="detail-page__footer-secondary" @tap="goBuy">确认购买</button>
       <button @tap="goChat">立即联系</button>
     </view>
@@ -95,11 +99,12 @@ import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import IconBox from "@/components/IconBox.vue";
 import StateBlock from "@/components/StateBlock.vue";
-import { favoriteBusiness } from "@/apis/business";
+import { commentBusiness, favoriteBusiness } from "@/apis/business";
 import { useBusinessStore } from "@/store/business";
 
 const businessStore = useBusinessStore();
 const id = ref("");
+const commentText = ref("");
 const detail = computed(() => businessStore.detail);
 const cover = computed(() => detail.value?.image || detail.value?.imageList?.[0] || "");
 const gallery = computed(() => (Array.isArray(detail.value?.imageList) ? detail.value.imageList.slice(1, 3) : []));
@@ -115,11 +120,30 @@ function money(value) {
   return Number(value || 0).toFixed(2);
 }
 
+function formatDateTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 async function toggleFavorite() {
   if (!detail.value?.id) return;
   try {
     const res = await favoriteBusiness({ targetId: detail.value.id, targetType: 2 });
     businessStore.detail = { ...detail.value, isFavorited: Boolean(res.isFavorited) };
+  } catch (error) {}
+}
+
+async function submitComment() {
+  const content = commentText.value.trim();
+  if (!content || !detail.value?.id) return;
+  try {
+    await commentBusiness({ targetId: detail.value.id, targetType: 2, content });
+    commentText.value = "";
+    await loadDetail();
+    uni.showToast({ title: "评论成功", icon: "none" });
   } catch (error) {}
 }
 
@@ -361,6 +385,16 @@ onMounted(loadDetail);
     background: $surface_container_lowest;
     box-shadow: $shadow-lg;
   }
+
+  &__comment-input {
+    margin-top: $spacing-28;
+    padding: $spacing-20 $spacing-24;
+    border-radius: $radius-xl;
+    background: $surface_container_lowest;
+  }
+
+  &__comment-input input { flex: 1; color: $text-primary; font-size: $font-size-sm-rpx; }
+  &__comment-input text { margin-left: $spacing-20; color: $primary; font-size: $font-size-sm-rpx; }
 
   &__footer button {
     flex: 1;

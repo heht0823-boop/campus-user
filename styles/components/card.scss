@@ -1,197 +1,90 @@
 @import "../variables.scss";
 
-/* 卡片组件样式 */
 .card {
-  background: $surface_container_lowest;
-  border-radius: $radius-xl;
-  padding: $spacing-24;
-  margin: $spacing-16;
-  box-shadow: $shadow-sm;
-  transition: all 0.3s ease;
   position: relative;
+  box-sizing: border-box;
   overflow: hidden;
-  font-family: $font-family-body;
+  margin: $spacing-24 $spacing-32;
+  padding: $spacing-32;
+  border: 1rpx solid $border-light;
+  border-radius: $radius-2xl;
+  background: $bg-card;
+  box-shadow: $shadow-sm;
 
-  &:hover {
-    transform: translateY(-4rpx);
-    box-shadow: $shadow-ambient;
-  }
-
-  /* 卡片头部 */
-  &__header {
+  &__header, &__footer {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: $spacing-16;
-    padding-bottom: $spacing-16;
-    /* 移除边框，使用背景色过渡 */
+    justify-content: space-between;
+    gap: $spacing-16;
   }
 
-  /* 卡片标题 */
-  &__title {
-    font-size: $font-title;
-    font-weight: $font-weight-bold;
-    color: $text-title;
-    margin: 0;
-    font-family: $font-family-display;
-    letter-spacing: -0.02em;
-  }
-
-  /* 卡片内容 */
-  &__body {
-    margin-bottom: $spacing-16;
-  }
-
-  /* 卡片底部 */
+  &__header { margin-bottom: $spacing-16; }
+  &__title { min-width: 0; color: $text-title; font-size: $font-size-lg-rpx; font-weight: 600; }
+  &__body { line-height: 1.5; }
   &__footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    margin-top: $spacing-20;
     padding-top: $spacing-16;
-    /* 移除边框，使用背景色过渡 */
+    border-top: $border-width solid $border-light;
   }
 
-  /* 卡片尺寸 */
-  &--small {
-    padding: $spacing-16;
-    margin: $spacing-8;
+  &--small { padding: $spacing-16; margin: $spacing-8; }
+  &--medium { padding: $spacing-24; }
+  &--large { padding: $spacing-40; margin: $spacing-32; }
+  &--bordered, &--flat { box-shadow: none; }
+  &--elevated, &--shadow-md { box-shadow: $shadow-md; }
+  &--shadow-sm { box-shadow: $shadow-sm; }
+  &--shadow-lg { box-shadow: $shadow-lg; }
+  &--rounded { border-radius: $radius-2xl; }
+  &--circle {
+    display: flex;
+    width: 100%;
+    padding-bottom: 100%;
+    justify-content: center;
+    align-items: center;
+    border-radius: $border-radius-full;
   }
 
-  &--medium {
-    padding: $spacing-24;
-    margin: $spacing-16;
-  }
-
-  &--large {
-    padding: $spacing-40;
-    margin: $spacing-32;
-  }
-
-  /* 卡片样式变体 */
-  &--bordered {
-    /* 不使用边框，使用幽灵边框 */
-    box-shadow: none;
-    position: relative;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      box-shadow: inset 0 0 0 $border-width $outline_variant;
-      border-radius: $radius-xl;
-      pointer-events: none;
-    }
-  }
-
-  &--elevated {
-    box-shadow: $shadow-ambient;
-  }
-
-  &--flat {
-    box-shadow: none;
-    /* 不使用边框，使用幽灵边框 */
-    position: relative;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      box-shadow: inset 0 0 0 $border-width $outline_variant;
-      border-radius: $radius-xl;
-      pointer-events: none;
-    }
-  }
-
-  /* 卡片状态 */
   &--loading {
-    position: relative;
     pointer-events: none;
 
     &::after {
-      content: "";
       position: absolute;
       top: 0;
       left: 0;
-      right: 0;
-      bottom: 0;
+      width: 100%;
+      height: 100%;
       background: rgba(255, 255, 255, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      content: "";
     }
 
     &::before {
-      content: "";
       position: absolute;
+      z-index: 1;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%);
-      width: 40rpx;
-      height: 40rpx;
+      width: 36rpx;
+      height: 36rpx;
+      margin: -18rpx 0 0 -18rpx;
       border: 3rpx solid $border-color;
-      border-top: 3rpx solid $primary;
-      border-radius: $border-radius-full;
-      z-index: 1;
+      border-top-color: $primary;
+      border-radius: 50%;
+      content: "";
     }
-  }
-
-  /* 卡片特殊样式 */
-  &--rounded {
-    border-radius: $border-radius-full;
-  }
-
-  &--circle {
-    border-radius: $border-radius-full;
-    width: 100%;
-    padding-bottom: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* 卡片阴影变体 */
-  &--shadow-sm {
-    box-shadow: $shadow-sm;
-  }
-
-  &--shadow-md {
-    box-shadow: $shadow-md;
-  }
-
-  &--shadow-lg {
-    box-shadow: $shadow-ambient;
   }
 }
 
-/* 卡片列表 */
 .card-list {
   display: flex;
   flex-direction: column;
+  gap: $spacing-16;
 
-  .card {
-    margin: 0 0 $spacing-16 0;
-  }
-
-  .card:last-child {
-    margin-bottom: 0;
-  }
+  .card { margin: 0; }
 }
 
-/* 卡片网格 */
 .card-grid {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-16;
 
-  .card {
-    margin: 0 $spacing-16 $spacing-16 0;
-    flex: 1 1 calc(50% - #{$spacing-8});
-    min-width: 300rpx;
-  }
+  .card { min-width: 0; margin: 0; }
 }

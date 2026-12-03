@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { ref } from "vue";
 import {
   getCardInfo,
@@ -27,6 +28,8 @@ export const useCardStore = defineStore("card", () => {
   const consumptionStats = ref(null);
   const records = ref([]);
   const statsDetail = ref(null);
+  const billSummary = ref({ incomeTotal: 0, expenseTotal: 0 });
+  const billFilters = ref({ month: "", category: "all" });
   const isLoading = ref(false);
   const error = ref(null);
   const total = ref(0);
@@ -34,7 +37,7 @@ export const useCardStore = defineStore("card", () => {
   const size = ref(20);
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -42,7 +45,7 @@ export const useCardStore = defineStore("card", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -63,12 +66,19 @@ export const useCardStore = defineStore("card", () => {
   async function fetchRecords(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
-      const res = await getCardRecords({ page: nextPage, pageSize: params.pageSize || size.value });
+      const res = await getCardRecords({
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+        month: params.month,
+        category: params.category,
+      });
       const list = (res.list || []).map(mapRecord);
       records.value = params.append && nextPage > 1 ? records.value.concat(list) : list;
       total.value = res.total || 0;
       page.value = res.page || nextPage;
       size.value = res.pageSize || params.pageSize || size.value;
+      billSummary.value = res.summary || { incomeTotal: 0, expenseTotal: 0 };
+      billFilters.value = res.filters || billFilters.value;
       return res;
     });
   }
@@ -90,10 +100,15 @@ export const useCardStore = defineStore("card", () => {
   async function fetchStats(params = {}) {
     const nextPage = params.page || 1;
     return runWithLoading(async () => {
-      const res = await getConsumptionStats({ page: nextPage, pageSize: params.pageSize || size.value });
+      const res = await getConsumptionStats({
+        page: nextPage,
+        pageSize: params.pageSize || size.value,
+        month: params.month,
+      });
       statsDetail.value = res;
       const recordData = res.records || {};
-      records.value = (recordData.list || []).map(mapRecord);
+      const nextList = (recordData.list || []).map(mapRecord);
+      records.value = params.append && nextPage > 1 ? records.value.concat(nextList) : nextList;
       total.value = recordData.total || 0;
       page.value = recordData.page || nextPage;
       size.value = recordData.pageSize || params.pageSize || size.value;
@@ -125,12 +140,28 @@ export const useCardStore = defineStore("card", () => {
     });
   }
 
+  function $resetSession() {
+    card.value = null;
+    payCode.value = null;
+    consumptionStats.value = null;
+    records.value = [];
+    statsDetail.value = null;
+    billSummary.value = { incomeTotal: 0, expenseTotal: 0 };
+    billFilters.value = { month: "", category: "all" };
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
+  }
+
   return {
     card,
     payCode,
     consumptionStats,
     records,
     statsDetail,
+    billSummary,
+    billFilters,
     isLoading,
     error,
     total,
@@ -144,5 +175,6 @@ export const useCardStore = defineStore("card", () => {
     recharge,
     lossReport,
     lossCancel,
+    $resetSession,
   };
 });

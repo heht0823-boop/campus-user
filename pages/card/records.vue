@@ -5,14 +5,13 @@
     </view>
 
     <view class="page-body records-page__body">
-      <text class="records-page__title">流水明细</text>
       <view class="records-page__filters flex-start">
-        <view class="records-page__filter flex-start">
+        <view class="records-page__filter flex-start" @tap="chooseMonth">
           <text>{{ activeMonth }}</text>
           <image src="/static/icons/pay_record_bottom.png" mode="aspectFit" />
         </view>
-        <view class="records-page__filter flex-start">
-          <text>全部类别</text>
+        <view class="records-page__filter flex-start" @tap="chooseCategory">
+          <text>{{ categoryLabel }}</text>
           <image src="/static/icons/pay_record_category.png" mode="aspectFit" />
         </view>
       </view>
@@ -48,12 +47,12 @@
           @loadmore="loadMoreRecords" />
       </template>
     </view>
-    <TabShell active="/pages/education/index" />
+    <TabShell active="/pages/life/index" />
   </view>
 </template>
 
 <script setup>
-import { h, computed, onMounted } from "vue";
+import { h, computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
@@ -61,32 +60,67 @@ import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
 
 const cardStore = useCardStore();
+const now = new Date();
+const selectedMonth = ref(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`);
+const selectedCategory = ref("all");
+const categories = [
+  { label: "全部类别", value: "all" },
+  { label: "收入", value: "income" },
+  { label: "全部支出", value: "expense" },
+  { label: "餐饮", value: "eating" },
+  { label: "购物", value: "shopping" },
+  { label: "娱乐", value: "entertainment" },
+];
 const activeMonth = computed(() => {
-  const first = cardStore.records[0]?.createTime;
-  if (!first) return "本月";
-  const value = String(first).slice(0, 7).replace("-", "年");
+  const value = selectedMonth.value.replace("-", "年");
   return `${value}月`;
 });
-const incomeTotal = computed(() =>
-  cardStore.records
-    .filter((item) => item.type === 1)
-    .reduce((sum, item) => sum + Number(item.amount || 0), 0),
-);
-const expenseTotal = computed(() =>
-  cardStore.records
-    .filter((item) => item.type !== 1)
-    .reduce((sum, item) => sum + Number(item.amount || 0), 0),
-);
+const categoryLabel = computed(() => categories.find((item) => item.value === selectedCategory.value)?.label || "全部类别");
+const incomeTotal = computed(() => Number(cardStore.billSummary?.incomeTotal || 0));
+const expenseTotal = computed(() => Number(cardStore.billSummary?.expenseTotal || 0));
 
-async function loadRecords(page = 1) {
+async function loadRecords(page = 1, append = false) {
   try {
-    await cardStore.fetchRecords({ page, pageSize: cardStore.size || 20 });
+    await cardStore.fetchRecords({
+      page,
+      pageSize: cardStore.size || 20,
+      month: selectedMonth.value,
+      category: selectedCategory.value,
+      append,
+    });
   } catch (error) {}
 }
 
 function loadMoreRecords() {
   const nextPage = cardStore.page + 1;
-  cardStore.fetchRecords({ page: nextPage, pageSize: cardStore.size || 20 });
+  loadRecords(nextPage, true);
+}
+
+function chooseMonth() {
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - index, 1);
+    return {
+      value: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
+      label: `${date.getFullYear()}年${date.getMonth() + 1}月`,
+    };
+  });
+  uni.showActionSheet({
+    itemList: months.map((item) => item.label),
+    success: ({ tapIndex }) => {
+      selectedMonth.value = months[tapIndex].value;
+      loadRecords(1);
+    },
+  });
+}
+
+function chooseCategory() {
+  uni.showActionSheet({
+    itemList: categories.map((item) => item.label),
+    success: ({ tapIndex }) => {
+      selectedCategory.value = categories[tapIndex].value;
+      loadRecords(1);
+    },
+  });
 }
 
 function money(value) {
@@ -98,14 +132,28 @@ function formatTime(value) {
 }
 
 function recordIcon(item) {
-  if (item.type === 1) return "/static/icons/card_eat.png";
+  if (item.type === 1) return "/static/icons/card_recharge.png";
   const text = String(item.location || "");
   if (text.includes("超市")) return "/static/icons/card_shop.png";
-  return "/static/icons/card_eat.png";
+  if (text.includes("食堂") || text.includes("餐饮")) return "/static/icons/card_eat.png";
+  return "/static/icons/card_pay.png";
 }
 
 function recordTitle(item) {
-  return item.location || (item.type === 1 ? "校园卡充值" : "校园卡消费");
+  const orderNo = String(item.orderNo || "");
+  if (orderNo.startsWith("ADMIN-REFUND") || orderNo.startsWith("REFUND")) return "订单退款";
+  if (
+    orderNo.startsWith("ADMIN-SETTLE") ||
+    orderNo.startsWith("SETTLE") ||
+    orderNo.startsWith("INCOME")
+  ) {
+    return "订单结算";
+  }
+  if (orderNo.startsWith("RECHARGE")) return "校园卡充值";
+  if (orderNo.startsWith("PAYCODE")) return item.location || "校园商户";
+  if (orderNo.startsWith("PAY-")) return "订单支付";
+  if (orderNo.startsWith("ADMIN")) return "余额调整";
+  return item.location || (item.type === 1 ? "校园卡收入" : "校园卡消费");
 }
 
 function renderCard(item) {

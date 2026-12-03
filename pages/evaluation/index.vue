@@ -5,8 +5,6 @@
     </view>
 
     <view class="page-body evaluation-page__body">
-      <text class="evaluation-page__headline">课程</text>
-      <text class="evaluation-page__headline">评价反馈</text>
       <text class="evaluation-page__desc">您的反馈是提升教学质量的关键。</text>
 
       <view class="evaluation-page__seg flex-between">
@@ -100,6 +98,7 @@ function loadMoreEvaluations() {
     filterType: filterType.value,
     page: nextPage,
     pageSize: educationStore.size || 20,
+    append: true,
   });
 }
 
@@ -111,7 +110,7 @@ function switchFilter(value) {
 
 function openDetail(item) {
   educationStore.evaluationDetail = item;
-  uni.navigateTo({ url: `/pages/evaluation/detail?id=${item.courseId}` });
+  uni.navigateTo({ url: `/pages/evaluation/detail?id=${item.courseId}&semester=${encodeURIComponent(item.semester || "")}` });
 }
 
 function avatarText(value) {
@@ -148,7 +147,7 @@ onMounted(loadEvaluations);
 .evaluation-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 28rpx 44rpx 56rpx;
@@ -156,7 +155,7 @@ onMounted(loadEvaluations);
 
   &__headline {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 54rpx;
     line-height: 1.06;
   }
@@ -164,7 +163,7 @@ onMounted(loadEvaluations);
   &__desc {
     display: block;
     margin-top: 20rpx;
-    color: #53658f;
+    color: $text-secondary;
     font-size: 26rpx;
   }
 
@@ -180,7 +179,7 @@ onMounted(loadEvaluations);
     flex: 1;
     height: 72rpx;
     border-radius: 20rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 72rpx;
     text-align: center;
@@ -188,7 +187,7 @@ onMounted(loadEvaluations);
 
   &__seg-active {
     background: #fff;
-    color: #0069b7;
+    color: $primary;
   }
 
   &__card {
@@ -214,13 +213,13 @@ onMounted(loadEvaluations);
     padding: 4rpx 16rpx;
     border-radius: 12rpx;
     background: #eef2ff;
-    color: #53658f;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
   &__title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 30rpx;
   }
 
@@ -256,7 +255,7 @@ onMounted(loadEvaluations);
     justify-content: center;
     height: 72rpx;
     border-radius: 36rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: #fff;
     font-size: 26rpx;
   }
@@ -284,7 +283,7 @@ onMounted(loadEvaluations);
 
   &__done-title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
     margin-bottom: 8rpx;
   }

@@ -1,43 +1,24 @@
 <template>
   <view v-if="notice" class="notice-card" @tap="$emit('select', notice)">
-    <view class="notice-card__image notice-card__image--empty flex-center">
-      <text>公告</text>
+    <view class="notice-card__symbol">
+      <image class="notice-card__icon" src="/static/icons/announcement.png" mode="aspectFit" />
     </view>
-    <view class="notice-card__content flex-col">
-      <view class="notice-card__meta flex-start">
+    <view class="notice-card__content">
+      <view class="notice-card__meta">
         <text class="notice-card__tag">{{ notice.type || "公告" }}</text>
-        <text class="notice-card__time">{{ timeText }}</text>
+        <text v-if="timeText" class="notice-card__time">{{ timeText }}</text>
       </view>
-      <text class="notice-card__title">{{ displayTitle }}</text>
-      <text class="notice-card__desc">{{ displayContent }}</text>
+      <text class="notice-card__title">{{ notice.title }}</text>
+      <text v-if="notice.content" class="notice-card__desc">{{ notice.content }}</text>
     </view>
   </view>
 </template>
 
 <script setup>
 import { computed } from "vue";
-
-const props = defineProps({
-  notice: {
-    type: Object,
-    required: true,
-  },
-});
-
+const props = defineProps({ notice: { type: Object, required: true } });
 defineEmits(["select"]);
-
-const displayTitle = computed(() => truncate(props.notice.title, 20));
-const displayContent = computed(() => truncate(props.notice.content, 30));
-
-const timeText = computed(() => {
-  if (!props.notice.createTime) return "";
-  return String(props.notice.createTime).slice(0, 16).replace("T", " ");
-});
-
-function truncate(value, maxLength) {
-  const text = String(value || "").trim();
-  return text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
-}
+const timeText = computed(() => String(props.notice?.createTime || "").slice(0, 16).replace("T", " "));
 </script>
 
 <style lang="scss" scoped>
@@ -45,83 +26,66 @@ function truncate(value, maxLength) {
 
 .notice-card {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  gap: $spacing-24;
   width: 100%;
-  height: 228rpx;
-  padding: $spacing-24 $spacing-28;
   box-sizing: border-box;
-  border-radius: $radius-2xl;
-  background: $surface_container_lowest;
-  box-shadow: 0 10rpx 32rpx rgba(42, 78, 148, 0.08);
-  overflow: hidden;
+  padding: $spacing-28;
+  border: 1rpx solid $border-light;
+  border-radius: 32rpx;
+  background: $bg-card;
+  box-shadow: $shadow-sm;
+  transition: transform $duration-fast $ease-out, box-shadow $duration-fast $ease-out;
 
-  &__image {
-    flex-shrink: 0;
-    width: 152rpx;
-    height: 152rpx;
-    margin-right: $spacing-36;
-    border-radius: $radius-lg;
-    background: $surface_container;
+  &:active {
+    transform: scale(0.985);
+    box-shadow: none;
   }
 
-  &__image--empty {
-    color: $primary;
-    font-size: $font-size-xs-rpx;
-  }
-
-  &__content {
-    flex: 1;
-    min-width: 0;
+  &__symbol {
+    display: flex;
+    flex: none;
+    align-items: center;
     justify-content: center;
-    height: 160rpx;
-    overflow: hidden;
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: 24rpx;
+    background: $primary-tint;
   }
+
+  &__icon { width: 40rpx; height: 40rpx; }
+  &__content { min-width: 0; flex: 1; }
 
   &__meta {
-    height: 32rpx;
-    margin-bottom: $spacing-10;
-    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $spacing-8 $spacing-16;
+    margin-bottom: $spacing-8;
+    font-size: 22rpx;
   }
 
   &__tag {
-    max-width: 160rpx;
-    padding: $spacing-4 $spacing-12;
-    margin-right: $spacing-12;
-    border-radius: $radius-md;
-    background: $bg-info;
+    padding: 4rpx 12rpx;
+    border-radius: $radius-pill;
+    background: $primary-tint;
     color: $primary;
-    font-size: $font-size-xs-rpx;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-weight: 600;
+    line-height: 1.2;
   }
 
-  &__time {
-    flex-shrink: 0;
-    color: $text-secondary;
-    font-size: $font-size-xs-rpx;
+  &__time { color: $text-placeholder; font-variant-numeric: tabular-nums; }
+
+  &__title, &__desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: break-word;
   }
 
-  &__title {
-    display: block;
-    height: 44rpx;
-    color: $text-primary;
-    font-size: $font-size-base-rpx;
-    font-weight: $font-weight-medium;
-    line-height: 44rpx;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__desc {
-    display: block;
-    height: 64rpx;
-    margin-top: $spacing-8;
-    color: $text-secondary;
-    font-size: $font-size-sm-rpx;
-    line-height: 32rpx;
-    overflow: hidden;
-  }
+  &__title { color: $text-title; font-weight: 600; font-size: $font-size-base-rpx; line-height: 1.45; }
+  &__desc { margin-top: $spacing-8; color: $text-secondary; font-size: $font-size-sm-rpx; line-height: 1.55; }
 }
 </style>

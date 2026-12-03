@@ -1,6 +1,7 @@
-import { defineStore } from "pinia";
+import { defineStore, getActivePinia } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { ref } from "vue";
-import { loginByPassword, loginByWechat } from "@/apis/auth";
+import { loginByPassword, logoutSession } from "@/apis/auth";
 
 export const useAuthStore = defineStore("auth", () => {
   const user = ref(uni.getStorageSync("user") || null);
@@ -12,6 +13,8 @@ export const useAuthStore = defineStore("auth", () => {
     if (!res?.token) {
       throw new Error("登录响应缺少 token");
     }
+    // 切换账号时清空其他业务 store，避免把上一个账号的数据带到新会话。
+    clearAllStores();
     token.value = res.token;
     user.value = res.user || null;
     uni.setStorageSync("token", token.value);
@@ -19,7 +22,7 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -27,7 +30,7 @@ export const useAuthStore = defineStore("auth", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -39,20 +42,25 @@ export const useAuthStore = defineStore("auth", () => {
     });
   }
 
-  async function fetchWechatLogin() {
-    return runWithLoading(async () => {
-      const loginRes = await uni.login({ provider: "weixin" });
-      const res = await loginByWechat({ code: loginRes.code });
-      saveSession(res);
-      return res;
+  function clearAllStores() {
+    const pinia = getActivePinia();
+    pinia?._s?.forEach((store) => {
+      if (store.$id !== "auth" && typeof store.$resetSession === "function") {
+        store.$resetSession();
+      }
     });
   }
 
-  function logout() {
+  async function logout() {
+    try {
+      if (token.value) await logoutSession();
+    } catch (error) {
+      // 本地退出必须始终可用，服务端离线时不阻断用户离开当前账号。
+    }
+    clearAllStores();
     user.value = null;
     token.value = "";
-    uni.removeStorageSync("token");
-    uni.removeStorageSync("user");
+    uni.clearStorageSync();
   }
 
   return {
@@ -62,7 +70,6 @@ export const useAuthStore = defineStore("auth", () => {
     error,
     saveSession,
     fetchPasswordLogin,
-    fetchWechatLogin,
     logout,
   };
 });

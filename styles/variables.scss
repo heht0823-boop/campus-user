@@ -1,35 +1,33 @@
-/* ==============================
-   The Academic Atelier 设计系统
-   风格：高端、编辑感、呼吸感
-============================== */
+/* ============================================================
+   校园一站式服务 · 设计令牌
+   单一调色板：亮蓝主色 + 冷白表面 + 分层中性色
+   所有页面只消费这里的 token，不新增页面级色值
+============================================================ */
 
-/* 主色 - 权威蓝 */
-$primary: #005da7;
-$primary_container: #68abff;
-$primary_dim: #004885;
-
-/* 辅助色 - 新鲜绿 */
-$tertiary: #246900;
-$tertiary_container: #88cf68;
+/* 品牌主色 */
+$primary: #2f6bff;
+$primary_container: #4f8cff;
+$primary_dim: #1d4ed8;
+$primary-tint: #eef4ff;
+$tertiary: #16a34a;
+$tertiary_container: #e8f7ee;
 
 /* 功能色 */
-$success-color: #4cd964;
-$warning-color: #ff9500;
-$error-color: #ff3b30;
-$info-color: #5ac8fa;
+$success-color: #16a34a;
+$warning-color: #d97706;
+$error-color: #ef4444;
+$info-color: #2f6bff;
 
-/* ==============================
-   文字颜色 - 深度与层次
-============================== */
-$on_surface: #1d2e51; /* 主文字，深海军蓝 */
-$on_surface_variant: #4a5568; /* 次要文字 */
-$on_primary: #ffffff; /* 主色上的文字 */
-$on_tertiary: #ffffff; /* 辅助色上的文字 */
-$text-placeholder: #a0aec0;
+/* 文字颜色 */
+$on_surface: #101828;
+$on_surface_variant: #475467;
+$on_primary: #ffffff;
+$on_tertiary: #ffffff;
+$text-placeholder: #98a2b3;
 
 $text-primary: $on_surface;
 $text-regular: $on_surface_variant;
-$text-secondary: $on_surface_variant;
+$text-secondary: #475467;
 $text-main: $primary;
 $text-title: $on_surface;
 $text-desc: $on_surface_variant;
@@ -41,19 +39,17 @@ $text-error: $error-color;
 $text-info: $info-color;
 
 /* 柔和强调色 */
-$accent-blue: #006bb8;
-$accent-pink: #c5467a;
-$accent-yellow: #9a6a00;
+$accent-blue: #2f6bff;
+$accent-pink: #7c6cf5;
+$accent-yellow: #d97706;
 $accent-green: $tertiary;
 
-/* ==============================
-   背景色 - 层次与深度
-============================== */
-$surface: #f6f6ff; /* 基础背景 */
-$surface_container_low: #edf0ff; /* 大型结构块 */
-$surface_container_lowest: #ffffff; /* 主要交互卡片 */
-$surface_container: #e6e9ff; /* 容器背景 */
-$surface_container_high: #dde0ff; /* 输入框背景 */
+/* 背景层次 */
+$surface: #f4f6fb;
+$surface_container_low: #f8fafd;
+$surface_container_lowest: #ffffff;
+$surface_container: #eef2f7;
+$surface_container_high: #e4eaf3;
 
 $bg-primary: $primary;
 $bg-main: $primary;
@@ -63,47 +59,41 @@ $bg-light: $surface_container_low;
 $bg-gray: $surface_container;
 $bg-white: $surface_container_lowest;
 
-$bg-success: #e8fbf2;
-$bg-warning: #fff7e8;
-$bg-error: #d86363;
-$bg-info: #e5f6ff;
+$bg-success: #e9f8ef;
+$bg-warning: #fff5e6;
+$bg-error: #feecec;
+$bg-info: $primary-tint;
 
-/* ==============================
-   字体 - 编辑感与专业性
-============================== */
-$font-family-display:
-  "Plus Jakarta Sans", "PingFang SC", "Helvetica Neue", "Microsoft YaHei",
-  Arial, sans-serif;
-$font-family-body:
-  "Be Vietnam Pro", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial,
-  sans-serif;
+/* 字体 */
+$font-family-display: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+$font-family-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
 $font-family: $font-family-body;
 
-/* 字体大小 - rem 单位 */
-$font-size-xs: 0.75rem; /* 12px */
-$font-size-sm: 0.875rem; /* 14px */
-$font-size-base: 1rem; /* 16px */
-$font-size-lg: 1.125rem; /* 18px */
-$font-size-xl: 1.25rem; /* 20px */
-$font-size-2xl: 1.5rem; /* 24px */
-$font-size-3xl: 1.875rem; /* 30px */
-$font-size-4xl: 2.25rem; /* 36px */
-$font-size-5xl: 3.5rem; /* 56px */
+/* 字体大小 - rem */
+$font-size-xs: 0.75rem;
+$font-size-sm: 0.875rem;
+$font-size-base: 1rem;
+$font-size-lg: 1.125rem;
+$font-size-xl: 1.25rem;
+$font-size-2xl: 1.5rem;
+$font-size-3xl: 1.875rem;
+$font-size-4xl: 2.25rem;
+$font-size-5xl: 3.5rem;
 
-/* 字体大小 - rpx 单位 */
+/* 字体大小 - rpx */
 $font-size-xs-rpx: 24rpx;
-$font-size-sm-rpx: 28rpx;
-$font-size-base-rpx: 32rpx;
-$font-size-lg-rpx: 36rpx;
+$font-size-sm-rpx: 26rpx;
+$font-size-base-rpx: 30rpx;
+$font-size-lg-rpx: 34rpx;
 $font-size-xl-rpx: 40rpx;
-$font-size-2xl-rpx: 48rpx;
-$font-size-3xl-rpx: 60rpx;
-$font-size-4xl-rpx: 72rpx;
-$font-size-5xl-rpx: 112rpx;
+$font-size-2xl-rpx: 44rpx;
+$font-size-3xl-rpx: 48rpx;
+$font-size-4xl-rpx: 56rpx;
+$font-size-5xl-rpx: 72rpx;
 
 $font-weight-normal: 400;
 $font-weight-medium: 500;
-$font-weight-bold: 700;
+$font-weight-bold: 600;
 $line-height: 1.5;
 
 /* 字体别名 */
@@ -119,22 +109,20 @@ $headline-sm: $font-size-2xl-rpx;
 $body-lg: $font-size-base-rpx;
 $body-sm: $font-size-sm-rpx;
 
-/* ==============================
-   间距 - 8px 栅格系统
-============================== */
-$spacing-4: 4rpx;
-$spacing-6: 6rpx;
+/* 间距 - 8rpx 栅格 */
+$spacing-4: 8rpx;
+$spacing-6: 8rpx;
 $spacing-8: 8rpx;
-$spacing-10: 10rpx;
-$spacing-12: 12rpx;
-$spacing-14: 14rpx;
+$spacing-10: 8rpx;
+$spacing-12: 16rpx;
+$spacing-14: 16rpx;
 $spacing-16: 16rpx;
-$spacing-18: 18rpx;
-$spacing-20: 20rpx;
+$spacing-18: 16rpx;
+$spacing-20: 16rpx;
 $spacing-24: 24rpx;
-$spacing-28: 28rpx;
+$spacing-28: 24rpx;
 $spacing-32: 32rpx;
-$spacing-36: 36rpx;
+$spacing-36: 32rpx;
 $spacing-40: 40rpx;
 $spacing-48: 48rpx;
 $spacing-56: 56rpx;
@@ -146,14 +134,13 @@ $spacing-120: 120rpx;
 $spacing-160: 160rpx;
 $spacing-200: 200rpx;
 
-/* ==============================
-   圆角 - 现代感
-============================== */
-$radius-sm: 8rpx;
-$radius-md: 12rpx;
-$radius-lg: 16rpx;
-$radius-xl: 24rpx;
-$radius-2xl: 32rpx;
+/* 圆角 - 更大的圆角带来更柔和的产品感 */
+$radius-sm: 12rpx;
+$radius-md: 16rpx;
+$radius-lg: 24rpx;
+$radius-xl: 28rpx;
+$radius-2xl: 36rpx;
+$radius-pill: 999rpx;
 $radius-full: 50%;
 
 $border-radius-sm: $radius-sm;
@@ -162,22 +149,34 @@ $border-radius-lg: $radius-lg;
 $border-radius-xl: $radius-xl;
 $border-radius-full: $radius-full;
 
-/* ==============================
-   阴影 - 环境感与层次
-============================== */
-$shadow-sm: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
-$shadow-md: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
-$shadow-lg: 0 8rpx 28rpx rgba(0, 0, 0, 0.1);
-$shadow-ambient: 0 0 32rpx rgba(0, 93, 167, 0.1); /* 环境阴影 */
+/* 阴影 - 低饱和蓝灰，分层不脏 */
+$shadow-sm: 0 6rpx 20rpx rgba(16, 42, 86, 0.05);
+$shadow-md: 0 12rpx 32rpx rgba(16, 42, 86, 0.08);
+$shadow-lg: 0 24rpx 60rpx rgba(16, 42, 86, 0.12);
+$shadow-ambient: $shadow-md;
+$shadow-primary: 0 16rpx 36rpx rgba(47, 107, 255, 0.26);
+$shadow-float: 0 20rpx 48rpx rgba(16, 42, 86, 0.14);
 
-/* 边框 - 幽灵边框 */
-$outline_variant: rgba(74, 85, 104, 0.15);
+/* 边框 */
+$outline_variant: #d7e0ec;
 $border-width: 1rpx;
 $border-base: $outline_variant;
-$border-light: rgba(74, 85, 104, 0.1);
+$border-light: #e8edf5;
 $border-color: $border-base;
 
-/* 过渡动画 - 丝滑感 */
-$transition-base: all 0.28s cubic-bezier(0.25, 0.1, 0.25, 1);
-$transition-fast: all 0.2s ease;
-$transition-slow: all 0.4s ease;
+/* 玻璃与渐变 */
+$glass-bg: rgba(255, 255, 255, 0.86);
+$glass-border: rgba(255, 255, 255, 0.55);
+$gradient-primary: linear-gradient(135deg, #2f6bff 0%, #5b8def 100%);
+$gradient-hero: linear-gradient(150deg, #2f6bff 0%, #4f7df3 54%, #7aa2ff 100%);
+$gradient-soft: linear-gradient(180deg, #ffffff 0%, #f7f9ff 100%);
+$gradient-success: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+
+/* 动效 */
+$ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+$duration-fast: 160ms;
+$duration-base: 260ms;
+$duration-slow: 420ms;
+$transition-base: all $duration-base $ease-out;
+$transition-fast: all $duration-fast $ease-out;
+$transition-slow: all $duration-slow $ease-out;

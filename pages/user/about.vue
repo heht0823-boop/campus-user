@@ -12,15 +12,15 @@
         <image src="/static/icons/about_deraction.png" mode="aspectFit" />
       </view>
       <text class="about-page__title">校园一站式服务</text>
-      <text class="about-page__version">Version 2.4.0 (Build 2024)</text>
+      <text class="about-page__version">版本 2.4.8 · 构建 248</text>
 
       <view class="about-page__intro">
         <view class="about-page__intro-title flex-start">
           <view></view>
           <text>应用介绍</text>
         </view>
-        <text class="about-page__intro-text">
-          Academic Atelier 致力于为校园学习与生活提供统一入口，将学术进度、校园社交与生活服务组织在同一套轻量体验中。
+      <text class="about-page__intro-text">
+          为校园学习与生活服务提供统一入口。
         </text>
       </view>
 
@@ -38,13 +38,13 @@
       <view class="about-page__features flex-between">
         <view>
           <image class="about-page__feature-icon" src="/static/icons/about_safe.png" mode="aspectFit" />
-          <text>安全认证</text>
-          <text>多重加密防护</text>
+          <text>校园身份</text>
+          <text>校园身份认证</text>
         </view>
         <view>
           <image class="about-page__feature-icon" src="/static/icons/about_global.png" mode="aspectFit" />
-          <text>全球同步</text>
-          <text>支持 12 种语言</text>
+          <text>信息提醒</text>
+          <text>订单与互动通知</text>
         </view>
       </view>
 
@@ -73,7 +73,6 @@
         </view>
       </view>
 
-      <text class="about-page__quote">"Academic life, curated with intention."</text>
     </view>
     <TabShell active="/pages/mine/index" />
   </view>

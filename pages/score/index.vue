@@ -1,7 +1,7 @@
 <template>
   <view class="page-container score-page">
     <view class="page-header">
-      <AppHeader title="学术工坊" show-back>
+      <AppHeader title="成绩查询" show-back>
         <template #right>
           <image
             v-if="userAvatar"
@@ -14,8 +14,6 @@
     </view>
 
     <view class="page-body score-page__body">
-      <text class="score-page__title">分数查询</text>
-
       <scroll-view class="score-page__term-scroll" scroll-x>
         <view class="score-page__terms flex">
           <view
@@ -84,19 +82,17 @@ const displayScores = computed(() => {
   return scoreStore.semesterScores;
 });
 
-async function loadScores(page = 1) {
+async function loadScores(page = 1, append = false) {
   try {
-    await Promise.all([
-      scoreStore.fetchCheck(),
-      scoreStore.fetchList({ page, pageSize: scoreStore.size || 20 }),
-      userStore.fetchProfile(),
-    ]);
+    const tasks = [scoreStore.fetchList({ page, pageSize: scoreStore.size || 20, append })];
+    if (page === 1) tasks.push(scoreStore.fetchCheck(), userStore.fetchProfile());
+    await Promise.all(tasks);
   } catch (error) {}
 }
 
 function loadMore() {
   const nextPage = scoreStore.page + 1;
-  loadScores(nextPage);
+  loadScores(nextPage, true);
 }
 
 function openDetail(item) {

@@ -1,11 +1,7 @@
 <template>
   <view class="page-container detail-page">
     <view class="page-header">
-      <AppHeader title="消息详情" show-back>
-        <template #right>
-          <image class="detail-page__more" src="/static/icons/three_bot.png" mode="aspectFit" />
-        </template>
-      </AppHeader>
+      <AppHeader title="消息详情" show-back />
     </view>
 
     <view class="page-body detail-page__body">
@@ -38,6 +34,7 @@
           <image v-if="detail.cover" class="detail-page__image" :src="detail.cover" mode="aspectFill" />
           <text class="detail-page__text">{{ detail.content }}</text>
         </view>
+        <button v-if="detail.relatedId && relatedPath" class="detail-page__link" @tap="openRelated">查看相关内容</button>
       </template>
     </view>
   </view>
@@ -90,6 +87,28 @@ function formatTime(value) {
   return value ? String(value).replace("T", " ").slice(0, 16) : "";
 }
 
+const relatedPath = computed(() => {
+  if (!detail.value?.relatedId) return "";
+  if (detail.value?.relatedType === "announcement") {
+    return `/pages/message/detail?id=${detail.value.relatedId}&source=announcement`;
+  }
+  const paths = {
+    order: "/pages/user/order-detail",
+    lost: "/pages/life/lost-detail",
+    run: "/pages/life/run-detail",
+    second: "/pages/life/second-detail",
+    course: "/pages/course/detail",
+    feedback: "/pages/feedback/detail",
+    class_notice: "/pages/notice/detail",
+  };
+  const base = paths[detail.value.relatedType];
+  return base ? `${base}?id=${detail.value.relatedId}` : "";
+});
+
+function openRelated() {
+  if (relatedPath.value) uni.navigateTo({ url: relatedPath.value });
+}
+
 onLoad((options) => {
   query.value = options || {};
   loadDetail();
@@ -116,7 +135,7 @@ onLoad((options) => {
     padding: $spacing-40;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 12rpx 36rpx rgba(16, 42, 86, 0.08);
   }
 
   &__chips {
@@ -201,6 +220,15 @@ onLoad((options) => {
     font-size: $font-size-base-rpx;
     line-height: 1.9;
     white-space: pre-line;
+  }
+
+  &__link {
+    height: 88rpx;
+    margin-top: 32rpx;
+    border-radius: 44rpx;
+    background: $primary;
+    color: $on_primary;
+    font-size: $font-size-sm-rpx;
   }
 }
 </style>

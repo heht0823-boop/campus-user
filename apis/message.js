@@ -13,6 +13,14 @@ export function getMessages(params = {}) {
 }
 
 /**
+ * 获取未读消息摘要，供首页角标和轻量轮询使用。
+ * @returns {Promise<{unreadTotal:number,unreadByType:Object}>} 未读统计。
+ */
+export function getUnreadSummary() {
+  return request.get("/messages/unread-summary", {}, { hideLoading: true });
+}
+
+/**
  * 获取消息详情，后端会自动标记为已读。
  * @param {number|string} id 消息 ID，必填。
  * @returns {Promise<Object>} 消息详情。

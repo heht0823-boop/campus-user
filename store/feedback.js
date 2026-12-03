@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { ref } from "vue";
 import { createFeedback, getFeedbackDetail, getFeedbacks, submitFeedbackSatisfaction } from "@/apis/feedback";
 import { toFullImageUrl } from "@/utils/upload";
@@ -41,7 +42,7 @@ export const useFeedbackStore = defineStore("feedback", () => {
   const size = ref(20);
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -49,7 +50,7 @@ export const useFeedbackStore = defineStore("feedback", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -98,5 +99,14 @@ export const useFeedbackStore = defineStore("feedback", () => {
     });
   }
 
-  return { list, detail, isLoading, error, total, page, size, runWithLoading, fetchList, setDetail, fetchDetail, publish, submitSatisfaction };
+  function $resetSession() {
+    list.value = [];
+    detail.value = null;
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
+  }
+
+  return { list, detail, isLoading, error, total, page, size, runWithLoading, fetchList, setDetail, fetchDetail, publish, submitSatisfaction, $resetSession };
 });

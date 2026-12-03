@@ -11,8 +11,11 @@
         :loading="cardStore.isLoading"
         :error="cardStore.error"
         :empty="!cardStore.isLoading && !cardStore.payCode"
-        empty-text="暂无付款码"
+        empty-text="暂无可用付款码"
+        empty-detail="付款码由服务端生成，联网后可重新获取。"
+        empty-action-text="重新获取"
         @retry="loadInfo"
+        @empty-action="loadInfo"
       />
 
       <template v-else>
@@ -24,7 +27,7 @@
               </view>
               <text>校园付</text>
             </view>
-            <text>DIGITAL CAMPUS CARD</text>
+            <text>校园卡</text>
           </view>
 
           <view class="paycode-page__barcode">
@@ -32,9 +35,9 @@
           </view>
 
           <view class="paycode-page__qr flex-center">
-            <image src="/static/images/recharge_code.png" mode="aspectFit" />
+            <image :src="cardStore.payCode.qrCodeImage" mode="aspectFit" />
           </view>
-          <text class="paycode-page__tip">请向扫描枪出示二维码</text>
+          <text class="paycode-page__tip">动态付款码 · {{ countdown }} 秒后刷新</text>
         </view>
 
         <view class="paycode-page__info">
@@ -74,36 +77,33 @@
             <image src="/static/icons/pay_safe.png" mode="aspectFit" />
             <view>
               <text>支付安全</text>
-              <text>付款码每分钟自动更新，请勿截图发送给他人，以免造成财产损失。</text>
-            </view>
-          </view>
-          <view class="paycode-page__notice-item">
-            <image src="/static/icons/offline_pay.png" mode="aspectFit" />
-            <view>
-              <text>离线支付</text>
-              <text>支持在弱网环境下进行小额支付，余额变动将在网络恢复后同步。</text>
+              <text>付款码仅限本人使用，请勿截图或转发给他人。</text>
             </view>
           </view>
         </view>
       </template>
     </view>
-    <TabShell active="/pages/education/index" />
+    <TabShell active="/pages/life/index" />
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useCardStore } from "@/store/card";
 
 const cardStore = useCardStore();
+const countdown = ref(60);
+let timer = null;
 const barcodeText = computed(() => cardStore.payCode?.barcode || cardStore.payCode?.cardNo || "");
 
 async function loadInfo() {
   try {
     await cardStore.fetchPayCode();
+    const remaining = Math.ceil((new Date(cardStore.payCode?.expiresAt).getTime() - Date.now()) / 1000);
+    countdown.value = Math.max(1, remaining || Number(cardStore.payCode?.refreshInterval || 60));
   } catch (error) {}
 }
 
@@ -115,7 +115,16 @@ function money(value) {
   return Number(value || 0).toFixed(2);
 }
 
-onMounted(loadInfo);
+onMounted(async () => {
+  await loadInfo();
+  timer = setInterval(async () => {
+    countdown.value -= 1;
+    if (countdown.value <= 0 && !cardStore.isLoading) await loadInfo();
+  }, 1000);
+});
+onUnmounted(() => {
+  if (timer) clearInterval(timer);
+});
 </script>
 
 <style lang="scss" scoped>
@@ -139,7 +148,7 @@ onMounted(loadInfo);
     padding: $spacing-56 $spacing-56 $spacing-48;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 18rpx 44rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 18rpx 44rpx rgba(16, 42, 86, 0.08);
     text-align: center;
   }
 

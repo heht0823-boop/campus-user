@@ -79,8 +79,13 @@ export function getCourseDetail(courseId) {
  * @param {number|string} courseId 课程 ID，必填。
  * @returns {Promise<Object>} 选课结果。
  */
-export function selectCourse(courseId) {
-  return request.post(`/courses/${courseId}/select`);
+export function selectCourse(courseId, data = {}) {
+  return request.post(`/courses/${courseId}/select`, data);
+}
+
+/** 退选选修课。 */
+export function dropCourse(courseId, data = {}) {
+  return request.post(`/courses/${courseId}/drop`, data);
 }
 
 /**

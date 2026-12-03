@@ -12,6 +12,12 @@ import {
   publishErrand,
   publishLostFound,
   publishSecondHand,
+  updateBusiness,
+  updateBusinessStatus,
+  payBusinessOrder,
+  completeBusinessOrder,
+  cancelBusinessOrder,
+  getBusinessOrderDetail,
 } from "@/apis/business";
 import { normalizePagination } from "@/utils/pagination";
 import { toFullImageUrl } from "@/utils/upload";
@@ -89,6 +95,8 @@ function mapFavorite(item = {}) {
     title,
     name: item.name || title,
     description,
+    category: item.category || item.secondCategory || "",
+    lostType: item.lostType,
     isMine: Boolean(item.isMine),
     price: item.price,
     reward: item.reward,
@@ -124,6 +132,7 @@ export const useBusinessStore = defineStore("business", () => {
   const total = ref(0);
   const page = ref(1);
   const size = ref(20);
+  let loadingTasks = 0;
 
   /**
    * 包装异步请求的 loading/error 状态。
@@ -131,6 +140,7 @@ export const useBusinessStore = defineStore("business", () => {
    * @returns {Promise<*>} 任务返回值。
    */
   async function runWithLoading(task) {
+    loadingTasks += 1;
     isLoading.value = true;
     error.value = null;
     try {
@@ -139,7 +149,8 @@ export const useBusinessStore = defineStore("business", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      loadingTasks = Math.max(0, loadingTasks - 1);
+      isLoading.value = loadingTasks > 0;
     }
   }
 
@@ -319,6 +330,59 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  async function fetchOrderDetail(id) {
+    return runWithLoading(() => getBusinessOrderDetail(id));
+  }
+
+  async function payOrder(id, password) {
+    return runWithLoading(async () => {
+      const res = await payBusinessOrder(id, password);
+      await fetchOrders({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function completeOrder(id) {
+    return runWithLoading(async () => {
+      const res = await completeBusinessOrder(id);
+      await fetchOrders({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function cancelOrder(id) {
+    return runWithLoading(async () => {
+      const res = await cancelBusinessOrder(id);
+      await fetchOrders({ page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function editPublish(moduleType, id, data) {
+    return runWithLoading(async () => {
+      const res = await updateBusiness(moduleType, id, data);
+      await fetchPublishes({ tabType: "publish", page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  async function changePublishStatus(item, action) {
+    const moduleType = item.moduleType || item.type;
+    return runWithLoading(async () => {
+      const res = await updateBusinessStatus(moduleType, item.id, action);
+      await fetchPublishes({ tabType: "publish", page: 1, pageSize: size.value });
+      return res;
+    });
+  }
+
+  function removePublish(item) {
+    return changePublishStatus(item, "remove");
+  }
+
+  function republish(item) {
+    return changePublishStatus(item, "republish");
+  }
+
   /**
    * 从已加载的列表缓存中恢复详情，减少返回详情页时的重复请求。
    * @param {number|string} id 业务 ID。
@@ -385,6 +449,19 @@ export const useBusinessStore = defineStore("business", () => {
     });
   }
 
+  function $resetSession() {
+    list.value = [];
+    secondHandList.value = [];
+    orders.value = [];
+    favorites.value = [];
+    publishes.value = [];
+    detail.value = null;
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
+  }
+
   return {
     list,
     secondHandList,
@@ -406,9 +483,18 @@ export const useBusinessStore = defineStore("business", () => {
     fetchPublishes,
     acceptRunTask,
     createSecondOrder,
+    fetchOrderDetail,
+    payOrder,
+    completeOrder,
+    cancelOrder,
+    editPublish,
+    changePublishStatus,
+    removePublish,
+    republish,
     setDetail,
     createLostFound,
     createErrand,
     createSecondHand,
+    $resetSession,
   };
 });

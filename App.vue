@@ -5,7 +5,33 @@
 </template>
 
 <script setup>
-import { onLaunch, onShow } from "@dcloudio/uni-app";
+import { onLaunch, onShow, onHide } from "@dcloudio/uni-app";
+import { markAppLaunchStart } from "@/utils/performance";
+import { useMessageStore } from "@/store/message";
+
+const MESSAGE_POLL_INTERVAL = 30 * 1000;
+let messagePollTimer = null;
+
+function stopMessagePolling() {
+  if (messagePollTimer) {
+    clearInterval(messagePollTimer);
+    messagePollTimer = null;
+  }
+}
+
+function startMessagePolling() {
+  if (!uni.getStorageSync("token")) return;
+  stopMessagePolling();
+  const messageStore = useMessageStore();
+  messageStore.fetchUnreadSummary();
+  messagePollTimer = setInterval(() => {
+    if (!uni.getStorageSync("token")) {
+      stopMessagePolling();
+      return;
+    }
+    messageStore.fetchUnreadSummary();
+  }, MESSAGE_POLL_INTERVAL);
+}
 
 function setNavigationBarColor() {
   uni.setNavigationBarColor({
@@ -17,42 +43,37 @@ function setNavigationBarColor() {
   });
 }
 
-function logLaunchPerformance() {
-  if (typeof uni.getPerformance !== "function") {
-    return;
-  }
-
-  const perf = uni.getPerformance();
-  if (!perf || typeof perf.getEntries !== "function") {
-    return;
-  }
-
-  const entries = perf.getEntries();
-  entries.forEach((item) => {
-    if (item.name === "appLaunch") {
-      console.log("【标准冷启动耗时】", `${item.duration} ms`);
-    }
-
-    if (item.name === "loadPackage") {
-      console.log("【代码包加载耗时】", `${item.duration} ms`);
-    }
+function clearToastOnNavigation() {
+  ["navigateTo", "redirectTo", "reLaunch", "switchTab", "navigateBack"].forEach((method) => {
+    uni.addInterceptor(method, {
+      invoke() {
+        uni.hideToast();
+      },
+    });
   });
 }
 
 onLaunch(() => {
-  uni.setStorageSync("appStartTime", Date.now());
+  markAppLaunchStart();
+  clearToastOnNavigation();
   setNavigationBarColor();
   const token = uni.getStorageSync("token");
   if (!token) {
-    uni.navigateTo({
+    uni.reLaunch({
       url: "/pages/login/index",
     });
+    return;
   }
-  setTimeout(logLaunchPerformance, 100);
+  startMessagePolling();
 });
 
 onShow(() => {
   setNavigationBarColor();
+  startMessagePolling();
+});
+
+onHide(() => {
+  stopMessagePolling();
 });
 </script>
 

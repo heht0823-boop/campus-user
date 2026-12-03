@@ -301,10 +301,10 @@ onLoad(async (options) => {
     height: 104rpx;
     margin-top: $spacing-48;
     border-radius: 52rpx;
-    background: linear-gradient(135deg, #0870b7, #63aefe);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-lg-rpx;
-    box-shadow: 0 18rpx 40rpx rgba(0, 103, 182, 0.24);
+    box-shadow: 0 18rpx 40rpx rgba(47, 107, 255, 0.24);
   }
 
   &__submit--disabled {

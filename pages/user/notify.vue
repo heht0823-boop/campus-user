@@ -1,15 +1,11 @@
 <template>
   <view class="page-container notify-page">
     <view class="page-header">
-      <AppHeader title="通知设置" show-back>
-        <template #right>
-          <text class="notify-page__gear">⚙</text>
-        </template>
-      </AppHeader>
+      <AppHeader title="通知设置" show-back />
     </view>
     <view class="page-body notify-page__body">
       <text class="notify-page__title">通知设置</text>
-      <text class="notify-page__desc">定制您的校园信息流，确保您在合适的时间接收重要的动态。</text>
+      <text class="notify-page__desc">开关变更后立即保存。保存失败会恢复服务端设置。</text>
 
       <StateBlock
         v-if="userStore.isLoading || userStore.error || !settings"
@@ -31,7 +27,6 @@
         <view class="notify-page__image flex-center">
           <text>CAMPUS NOTICE</text>
         </view>
-        <button class="notify-page__button" @tap="saveToast">保存设置</button>
       </view>
     </view>
   </view>
@@ -62,11 +57,11 @@ async function loadSettings() {
 async function change(key, event) {
   try {
     await userStore.saveNotifySetting(key, event.detail.value);
-  } catch (error) {}
-}
-
-function saveToast() {
-  uni.showToast({ title: "设置已保存", icon: "none" });
+    uni.showToast({ title: "已保存", icon: "success" });
+  } catch (error) {
+    await loadSettings();
+    uni.showToast({ title: error?.message || "保存失败", icon: "none" });
+  }
 }
 
 onMounted(loadSettings);

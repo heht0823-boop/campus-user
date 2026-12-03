@@ -5,18 +5,7 @@
     </view>
 
     <view class="page-body feedback-page__body">
-      <view class="feedback-page__seg">
-        <text
-          :class="{ 'feedback-page__seg-active': activeTab === 'all' }"
-          @tap="switchTab('all')"
-          >全部反馈</text
-        >
-        <text
-          :class="{ 'feedback-page__seg-active': activeTab === 'mine' }"
-          @tap="switchTab('mine')"
-          >我的反馈</text
-        >
-      </view>
+      <view class="feedback-page__seg"><text class="feedback-page__seg-active">我的反馈</text></view>
 
       <StateBlock
         v-if="feedbackStore.isLoading || feedbackStore.error"
@@ -31,7 +20,7 @@
         :loading="false"
         :error="null"
         empty
-        :empty-text="activeTab === 'mine' ? '暂无我的反馈' : '暂无反馈'"
+        empty-text="暂无我的反馈"
         @retry="loadList"
       />
 
@@ -55,48 +44,25 @@
 </template>
 
 <script setup>
-import { h, computed, onMounted, ref } from "vue";
+import { h, computed, onMounted } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import VirtualList from "@/components/VirtualList.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
 import { useFeedbackStore } from "@/store/feedback";
-import { useUserStore } from "@/store/user";
 
 const feedbackStore = useFeedbackStore();
-const userStore = useUserStore();
-const activeTab = ref("all");
-
-const displayList = computed(() => {
-  if (activeTab.value === "all") return feedbackStore.list;
-  const userId = userStore.detail?.id;
-  if (!userId) return [];
-  return feedbackStore.list.filter(
-    (item) => String(item.userId) === String(userId),
-  );
-});
+const displayList = computed(() => feedbackStore.list);
 
 async function loadList(page = 1) {
   try {
     await feedbackStore.fetchList({ page, pageSize: feedbackStore.size || 20 });
-    if (!userStore.detail) {
-      await userStore.fetchProfile();
-    }
   } catch (error) {}
 }
 
 function loadMore() {
   const nextPage = feedbackStore.page + 1;
-  loadList(nextPage);
-}
-
-async function switchTab(tab) {
-  activeTab.value = tab;
-  if (tab === "mine" && !userStore.detail) {
-    try {
-      await userStore.fetchProfile();
-    } catch (error) {}
-  }
+  feedbackStore.fetchList({ page: nextPage, pageSize: feedbackStore.size || 20, append: true });
 }
 
 function openDetail(item) {
@@ -122,9 +88,7 @@ function isReplied(item) {
 }
 
 function statusText(item) {
-  if (item.status === 4) return "已关闭";
-  if (item.status >= 2 && item.handleContent) return "已回复";
-  return "待回复";
+  return ({ 0: "待处理", 1: "处理中", 2: "已解决", 3: "已关闭" })[Number(item.status)] || "未知状态";
 }
 
 function renderCard(item) {
@@ -155,7 +119,7 @@ onMounted(loadList);
 .feedback-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 24rpx 44rpx 56rpx;
@@ -172,13 +136,13 @@ onMounted(loadList);
     padding: 0 36rpx;
     border-radius: 36rpx;
     background: #e9eefc;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 72rpx;
   }
 
   &__seg-active {
-    background: #0069b7 !important;
+    background: $primary !important;
     color: #fff !important;
   }
 
@@ -262,7 +226,7 @@ onMounted(loadList);
     height: 88rpx;
     padding: 0 $spacing-32;
     border-radius: 44rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: $on_primary;
     font-size: $font-size-sm-rpx;
     box-shadow: $shadow-lg;

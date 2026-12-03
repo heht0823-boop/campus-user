@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { ref } from "vue";
-import { createChatSession, getChatSessionMessages, getChatSessions, readChatSession, sendChatMessage } from "@/apis/chat";
+import { createChatSession, getChatSessionMessages, getChatSessions, readChatSession, recallChatMessage, sendChatMessage } from "@/apis/chat";
 import { toFullImageUrl } from "@/utils/upload";
 
 function mapSession(item = {}) {
@@ -25,10 +26,11 @@ function mapMessage(item = {}) {
     senderId: item.senderId,
     receiverId: item.receiverId,
     msgType: item.msgType,
-    content: item.content || "",
+    content: Number(item.status) === 0 ? "消息已撤回" : (item.content || ""),
     fileUrl: item.fileUrl || "",
     voiceDuration: item.voiceDuration,
     status: item.status,
+    isRead: Number(item.isRead || 0),
     createTime: item.createTime || "",
     isMine: Boolean(item.isMine),
   };
@@ -46,7 +48,7 @@ export const useChatStore = defineStore("chat", () => {
   const size = ref(20);
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -54,7 +56,7 @@ export const useChatStore = defineStore("chat", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -64,14 +66,15 @@ export const useChatStore = defineStore("chat", () => {
       const res = await getChatSessions({ page: nextPage, pageSize: params.pageSize || size.value, ...params });
       const list = (res.list || []).map(mapSession);
       sessions.value = nextPage === 1 ? list : sessions.value.concat(list);
-      total.value = res.total || 0;
-      page.value = res.page || nextPage;
+      if (!params.beforeId) total.value = res.total || 0;
+      page.value = params.beforeId ? page.value : (res.page || nextPage);
       size.value = res.pageSize || params.pageSize || size.value;
       return res;
     });
   }
 
   async function ensureSession(targetUserId) {
+    if (currentSession.value?.sessionId && !targetUserId) return currentSession.value.sessionId;
     if (!targetUserId) {
       throw new Error("目标用户ID不能为空");
     }
@@ -103,7 +106,18 @@ export const useChatStore = defineStore("chat", () => {
       });
       if (res.session) currentSession.value = mapSession(res.session);
       const list = (res.list || []).map(mapMessage);
-      messages.value = nextPage === 1 ? list : list.concat(messages.value);
+      if (params.beforeId) {
+        const currentIds = new Set(messages.value.map((item) => String(item.id)));
+        messages.value = list.filter((item) => !currentIds.has(String(item.id))).concat(messages.value);
+      } else if (params.poll) {
+        // 轮询更新最近消息和撤回状态，同时保留已向上翻页加载的历史。
+        const incoming = new Map(list.map((item) => [String(item.id), item]));
+        const merged = messages.value.map((item) => incoming.get(String(item.id)) || item);
+        const knownIds = new Set(merged.map((item) => String(item.id)));
+        messages.value = merged.concat(list.filter((item) => !knownIds.has(String(item.id))));
+      } else {
+        messages.value = nextPage === 1 ? list : list.concat(messages.value);
+      }
       total.value = res.total || 0;
       page.value = res.page || nextPage;
       size.value = res.pageSize || params.pageSize || size.value;
@@ -112,18 +126,43 @@ export const useChatStore = defineStore("chat", () => {
   }
 
   async function markRead(sessionId) {
-    return runWithLoading(() => readChatSession(sessionId));
+    const res = await runWithLoading(() => readChatSession(sessionId));
+    messages.value = messages.value.map((item) =>
+      !item.isMine ? { ...item, isRead: 1 } : item,
+    );
+    return res;
   }
 
   async function sendText(targetUserId, content) {
     return runWithLoading(async () => {
-      const sessionId = await ensureSession(targetUserId);
+      const sessionId = currentSession.value?.sessionId || await ensureSession(targetUserId);
       const res = await sendChatMessage({ sessionId, msgType: 1, content });
       const message = mapMessage({ ...res, content, sessionId, msgType: 1, isMine: true });
       messages.value = messages.value.concat(message);
       sentMessages.value = sentMessages.value.concat(message);
       return message;
     });
+  }
+
+  async function recallMessage(msgId) {
+    const res = await recallChatMessage({ msgId });
+    messages.value = messages.value.map((item) =>
+      String(item.id) === String(msgId)
+        ? { ...item, status: 0, content: "消息已撤回", isRead: 1 }
+        : item,
+    );
+    return res;
+  }
+
+  function $resetSession() {
+    sessions.value = [];
+    currentSession.value = null;
+    messages.value = [];
+    sentMessages.value = [];
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
   }
 
   return {
@@ -142,6 +181,8 @@ export const useChatStore = defineStore("chat", () => {
     setSession,
     fetchMessages,
     markRead,
+    recallMessage,
     sendText,
+    $resetSession,
   };
 });

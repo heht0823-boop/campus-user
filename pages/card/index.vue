@@ -51,7 +51,7 @@
             </view>
             <view>
               <text>¥ {{ money(cardStore.consumptionStats.monthTotal) }}</text>
-              <text>BUDGET LEFT: {{ budgetLeft }}%</text>
+              <text>本月已按真实流水汇总</text>
             </view>
           </view>
 
@@ -91,7 +91,7 @@
         <view v-else class="card-page__empty">暂无交易记录</view>
       </template>
     </view>
-    <TabShell active="/pages/education/index" />
+    <TabShell active="/pages/life/index" />
   </view>
 </template>
 
@@ -108,20 +108,9 @@ const userStore = useUserStore();
 const userName = computed(() => userStore.detail?.name || "");
 const eatPercent = computed(() => Number(cardStore.consumptionStats?.eatingPercent || 0));
 const shopPercent = computed(() => Number(cardStore.consumptionStats?.shoppingPercent || 0));
-const budgetLeft = computed(() => {
-  const stats = cardStore.consumptionStats || {};
-  const used =
-    Number(stats.eatingPercent || 0) +
-    Number(stats.shoppingPercent || 0) +
-    Number(stats.entertainmentPercent || 0) +
-    Number(stats.otherPercent || 0);
-  return Math.max(0, 100 - used);
-});
 const monthRange = computed(() => {
-  const first = cardStore.records[0]?.createTime;
-  if (!first) return "本月消费统计";
-  const date = String(first).slice(0, 10).replace(/-/g, ".");
-  return `${date} 起`;
+  const now = new Date();
+  return `${now.getFullYear()}年${now.getMonth() + 1}月`;
 });
 
 const actions = [
@@ -157,12 +146,27 @@ function formatTime(value) {
 
 function recordIcon(item) {
   if (item.type === 1) return "/static/icons/card_recharge.png";
-  if (String(item.location || "").includes("超市")) return "/static/icons/card_shop.png";
-  return "/static/icons/card_eat.png";
+  const text = String(item.location || "");
+  if (text.includes("超市")) return "/static/icons/card_shop.png";
+  if (text.includes("食堂") || text.includes("餐饮")) return "/static/icons/card_eat.png";
+  return "/static/icons/card_pay.png";
 }
 
 function recordTitle(item) {
-  return item.location || (item.type === 1 ? "校园卡充值" : "校园卡消费");
+  const orderNo = String(item.orderNo || "");
+  if (orderNo.startsWith("ADMIN-REFUND") || orderNo.startsWith("REFUND")) return "订单退款";
+  if (
+    orderNo.startsWith("ADMIN-SETTLE") ||
+    orderNo.startsWith("SETTLE") ||
+    orderNo.startsWith("INCOME")
+  ) {
+    return "订单结算";
+  }
+  if (orderNo.startsWith("RECHARGE")) return "校园卡充值";
+  if (orderNo.startsWith("PAYCODE")) return item.location || "校园商户";
+  if (orderNo.startsWith("PAY-")) return "订单支付";
+  if (orderNo.startsWith("ADMIN")) return "余额调整";
+  return item.location || (item.type === 1 ? "校园卡收入" : "校园卡消费");
 }
 
 onMounted(loadInfo);
@@ -210,9 +214,9 @@ onMounted(loadInfo);
     min-height: 340rpx;
     padding: $spacing-48 $spacing-56;
     border-radius: $radius-2xl;
-    background: linear-gradient(135deg, #096db2, #67adff);
+    background: $gradient-primary;
     color: $on_primary;
-    box-shadow: 0 18rpx 44rpx rgba(0, 93, 167, 0.22);
+    box-shadow: 0 18rpx 44rpx rgba(47, 107, 255, 0.22);
     overflow: hidden;
   }
 
@@ -312,7 +316,7 @@ onMounted(loadInfo);
     padding: $spacing-40;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 18rpx 44rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 18rpx 44rpx rgba(16, 42, 86, 0.08);
   }
 
   &__month-head text {
@@ -405,7 +409,7 @@ onMounted(loadInfo);
     padding: $spacing-24 $spacing-32;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 12rpx 36rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 12rpx 36rpx rgba(16, 42, 86, 0.08);
   }
 
   &__record-icon {

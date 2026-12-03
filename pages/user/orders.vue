@@ -47,7 +47,7 @@
           :key="item.id"
           class="orders-page__card"
         >
-          <OrderCard :item="item" @select="openOrder(item)" />
+          <OrderCard :item="item" @select="openOrder(item)" @repurchase="repurchase(item)" />
         </view>
 
         <LoadMore
@@ -106,7 +106,12 @@ async function switchType(value) {
 }
 
 function openOrder(item) {
-  uni.showToast({ title: item.orderNo || "订单详情", icon: "none" });
+  uni.navigateTo({ url: `/pages/user/order-detail?id=${item.id}` });
+}
+
+function repurchase(item) {
+  if (!item.businessId) return;
+  uni.navigateTo({ url: `/pages/life/second-detail?id=${item.businessId}` });
 }
 
 onMounted(loadFirstPage);
@@ -118,7 +123,7 @@ onMounted(loadFirstPage);
 .orders-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 24rpx 52rpx 54rpx;
@@ -140,7 +145,7 @@ onMounted(loadFirstPage);
     width: 33.33%;
     height: 72rpx;
     border-radius: 20rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 26rpx;
     line-height: 76rpx;
     text-align: center;
@@ -148,7 +153,7 @@ onMounted(loadFirstPage);
 
   &__active {
     background: #ffffff;
-    color: #0069b7 !important;
+    color: $primary !important;
   }
 
   &__card {

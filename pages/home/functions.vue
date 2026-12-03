@@ -82,7 +82,7 @@ function go(path) {
     padding: $spacing-32 $spacing-16;
     border-radius: $radius-2xl;
     background: $surface_container_lowest;
-    box-shadow: 0 14rpx 40rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 14rpx 40rpx rgba(16, 42, 86, 0.08);
   }
 
   &__item {

@@ -86,12 +86,17 @@ import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import { useBusinessStore } from "@/store/business";
+import { useUserStore } from "@/store/user";
+import { formatUserAddress } from "@/utils/location";
 
 const businessStore = useBusinessStore();
+const userStore = useUserStore();
 const id = ref("");
 const contactName = ref("");
 const contactPhone = ref("");
 const address = ref("");
+const addressId = ref(null);
+const idempotencyKey = ref(`second_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
 const detail = computed(() => businessStore.detail);
 const cover = computed(() => detail.value?.image || detail.value?.imageList?.[0] || "");
 const sellerInitial = computed(() => String(detail.value?.publisherName || "J").slice(0, 1));
@@ -109,11 +114,17 @@ async function submitOrder() {
     uni.showToast({ title: "请完善收货及联系信息", icon: "none" });
     return;
   }
+  if (!/^1\d{10}$/.test(contactPhone.value.trim())) {
+    uni.showToast({ title: "请输入正确的 11 位手机号", icon: "none" });
+    return;
+  }
   try {
     await businessStore.createSecondOrder(id.value, {
       contactName: contactName.value.trim(),
       contactPhone: contactPhone.value.trim(),
       address: address.value.trim(),
+      addressId: addressId.value,
+      idempotencyKey: idempotencyKey.value,
     });
     uni.showToast({ title: "订单已创建", icon: "none" });
     uni.navigateTo({ url: "/pages/user/orders" });
@@ -124,7 +135,16 @@ onLoad((options) => {
   id.value = options?.id || "";
 });
 
-onMounted(loadDetail);
+onMounted(async () => {
+  await Promise.allSettled([loadDetail(), userStore.fetchAddresses(true)]);
+  const selected = userStore.addresses.find((item) => Number(item.isDefault) === 1) || userStore.addresses[0];
+  if (selected) {
+    addressId.value = selected.id;
+    contactName.value = selected.contactName || "";
+    contactPhone.value = selected.contactPhone || "";
+    address.value = formatUserAddress(selected);
+  }
+});
 </script>
 
 <style lang="scss" scoped>
@@ -133,7 +153,7 @@ onMounted(loadDetail);
 .buy-page {
   min-height: 100vh;
   padding-bottom: 280rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 28rpx 44rpx 56rpx;
@@ -141,7 +161,7 @@ onMounted(loadDetail);
 
   &__title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 42rpx;
     font-weight: $font-weight-bold;
     line-height: 1.2;
@@ -150,7 +170,7 @@ onMounted(loadDetail);
   &__desc {
     display: block;
     margin: 12rpx 0 34rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -169,7 +189,7 @@ onMounted(loadDetail);
     height: 150rpx;
     margin-right: 26rpx;
     border-radius: 18rpx;
-    background: #eef3ff;
+    background: $primary-tint;
   }
 
   &__product-empty-icon {
@@ -184,7 +204,7 @@ onMounted(loadDetail);
 
   &__product-title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
     line-height: 1.35;
   }
@@ -192,7 +212,7 @@ onMounted(loadDetail);
   &__seller {
     min-width: 0;
     margin-top: 10rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 20rpx;
   }
 
@@ -202,8 +222,8 @@ onMounted(loadDetail);
     height: 26rpx;
     margin-right: 8rpx;
     border-radius: $radius-full;
-    background: #dce7ff;
-    color: #0069b7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 16rpx;
   }
 
@@ -224,7 +244,7 @@ onMounted(loadDetail);
   &__price {
     display: block;
     margin-top: 10rpx;
-    color: #0069b7;
+    color: $primary;
     font-size: 30rpx;
     font-weight: $font-weight-bold;
   }
@@ -241,7 +261,7 @@ onMounted(loadDetail);
   }
 
   &__section-title {
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
     font-weight: $font-weight-medium;
   }
@@ -253,7 +273,7 @@ onMounted(loadDetail);
   &__label {
     display: block;
     margin-bottom: 12rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -262,8 +282,8 @@ onMounted(loadDetail);
     width: 100%;
     padding: 0 30rpx;
     border-radius: 18rpx;
-    background: #dce7ff;
-    color: #172852;
+    background: $primary-tint;
+    color: $text-primary;
     font-size: 26rpx;
     box-sizing: border-box;
   }
@@ -280,7 +300,7 @@ onMounted(loadDetail);
   }
 
   &__placeholder {
-    color: #8a97b8;
+    color: $text-placeholder;
   }
 
   &__safe {
@@ -288,7 +308,7 @@ onMounted(loadDetail);
     margin-top: 34rpx;
     padding: 24rpx;
     border-radius: 18rpx;
-    background: #e8f8e6;
+    background: $tertiary_container;
     box-shadow: inset 0 0 0 1rpx rgba(36, 105, 0, 0.08);
   }
 
@@ -307,7 +327,7 @@ onMounted(loadDetail);
   &__safe-title,
   &__safe-desc {
     display: block;
-    color: #246900;
+    color: #16a34a;
   }
 
   &__safe-title {
@@ -342,13 +362,13 @@ onMounted(loadDetail);
   }
 
   &__footer-label {
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
   &__footer-price {
     margin-top: 6rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 38rpx;
   }
 
@@ -356,8 +376,8 @@ onMounted(loadDetail);
     height: 38rpx;
     padding: 0 18rpx;
     border-radius: 19rpx;
-    background: #e5ffd7;
-    color: #2e8d12;
+    background: $tertiary_container;
+    color: $success-color;
     font-size: 20rpx;
     line-height: 38rpx;
   }
@@ -368,7 +388,7 @@ onMounted(loadDetail);
     margin: 24rpx 0 0;
     padding: 0;
     border-radius: 20rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: #ffffff;
     font-size: 30rpx;
     line-height: 96rpx;

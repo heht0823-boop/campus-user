@@ -1,5 +1,5 @@
 import { SERVER_BASE } from "./config";
-import request from "./request";
+import { uploadFile } from "@/apis/upload";
 
 /**
  * 判断图片地址是否已经是可直接展示的远程资源。
@@ -87,11 +87,7 @@ export async function uploadLocalFiles(files, options = {}) {
   const urls = [];
 
   for (const file of localFiles) {
-    const result = await request.upload(
-      "/upload/upload",
-      { file },
-      { hideLoading: true },
-    );
+    const result = await uploadFile({ file }, { hideLoading: true });
     const url = result?.url || result;
     if (url) urls.push(url);
   }

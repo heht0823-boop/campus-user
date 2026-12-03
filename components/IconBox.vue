@@ -32,6 +32,8 @@ defineProps({
   width: 88rpx;
   height: 88rpx;
   border-radius: $radius-xl;
+  background: $primary-tint;
+  flex-shrink: 0;
   &__image {
     width: 48rpx;
     height: 48rpx;
@@ -47,8 +49,16 @@ defineProps({
     background: $bg-success;
   }
 
-  &--red {
+  &--amber {
     background: $bg-warning;
+  }
+
+  &--violet {
+    background: #f3f0ff;
+  }
+
+  &--red {
+    background: $bg-error;
   }
 }
 </style>

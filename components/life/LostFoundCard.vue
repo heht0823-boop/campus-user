@@ -2,7 +2,7 @@
   <view v-if="item" class="lost-card" @tap="$emit('select', item)">
     <view class="lost-card__media">
       <image
-        v-if="item.image && !imgError"
+        v-if="item.image && !imgError && !isDemoFixture"
         class="lost-card__image"
         :src="item.image"
         mode="aspectFill"
@@ -10,7 +10,8 @@
         @error="imgError = true"
       />
       <view v-else class="lost-card__image lost-card__image-empty flex-center">
-        <text>{{ badgeText }}</text>
+        <image src="/static/icons/lost_found.png" mode="aspectFit" />
+        <text>校园失物招领</text>
       </view>
       <view class="lost-card__badge flex-start">
         <image
@@ -38,7 +39,7 @@
           }}</text>
           <text class="lost-card__dot">·</text>
           <text class="lost-card__location ellipsis">{{
-            item.location || "校园服务中心"
+            item.location || "地点未填写"
           }}</text>
         </view>
       </view>
@@ -51,6 +52,7 @@
 
 <script setup>
 import { computed, ref } from "vue";
+import { formatRelativeTime } from "@/utils/relativeTime";
 
 const props = defineProps({
   item: {
@@ -62,15 +64,16 @@ const props = defineProps({
 defineEmits(["select"]);
 
 const imgError = ref(false);
+// 后台上传的演示占位图文件名带 DEMO 前缀，界面回退到产品化占位卡片。
+const isDemoFixture = computed(() =>
+  String(props.item.image || "").includes("DEMO"),
+);
 
 const badgeText = computed(() => "失物招领");
 const badgeIcon = computed(() => "/static/icons/my-found.png");
 
 function timeText(value) {
-  const text = String(value || "");
-  if (!text) return "10分钟前";
-  if (text.includes("前")) return text;
-  return "10分钟前";
+  return formatRelativeTime(value);
 }
 </script>
 
@@ -99,9 +102,21 @@ function timeText(value) {
   }
 
   &__image-empty {
-    color: $primary;
-    font-size: $font-size-sm-rpx;
-    font-weight: $font-weight-bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8rpx;
+    background: linear-gradient(135deg, #edf3fc, #dbe8f7);
+    color: $primary_dim;
+    font-size: $font-size-xs-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__image-empty image {
+    width: 76rpx;
+    height: 76rpx;
+    opacity: 0.8;
   }
 
   &__badge {

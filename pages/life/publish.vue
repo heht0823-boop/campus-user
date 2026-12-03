@@ -260,10 +260,10 @@ const selectedMapLocation = ref({});
 const selectedMapAddress = ref("");
 
 const types = [
-  { type: "lost", title: "失物招领", subtitle: "Lost & Found", icon: "/static/icons/publish_lost_brand.png" },
-  { type: "run", title: "校园跑腿", subtitle: "Campus Runner", icon: "/static/icons/publish_errand_brand.png" },
-  { type: "second", title: "二手交易", subtitle: "Pre-loved", icon: "/static/icons/publish_second_brand.png" },
-  { type: "feedback", title: "其他发布", subtitle: "General Post", icon: "/static/icons/publish_other_brand.png" },
+  { type: "lost", title: "失物招领", subtitle: "寻找失物", icon: "/static/icons/publish_lost_brand.png" },
+  { type: "run", title: "校园跑腿", subtitle: "代取代办", icon: "/static/icons/publish_errand_brand.png" },
+  { type: "second", title: "二手交易", subtitle: "闲置物品", icon: "/static/icons/publish_second_brand.png" },
+  { type: "feedback", title: "其他发布", subtitle: "通用内容", icon: "/static/icons/publish_other_brand.png" },
 ];
 
 const runTypes = [

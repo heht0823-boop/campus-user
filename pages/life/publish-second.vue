@@ -1,7 +1,7 @@
 <template>
   <view class="page-container publish-second">
     <view class="page-header">
-      <AppHeader title="发布二手" show-back />
+      <AppHeader :title="isEdit ? '编辑二手商品' : '发布二手'" show-back />
     </view>
     <view class="page-body publish-second__body">
       <text class="publish-second__title">闲置转让</text>
@@ -37,7 +37,7 @@
     <view class="publish-second__footer">
       <button class="publish-second__button" @tap="submit">
         <image class="publish-second__button-icon" src="/static/icons/publish_rocket_white.png" mode="aspectFit" />
-        <text>立即发布</text>
+        <text>{{ isEdit ? "保存修改" : "立即发布" }}</text>
       </button>
     </view>
 
@@ -65,7 +65,8 @@
 </template>
 
 <script setup>
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
 import AppHeader from "@/components/AppHeader.vue";
 import LocationMapPicker from "@/components/LocationMapPicker.vue";
 import PhotoSlots from "@/components/PhotoSlots.vue";
@@ -79,6 +80,8 @@ const imagePaths = ref([]);
 const addressPopupVisible = ref(false);
 const selectedMapLocation = ref({});
 const selectedMapAddress = ref("");
+const editId = ref("");
+const isEdit = computed(() => Boolean(editId.value));
 const form = reactive({ name: "", price: "", location: "", description: "", secondCategory: "二手闲置" });
 
 async function openAddressPopup() {
@@ -116,14 +119,28 @@ async function submit() {
     return;
   }
   try {
-    await businessStore.createSecondHand({ ...form, price: Number(form.price), imageList: imagePaths.value.slice(0, 3) });
-    uni.showToast({ title: "发布成功", icon: "none" });
+    const payload = { ...form, price: Number(form.price), imageList: imagePaths.value.slice(0, 3) };
+    if (isEdit.value) await businessStore.editPublish("second", editId.value, payload);
+    else await businessStore.createSecondHand(payload);
+    uni.showToast({ title: isEdit.value ? "修改成功" : "发布成功", icon: "none" });
     uni.navigateBack({ delta: 1 });
   } catch (error) {
       console.error('发布失败:', error);
       uni.showToast({ title: error?.msg || error?.message || '发布失败，请稍后重试', icon: 'none' });
     }
 }
+
+onLoad(async (options) => {
+  if (options?.mode !== "edit" || !options?.id) return;
+  editId.value = options.id;
+  const item = await businessStore.fetchDetail("second", editId.value);
+  form.name = item.name || item.title || "";
+  form.price = item.price || "";
+  form.location = item.location || "";
+  form.description = item.description || "";
+  form.secondCategory = item.category || "二手闲置";
+  imagePaths.value = [...(item.imageList || [])];
+});
 </script>
 
 <style lang="scss" scoped>

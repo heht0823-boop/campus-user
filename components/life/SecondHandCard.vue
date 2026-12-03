@@ -1,7 +1,7 @@
 <template>
   <view v-if="item" class="second-card" @tap="$emit('select', item)">
     <image
-      v-if="item.image && !coverError"
+      v-if="item.image && !coverError && !isDemoFixture"
       class="second-card__image"
       :src="item.image"
       mode="aspectFill"
@@ -12,7 +12,8 @@
       v-else
       class="second-card__image second-card__image-empty flex-center"
     >
-      <text>二手</text>
+      <image src="/static/icons/feature_secondhand.png" mode="aspectFit" />
+      <text>闲置好物</text>
     </view>
 
     <view class="second-card__body">
@@ -39,7 +40,7 @@
           <text>{{ publisherInitial }}</text>
         </view>
         <text class="second-card__publisher-name ellipsis">{{
-          item.publisherName || "Alex"
+          item.publisherName || "发布者"
         }}</text>
         <text class="second-card__dot">·</text>
         <text class="second-card__time">{{ timeText }}</text>
@@ -50,6 +51,7 @@
 
 <script setup>
 import { computed, ref } from "vue";
+import { formatRelativeTime } from "@/utils/relativeTime";
 
 const props = defineProps({
   item: {
@@ -66,13 +68,15 @@ defineEmits(["select"]);
 
 const coverError = ref(false);
 const avatarError = ref(false);
-
-const timeText = computed(
-  () => ["1小时前发布", "2小时前发布", "昨天发布", "3天前发布"][props.index % 4],
+// 后台上传的演示占位图文件名带 DEMO 前缀，界面回退到产品化占位卡片。
+const isDemoFixture = computed(() =>
+  String(props.item.image || "").includes("DEMO"),
 );
+
+const timeText = computed(() => formatRelativeTime(props.item.createTime));
 const price = computed(() => Number(props.item.price || 0).toFixed(0));
 const publisherInitial = computed(() =>
-  String(props.item.publisherName || "A").slice(0, 1),
+  String(props.item.publisherName || "?").slice(0, 1),
 );
 </script>
 
@@ -94,9 +98,21 @@ const publisherInitial = computed(() =>
   }
 
   &__image-empty {
-    color: $primary;
-    font-size: $font-size-sm-rpx;
-    font-weight: $font-weight-bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8rpx;
+    background: linear-gradient(135deg, #f2f5fb, #e5ecf6);
+    color: $primary_dim;
+    font-size: $font-size-xs-rpx;
+    font-weight: $font-weight-medium;
+  }
+
+  &__image-empty image {
+    width: 76rpx;
+    height: 76rpx;
+    opacity: 0.82;
   }
 
   &__body {
@@ -111,7 +127,7 @@ const publisherInitial = computed(() =>
     flex-shrink: 0;
     padding: 6rpx 14rpx;
     border-radius: 999rpx;
-    background: rgba(0, 93, 167, 0.1);
+    background: rgba(47, 107, 255, 0.1);
     color: $primary;
     font-size: $font-size-xs-rpx;
     line-height: 1.2;

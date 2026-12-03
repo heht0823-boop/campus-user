@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
+import { beginLoading, endLoading } from "@/utils/loadingCounter";
 import { computed, ref } from "vue";
-import { getCourseDetail, getElectives, getEvaluations, checkCourseConflict, selectCourse, submitCourseEvaluation } from "@/apis/course";
+import { getCourseDetail, getElectives, getEvaluations, checkCourseConflict, selectCourse, dropCourse, submitCourseEvaluation } from "@/apis/course";
 import { getExamDetail, getExams } from "@/apis/exam";
 import { getClassDetail, getClassNoticeDetail, joinClass } from "@/apis/classes";
 import { getProfile } from "@/apis/user";
@@ -27,11 +28,17 @@ function mapCourse(item = {}) {
     evaluationStatus: item.evaluationStatus,
     evaluationId: item.evaluationId,
     evaluationScore: item.evaluationScore,
+    teachingScore: item.teachingScore,
+    attitudeScore: item.attitudeScore,
     evaluationContent: item.evaluationContent || "",
     evaluationTime: item.evaluationTime || "",
     isSelected: Boolean(item.isSelected),
     location: item.location || "",
     timeText: item.timeText || "",
+    totalSlots: item.totalSlots ?? item.maxStudent,
+    remainingSlots: item.remainingSlots,
+    hasConflict: Boolean(item.hasConflict),
+    conflictTime: item.conflictTime || "",
   };
 }
 
@@ -116,7 +123,7 @@ export const useEducationStore = defineStore("education", () => {
   const endedExams = computed(() => exams.value.filter((item) => item.status === "ended"));
 
   async function runWithLoading(task) {
-    isLoading.value = true;
+    beginLoading(isLoading);
     error.value = null;
     try {
       return await task();
@@ -124,7 +131,7 @@ export const useEducationStore = defineStore("education", () => {
       error.value = err;
       throw err;
     } finally {
-      isLoading.value = false;
+      endLoading(isLoading);
     }
   }
 
@@ -234,8 +241,11 @@ export const useEducationStore = defineStore("education", () => {
     return examDetail.value;
   }
 
-  function setEvaluationDetail(id) {
-    evaluationDetail.value = evaluations.value.find((item) => String(item.courseId) === String(id)) || null;
+  function setEvaluationDetail(id, semester = "") {
+    evaluationDetail.value = evaluations.value.find((item) =>
+      String(item.courseId) === String(id)
+      && (!semester || item.semester === semester),
+    ) || null;
     return evaluationDetail.value;
   }
 
@@ -244,18 +254,38 @@ export const useEducationStore = defineStore("education", () => {
     return noticeDetail.value;
   }
 
-  async function fetchConflict(courseId) {
+  async function fetchConflict(courseId, semester = "") {
     return runWithLoading(async () => {
-      const res = await checkCourseConflict({ courseId });
+      const res = await checkCourseConflict({ courseId, semester: semester || undefined });
       conflict.value = res;
       return res;
     });
   }
 
-  async function selectElective(courseId) {
+  async function selectElective(courseId, semester = "") {
     return runWithLoading(async () => {
-      const res = await selectCourse(courseId);
-      await fetchCourseDetail(courseId);
+      const res = await selectCourse(courseId, { semester: semester || undefined });
+      if (courseDetail.value && String(courseDetail.value.courseId) === String(courseId)) {
+        courseDetail.value = {
+          ...courseDetail.value,
+          isSelected: true,
+          currentCount: res.currentCount,
+        };
+      }
+      return res;
+    });
+  }
+
+  async function dropElective(courseId, semester = "") {
+    return runWithLoading(async () => {
+      const res = await dropCourse(courseId, { semester: semester || undefined });
+      if (courseDetail.value && String(courseDetail.value.courseId) === String(courseId)) {
+        courseDetail.value = {
+          ...courseDetail.value,
+          isSelected: false,
+          currentCount: res.currentCount,
+        };
+      }
       return res;
     });
   }
@@ -266,6 +296,25 @@ export const useEducationStore = defineStore("education", () => {
       await fetchEvaluations({ filterType: "all", page: 1, pageSize: size.value });
       return res;
     });
+  }
+
+  function $resetSession() {
+    classInfo.value = null;
+    classNotices.value = [];
+    classStudents.value = [];
+    electives.value = [];
+    evaluations.value = [];
+    exams.value = [];
+    courseDetail.value = null;
+    examDetail.value = null;
+    evaluationDetail.value = null;
+    noticeDetail.value = null;
+    creditStats.value = null;
+    conflict.value = null;
+    isLoading.value = false;
+    error.value = null;
+    total.value = 0;
+    page.value = 1;
   }
 
   return {
@@ -305,6 +354,8 @@ export const useEducationStore = defineStore("education", () => {
     setNoticeDetail,
     fetchConflict,
     selectElective,
+    dropElective,
     submitEvaluation,
+    $resetSession,
   };
 });

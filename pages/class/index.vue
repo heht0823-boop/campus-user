@@ -28,12 +28,10 @@
           <image class="class-page__join-arrow" src="/static/icons/class_right.png" mode="aspectFit" />
         </button>
         <view class="class-page__links flex-center">
-          <view class="class-page__invite-link flex-center">
+          <view class="class-page__invite-link flex-center" @tap="showInviteHelp">
             <image class="class-page__invite-icon" src="/static/icons/class_invite.png" mode="aspectFit" />
             <text>如何获取邀请码?</text>
           </view>
-          <text class="class-page__dot">·</text>
-          <text class="class-page__create-link">创建我的班级</text>
         </view>
       </template>
 
@@ -42,7 +40,7 @@
           <image v-if="educationStore.classInfo.avatar" class="class-page__hero-image" :src="educationStore.classInfo.avatar" mode="aspectFill" />
           <image v-else class="class-page__hero-image" src="/static/images/class.png" mode="aspectFill" />
           <view class="class-page__hero-content">
-            <text class="class-page__hero-tag">{{ educationStore.classInfo.semester || "2024年春" }}</text>
+            <text class="class-page__hero-tag">{{ educationStore.classInfo.semester || "学期未设置" }}</text>
             <text class="class-page__hero-title ellipsis">{{ educationStore.classInfo.name }}</text>
             <text class="class-page__hero-desc">{{ educationStore.classInfo.major || educationStore.classInfo.college }}</text>
           </view>
@@ -67,10 +65,10 @@
 
         <view class="class-page__section flex-between">
           <text class="class-page__section-title">最新公告</text>
-          <text class="class-page__link">查看全部</text>
+          <text v-if="educationStore.classNotices.length > 2" class="class-page__link" @tap="showAllNotices = !showAllNotices">{{ showAllNotices ? "收起" : "查看全部" }}</text>
         </view>
         <view
-          v-for="(notice, index) in educationStore.classNotices.slice(0, 2)"
+          v-for="(notice, index) in visibleNotices"
           :key="notice.id"
           class="class-page__notice"
           @tap="openNotice(notice)"
@@ -87,11 +85,7 @@
 
         <view class="class-page__section class-page__member-section flex-between">
           <text class="class-page__section-title">班级成员</text>
-          <view class="class-page__member-bubbles flex-end">
-            <view class="class-page__bubble"></view>
-            <view class="class-page__bubble class-page__bubble--mid"></view>
-            <view class="class-page__bubble class-page__bubble--count flex-center">+21</view>
-          </view>
+          <text class="class-page__link">共 {{ educationStore.classInfo.studentCount || educationStore.classStudents.length }} 人</text>
         </view>
         <view v-for="student in educationStore.classStudents.slice(0, 3)" :key="student.id" class="class-page__member">
           <image v-if="student.avatar" class="class-page__member-avatar" :src="student.avatar" mode="aspectFill" />
@@ -102,7 +96,7 @@
             <text class="class-page__member-name">{{ student.name }}</text>
             <text class="class-page__member-desc">{{ roleText(student) }}</text>
           </view>
-          <button class="class-page__member-action flex-center">
+          <button v-if="student.id" class="class-page__member-action flex-center" @tap="openChat(student)">
             <image class="class-page__member-action-icon" src="/static/icons/fallback_chat.png" mode="aspectFit" />
           </button>
         </view>
@@ -113,7 +107,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import AppHeader from "@/components/AppHeader.vue";
 import StateBlock from "@/components/StateBlock.vue";
 import TabShell from "@/components/TabShell.vue";
@@ -121,6 +115,8 @@ import { useEducationStore } from "@/store/education";
 
 const educationStore = useEducationStore();
 const inviteCode = ref("");
+const showAllNotices = ref(false);
+const visibleNotices = computed(() => showAllNotices.value ? educationStore.classNotices : educationStore.classNotices.slice(0, 2));
 
 async function loadClass() {
   try {
@@ -145,10 +141,22 @@ function openNotice(notice) {
 }
 
 function formatTime(value) {
-  const text = String(value || "");
-  if (!text) return "";
-  if (text.includes("昨天")) return "昨天";
-  return text.includes("前") ? text : "2小时前";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes}分钟前`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}小时前`;
+  if (minutes < 2880) return "昨天";
+  return String(value).slice(0, 10);
+}
+
+function showInviteHelp() {
+  uni.showModal({ title: "班级邀请码", content: "请向班主任或班级管理员获取当前有效的邀请码。每个邀请码都有使用次数限制。", showCancel: false });
+}
+
+function openChat(student) {
+  uni.navigateTo({ url: `/pages/chat/index?targetUserId=${student.id}&targetName=${encodeURIComponent(student.name || "同学")}` });
 }
 
 function roleText(student = {}) {
@@ -171,7 +179,7 @@ onMounted(loadClass);
 .class-page {
   min-height: 100vh;
   padding-bottom: 160rpx;
-  background: #f5f6ff;
+  background: $surface;
 
   &__body {
     padding: 34rpx 44rpx 56rpx;
@@ -181,8 +189,8 @@ onMounted(loadClass);
     width: 64rpx;
     height: 64rpx;
     border-radius: $radius-full;
-    background: #dce7ff;
-    color: #0069b7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 24rpx;
   }
 
@@ -199,7 +207,7 @@ onMounted(loadClass);
     box-sizing: border-box;
     border-radius: 56rpx;
     background: #ffffff;
-    box-shadow: 0 20rpx 60rpx rgba(42, 78, 148, 0.08);
+    box-shadow: 0 20rpx 60rpx rgba(16, 42, 86, 0.08);
     overflow: hidden;
   }
 
@@ -216,7 +224,7 @@ onMounted(loadClass);
   }
 
   &__empty-title {
-    color: #172852;
+    color: $text-primary;
     font-size: 60rpx;
     font-weight: $font-weight-medium;
   }
@@ -224,7 +232,7 @@ onMounted(loadClass);
   &__empty-desc {
     width: 480rpx;
     margin: 24rpx auto 56rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 28rpx;
     line-height: 1.6;
   }
@@ -233,7 +241,7 @@ onMounted(loadClass);
     height: 112rpx;
     padding: 0 32rpx;
     border-radius: 56rpx;
-    background: #dfe8ff;
+    background: $primary-tint;
   }
 
   &__key {
@@ -245,7 +253,7 @@ onMounted(loadClass);
   &__input {
     flex: 1;
     height: 112rpx;
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
   }
 
@@ -257,7 +265,7 @@ onMounted(loadClass);
     margin-top: 32rpx;
     padding: 0;
     border-radius: 56rpx;
-    background: linear-gradient(135deg, #0069b7, #55a9ff);
+    background: $gradient-primary;
     color: #ffffff;
     font-size: 36rpx;
     box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
@@ -271,12 +279,12 @@ onMounted(loadClass);
 
   &__links {
     margin-top: 40rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
   &__invite-link {
-    color: #0069b7;
+    color: $primary;
   }
 
   &__invite-icon {
@@ -287,11 +295,11 @@ onMounted(loadClass);
 
   &__dot {
     margin: 0 28rpx;
-    color: #667597;
+    color: $text-secondary;
   }
 
   &__create-link {
-    color: #667597;
+    color: $text-secondary;
   }
 
   &__hero {
@@ -300,7 +308,7 @@ onMounted(loadClass);
     min-height: 208rpx;
     padding: 42rpx;
     border-radius: 34rpx;
-    background: linear-gradient(135deg, #1475c9, #63adff);
+    background: linear-gradient(135deg, $primary, $primary_container);
     box-shadow: 0 18rpx 52rpx rgba(0, 105, 183, 0.18);
   }
 
@@ -362,18 +370,18 @@ onMounted(loadClass);
   }
 
   &__stat-num {
-    color: #0069b7;
+    color: $primary;
     font-size: 34rpx;
   }
 
   &__stat-num--green {
-    color: #217a0a;
+    color: $success-color;
   }
 
   &__stat-label {
     display: block;
     margin-top: 26rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 24rpx;
   }
 
@@ -382,12 +390,12 @@ onMounted(loadClass);
   }
 
   &__section-title {
-    color: #172852;
+    color: $text-primary;
     font-size: 34rpx;
   }
 
   &__link {
-    color: #0069b7;
+    color: $primary;
     font-size: 24rpx;
   }
 
@@ -398,7 +406,7 @@ onMounted(loadClass);
     margin-bottom: 26rpx;
     padding: 28rpx;
     border-radius: 24rpx;
-    background: #e9eefc;
+    background: $primary-tint;
   }
 
   &__notice-icon {
@@ -426,14 +434,14 @@ onMounted(loadClass);
 
   &__notice-title {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
   }
 
   &__notice-desc {
     display: block;
     margin-top: 10rpx;
-    color: #53658f;
+    color: $text-secondary;
     font-size: 24rpx;
     line-height: 1.5;
   }
@@ -441,7 +449,7 @@ onMounted(loadClass);
   &__notice-time {
     flex-shrink: 0;
     margin-left: 18rpx;
-    color: #667597;
+    color: $text-secondary;
     font-size: 22rpx;
   }
 
@@ -458,15 +466,15 @@ onMounted(loadClass);
     height: 46rpx;
     margin-left: -10rpx;
     border-radius: $radius-full;
-    background: #dce7ff;
+    background: $primary-tint;
   }
 
   &__bubble--mid {
-    background: #b9cffc;
+    background: $primary-tint;
   }
 
   &__bubble--count {
-    background: #0069b7;
+    background: $primary;
     color: #ffffff;
     font-size: 18rpx;
   }
@@ -487,8 +495,8 @@ onMounted(loadClass);
     height: 76rpx;
     margin-right: 28rpx;
     border-radius: 16rpx;
-    background: #dce7ff;
-    color: #0069b7;
+    background: $primary-tint;
+    color: $primary;
     font-size: 26rpx;
   }
 
@@ -499,14 +507,14 @@ onMounted(loadClass);
 
   &__member-name {
     display: block;
-    color: #172852;
+    color: $text-primary;
     font-size: 28rpx;
   }
 
   &__member-desc {
     display: block;
     margin-top: 8rpx;
-    color: #217a0a;
+    color: $success-color;
     font-size: 22rpx;
   }
 

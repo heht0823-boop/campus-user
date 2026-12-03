@@ -1,62 +1,126 @@
 <template>
-  <view class="page-container login-page">
+  <view class="login-page">
     <view class="login-page__safe" :style="safeStyle"></view>
 
-    <view class="login-page__hero flex-col-center">
-      <view class="login-page__logo flex-center">
+    <view class="login-page__orb login-page__orb--one"></view>
+    <view class="login-page__orb login-page__orb--two"></view>
+
+    <view class="login-page__hero">
+      <view class="login-page__logo">
         <image src="/static/icons/login_deraction.png" mode="aspectFit" />
       </view>
       <text class="login-page__brand">校园一站式服务</text>
+      <text class="login-page__title">欢迎回来</text>
+      <text class="login-page__subtitle">使用学号或工号登录</text>
     </view>
 
     <view class="login-page__panel">
-      <text class="login-page__title">欢迎回来</text>
-      <text class="login-page__desc">请通过校园账号或微信授权登录，开启您的智慧校园之旅。</text>
+      <view class="login-page__field">
+        <text class="login-page__label">学号 / 工号</text>
+        <view class="login-page__control">
+          <image class="login-page__field-icon" src="/static/icons/login_studen_id.png" mode="aspectFit" />
+          <input
+            v-model="studentId"
+            class="login-page__input"
+            placeholder="请输入学号或工号"
+            placeholder-class="login-page__placeholder"
+            confirm-type="next"
+            :maxlength="32"
+          />
+        </view>
+      </view>
 
-      <button class="login-page__button login-page__button--wechat" :disabled="authStore.isLoading" @tap="handleWechatLogin">
-        <image src="/static/icons/login_wechat.png" mode="aspectFit" />
-        <text>{{ authStore.isLoading ? "登录中..." : "微信一键登录" }}</text>
+      <view class="login-page__field">
+        <text class="login-page__label">登录密码</text>
+        <view class="login-page__control">
+          <image class="login-page__field-icon" src="/static/icons/login_password_block.png" mode="aspectFit" />
+          <input
+            v-model="password"
+            class="login-page__input"
+            :password="!passwordVisible"
+            placeholder="请输入登录密码"
+            placeholder-class="login-page__placeholder"
+            confirm-type="done"
+            :maxlength="64"
+            @confirm="submit"
+          />
+          <view class="login-page__eye" @tap.stop="passwordVisible = !passwordVisible">
+            <image
+              class="login-page__eye-icon"
+              :class="{ 'login-page__eye-icon--active': !passwordVisible }"
+              src="/static/icons/eyes_no.png"
+              mode="aspectFit"
+            />
+            <image
+              class="login-page__eye-icon"
+              :class="{ 'login-page__eye-icon--active': passwordVisible }"
+              src="/static/icons/eyes_yes.png"
+              mode="aspectFit"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="login-page__agreement" @tap="agreed = !agreed">
+        <view class="login-page__checkbox" :class="{ 'login-page__checkbox--checked': agreed }">
+          <text v-if="agreed">✓</text>
+        </view>
+        <text class="login-page__agreement-text">
+          我已阅读并同意
+          <text class="login-page__link" @tap.stop="goProtocol">《用户协议》</text>
+          与
+          <text class="login-page__link" @tap.stop="goProtocol">《隐私政策》</text>
+        </text>
+      </view>
+
+      <button
+        class="login-page__submit"
+        :class="{ 'login-page__submit--loading': authStore.isLoading }"
+        :disabled="authStore.isLoading"
+        @tap="submit"
+      >
+        <text>{{ authStore.isLoading ? "登录中" : "登录" }}</text>
       </button>
 
-      <button class="login-page__button login-page__button--campus" :disabled="authStore.isLoading" @tap="handleCampusAuth">
-        <image src="/static/icons/login_campus.png" mode="aspectFit" />
-        <text>校园统一身份认证</text>
-      </button>
+      <text class="login-page__help">忘记密码或账号异常，请联系学校管理员重置</text>
     </view>
 
-    <image class="login-page__photo" src="/static/images/login_photo.png" mode="aspectFill" />
-
-    <view class="login-page__agreement flex-start" @tap="agreed = !agreed">
-      <image :src="agreed ? '/static/icons/login_choice.png' : '/static/icons/login_no_choice.png'" mode="aspectFit" />
-      <text>
-        我已阅读并同意
-        <text class="login-page__link" @tap.stop="goProtocol">《用户协议》</text>
-        与
-        <text class="login-page__link" @tap.stop="goProtocol">《隐私政策》</text>
-        ，并授权程序获取您的公开信息。
-      </text>
-    </view>
-
-    <view class="login-page__footer">
-      <text>POWERED BY DIGITAL CAMPUS INITIATIVE</text>
+    <view class="login-page__foot">
+      <text>校园学习与生活服务</text>
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
+import { onLoad } from "@dcloudio/uni-app";
 import { useAuthStore } from "@/store/auth";
 import { getStatusBarHeight } from "@/utils/system";
+import { markPageStart, reportFirstScreen } from "@/utils/performance";
 
 const authStore = useAuthStore();
-const agreed = ref(false);
+const studentId = ref("");
+const password = ref("");
+const passwordVisible = ref(false);
+const agreed = ref(
+  uni.getStorageSync("login_agreed") === true || uni.getStorageSync("login_agreed") === "1",
+);
 const statusBarHeight = ref(24);
 const safeStyle = computed(() => `height:${statusBarHeight.value}px;`);
 
-onMounted(() => {
+onLoad(() => {
+  markPageStart("login");
+});
+
+onMounted(async () => {
   try {
     statusBarHeight.value = getStatusBarHeight(statusBarHeight.value);
   } catch (error) {}
+  await nextTick();
+  reportFirstScreen("login", {
+    status: "success",
+    remark: "账号密码登录页渲染完成",
+  });
 });
 
 function ensureAgreement() {
@@ -65,17 +129,41 @@ function ensureAgreement() {
   return false;
 }
 
-async function handleWechatLogin() {
-  if (!ensureAgreement()) return;
-  try {
-    await authStore.fetchWechatLogin();
-    uni.switchTab({ url: "/pages/home/index" });
-  } catch (error) {}
-}
+async function submit() {
+  if (authStore.isLoading || !ensureAgreement()) return;
 
-function handleCampusAuth() {
-  if (!ensureAgreement()) return;
-  uni.navigateTo({ url: "/pages/login/campus" });
+  const normalizedStudentId = studentId.value.trim();
+  const normalizedPassword = password.value;
+
+  if (!normalizedStudentId) {
+    uni.showToast({ title: "请输入学号或工号", icon: "none" });
+    return;
+  }
+  if (normalizedStudentId.length < 3) {
+    uni.showToast({ title: "学号或工号格式不正确", icon: "none" });
+    return;
+  }
+  if (!normalizedPassword) {
+    uni.showToast({ title: "请输入登录密码", icon: "none" });
+    return;
+  }
+
+  try {
+    const session = await authStore.fetchPasswordLogin({
+      studentId: normalizedStudentId,
+      password: normalizedPassword,
+    });
+    uni.setStorageSync("login_agreed", true);
+    if (Number(session?.user?.role) === 3) {
+      await authStore.logout();
+      uni.showToast({ title: "管理员账号请使用运营管理平台登录", icon: "none" });
+      return;
+    }
+    uni.switchTab({ url: "/pages/home/index" });
+  } catch (error) {
+    const message = error?.msg || error?.message;
+    if (message) uni.showToast({ title: message, icon: "none" });
+  }
 }
 
 function goProtocol() {
@@ -87,124 +175,277 @@ function goProtocol() {
 @import "@/styles/variables.scss";
 
 .login-page {
+  position: relative;
   min-height: 100vh;
-  padding: 0 $spacing-48 $spacing-40;
-  background: $surface;
+  overflow: hidden;
+  padding: 0 $spacing-40 $spacing-48;
+  background: #ffffff;
 
   &__safe {
     flex-shrink: 0;
   }
 
+  &__orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &__orb--one {
+    top: -220rpx;
+    right: -180rpx;
+    width: 620rpx;
+    height: 620rpx;
+    background: radial-gradient(circle at 30% 30%, rgba(47, 107, 255, 0.2), rgba(47, 107, 255, 0) 68%);
+  }
+
+  &__orb--two {
+    left: -240rpx;
+    bottom: 80rpx;
+    width: 560rpx;
+    height: 560rpx;
+    background: radial-gradient(circle at 60% 40%, rgba(124, 108, 245, 0.14), rgba(124, 108, 245, 0) 70%);
+  }
+
   &__hero {
-    height: 388rpx;
+    position: relative;
+    z-index: 1;
+    padding: $spacing-64 0 $spacing-56;
   }
 
   &__logo {
-    width: 136rpx;
-    height: 136rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120rpx;
+    height: 120rpx;
     margin-bottom: $spacing-40;
-    border-radius: $radius-2xl;
-    background: $surface_container_lowest;
-    box-shadow: 0 18rpx 44rpx rgba(42, 78, 148, 0.08);
-  }
+    border-radius: 32rpx;
+    background: $gradient-primary;
+    box-shadow: $shadow-primary;
 
-  &__logo image {
-    width: 74rpx;
-    height: 74rpx;
-    filter: invert(27%) sepia(83%) saturate(1709%) hue-rotate(187deg) brightness(87%) contrast(101%);
+    image {
+      width: 62rpx;
+      height: 62rpx;
+      filter: brightness(0) invert(1);
+    }
   }
 
   &__brand {
+    display: block;
     color: $text-secondary;
-    font-size: $font-size-lg-rpx;
-  }
-
-  &__panel {
-    padding: $spacing-56 $spacing-40 $spacing-48;
-    border-radius: $radius-2xl;
-    background: rgba(246, 246, 255, 0.86);
-    box-shadow: 0 18rpx 44rpx rgba(42, 78, 148, 0.08);
+    font-size: $font-size-sm-rpx;
+    letter-spacing: 2rpx;
   }
 
   &__title {
     display: block;
-    margin-bottom: $spacing-16;
+    margin-top: $spacing-16;
     color: $text-primary;
-    font-size: $font-size-xl-rpx;
-    font-weight: $font-weight-medium;
+    font-size: 56rpx;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1rpx;
   }
 
-  &__desc {
+  &__subtitle {
     display: block;
-    margin-bottom: $spacing-56;
+    margin-top: $spacing-16;
     color: $text-secondary;
     font-size: $font-size-sm-rpx;
-    line-height: 1.7;
   }
 
-  &__button {
-    height: 96rpx;
-    border-radius: $radius-lg;
+  &__panel {
+    position: relative;
+    z-index: 1;
+    padding: $spacing-48 $spacing-40 $spacing-40;
+    border-radius: 40rpx;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1rpx solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 30rpx 80rpx rgba(16, 42, 86, 0.1);
+    backdrop-filter: blur(20rpx);
+    -webkit-backdrop-filter: blur(20rpx);
+  }
+
+  &__field {
+    margin-bottom: $spacing-32;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: $spacing-12;
+    color: $text-primary;
+    font-size: $font-size-xs-rpx;
+    font-weight: $font-weight-medium;
+    letter-spacing: 0.5rpx;
+  }
+
+  &__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100rpx;
+    padding: 0 $spacing-24;
+    border: 1rpx solid transparent;
+    border-radius: $radius-xl;
+    background: $surface_container_low;
+    transition: border-color $duration-fast $ease-out, background $duration-fast $ease-out, box-shadow $duration-fast $ease-out;
+  }
+
+  &__field:focus-within &__control {
+    border-color: rgba(47, 107, 255, 0.45);
+    background: #ffffff;
+    box-shadow: 0 0 0 4rpx rgba(47, 107, 255, 0.08);
+  }
+
+  &__field-icon {
+    flex: none;
+    width: 36rpx;
+    height: 36rpx;
+    margin-right: $spacing-16;
+    opacity: 0.82;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 100rpx;
+    color: $text-primary;
     font-size: $font-size-base-rpx;
   }
 
-  &__button image {
+  &__placeholder {
+    color: $text-placeholder;
+  }
+
+  &__eye {
+    position: relative;
+    flex: none;
+    width: 48rpx;
+    height: 48rpx;
+    margin-left: $spacing-12;
+  }
+
+  &__eye-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
     width: 34rpx;
     height: 34rpx;
-    margin-right: $spacing-16;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.86);
+    transition: opacity $duration-fast $ease-out, transform $duration-fast $ease-out;
   }
 
-  &__button--wechat {
-    background: linear-gradient(135deg, #1b7c00, #65dd39);
-    color: $on_primary;
-    box-shadow: 0 18rpx 36rpx rgba(36, 105, 0, 0.2);
-  }
-
-  &__button--campus {
-    margin-top: $spacing-24;
-    background: $surface_container_lowest;
-    color: $primary;
-    box-shadow: none;
-  }
-
-  &__photo {
-    width: 100%;
-    height: 282rpx;
-    margin-top: $spacing-48;
-    border-radius: $radius-xl;
-    background: $surface_container_low;
+  &__eye-icon--active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
   }
 
   &__agreement {
+    display: flex;
     align-items: flex-start;
-    margin-top: $spacing-64;
-    padding: 0 $spacing-10;
+    margin: $spacing-8 0 $spacing-40;
+    padding: $spacing-8 0;
   }
 
-  &__agreement image {
-    flex-shrink: 0;
-    width: 32rpx;
-    height: 32rpx;
-    margin-top: $spacing-4;
+  &__checkbox {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34rpx;
+    height: 34rpx;
+    margin-top: 2rpx;
     margin-right: $spacing-16;
+    border: 2rpx solid $border-base;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #ffffff;
+    font-size: 22rpx;
+    line-height: 1;
+    transition: background $duration-fast $ease-out, border-color $duration-fast $ease-out;
   }
 
-  &__agreement text {
+  &__checkbox--checked {
+    border-color: $primary;
+    background: $primary;
+    box-shadow: 0 4rpx 12rpx rgba(47, 107, 255, 0.24);
+  }
+
+  &__agreement-text {
     color: $text-secondary;
-    font-size: $font-size-xs-rpx;
-    line-height: 1.7;
+    font-size: 22rpx;
+    line-height: 1.6;
   }
 
   &__link {
     color: $primary !important;
+    font-weight: $font-weight-medium;
   }
 
-  &__footer {
-    margin-top: $spacing-56;
-    color: $text-secondary;
-    font-size: 20rpx;
-    text-align: center;
-    letter-spacing: 3rpx;
+  &__submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100rpx;
+    border: 0;
+    border-radius: $radius-xl;
+    background: $gradient-primary;
+    color: $on_primary;
+    font-size: $font-size-base-rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+    box-shadow: $shadow-primary;
+    transition: transform $duration-fast $ease-out, opacity $duration-fast $ease-out;
   }
+
+  &__submit:active {
+    transform: scale(0.98);
+  }
+
+  &__submit[disabled] {
+    opacity: 0.72;
+    box-shadow: none;
+  }
+
+  &__submit--loading::before {
+    content: "";
+    width: 28rpx;
+    height: 28rpx;
+    margin-right: $spacing-12;
+    border: 3rpx solid rgba(255, 255, 255, 0.5);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: login-spin 0.8s linear infinite;
+  }
+
+  &__help {
+    display: block;
+    margin-top: $spacing-24;
+    color: $text-placeholder;
+    font-size: 22rpx;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  &__foot {
+    position: relative;
+    z-index: 1;
+    margin-top: $spacing-64;
+    color: $text-placeholder;
+    font-size: 20rpx;
+    letter-spacing: 4rpx;
+    text-align: center;
+  }
+}
+
+@keyframes login-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page__submit--loading::before { animation: none; }
 }
 </style>

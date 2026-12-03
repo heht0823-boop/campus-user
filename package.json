@@ -8,12 +8,14 @@
     "vue": "^3.5.32"
   },
   "name": "campus-user",
-  "version": "1.0.0",
+  "version": "2.4.8",
   "description": "",
   "main": "main.js",
   "scripts": {
     "seed": "node scripts/seed.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run test:static",
+    "test:static": "node scripts/check-pages.js && node scripts/check-vue.js && npm run test:contract",
+    "test:contract": "node ../campus-server/scripts/validate-frontend-contracts.js --target=user"
   },
   "keywords": [],
   "author": "",
